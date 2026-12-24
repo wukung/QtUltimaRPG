@@ -8,6 +8,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <cmath>
 
@@ -15,6 +16,20 @@ namespace {
 
 int clampInt(int v, int lo, int hi) {
     return qMax(lo, qMin(hi, v));
+}
+
+// Monsters that are not part of WorldData's initial maps but added by story events.
+// loadFromFile() uses the same templates to recreate them from a save.
+Monster makeSeraphinaDuelMonster() {
+    return { QStringLiteral("duel_seraphina"), QStringLiteral("瑟拉菲娜（比武）"), QStringLiteral("seraphina_duel"),
+             13, 10, 88, 88, 16, 6, 95, 80, 5, 0, true, true, QStringLiteral("seraphina_duel"),
+             QString(), QStringLiteral("手執銀鞭與長劍的鐵冠女爵，這是一場點到為止的切磋！") };
+}
+
+Monster makeMistveilAmbusher() {
+    return { QStringLiteral("mv_ambush"), QStringLiteral("蝕月埋伏者"), QStringLiteral("cult_acolyte"),
+             12, 13, 46, 46, 12, 3, 42, 28, 5, 0, true, true, QString(), QStringLiteral("torch"),
+             QStringLiteral("企圖攔截晨星靈藥與萊拉的蝕月教徒！") };
 }
 
 QString slotToString(EquipSlot s) {
@@ -1143,9 +1158,7 @@ void GameEngine::startSeraphinaDuel() {
         if (m.bossTag == QStringLiteral("seraphina_duel")) alreadySpawned = true;
     }
     if (!alreadySpawned) {
-        z.monsters.append({ QStringLiteral("duel_seraphina"), QStringLiteral("瑟拉菲娜（比武）"), QStringLiteral("seraphina_duel"),
-                            13, 10, 88, 88, 16, 6, 95, 80, 5, 0, true, true, QStringLiteral("seraphina_duel"),
-                            QString(), QStringLiteral("手執銀鞭與長劍的鐵冠女爵，這是一場點到為止的切磋！") });
+        z.monsters.append(makeSeraphinaDuelMonster());
     }
     setCombatMode(true);
     emit stateChanged();
@@ -1156,9 +1169,7 @@ void GameEngine::spawnMistveilAmbush() {
     setFlag(QStringLiteral("mistveil_ambush"));
     if (!m_zones.contains(QStringLiteral("mistveil"))) return;
     MapZone& z = m_zones[QStringLiteral("mistveil")];
-    z.monsters.append({ QStringLiteral("mv_ambush"), QStringLiteral("蝕月埋伏者"), QStringLiteral("cult_acolyte"),
-                        12, 13, 46, 46, 12, 3, 42, 28, 5, 0, true, true, QString(), QStringLiteral("torch"),
-                        QStringLiteral("企圖攔截晨星靈藥與萊拉的蝕月教徒！") });
+    z.monsters.append(makeMistveilAmbusher());
 }
 
 bool GameEngine::equipItem(const QString& itemId) {
@@ -1236,6 +1247,7 @@ bool GameEngine::buyShopItem(const QString& itemId) {
 }
 
 void GameEngine::restParty() {
+    if (m_partyDefeated) return;
     advanceTime(240);
     for (Character& c : m_party) {
         c.hp = qMin(c.maxHp, c.hp + qMax(30, c.maxHp / 2));
@@ -1340,6 +1352,7 @@ QString GameEngine::defaultSavePath() {
 }
 
 bool GameEngine::saveToFile(const QString& filePath) const {
+    if (m_partyDefeated) return false;
     QJsonObject root;
     root[QStringLiteral("version")] = 1;
     root[QStringLiteral("currentZoneId")] = m_currentZoneId;
@@ -1445,10 +1458,11 @@ bool GameEngine::saveToFile(const QString& filePath) const {
     }
     root[QStringLiteral("zones")] = zonesObj;
 
-    QFile file(filePath);
+    // QSaveFile replaces the previous save only once everything has been written.
+    QSaveFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) return false;
     file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
-    return true;
+    return file.commit();
 }
 
 bool GameEngine::loadFromFile(const QString& filePath) {
@@ -1553,6 +1567,9 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         for (const QJsonValue& mv : monArr) {
             QJsonObject mo = mv.toObject();
             QString mid = mo[QStringLiteral("id")].toString();
+            for (const Monster& spawned : { makeSeraphinaDuelMonster(), makeMistveilAmbusher() }) {
+                if (spawned.id == mid) z.monsters.append(spawned);
+            }
             for (Monster& m : z.monsters) {
                 if (m.id == mid) {
                     m.x = mo[QStringLiteral("x")].toInt(m.x);

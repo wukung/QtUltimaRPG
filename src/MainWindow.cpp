@@ -164,7 +164,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_engine, &GameEngine::stateChanged, this, &MainWindow::refreshHeader);
     connect(m_engine, &GameEngine::zoneChanged, this, &MainWindow::refreshHeader);
     connect(m_engine, &GameEngine::victoryAchieved, this, &MainWindow::onVictory);
-    connect(m_engine, &GameEngine::partyDefeated, this, &MainWindow::onPartyDefeated);
+    // Queued: the signal is emitted in the middle of the monsters' turn, and the dialog may load a save,
+    // which replaces the zone (and its monsters) that the engine is still iterating over.
+    connect(m_engine, &GameEngine::partyDefeated, this, &MainWindow::onPartyDefeated, Qt::QueuedConnection);
 
     connect(m_viewport, &MapViewportWidget::tileHovered, this, [this](const QString& desc) {
         m_hoverLabel->setText(desc.isEmpty()
@@ -320,15 +322,17 @@ void MainWindow::onSaveGame() {
     setFocus();
 }
 
-void MainWindow::onLoadGame() {
+bool MainWindow::onLoadGame() {
     QString path = GameEngine::defaultSavePath();
-    if (m_engine->loadFromFile(path)) {
+    const bool loaded = m_engine->loadFromFile(path);
+    if (loaded) {
         m_statusPanel->refresh();
         m_viewport->update();
     } else {
         QMessageBox::information(this, QStringLiteral("讀取存檔"), QStringLiteral("尚未找到存檔檔案：%1").arg(path));
     }
     setFocus();
+    return loaded;
 }
 
 void MainWindow::onShowHelp() {
@@ -357,11 +361,13 @@ void MainWindow::onVictory() {
 }
 
 void MainWindow::onPartyDefeated() {
+    if (!m_engine->isPartyDefeated()) return;
     auto res = QMessageBox::question(this, QStringLiteral("隊伍力竭"),
-                                     QStringLiteral("全隊皆已昏迷。要在望港村的鹽燈旅店甦醒（損失一半金幣）嗎？"));
+                                     QStringLiteral("全隊皆已昏迷。要在望港村的鹽燈旅店甦醒（損失一半金幣）嗎？\n選擇「否」將讀取存檔；若沒有可用的存檔，仍會在旅店甦醒。"));
     if (res == QMessageBox::Yes) {
         m_engine->reviveAtInn();
-    } else {
-        onLoadGame();
+    } else if (!onLoadGame()) {
+        // Without a usable save, the inn is the only way to go on.
+        m_engine->reviveAtInn();
     }
 }
