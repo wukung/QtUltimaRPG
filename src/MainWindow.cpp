@@ -1,0 +1,367 @@
+#include "MainWindow.h"
+#include <QFileDialog>
+#include <QHBoxLayout>
+#include <QKeyEvent>
+#include <QMessageBox>
+#include <QPainter>
+#include <QPushButton>
+#include <QSplitter>
+#include <QVBoxLayout>
+#include <cmath>
+
+CelestialSundialWidget::CelestialSundialWidget(GameEngine* engine, QWidget* parent)
+    : QWidget(parent), m_engine(engine) {
+    setFixedSize(48, 48);
+}
+
+void CelestialSundialWidget::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing, true);
+
+    double dl = m_engine ? m_engine->daylightFactor() : 0.8;
+    int mins = m_engine ? (m_engine->gameMinutes() % 1440) : 510;
+    double angle = (mins / 1440.0) * 2.0 * M_PI - M_PI / 2.0;
+
+    // Sky hemisphere
+    p.setBrush(QColor(18, 24, 42));
+    p.setPen(QPen(QColor(214, 168, 72), 2.5));
+    p.drawEllipse(3, 3, 42, 42);
+
+    QColor skyColor(
+        static_cast<int>(22 + dl * 56),
+        static_cast<int>(36 + dl * 94),
+        static_cast<int>(64 + dl * 116)
+    );
+    p.setBrush(skyColor);
+    p.setPen(Qt::NoPen);
+    p.drawChord(5, 5, 38, 38, 0, 180 * 16);
+
+    // Sun & Twin Moons
+    double cx = 24.0;
+    double cy = 24.0;
+    double r = 13.0;
+    p.setBrush(QColor(255, 222, 92));
+    p.drawEllipse(QPointF(cx + std::cos(angle) * r, cy + std::sin(angle) * r), 4.2, 4.2);
+
+    p.setBrush(QColor(224, 238, 255));
+    p.drawEllipse(QPointF(cx + std::cos(angle + M_PI) * r, cy + std::sin(angle + M_PI) * r), 3.0, 3.0);
+
+    p.setBrush(QColor(122, 232, 218));
+    p.drawEllipse(QPointF(cx + std::cos(angle + 2.2) * (r - 2.0), cy + std::sin(angle + 2.2) * (r - 2.0)), 2.2, 2.2);
+
+    // Brass horizon bar
+    p.setPen(QPen(QColor(186, 140, 56), 2));
+    p.drawLine(4, 24, 44, 24);
+}
+
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+    setWindowTitle(QStringLiteral("《星劍奇譚：妖靈血脈》 — Qt 6 Ultima VI RPG"));
+    resize(1180, 740);
+    setFocusPolicy(Qt::StrongFocus);
+
+    m_atlas = new TileAtlas();
+    m_engine = new GameEngine(this);
+
+    setStyleSheet(QStringLiteral(
+        "QMainWindow { background:#18130f; }"
+        "QTabWidget::pane { border:1px solid #967038; background:#eddcb7; }"
+        "QTabBar::tab { background:#3a2819; color:#ecd3a2; padding:5px 12px; border:1px solid #7d5928; margin-right:2px; font-weight:bold; }"
+        "QTabBar::tab:selected { background:#6a4926; color:#ffe6a8; border-bottom-color:#eddcb7; }"
+        "QListWidget { background:#f6ead0; color:#2b1b0e; border:1px solid #967038; font-size:11.5px; }"
+        "QPushButton { font-family:'PingFang TC',sans-serif; }"
+    ));
+
+    auto* central = new QWidget(this);
+    auto* mainLayout = new QVBoxLayout(central);
+    mainLayout->setContentsMargins(8, 8, 8, 8);
+    mainLayout->setSpacing(6);
+
+    // Top Celestial Bar
+    auto* topBar = new QWidget(central);
+    topBar->setObjectName(QStringLiteral("topBar"));
+    topBar->setFixedHeight(58);
+    topBar->setStyleSheet(QStringLiteral("QWidget#topBar { background:#2a1f16; border:2px solid #b5883a; border-radius:4px; }"));
+    auto* topLayout = new QHBoxLayout(topBar);
+    topLayout->setContentsMargins(10, 4, 10, 4);
+    topLayout->setSpacing(12);
+
+    m_sundial = new CelestialSundialWidget(m_engine, topBar);
+    topLayout->addWidget(m_sundial);
+
+    auto* titleCol = new QVBoxLayout();
+    titleCol->setSpacing(1);
+    m_zoneLabel = new QLabel();
+    m_zoneLabel->setStyleSheet(QStringLiteral("color:#fae5b4; font-size:15px; font-weight:bold; border:none;"));
+    titleCol->addWidget(m_zoneLabel);
+    m_statsLabel = new QLabel();
+    m_statsLabel->setStyleSheet(QStringLiteral("color:#d5b988; font-size:11.5px; border:none;"));
+    titleCol->addWidget(m_statsLabel);
+    topLayout->addLayout(titleCol, 1);
+
+    auto makeTopBtn = [&](const QString& label) {
+        auto* btn = new QPushButton(label);
+        btn->setFocusPolicy(Qt::NoFocus);
+        btn->setStyleSheet(QStringLiteral(
+            "QPushButton { background:#45311f; border:1px solid #b5883a; color:#f7e2b2; padding:5px 12px; border-radius:3px; font-size:12px; }"
+            "QPushButton:hover { background:#5c422a; }"
+        ));
+        return btn;
+    };
+    auto* btnNew = makeTopBtn(QStringLiteral("新遊戲"));
+    auto* btnSave = makeTopBtn(QStringLiteral("存檔"));
+    auto* btnLoad = makeTopBtn(QStringLiteral("讀檔"));
+    auto* btnHelp = makeTopBtn(QStringLiteral("說明"));
+    topLayout->addWidget(btnNew);
+    topLayout->addWidget(btnSave);
+    topLayout->addWidget(btnLoad);
+    topLayout->addWidget(btnHelp);
+    mainLayout->addWidget(topBar);
+
+    // Main Split Pane (Left 62% Viewport / Right 38% UI stack)
+    auto* bodyLayout = new QHBoxLayout();
+    bodyLayout->setSpacing(8);
+
+    auto* leftCol = new QVBoxLayout();
+    leftCol->setSpacing(4);
+    m_viewport = new MapViewportWidget(m_engine, m_atlas, central);
+    leftCol->addWidget(m_viewport, 1);
+
+    m_hoverLabel = new QLabel(QStringLiteral("滑鼠移動檢視地塊 · 左鍵行走/互動 · 右鍵觀察"));
+    m_hoverLabel->setFixedHeight(22);
+    m_hoverLabel->setStyleSheet(QStringLiteral("color:#dec492; background:#241b13; border:1px solid #6b4e27; padding:0 8px; font-size:11.5px;"));
+    leftCol->addWidget(m_hoverLabel);
+    bodyLayout->addLayout(leftCol, 62);
+
+    auto* rightCol = new QVBoxLayout();
+    rightCol->setSpacing(6);
+
+    m_statusPanel = new StatusPanelWidget(m_engine, m_atlas, central);
+    rightCol->addWidget(m_statusPanel, 3);
+
+    auto* cmdFrame = new QWidget(central);
+    cmdFrame->setObjectName(QStringLiteral("cmdFrame"));
+    cmdFrame->setStyleSheet(QStringLiteral("QWidget#cmdFrame { background:#2a1f16; border:2px solid #9c7435; border-radius:4px; }"));
+    auto* cmdLayout = new QVBoxLayout(cmdFrame);
+    cmdLayout->setContentsMargins(2, 2, 2, 2);
+    m_commandBar = new CommandBarWidget(m_engine, m_atlas, cmdFrame);
+    cmdLayout->addWidget(m_commandBar);
+    rightCol->addWidget(cmdFrame, 0);
+
+    auto* logFrame = new QWidget(central);
+    logFrame->setObjectName(QStringLiteral("logFrame"));
+    logFrame->setStyleSheet(QStringLiteral("QWidget#logFrame { background:#eddcb7; border:2px solid #9c7435; border-radius:4px; }"));
+    auto* logLayout = new QVBoxLayout(logFrame);
+    logLayout->setContentsMargins(2, 2, 2, 2);
+    m_scrollLog = new ScrollLogWidget(m_engine, m_atlas, logFrame);
+    logLayout->addWidget(m_scrollLog);
+    rightCol->addWidget(logFrame, 3);
+
+    bodyLayout->addLayout(rightCol, 38);
+    mainLayout->addLayout(bodyLayout, 1);
+    setCentralWidget(central);
+
+    // Wiring
+    connect(m_engine, &GameEngine::stateChanged, this, &MainWindow::refreshHeader);
+    connect(m_engine, &GameEngine::zoneChanged, this, &MainWindow::refreshHeader);
+    connect(m_engine, &GameEngine::victoryAchieved, this, &MainWindow::onVictory);
+    connect(m_engine, &GameEngine::partyDefeated, this, &MainWindow::onPartyDefeated);
+
+    connect(m_viewport, &MapViewportWidget::tileHovered, this, [this](const QString& desc) {
+        m_hoverLabel->setText(desc.isEmpty()
+            ? QStringLiteral("滑鼠移動檢視地塊 · 左鍵行走/互動 · 右鍵觀察")
+            : QStringLiteral("目標：%1").arg(desc));
+    });
+
+    connect(m_commandBar, &CommandBarWidget::openInventoryRequested, this, [this]() { m_statusPanel->showTab(1); });
+    connect(m_commandBar, &CommandBarWidget::openSpellsRequested, this, [this]() { m_statusPanel->showTab(2); });
+    connect(m_commandBar, &CommandBarWidget::openJournalRequested, this, [this]() { m_statusPanel->showTab(3); });
+    connect(m_commandBar, &CommandBarWidget::saveRequested, this, &MainWindow::onSaveGame);
+    connect(m_scrollLog, &ScrollLogWidget::escapeFromInput, this, [this]() { setFocus(); });
+
+    connect(btnNew, &QPushButton::clicked, this, &MainWindow::onNewGame);
+    connect(btnSave, &QPushButton::clicked, this, &MainWindow::onSaveGame);
+    connect(btnLoad, &QPushButton::clicked, this, &MainWindow::onLoadGame);
+    connect(btnHelp, &QPushButton::clicked, this, &MainWindow::onShowHelp);
+
+    refreshHeader();
+    m_scrollLog->appendLog(QStringLiteral("<span style='color:#7a2a1e;'>═══ 《星劍奇譚：妖靈血脈》 ═══</span>"));
+    m_scrollLog->appendLog(QStringLiteral("<span style='color:#2d1d10;'>海風拂過望港村的鹽燈旅店。瑪塔姨媽昨夜突染寒疾，旅店北牆旁藏著一壺「龍焰麥酒」，廣場上的醉劍聖奧爾多斯正嗜酒如命……</span>"));
+    m_scrollLog->appendLog(QStringLiteral("<span style='color:#4c3e2a;'>提示：以 WASD / 方向鍵移動，滑鼠左鍵互動或點擊 NPC，右鍵直接觀察。</span>"));
+}
+
+void MainWindow::showWelcomeIfInteractive(bool showModal) {
+    if (!showModal) return;
+    QMessageBox box(this);
+    box.setWindowTitle(QStringLiteral("《星劍奇譚：妖靈血脈》"));
+    box.setText(QStringLiteral(
+        "<h3>《星劍奇譚：妖靈血脈》</h3>"
+        "<p>以 <b>Ultima VI (1990)</b> 的 3/4 斜角像素視角與關鍵字對話為基礎，改編自<b>《仙劍奇俠傳》</b>的西方奇幻史詩。</p>"
+        "<p><b>開局提示：</b><br/>"
+        "• 瑪塔姨媽在鹽燈旅店（西北方屋內）突發寒疾。<br/>"
+        "• 旅店北牆角落藏有「龍焰麥酒」，可交給廣場的醉劍聖學習【星落斬】。<br/>"
+        "• 往南走到碼頭搭乘渡輪前往「霧紗聖島」尋求晨星靈藥！</p>"
+    ));
+    box.addButton(QStringLiteral("踏上旅程"), QMessageBox::AcceptRole);
+    box.exec();
+    setFocus();
+}
+
+void MainWindow::refreshHeader() {
+    if (!m_engine) return;
+    const MapZone& z = m_engine->currentZone();
+    m_zoneLabel->setText(QStringLiteral("%1  —  %2").arg(z.name, z.subtitle));
+    m_statsLabel->setText(QStringLiteral("%1 · 金幣 %2 G · 火把 %3 回合 · 隊員 %4 人")
+                              .arg(m_engine->timeOfDayString())
+                              .arg(m_engine->gold())
+                              .arg(m_engine->torchTurns())
+                              .arg(m_engine->party().size()));
+    m_sundial->update();
+}
+
+void MainWindow::keyPressEvent(QKeyEvent* event) {
+    if (m_scrollLog && m_scrollLog->isInputFocused()) {
+        QMainWindow::keyPressEvent(event);
+        return;
+    }
+
+    switch (event->key()) {
+    case Qt::Key_W:
+    case Qt::Key_Up:
+        m_engine->movePlayer(Direction::North);
+        break;
+    case Qt::Key_S:
+    case Qt::Key_Down:
+        m_engine->movePlayer(Direction::South);
+        break;
+    case Qt::Key_A:
+    case Qt::Key_Left:
+        m_engine->movePlayer(Direction::West);
+        break;
+    case Qt::Key_D:
+    case Qt::Key_Right:
+        m_engine->movePlayer(Direction::East);
+        break;
+    case Qt::Key_1:
+    case Qt::Key_K:
+        m_engine->setCommandMode(CommandMode::AttackTarget);
+        break;
+    case Qt::Key_2:
+    case Qt::Key_C:
+        m_engine->setCommandMode(CommandMode::CastTarget);
+        m_statusPanel->showTab(2);
+        break;
+    case Qt::Key_3:
+    case Qt::Key_T:
+        m_engine->setCommandMode(CommandMode::TalkTarget);
+        break;
+    case Qt::Key_4:
+    case Qt::Key_L:
+        m_engine->setCommandMode(CommandMode::LookTarget);
+        break;
+    case Qt::Key_5:
+    case Qt::Key_G:
+        m_engine->setCommandMode(CommandMode::GetTarget);
+        break;
+    case Qt::Key_6:
+    case Qt::Key_U:
+    case Qt::Key_E:
+        m_engine->setCommandMode(CommandMode::UseTarget);
+        break;
+    case Qt::Key_7:
+    case Qt::Key_I:
+        m_statusPanel->showTab(1);
+        break;
+    case Qt::Key_8:
+    case Qt::Key_R:
+        m_engine->restParty();
+        break;
+    case Qt::Key_9:
+    case Qt::Key_F5:
+        onSaveGame();
+        break;
+    case Qt::Key_0:
+    case Qt::Key_J:
+        m_statusPanel->showTab(3);
+        break;
+    case Qt::Key_F:
+        m_engine->toggleCombatMode();
+        break;
+    case Qt::Key_Tab:
+        m_engine->cycleActivePartyMember();
+        break;
+    case Qt::Key_Escape:
+        m_engine->setCommandMode(CommandMode::Explore);
+        if (m_engine->isInDialogue()) m_engine->endDialogue();
+        break;
+    default:
+        QMainWindow::keyPressEvent(event);
+        return;
+    }
+    m_viewport->update();
+}
+
+void MainWindow::onNewGame() {
+    auto res = QMessageBox::question(this, QStringLiteral("新遊戲"),
+                                     QStringLiteral("確定要重新開始新的冒險嗎？未儲存的進度將會遺失。"));
+    if (res == QMessageBox::Yes) {
+        m_scrollLog->clearLog();
+        m_engine->newGame();
+        setFocus();
+    }
+}
+
+void MainWindow::onSaveGame() {
+    QString path = GameEngine::defaultSavePath();
+    if (m_engine->saveToFile(path)) {
+        m_scrollLog->appendLog(QStringLiteral("<span style='color:#2f6b48;'>✓ 進度已儲存至：%1</span>").arg(path));
+    } else {
+        QMessageBox::warning(this, QStringLiteral("存檔失敗"), QStringLiteral("無法寫入存檔檔案。"));
+    }
+    setFocus();
+}
+
+void MainWindow::onLoadGame() {
+    QString path = GameEngine::defaultSavePath();
+    if (m_engine->loadFromFile(path)) {
+        m_statusPanel->refresh();
+        m_viewport->update();
+    } else {
+        QMessageBox::information(this, QStringLiteral("讀取存檔"), QStringLiteral("尚未找到存檔檔案：%1").arg(path));
+    }
+    setFocus();
+}
+
+void MainWindow::onShowHelp() {
+    QMessageBox::information(this, QStringLiteral("操作說明"),
+        QStringLiteral(
+            "<b>移動與互動</b><br/>"
+            "• W/A/S/D 或 方向鍵：移動（撞門自動開門；戰鬥模式下撞敵直接攻擊）<br/>"
+            "• 滑鼠左鍵：依目前動詞操作（自由模式下自動行走／互動）<br/>"
+            "• 滑鼠右鍵：觀察任意地塊、物件、NPC 或怪物<br/><br/>"
+            "<b>十動詞指令快捷鍵</b><br/>"
+            "1/K 攻擊 · 2/C 施法 · 3/T 交談 · 4/L 觀察 · 5/G 拾取<br/>"
+            "6/U/E 互動 · 7/I 裝備背包 · 8/R 紮營休息 · 9/F5 存檔 · 0/J 任務日誌<br/>"
+            "F 切換戰鬥模式 · Tab 輪換操控隊員 · Esc 取消目標／退出對話框"
+        ));
+    setFocus();
+}
+
+void MainWindow::onVictory() {
+    QMessageBox::information(this, QStringLiteral("雙月重輝 — 終局尾聲"),
+        QStringLiteral(
+            "<h3>★ 恭喜通關《星劍奇譚：妖靈血脈》 ★</h3>"
+            "<p>大審判官馬拉科爾的蝕月陰謀破滅，深淵海獸再度沉入萬丈黑海。<br/>"
+            "羅溫、萊拉、瑟拉菲娜與皮帕並肩望向古神殿上方重新綻放光芒的雙月——<br/>"
+            "艾瑟蘭大陸迎來了長久期盼的黎明。</p>"
+        ));
+}
+
+void MainWindow::onPartyDefeated() {
+    auto res = QMessageBox::question(this, QStringLiteral("隊伍力竭"),
+                                     QStringLiteral("全隊皆已昏迷。要在望港村的鹽燈旅店甦醒（損失一半金幣）嗎？"));
+    if (res == QMessageBox::Yes) {
+        m_engine->reviveAtInn();
+    } else {
+        onLoadGame();
+    }
+}

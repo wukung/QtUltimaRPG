@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《星劍奇譚：妖靈血脈》遊戲設計文件 — Qt 6 Ultima VI × 仙劍西幻 RPG</title>
+  <style>
+    :root {
+      --bg-obsidian: #18130f;
+      --bg-bronze: #2a2018;
+      --bg-parchment: #f0e2c2;
+      --bg-parchment-deep: #e2cfa4;
+      --bg-parchment-light: #f8eed6;
+      --ink-dark: #23180f;
+      --ink-muted: #5b4631;
+      --accent-gold: #c99738;
+      --accent-gold-bright: #e9be5e;
+      --accent-crimson: #8f2626;
+      --accent-azure: #275b80;
+      --accent-emerald: #2f6b48;
+      --border-bronze: #7a582b;
+      --shadow-heavy: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 60px;
+      background:
+        radial-gradient(circle at top center, #332519 0%, #18130f 55%, #0f0b08 100%);
+      color: var(--ink-dark);
+      font-family: "PingFang TC", "Noto Serif TC", "Songti TC", Georgia, serif;
+      line-height: 1.72;
+    }
+
+    .codex {
+      max-width: 1120px;
+      margin: 0 auto;
+      background:
+        linear-gradient(180deg, var(--bg-parchment-light) 0%, var(--bg-parchment) 48%, var(--bg-parchment-deep) 100%);
+      border: 4px solid var(--border-bronze);
+      outline: 2px solid #3c2917;
+      box-shadow: var(--shadow-heavy), inset 0 0 60px rgba(102, 70, 28, 0.22);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    header.hero {
+      background:
+        linear-gradient(135deg, #20160f 0%, #3a2718 55%, #1d140e 100%);
+      color: #f4e4c1;
+      padding: 40px 44px 32px;
+      border-bottom: 4px solid var(--accent-gold);
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent-gold-bright);
+      margin-bottom: 8px;
+      font-family: "SF Mono", Menlo, monospace;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      letter-spacing: 2px;
+      color: #fae9c2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    header.hero p.subtitle {
+      margin: 0 0 20px;
+      font-size: 16px;
+      color: #d8c29a;
+      max-width: 820px;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(201, 151, 56, 0.16);
+      border: 1px solid var(--accent-gold);
+      border-radius: 3px;
+      font-size: 13px;
+      color: #f6dfaa;
+      font-family: "PingFang TC", "SF Mono", sans-serif;
+    }
+
+    nav.toc {
+      background: #2f2319;
+      padding: 12px 44px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 2px solid #593e20;
+    }
+
+    nav.toc a {
+      color: #e8cfa0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav.toc a:hover {
+      color: var(--accent-gold-bright);
+      border-bottom-color: var(--accent-gold-bright);
+    }
+
+    main {
+      padding: 34px 44px 48px;
+    }
+
+    section {
+      margin-bottom: 42px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      font-size: 24px;
+      color: #3d210f;
+      border-bottom: 2px solid var(--border-bronze);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2 .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      background: var(--bg-bronze);
+      color: var(--accent-gold-bright);
+      border: 1px solid var(--accent-gold);
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: "SF Mono", Menlo, monospace;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 18px;
+      color: #4f2a12;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background: rgba(255, 249, 234, 0.72);
+      border: 1px solid #b59461;
+      border-left: 4px solid var(--border-bronze);
+      border-radius: 4px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(60, 38, 12, 0.08);
+    }
+
+    .card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #3d210f;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      background: rgba(255, 250, 238, 0.78);
+      border: 1px solid #9d7a47;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      border: 1px solid #c7aa7a;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #362618;
+      color: #f3dfb5;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(226, 207, 164, 0.28);
+    }
+
+    .diagram-frame {
+      background: #1f1712;
+      border: 3px solid var(--border-bronze);
+      border-radius: 5px;
+      padding: 16px;
+      margin: 16px 0;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: #d6be92;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .swatch {
+      border: 1px solid #6b4e27;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff9ec;
+      font-size: 12px;
+    }
+
+    .swatch-color {
+      height: 36px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .swatch-info {
+      padding: 6px 8px;
+      line-height: 1.35;
+    }
+
+    code, pre {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    code {
+      background: rgba(58, 39, 24, 0.12);
+      color: #5b2810;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+
+    pre {
+      background: #1d1611;
+      color: #f0dfbc;
+      padding: 14px 16px;
+      border: 2px solid #6a4c26;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-family: "SF Mono", Menlo, monospace;
+      background: #2f2319;
+      color: #f7e4b6;
+      border: 1px solid #a87f3a;
+      border-radius: 3px;
+      box-shadow: 0 1px 0 #0f0b08;
+    }
+
+    footer {
+      background: #221811;
+      color: #c9b288;
+      text-align: center;
+      padding: 16px 24px;
+      font-size: 13px;
+      border-top: 3px solid var(--accent-gold);
+    }
+
+    @media (max-width: 720px) {
+      header.hero, nav.toc, main { padding-left: 20px; padding-right: 20px; }
+      header.hero h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="codex">
+    <header class="hero">
+      <div class="hero-eyebrow">Game Design Document · Qt 6 / C++17 · Ultima VI Tribute</div>
+      <h1>《星劍奇譚：妖靈血脈》</h1>
+      <p class="subtitle">
+        Chronicles of the Astral Blade — 以經典電腦角色扮演遊戲 <strong>Ultima VI: The False Prophet (1990)</strong>
+        的 3/4 斜角像素視角、關鍵字羊皮紙對話、十動詞圖示列與視線陰影光照為骨架，
+        改編華文傳奇 <strong>《仙劍奇俠傳》</strong> 成為六章節西方奇幻史詩。
+      </p>
+      <div class="meta-strip">
+        <span class="badge">引擎：Qt 6.12 Widgets + QPainter</span>
+        <span class="badge">語言：C++17 / CMake</span>
+        <span class="badge">視角：13×11 3/4 斜角像素視窗</span>
+        <span class="badge">測試：Qt Test (ctest)</span>
+        <span class="badge">路徑：~/workspace/Qt/QtUltimaRPG</span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <a href="#sec-overview">1. 遊戲概述</a>
+      <a href="#sec-story">2. 世界觀與仙劍西幻改編</a>
+      <a href="#sec-visual">3. Ultima VI 視覺與介面</a>
+      <a href="#sec-systems">4. 核心遊戲系統</a>
+      <a href="#sec-arch">5. Qt 6 軟體架構與測試</a>
+    </nav>
+
+    <main>
+      <!-- SECTION 1 -->
+      <section id="sec-overview">
+        <h2><span class="sec-num">01</span>遊戲概述與核心理念</h2>
+        <p>
+          本專案致力於重現 1990 年代 PC RPG 黃金時期 <strong>Ultima VI</strong> 最具代表性的遊戲手感：
+          無縫的地圖內探索與回合制戰鬥（不切換至獨立戰鬥畫面）、16×16 基底的 3/4 斜角立體磚塊像素美術、
+          基於射線遮蔽（LOS）的火把光照與晝夜日晷循環、雙窗格古典羊皮紙介面，
+          以及能自由詢問 <code>姓名</code>、<code>職業</code>、<code>傳聞</code> 的關鍵字對話系統。
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h4>設計三大支柱</h4>
+            <ul>
+              <li><strong>沉浸式像素模擬</strong>：完全由程式碼在 <code>TileAtlas</code> 內生成的 VGA 色盤像素精靈、四幀水火動畫、3/4 牆樹地面投影陰影與 32×32 角色頭像。</li>
+              <li><strong>史詩西幻改編敘事</strong>：保留仙劍核心情感脈絡（客棧少年、宿命聖女、傲氣女爵、精靈德魯伊、醉劍修士與蝕月陰謀），轉化為劍與魔法的騎士聖殿世界觀。</li>
+              <li><strong>工程紀律與可驗證性</strong>：延續 <code>QtBricks</code> 的 CMake 靜態核心庫架構（<code>QtUltimaRPGCore</code>），搭配 Qt Test 單元測試與離線截圖驗證。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>技術限制與設計對策</h4>
+            <ul>
+              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code> 或外部圖片資源。</li>
+              <li>所有地圖、對話、任務、裝備與法術均封裝於 <code>WorldData</code>，確保開箱即玩、離線零相依。</li>
+              <li>支援 JSON 完整存檔與讀檔，保存所有地圖機關狀態、已探索迷霧、角色裝備、任務旗標與晝夜時間。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec-story">
+        <h2><span class="sec-num">02</span>世界觀與「仙劍奇俠傳」西幻改編設定</h2>
+        <p>
+          故事舞台位於受「雙月與星穹古約」庇護的<strong>艾瑟蘭大陸（Aethelgard）</strong>。
+          遠古時期，大祭司族裔以七星封印柱鎮壓深淵海獸（Abyssal Leviathan）。千年後，
+          「蝕月教團（Order of the Eclipse）」企圖喚醒海獸、顛覆雙月秩序；
+          望港村的酒館少年<strong>羅溫·維恩</strong>，因姨媽突發寒疾而踏上霧紗聖島求藥，就此捲入牽動大陸命運的宿命之戰。
+        </p>
+
+        <h3>核心角色對照表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:14%">仙劍原作</th>
+              <th style="width:22%">西幻改編角色</th>
+              <th style="width:18%">職業 / 身分</th>
+              <th>劇情定位與戰鬥特色</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>李逍遙</td>
+              <td><strong>羅溫·維恩</strong><br />Rowan Veyne</td>
+              <td>旅店侍者 / 星劍學徒</td>
+              <td>主角。善於劍術與風暴星術；於望港村以「龍焰麥酒」拜醉劍聖為師，習得「星落斬」。</td>
+            </tr>
+            <tr>
+              <td>趙靈兒</td>
+              <td><strong>萊拉·希爾瓦尼斯</strong><br />Lyra Sylvanis</td>
+              <td>月裔聖女 / 妖靈血脈</td>
+              <td>第二位入隊。體內流動上古海神與妖精聖血；擅長「晨曦聖療」、「霜華新星」與水系淨化魔法。</td>
+            </tr>
+            <tr>
+              <td>林月如</td>
+              <td><strong>瑟拉菲娜·范斯女爵</strong><br />Lady Seraphina Vance</td>
+              <td>鐵冠城劍爵千金</td>
+              <td>第三位入隊。於鐵冠城比武擂台與羅溫切磋落敗後傾心同行；擅長「銀光長鞭」與「金羽劍雨」。</td>
+            </tr>
+            <tr>
+              <td>阿奴</td>
+              <td><strong>皮帕·布萊爾</strong><br />Pippa Briar</td>
+              <td>古神殿林野德魯伊</td>
+              <td>第四位入隊。在蝕月古神殿入口加入並為全隊恢復；擅長「翠藤治癒」、「荊棘纏繞」與毒靈術。</td>
+            </tr>
+            <tr>
+              <td>酒劍仙</td>
+              <td><strong>醉劍聖·奧爾多斯</strong><br />Brother Aldous</td>
+              <td>雲遊苦修劍士</td>
+              <td>在望港村廣場醉臥。玩家於酒館地窖取得「龍焰麥酒」交予他後，即傳授絕學「星落斬」。</td>
+            </tr>
+            <tr>
+              <td>李大娘</td>
+              <td><strong>瑪塔姨媽</strong><br />Aunt Marta</td>
+              <td>鹽燈旅店老闆娘</td>
+              <td>撫養羅溫長大。遊戲開場突發怪病昏迷，驅動主角前往霧紗聖島尋找「晨星靈藥」。</td>
+            </tr>
+            <tr>
+              <td>姥姥</td>
+              <td><strong>艾芙琳大祭司</strong><br />High Priestess Evelyn</td>
+              <td>蓮華聖殿守護者</td>
+              <td>守護霧紗聖島與萊拉身世秘密，託付主角護送萊拉並賜予「晨星靈藥」。</td>
+            </tr>
+            <tr>
+              <td>拜月教主</td>
+              <td><strong>蝕月大審判官·馬拉科爾</strong><br />High Inquisitor Malakor</td>
+              <td>蝕月教團首腦</td>
+              <td>最終首領之一。篤信唯有毀滅虛偽秩序、釋放深淵海獸才能重塑世界真理。</td>
+            </tr>
+            <tr>
+              <td>水魔獸</td>
+              <td><strong>深淵海獸</strong><br />Abyssal Leviathan</td>
+              <td>上古災厄巨獸</td>
+              <td>最終首領之二。與馬拉科爾同盤踞於蝕月古神殿祭壇，雙雙擊敗後方能贏得終局勝利。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>六章節戰役進程圖</h3>
+        <div class="diagram-frame">
+          <svg viewBox="0 0 1020 260" width="100%" height="260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="六章節戰役進程圖">
+            <defs>
+              <linearGradient id="nodeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4b3520" />
+                <stop offset="100%" stop-color="#281b10" />
+              </linearGradient>
+              <linearGradient id="bossGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#692020" />
+                <stop offset="100%" stop-color="#351010" />
+              </linearGradient>
+              <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e5b957" />
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="1020" height="260" rx="6" fill="#18120d" />
+            <text x="510" y="28" text-anchor="middle" fill="#f3d488" font-size="15" font-weight="bold" font-family="PingFang TC, serif">
+              艾瑟蘭大陸六章節主線流程（含關鍵謎題與隊友入隊節點）
+            </text>
+
+            <!-- Connectors -->
+            <line x1="168" y1="115" x2="195" y2="115" stroke="#e5b957" stroke-width="2.5" marker-end="url(#arrowGold)" />
+            <line x1="335" y1="115" x2="362" y2="115" stroke="#e5b957" stroke-width="2.5" marker-end="url(#arrowGold)" />
+            <line x1="502" y1="115" x2="529" y2="115" stroke="#e5b957" stroke-width="2.5" marker-end="url(#arrowGold)" />
+            <line x1="669" y1="115" x2="696" y2="115" stroke="#e5b957" stroke-width="2.5" marker-end="url(#arrowGold)" />
+            <line x1="836" y1="115" x2="863" y2="115" stroke="#e5b957" stroke-width="2.5" marker-end="url(#arrowGold)" />
+
+            <!-- Return loop hint -->
+            <path d="M 265 170 Q 180 226 98 170" fill="none" stroke="#6aa5c9" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowGold)" />
+            <text x="181" y="218" text-anchor="middle" fill="#8dc4e6" font-size="11" font-family="PingFang TC, sans-serif">
+              攜「晨星靈藥」返回治癒瑪塔 → 解鎖東門
+            </text>
+
+            <!-- Chapter 1 -->
+            <rect x="24" y="58" width="144" height="110" rx="6" fill="url(#nodeGrad)" stroke="#d9aa4e" stroke-width="2" />
+            <text x="96" y="80" text-anchor="middle" fill="#f3d488" font-size="12" font-weight="bold">第一章 · 望港村</text>
+            <text x="96" y="99" text-anchor="middle" fill="#f4e6c9" font-size="11">harborwatch</text>
+            <text x="96" y="121" text-anchor="middle" fill="#d9c39b" font-size="10.5">酒館取龍焰麥酒</text>
+            <text x="96" y="138" text-anchor="middle" fill="#d9c39b" font-size="10.5">醉劍聖授「星落斬」</text>
+            <text x="96" y="155" text-anchor="middle" fill="#8cd6a4" font-size="10.5">搭渡輪前往霧紗島</text>
+
+            <!-- Chapter 2 -->
+            <rect x="195" y="58" width="140" height="110" rx="6" fill="url(#nodeGrad)" stroke="#d9aa4e" stroke-width="2" />
+            <text x="265" y="80" text-anchor="middle" fill="#f3d488" font-size="12" font-weight="bold">第二章 · 霧紗聖島</text>
+            <text x="265" y="99" text-anchor="middle" fill="#f4e6c9" font-size="11">mistveil</text>
+            <text x="265" y="121" text-anchor="middle" fill="#d9c39b" font-size="10.5">謎題：點亮四座月石像</text>
+            <text x="265" y="138" text-anchor="middle" fill="#d9c39b" font-size="10.5">破除迷霧屏障取靈藥</text>
+            <text x="265" y="155" text-anchor="middle" fill="#8cd6a4" font-size="10.5">★ 萊拉入隊</text>
+
+            <!-- Chapter 3 -->
+            <rect x="362" y="58" width="140" height="110" rx="6" fill="url(#nodeGrad)" stroke="#d9aa4e" stroke-width="2" />
+            <text x="432" y="80" text-anchor="middle" fill="#f3d488" font-size="12" font-weight="bold">第三章 · 鐵冠城</text>
+            <text x="432" y="99" text-anchor="middle" fill="#f4e6c9" font-size="11">ironcrest</text>
+            <text x="432" y="121" text-anchor="middle" fill="#d9c39b" font-size="10.5">市集採購二階裝備</text>
+            <text x="432" y="138" text-anchor="middle" fill="#d9c39b" font-size="10.5">擂台非致死比武切磋</text>
+            <text x="432" y="155" text-anchor="middle" fill="#8cd6a4" font-size="10.5">★ 瑟拉菲娜入隊</text>
+
+            <!-- Chapter 4 -->
+            <rect x="529" y="58" width="140" height="110" rx="6" fill="url(#nodeGrad)" stroke="#d9aa4e" stroke-width="2" />
+            <text x="599" y="80" text-anchor="middle" fill="#f3d488" font-size="12" font-weight="bold">第四章 · 低語之森</text>
+            <text x="599" y="99" text-anchor="middle" fill="#f4e6c9" font-size="11">whispering_woods</text>
+            <text x="599" y="121" text-anchor="middle" fill="#d9c39b" font-size="10.5">火把探索月井洞窟</text>
+            <text x="599" y="138" text-anchor="middle" fill="#d9c39b" font-size="10.5">雙拉桿開鐵閘機關</text>
+            <text x="599" y="155" text-anchor="middle" fill="#f2a08f" font-size="10.5">首領：蛇妖守衛</text>
+
+            <!-- Chapter 5 -->
+            <rect x="696" y="58" width="140" height="110" rx="6" fill="url(#nodeGrad)" stroke="#d9aa4e" stroke-width="2" />
+            <text x="766" y="80" text-anchor="middle" fill="#f3d488" font-size="12" font-weight="bold">第五章 · 鎮魔高塔</text>
+            <text x="766" y="99" text-anchor="middle" fill="#f4e6c9" font-size="11">spire_of_seals</text>
+            <text x="766" y="121" text-anchor="middle" fill="#d9c39b" font-size="10.5">受困賢靈提示線索</text>
+            <text x="766" y="138" text-anchor="middle" fill="#d9c39b" font-size="10.5">啟動三座七星封印柱</text>
+            <text x="766" y="155" text-anchor="middle" fill="#f2a08f" font-size="10.5">首領：蝕月大執事</text>
+
+            <!-- Chapter 6 -->
+            <rect x="863" y="58" width="134" height="110" rx="6" fill="url(#bossGrad)" stroke="#f0b64f" stroke-width="2.5" />
+            <text x="930" y="80" text-anchor="middle" fill="#ffe196" font-size="12" font-weight="bold">終章 · 蝕月古神殿</text>
+            <text x="930" y="99" text-anchor="middle" fill="#ffd9c4" font-size="11">sunken_temple</text>
+            <text x="930" y="121" text-anchor="middle" fill="#8cd6a4" font-size="10.5">★ 皮帕入隊並全補</text>
+            <text x="930" y="138" text-anchor="middle" fill="#f8d2c6" font-size="10.5">決戰馬拉科爾</text>
+            <text x="930" y="155" text-anchor="middle" fill="#f8d2c6" font-size="10.5">&amp; 深淵海獸</text>
+
+            <text x="510" y="244" text-anchor="middle" fill="#b49c74" font-size="11" font-family="PingFang TC, sans-serif">
+              終局勝利條件：擊敗馬拉科爾與深淵海獸後，觸發《雙月重輝》終幕尾聲對話框。
+            </text>
+          </svg>
+          <div class="diagram-caption">圖 1：《星劍奇譚：妖靈血脈》六章節地圖拓撲與主線推進</div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec-visual">
+        <h2><span class="sec-num">03</span>Ultima VI 視覺與介面模擬設計</h2>
+        <p>
+          主視窗採經典 <strong>1180×740</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月日晷條」，
+          左側 62% 為 <strong>13×11 地塊的 3/4 斜角像素視窗</strong>，
+          右側 38% 由上而下依序堆疊「隊伍/紙娃娃/法術/任務與小地圖」分頁面板、
+          「2×5 十動詞圖示指令列」及「羊皮紙卷軸與關鍵字對話區」。
+        </p>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 980 560" width="100%" height="520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ultima VI 分欄介面線框圖">
+            <rect x="0" y="0" width="980" height="560" rx="6" fill="#17120e" stroke="#8a6534" stroke-width="3" />
+
+            <!-- Top Celestial Bar -->
+            <rect x="14" y="12" width="952" height="54" rx="4" fill="#2c2117" stroke="#c79a44" stroke-width="2" />
+            <circle cx="52" cy="39" r="21" fill="#182235" stroke="#d9aa4e" stroke-width="2" />
+            <path d="M 31 39 A 21 21 0 0 1 73 39 Z" fill="#4f7eb0" />
+            <circle cx="48" cy="28" r="5" fill="#ffd95a" />
+            <circle cx="62" cy="31" r="3" fill="#e5efff" />
+            <circle cx="40" cy="35" r="2.2" fill="#89d6d0" />
+            <text x="88" y="34" fill="#f5dfb1" font-size="14" font-weight="bold">望港村 (Harborwatch)</text>
+            <text x="88" y="53" fill="#c9ae80" font-size="11">上午 08:30 · 晴朗 · 金幣 120 G · 火把 40 回合</text>
+            <rect x="690" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
+            <text x="720" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">新遊戲</text>
+            <rect x="758" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
+            <text x="788" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">存檔</text>
+            <rect x="826" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
+            <text x="856" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">讀檔</text>
+            <rect x="894" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
+            <text x="924" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">說明</text>
+
+            <!-- Left 62% Viewport -->
+            <rect x="14" y="78" width="584" height="468" rx="4" fill="#0d0b09" stroke="#b88a3e" stroke-width="2.5" />
+            <!-- Subtle tile grid representation -->
+            <g stroke="#293524" stroke-width="1" fill="#2c4c24" opacity="0.9">
+              <rect x="26" y="90" width="560" height="444" fill="#1e2d18" />
+            </g>
+            <!-- Roofed house top-left -->
+            <rect x="64" y="130" width="160" height="44" fill="#7c3824" stroke="#3c1a10" stroke-width="2" />
+            <rect x="64" y="174" width="160" height="72" fill="#8b7d65" stroke="#4a4031" stroke-width="2" />
+            <rect x="128" y="206" width="32" height="40" fill="#5b3b1e" stroke="#2d1a0a" stroke-width="2" />
+            <!-- Water pier bottom -->
+            <rect x="26" y="420" width="560" height="114" fill="#1f4c7a" />
+            <rect x="240" y="388" width="84" height="90" fill="#7a5733" stroke="#3d2814" stroke-width="2" />
+            <!-- Player & Party -->
+            <rect x="288" y="280" width="36" height="36" fill="#2d63a8" stroke="#ffd85d" stroke-width="2.5" />
+            <text x="306" y="303" text-anchor="middle" fill="#fff3c7" font-size="11" font-weight="bold">羅溫</text>
+            <!-- Light radius overlay illustration -->
+            <circle cx="306" cy="298" r="145" fill="none" stroke="#f0c766" stroke-width="1.5" stroke-dasharray="6,5" opacity="0.7" />
+            <text x="306" y="114" text-anchor="middle" fill="#f7e2b2" font-size="13" font-weight="bold">
+              左側 62% · MapViewportWidget (13×11 地塊 / 3/4 斜角投影)
+            </text>
+            <text x="306" y="514" text-anchor="middle" fill="#dcebf7" font-size="12">
+              四幀水火動畫 · 地面陰影 · 視線射線遮蔽 (LOS) · 懸浮傷害數字 · 法術光環
+            </text>
+
+            <!-- Right 38% Column -->
+            <!-- Panel 1: StatusPanelWidget -->
+            <rect x="610" y="78" width="356" height="198" rx="4" fill="#e9d8b3" stroke="#997037" stroke-width="2" />
+            <rect x="610" y="78" width="89" height="28" fill="#3a2819" stroke="#997037" />
+            <text x="654" y="96" text-anchor="middle" fill="#f7dfb0" font-size="12" font-weight="bold">隊伍</text>
+            <rect x="699" y="78" width="89" height="28" fill="#5b4027" stroke="#997037" />
+            <text x="743" y="96" text-anchor="middle" fill="#f0d7a8" font-size="12">裝備</text>
+            <rect x="788" y="78" width="89" height="28" fill="#5b4027" stroke="#997037" />
+            <text x="832" y="96" text-anchor="middle" fill="#f0d7a8" font-size="12">法術</text>
+            <rect x="877" y="78" width="89" height="28" fill="#5b4027" stroke="#997037" />
+            <text x="921" y="96" text-anchor="middle" fill="#f0d7a8" font-size="12">任務</text>
+            <rect x="626" y="118" width="44" height="44" fill="#2a4e73" stroke="#6a4b26" stroke-width="2" />
+            <text x="648" y="145" text-anchor="middle" fill="#fff" font-size="10">頭像</text>
+            <text x="682" y="135" fill="#2d1d10" font-size="12" font-weight="bold">羅溫·維恩 Lv.1 (XP 0/100)</text>
+            <rect x="682" y="142" width="160" height="10" rx="2" fill="#5a1d1d" />
+            <rect x="682" y="142" width="160" height="10" rx="2" fill="#c73939" />
+            <rect x="682" y="156" width="160" height="8" rx="2" fill="#183254" />
+            <rect x="682" y="156" width="120" height="8" rx="2" fill="#3a79c4" />
+            <text x="788" y="210" text-anchor="middle" fill="#5d4227" font-size="12">
+              StatusPanelWidget（紙娃娃欄位 / 背包 / 法術書 / 小地圖）
+            </text>
+
+            <!-- Panel 2: CommandBarWidget -->
+            <rect x="610" y="286" width="356" height="92" rx="4" fill="#2c2117" stroke="#b98b3e" stroke-width="2" />
+            <g fill="#493522" stroke="#9d7434" stroke-width="1.2">
+              <rect x="620" y="294" width="64" height="30" rx="3" />
+              <rect x="688" y="294" width="64" height="30" rx="3" />
+              <rect x="756" y="294" width="64" height="30" rx="3" />
+              <rect x="824" y="294" width="64" height="30" rx="3" />
+              <rect x="892" y="294" width="64" height="30" rx="3" />
+              <rect x="620" y="330" width="64" height="30" rx="3" />
+              <rect x="688" y="330" width="64" height="30" rx="3" />
+              <rect x="756" y="330" width="64" height="30" rx="3" />
+              <rect x="824" y="330" width="64" height="30" rx="3" />
+              <rect x="892" y="330" width="64" height="30" rx="3" />
+            </g>
+            <g fill="#f5dfb2" font-size="11" text-anchor="middle">
+              <text x="652" y="313">攻擊 1</text>
+              <text x="720" y="313">施法 2</text>
+              <text x="788" y="313">交談 3</text>
+              <text x="856" y="313">觀察 4</text>
+              <text x="924" y="313">拾取 5</text>
+              <text x="652" y="349">互動 6</text>
+              <text x="720" y="349">裝備 7</text>
+              <text x="788" y="349">紮營 8</text>
+              <text x="856" y="349">存讀 9</text>
+              <text x="924" y="349">日誌 0</text>
+            </g>
+            <text x="788" y="373" text-anchor="middle" fill="#e6c36c" font-size="10.5">[F] 戰鬥模式切換 · 模式：自由探索</text>
+
+            <!-- Panel 3: ScrollLogWidget -->
+            <rect x="610" y="388" width="356" height="158" rx="4" fill="#f1e3c4" stroke="#997037" stroke-width="2" />
+            <text x="624" y="408" fill="#4f2d14" font-size="12" font-weight="bold">羊皮紙卷軸紀錄 &amp; 關鍵字對話區 (ScrollLogWidget)</text>
+            <line x1="620" y1="415" x2="956" y2="415" stroke="#b99864" stroke-width="1" />
+            <text x="624" y="434" fill="#2b1b0e" font-size="11">「歡迎來到望港村，羅溫！瑪塔姨媽病倒了…」</text>
+            <rect x="624" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
+            <text x="651" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">姓名</text>
+            <rect x="684" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
+            <text x="711" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">職業</text>
+            <rect x="744" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
+            <text x="771" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">麥酒</text>
+            <rect x="804" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
+            <text x="831" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">告辭</text>
+            <rect x="624" y="502" width="268" height="28" rx="3" fill="#fffaf0" stroke="#856130" />
+            <text x="634" y="520" fill="#8f7553" font-size="11">輸入關鍵字（中/英皆可）…</text>
+            <rect x="898" y="502" width="56" height="28" rx="3" fill="#4f361e" stroke="#b98a3b" />
+            <text x="926" y="520" text-anchor="middle" fill="#f7e2b2" font-size="11">詢問</text>
+          </svg>
+          <div class="diagram-caption">圖 2：Ultima VI 經典分欄視窗佈局線框圖（1180×740）</div>
+        </div>
+
+        <h3>VGA 靈感色盤與渲染規格</h3>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-color" style="background:#3a6b2e"></div>
+            <div class="swatch-info"><strong>草原綠 / 苔原</strong><br /><code>#3A6B2E</code> · 室外地形</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#1e4d7e"></div>
+            <div class="swatch-info"><strong>深海藍 / 淺水</strong><br /><code>#1E4D7E</code> · 4 幀水紋</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#8a785c"></div>
+            <div class="swatch-info"><strong>城牆灰褐</strong><br /><code>#8A785C</code> · 3/4 頂面高光</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#7d3321"></div>
+            <div class="swatch-info"><strong>瓦片屋頂紅</strong><br /><code>#7D3321</code> · 建築屋頂</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#f0e2c2"></div>
+            <div class="swatch-info"><strong>陳年羊皮紙</strong><br /><code>#F0E2C2</code> · 面板與卷軸</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#c99738"></div>
+            <div class="swatch-info"><strong>鍛銅鎏金</strong><br /><code>#C99738</code> · 邊框與選取框</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#8f2626"></div>
+            <div class="swatch-info"><strong>猩紅 / 蝕月</strong><br /><code>#8F2626</code> · 敵對與警報</div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background:#ffaf4a"></div>
+            <div class="swatch-info"><strong>火把琥珀光</strong><br /><code>#FFAF4A</code> · 徑向照明</div>
+          </div>
+        </div>
+        <ul>
+          <li><strong>3/4 斜角投影</strong>：牆體、樹冠、屋頂、雕像與封印柱均以頂面亮階 + 立面暗階繪製，並於南側地塊投射半透明接地陰影。</li>
+          <li><strong>視線遮蔽（LOS）</strong>：每步移動以 Bresenham 射線計算可見性；遮光磚（實牆、關門、密林、屋頂）會投射真實陰影，已探索地塊同步寫入小地圖。</li>
+          <li><strong>晝夜循環與火把</strong>：每次移動推進遊戲時間 +3 分鐘。夜間與地下洞窟（月井洞窟、鎮魔高塔）壓暗環境光，並於隊伍周圍與火把／營火磚渲染暖色徑向光照。</li>
+        </ul>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec-systems">
+        <h2><span class="sec-num">04</span>核心遊戲系統設計</h2>
+
+        <h3>十動詞指令列與無衝突鍵盤映射</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>動詞</th>
+              <th>快速鍵</th>
+              <th>操作說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>移動 / 碰撞互動</td><td><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> / 方向鍵</td><td>移動並推動時間；撞擊閉門自動開門；戰鬥模式下撞擊敵人直接攻擊。</td></tr>
+            <tr><td>攻擊 (Attack)</td><td><span class="kbd">1</span> 或 <span class="kbd">K</span></td><td>進入攻擊瞄準游標（紅框），點擊目標或怪物執行近戰／武器打擊。</td></tr>
+            <tr><td>施法 (Cast)</td><td><span class="kbd">2</span> 或 <span class="kbd">C</span></td><td>切換至法術分頁或施放目前選中的法術（青框瞄準游標）。</td></tr>
+            <tr><td>交談 (Talk)</td><td><span class="kbd">3</span> 或 <span class="kbd">T</span></td><td>點擊相鄰或附近 NPC 開啟羊皮紙關鍵字對話框與商人交易清單。</td></tr>
+            <tr><td>觀察 (Look)</td><td><span class="kbd">4</span> 或 <span class="kbd">L</span> / 滑鼠右鍵</td><td>檢視任意地塊、告示牌、寶箱、NPC 或怪物的古典敘述與數值。</td></tr>
+            <tr><td>拾取 (Get)</td><td><span class="kbd">5</span> 或 <span class="kbd">G</span></td><td>拾取腳下或鄰格物品（如酒館地窖的「龍焰麥酒」）。</td></tr>
+            <tr><td>互動 (Use)</td><td><span class="kbd">6</span> 或 <span class="kbd">U</span> / <span class="kbd">E</span></td><td>開關門、拉下洞窟拉桿、點亮月石雕像／七星封印柱、開啟寶箱、睡床回血。</td></tr>
+            <tr><td>裝備 (Inventory)</td><td><span class="kbd">7</span> 或 <span class="kbd">I</span></td><td>切換右側面板至紙娃娃裝備欄與背包清單。</td></tr>
+            <tr><td>紮營 (Rest)</td><td><span class="kbd">8</span> 或 <span class="kbd">R</span></td><td>原地紮營休息並推進 4 小時，大幅回復隊伍 HP/MP。</td></tr>
+            <tr><td>存檔 / 讀檔</td><td><span class="kbd">9</span> 或 <span class="kbd">F5</span></td><td>寫入完整 JSON 存檔（包含地圖變更、機關、隊伍與任務進度）。</td></tr>
+            <tr><td>任務日誌 (Journal)</td><td><span class="kbd">0</span> 或 <span class="kbd">J</span></td><td>切換至任務追蹤清單與當前區域已探索小地圖。</td></tr>
+            <tr><td>戰鬥模式 / 換人</td><td><span class="kbd">F</span> / <span class="kbd">Tab</span> / <span class="kbd">Esc</span></td><td>切換自由探索與戰鬥模式；<code>Tab</code> 輪換操控隊員；<code>Esc</code> 取消指令。</td></tr>
+          </tbody>
+        </table>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>關鍵字對話系統（Keyword Parser）</h4>
+            <p>
+              每位 NPC 內建問候語、建議關鍵字標籤與 <code>QMap&lt;QString, QString&gt;</code> 應答字典。
+              玩家可點擊標籤按鈕或直接輸入繁體中文／英文別名（如 <code>姓名</code>/<code>name</code>、
+              <code>職業</code>/<code>job</code>、<code>告辭</code>/<code>bye</code>）。
+              特殊關鍵字（如對醉劍聖詢問 <code>麥酒</code>、對瑪塔姨媽詢問 <code>靈藥</code>、對萊拉或瑟拉菲娜觸發入隊／比武）會自動推動任務旗標與獎勵。
+            </p>
+          </div>
+          <div class="card">
+            <h4>謎題、戰鬥與成長機制</h4>
+            <ul>
+              <li><strong>三層核心謎題</strong>：霧紗聖島「四月石雕像」→ 解除迷霧屏障；月井洞窟「雙鐵閘拉桿」→ 開啟蛇妖守衛密室；鎮魔高塔「三座七星封印柱」→ 降下內殿封鎖。</li>
+              <li><strong>法術體系</strong>：包含單體劍氣（星落斬、銀光長鞭）、控場（荊棘纏繞）、全體範圍（劍氣風暴、霜華新星、金羽劍雨、赤月風暴）與聖療（晨曦聖療、翠藤治癒）。</li>
+              <li><strong>紙娃娃裝備</strong>：頭盔、武器、護甲、盾牌、飾品五槽位，即時加總至 <code>totalAtk() / totalDef() / totalInt()</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec-arch">
+        <h2><span class="sec-num">05</span>Qt 6 軟體架構與單元測試</h2>
+        <p>
+          架構遵循 <strong>Model–Core–View 分離原則</strong>：所有遊戲規則、地圖、LOS 演算法與 JSON 序列化集中在無介面耦合的
+          <code>GameEngine</code>；<code>TileAtlas</code> 負責離線像素資源快取；四個專責 Qt Widget 透過 Signal / Slot 與引擎雙向同步。
+        </p>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 980 280" width="100%" height="260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Qt 6 MVC 架構圖">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e5b957" />
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="980" height="280" rx="6" fill="#18120d" />
+            <!-- Data Layer -->
+            <rect x="28" y="34" width="210" height="84" rx="5" fill="#2e241b" stroke="#c79a44" stroke-width="2" />
+            <text x="133" y="60" text-anchor="middle" fill="#f7dfaa" font-size="13" font-weight="bold">GameTypes.h</text>
+            <text x="133" y="80" text-anchor="middle" fill="#d9c39b" font-size="11">地塊 / 物品 / 法術 / 角色</text>
+            <text x="133" y="98" text-anchor="middle" fill="#d9c39b" font-size="11">NPC / 怪物 / 地圖結構</text>
+
+            <rect x="28" y="152" width="210" height="88" rx="5" fill="#2e241b" stroke="#c79a44" stroke-width="2" />
+            <text x="133" y="178" text-anchor="middle" fill="#f7dfaa" font-size="13" font-weight="bold">WorldData + TileAtlas</text>
+            <text x="133" y="198" text-anchor="middle" fill="#d9c39b" font-size="11">6 張 ASCII 戰役地圖與劇情</text>
+            <text x="133" y="216" text-anchor="middle" fill="#d9c39b" font-size="11">16×16 地塊 / 32×32 頭像</text>
+
+            <!-- Core Engine -->
+            <rect x="315" y="66" width="250" height="148" rx="6" fill="#3c2617" stroke="#f0bf5c" stroke-width="2.5" />
+            <text x="440" y="94" text-anchor="middle" fill="#ffe196" font-size="14" font-weight="bold">GameEngine (QObject)</text>
+            <text x="440" y="118" text-anchor="middle" fill="#f2dfc0" font-size="11">• movePlayer / executeCommandAtTile</text>
+            <text x="440" y="137" text-anchor="middle" fill="#f2dfc0" font-size="11">• computeVisibility (LOS 射線)</text>
+            <text x="440" y="156" text-anchor="middle" fill="#f2dfc0" font-size="11">• 關鍵字對話 / 戰鬥 / 法術 / 升級</text>
+            <text x="440" y="175" text-anchor="middle" fill="#f2dfc0" font-size="11">• JSON 存檔 / 讀檔 / 謎題旗標</text>
+            <text x="440" y="198" text-anchor="middle" fill="#8cd6a4" font-size="10.5">靜態庫：QtUltimaRPGCore</text>
+
+            <!-- View Layer -->
+            <rect x="645" y="24" width="305" height="232" rx="6" fill="#24201b" stroke="#7aa3c7" stroke-width="2" />
+            <text x="797" y="48" text-anchor="middle" fill="#b4d6f4" font-size="13" font-weight="bold">MainWindow（Qt Widgets 視圖層）</text>
+            <rect x="665" y="62" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
+            <text x="797" y="85" text-anchor="middle" fill="#f4e2bc" font-size="11">MapViewportWidget（13×11 渲染 + 光影）</text>
+            <rect x="665" y="108" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
+            <text x="797" y="131" text-anchor="middle" fill="#f4e2bc" font-size="11">StatusPanelWidget（隊伍 / 紙娃娃 / 法術 / 小地圖）</text>
+            <rect x="665" y="154" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
+            <text x="797" y="177" text-anchor="middle" fill="#f4e2bc" font-size="11">CommandBarWidget（2×5 十動詞圖示列）</text>
+            <rect x="665" y="200" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
+            <text x="797" y="223" text-anchor="middle" fill="#f4e2bc" font-size="11">ScrollLogWidget（卷軸紀錄 + 關鍵字對話框）</text>
+
+            <!-- Arrows -->
+            <line x1="238" y1="76" x2="312" y2="108" stroke="#e5b957" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="238" y1="196" x2="312" y2="164" stroke="#e5b957" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="565" y1="120" x2="642" y2="120" stroke="#e5b957" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="642" y1="160" x2="565" y2="160" stroke="#7aa3c7" stroke-width="2" marker-end="url(#arr)" />
+            <text x="603" y="112" text-anchor="middle" fill="#f0d181" font-size="10">Signals</text>
+            <text x="603" y="176" text-anchor="middle" fill="#a2c9ec" font-size="10">Commands</text>
+          </svg>
+          <div class="diagram-caption">圖 3：QtUltimaRPG 核心靜態庫與 Widgets 介面 Signal / Slot 架構</div>
+        </div>
+
+        <h3>單元測試涵蓋矩陣（UT/）</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>測試套件</th>
+              <th>驗證目標</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>tst_tileatlas.cpp</code></td>
+              <td>驗證所有 <code>TileType</code> 四幀動畫圖塊、角色/怪物精靈、32×32 頭像與 24×24 指令圖示均為非空且尺寸正確。</td>
+            </tr>
+            <tr>
+              <td><code>tst_worlddata.cpp</code></td>
+              <td>驗證六張戰役地圖列寬一致、所有傳送點皆落於可行走地塊、NPC/怪物/寶箱未越界，且引用之物品與法術皆存在。</td>
+            </tr>
+            <tr>
+              <td><code>tst_gameengine.cpp</code></td>
+              <td>驗證移動與牆體碰撞、LOS 射線陰影、醉劍聖換酒授藝、霧紗島四石像解謎、萊拉/瑟拉菲娜/皮帕入隊、戰鬥施法升級、裝備數值與 JSON 存讀檔往復一致。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>建置與執行指令</h3>
+        <pre>cmake -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+open build/QtUltimaRPG.app</pre>
+      </section>
+    </main>
+
+    <footer>
+      《星劍奇譚：妖靈血脈》遊戲設計文件 · Qt 6.12 / C++17 · 向 Ultima VI (1990) 與《仙劍奇俠傳》致敬
+    </footer>
+  </div>
+</body>
+</html>
