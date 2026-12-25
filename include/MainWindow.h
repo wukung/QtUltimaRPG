@@ -36,7 +36,7 @@ private slots:
     void refreshHeader();
     void onNewGame();
     void onSaveGame();
-    void onLoadGame();
+    bool onLoadGame();
     void onShowHelp();
     void onVictory();
     void onPartyDefeated();

@@ -2,6 +2,11 @@
 #include <QTemporaryDir>
 #include "GameEngine.h"
 
+#ifdef Q_OS_UNIX
+#include <csignal>
+#include <sys/resource.h>
+#endif
+
 class TestGameEngine : public QObject {
     Q_OBJECT
 private slots:
@@ -11,7 +16,31 @@ private slots:
     void mistveilStatuesLowerBarrier();
     void equipUpdatesStats();
     void saveAndLoadRoundTrip();
+    void saveDuringDuelKeepsSeraphina();
+    void saveKeepsMistveilAmbusher();
+    void failedSaveKeepsPreviousSave();
+    void defeatedPartyCannotCampOrSave();
+
+private:
+    static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
+    static const Monster* findMonster(const GameEngine& engine, const QString& id);
 };
+
+void TestGameEngine::teleport(GameEngine& engine, const QString& zoneId, int x, int y) {
+    auto& z = engine.currentZoneMutable();
+    const int px = engine.playerX();
+    const int py = engine.playerY() + 1;
+    z.setTile(px, py, TileType::StoneFloor);
+    z.portals.prepend({ px, py, zoneId, x, y, QString(), QString(), QString() });
+    engine.movePlayer(Direction::South);
+}
+
+const Monster* TestGameEngine::findMonster(const GameEngine& engine, const QString& id) {
+    for (const Monster& m : engine.currentZone().monsters) {
+        if (m.id == id) return &m;
+    }
+    return nullptr;
+}
 
 void TestGameEngine::movementAndWallCollision() {
     GameEngine engine;
@@ -110,6 +139,98 @@ void TestGameEngine::saveAndLoadRoundTrip() {
     QCOMPARE(loaded.gold(), savedGold);
     QVERIFY(loaded.hasFlag(QStringLiteral("aldous_taught")));
     QVERIFY(loaded.party()[0].spells.contains(SpellId::AstralSlash));
+}
+
+void TestGameEngine::saveDuringDuelKeepsSeraphina() {
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/duel.json");
+    const QString duelId = QStringLiteral("duel_seraphina");
+
+    GameEngine engine;
+    teleport(engine, QStringLiteral("ironcrest"), 12, 9);
+    QCOMPARE(engine.currentZoneId(), QStringLiteral("ironcrest"));
+    engine.talkToNpc(QStringLiteral("seraphina_npc"));
+    engine.submitDialogueKeyword(QStringLiteral("比武"));
+    QVERIFY(findMonster(engine, duelId));
+    for (Monster& m : engine.currentZoneMutable().monsters) {
+        if (m.id == duelId) m.hp = 41;
+    }
+    QVERIFY(engine.saveToFile(path));
+
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    const Monster* duel = findMonster(loaded, duelId);
+    QVERIFY(duel);
+    QVERIFY(duel->alive);
+    QCOMPARE(duel->hp, 41);
+    QCOMPARE(duel->maxHp, 88);
+    QCOMPARE(duel->bossTag, QStringLiteral("seraphina_duel"));
+}
+
+void TestGameEngine::saveKeepsMistveilAmbusher() {
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/ambush.json");
+
+    GameEngine engine;
+    teleport(engine, QStringLiteral("mistveil"), 12, 4);
+    engine.talkToNpc(QStringLiteral("evelyn"));
+    engine.submitDialogueKeyword(QStringLiteral("靈藥"));
+    QVERIFY(findMonster(engine, QStringLiteral("mv_ambush")));
+    QVERIFY(engine.saveToFile(path));
+
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    QVERIFY(findMonster(loaded, QStringLiteral("mv_ambush")));
+}
+
+void TestGameEngine::failedSaveKeepsPreviousSave() {
+#ifdef Q_OS_UNIX
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/save.json");
+    GameEngine engine;
+    QVERIFY(engine.saveToFile(path));
+
+    // Cap the file size so that the write fails part-way, as on a full disk.
+    rlimit oldLimit;
+    QCOMPARE(getrlimit(RLIMIT_FSIZE, &oldLimit), 0);
+    rlimit smallLimit = oldLimit;
+    smallLimit.rlim_cur = 1024;
+    auto oldHandler = std::signal(SIGXFSZ, SIG_IGN);
+    QCOMPARE(setrlimit(RLIMIT_FSIZE, &smallLimit), 0);
+    const bool saved = engine.saveToFile(path);
+    setrlimit(RLIMIT_FSIZE, &oldLimit);
+    std::signal(SIGXFSZ, oldHandler);
+
+    QVERIFY(!saved);
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+#else
+    QSKIP("Needs setrlimit");
+#endif
+}
+
+void TestGameEngine::defeatedPartyCannotCampOrSave() {
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/defeated.json");
+    GameEngine engine;
+    const int px = engine.playerX();
+    const int py = engine.playerY();
+    engine.currentZoneMutable().monsters.append({ QStringLiteral("test_ogre"), QStringLiteral("ogre"), QStringLiteral("cult_acolyte"),
+        px + 1, py, 99999, 99999, 9999, 0, 0, 0, 5, 0, true, true, QString(), QString(), QString() });
+    for (int i = 0; i < 10 && !engine.isPartyDefeated(); ++i) {
+        engine.cycleActivePartyMember();
+        engine.attackAtTile(px + 1, py);
+    }
+    QVERIFY(engine.isPartyDefeated());
+
+    engine.restParty();
+    for (const Character& c : engine.party()) QCOMPARE(c.hp, 0);
+    QVERIFY(!engine.saveToFile(path));
+    QVERIFY(!QFile::exists(path));
+
+    engine.reviveAtInn();
+    QVERIFY(!engine.isPartyDefeated());
+    QVERIFY(engine.saveToFile(path));
 }
 
 QTEST_MAIN(TestGameEngine)
