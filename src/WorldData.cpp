@@ -626,8 +626,8 @@ MapZone createSpireOfSeals() {
     z.setTile(4, 10, TileType::SevenStarPillarOff);
     z.setTile(13, 10, TileType::SevenStarPillarOff);
     z.setTile(22, 10, TileType::SevenStarPillarOff);
-    // Mist/seal barrier blocking upper Archon chamber
-    for (int x = 11; x <= 15; ++x) {
+    // Mist/seal barrier blocking upper Archon chamber, across the whole width of the hall
+    for (int x = 8; x <= 19; ++x) {
         z.setTile(x, 4, TileType::MistBarrier);
         z.setTile(x, 5, TileType::DarkFloor);
     }

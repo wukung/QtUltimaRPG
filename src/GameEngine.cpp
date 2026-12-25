@@ -208,6 +208,39 @@ bool GameEngine::hasLineOfSight(int x0, int y0, int x1, int y1) const {
     return true;
 }
 
+// Whether actions can pass between two tiles. Unlike sight, they are also stopped by
+// barriers and gates that can be seen through, and by corners where two walls meet.
+bool GameEngine::isPathClear(int x0, int y0, int x1, int y1) const {
+    const MapZone& z = currentZone();
+    auto blocks = [&z](int x, int y) {
+        const TileType t = z.tileAt(x, y);
+        return isTileOpaque(t) || t == TileType::MistBarrier || t == TileType::PortcullisClosed;
+    };
+    const int dx = qAbs(x1 - x0);
+    const int dy = qAbs(y1 - y0);
+    const int sx = (x0 < x1) ? 1 : -1;
+    const int sy = (y0 < y1) ? 1 : -1;
+    int err = dx - dy;
+    int x = x0;
+    int y = y0;
+    while (!(x == x1 && y == y1)) {
+        const int fromX = x;
+        const int fromY = y;
+        const int e2 = 2 * err;
+        if (e2 > -dy) { err -= dy; x += sx; }
+        if (e2 < dx) { err += dx; y += sy; }
+        if (x != fromX && y != fromY && blocks(x, fromY) && blocks(fromX, y)) return false;
+        // The target itself may be a door, barrier or gate.
+        if (!(x == x1 && y == y1) && blocks(x, y)) return false;
+    }
+    return true;
+}
+
+bool GameEngine::canPlayerReach(int tx, int ty) const {
+    // The two directions may pass different tiles. One clear path is enough.
+    return isPathClear(m_playerX, m_playerY, tx, ty) || isPathClear(tx, ty, m_playerX, m_playerY);
+}
+
 void GameEngine::computeVisibility() {
     MapZone& z = currentZoneMutable();
     m_visibility.fill(false, z.width * z.height);
@@ -512,6 +545,10 @@ void GameEngine::getItemAt(int tx, int ty) {
         logStyled(QStringLiteral("距離太遠了，走近一點再拾取。"), QStringLiteral("#6b5239"));
         return;
     }
+    if (!canPlayerReach(tx, ty)) {
+        logStyled(QStringLiteral("中間有東西擋住，拿不到那裡的物品。"), QStringLiteral("#6b5239"));
+        return;
+    }
     for (MapItem& mi : z.items) {
         if (!mi.picked && mi.x == tx && mi.y == ty) {
             mi.picked = true;
@@ -648,6 +685,10 @@ void GameEngine::useTile(int tx, int ty) {
         logStyled(QStringLiteral("距離太遠了，走近些再互動。"), QStringLiteral("#6b5239"));
         return;
     }
+    if (!canPlayerReach(tx, ty)) {
+        logStyled(QStringLiteral("中間有東西擋住，無法互動。"), QStringLiteral("#6b5239"));
+        return;
+    }
     TileType t = z.tileAt(tx, ty);
     if (t == TileType::DoorClosed) {
         z.setTile(tx, ty, TileType::DoorOpen);
@@ -734,6 +775,10 @@ void GameEngine::attackAtTile(int tx, int ty) {
         logStyled(QStringLiteral("目標超出近戰距離！請走近或使用遠程法術。"), QStringLiteral("#6b5239"));
         return;
     }
+    if (!canPlayerReach(tx, ty)) {
+        logStyled(QStringLiteral("中間有東西擋住，攻擊不到目標。"), QStringLiteral("#6b5239"));
+        return;
+    }
 
     Character& attacker = m_party[clampInt(m_activePartyIndex, 0, m_party.size() - 1)];
     if (attacker.hp <= 0) {
@@ -800,7 +845,7 @@ void GameEngine::castSpellAt(int tx, int ty) {
         int hitCount = 0;
         MapZone& z = currentZoneMutable();
         for (Monster& m : z.monsters) {
-            if (m.alive && manhattan(m_playerX, m_playerY, m.x, m.y) <= sp.range + 2) {
+            if (m.alive && manhattan(m_playerX, m_playerY, m.x, m.y) <= sp.range + 2 && canPlayerReach(m.x, m.y)) {
                 int dmg = sp.power + intBonus - m.def / 3 + QRandomGenerator::global()->bounded(0, 6);
                 damageMonster(m, dmg, QStringLiteral("%1的【%2】").arg(caster.name, sp.name));
                 if (m.alive && sp.stuns) {
@@ -816,6 +861,12 @@ void GameEngine::castSpellAt(int tx, int ty) {
     } else {
         if (manhattan(m_playerX, m_playerY, tx, ty) > sp.range + 1) {
             logStyled(QStringLiteral("目標超出法術射程，改為消耗中止。"), QStringLiteral("#6b5239"));
+            caster.mp += sp.mpCost;
+            m_gold += sp.goldCost;
+            return;
+        }
+        if (!canPlayerReach(tx, ty)) {
+            logStyled(QStringLiteral("中間有東西擋住，法術無法命中目標，施法中止。"), QStringLiteral("#6b5239"));
             caster.mp += sp.mpCost;
             m_gold += sp.goldCost;
             return;
@@ -956,6 +1007,10 @@ void GameEngine::talkAtTile(int tx, int ty) {
     if (const NPC* npc = npcAt(tx, ty)) {
         if (manhattan(m_playerX, m_playerY, tx, ty) > 3) {
             logStyled(QStringLiteral("距離 %1 太遠了，走近些再交談。").arg(npc->name), QStringLiteral("#6b5239"));
+            return;
+        }
+        if (!canPlayerReach(tx, ty)) {
+            logStyled(QStringLiteral("中間有東西擋住，無法與 %1 交談。").arg(npc->name), QStringLiteral("#6b5239"));
             return;
         }
         talkToNpc(npc->id);
@@ -1261,6 +1316,12 @@ bool GameEngine::buyShopItem(const QString& itemId) {
 
 void GameEngine::restParty() {
     if (m_partyDefeated) return;
+    for (const Monster& m : currentZone().monsters) {
+        if (m.alive && m.hostile && manhattan(m.x, m.y, m_playerX, m_playerY) <= m.aggroRange) {
+            logStyled(QStringLiteral("<b>%1</b> 就在附近，無法安心紮營！先擊敗或遠離敵人吧。").arg(m.name), QStringLiteral("#8f2626"));
+            return;
+        }
+    }
     advanceTime(240);
     for (Character& c : m_party) {
         c.hp = qMin(c.maxHp, c.hp + qMax(30, c.maxHp / 2));
