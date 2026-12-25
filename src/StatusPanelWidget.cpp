@@ -65,8 +65,8 @@ PaperdollWidget::PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
 
 void PaperdollWidget::paintEvent(QPaintEvent*) {
     QPainter p(this);
-    p.setRenderHint(QPainter::Antialiasing, true);
-    p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    p.setRenderHint(QPainter::Antialiasing, false);
+    p.setRenderHint(QPainter::SmoothPixmapTransform, false);
 
     // Ultima VI arched stone alcove backdrop
     QLinearGradient bg(0, 0, 0, height());

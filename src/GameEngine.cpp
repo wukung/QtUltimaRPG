@@ -77,9 +77,9 @@ void GameEngine::newGame() {
 
     m_currentZoneId = QStringLiteral("harborwatch");
     m_playerX = 13;
-    m_playerY = 10;
+    m_playerY = 7;
     m_facing = Direction::South;
-    m_partyTrail = { QPoint(13, 10) };
+    m_partyTrail = { QPoint(13, 7) };
     m_gold = 120;
     m_gameMinutes = 8 * 60 + 30;
     m_torchTurns = 25;

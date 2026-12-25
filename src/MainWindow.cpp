@@ -82,11 +82,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_engine = new GameEngine(this);
 
     setStyleSheet(QStringLiteral(
-        "QMainWindow { background:#18130f; }"
-        "QTabWidget::pane { border:1px solid #967038; background:#eddcb7; }"
-        "QTabBar::tab { background:#3a2819; color:#ecd3a2; padding:5px 12px; border:1px solid #7d5928; margin-right:2px; font-weight:bold; }"
-        "QTabBar::tab:selected { background:#6a4926; color:#ffe6a8; border-bottom-color:#eddcb7; }"
-        "QListWidget { background:#f6ead0; color:#2b1b0e; border:1px solid #967038; font-size:11.5px; }"
+        "QMainWindow { background:#1a1008; }"
+        "QTabWidget::pane { border:2px solid #c49434; background:#f0e0b0; }"
+        "QTabBar::tab { background:#3a2410; color:#f0d8a0; padding:5px 12px; border:1px solid #8a6020; margin-right:2px; font-weight:bold; }"
+        "QTabBar::tab:selected { background:#6a4418; color:#ffe8b0; border-bottom-color:#f0e0b0; }"
+        "QListWidget { background:#f6ead0; color:#2b1b0e; border:1px solid #8a6020; font-size:11.5px; }"
         "QPushButton { font-family:'PingFang TC',sans-serif; }"
     ));
 
@@ -99,7 +99,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     auto* topBar = new QWidget(central);
     topBar->setObjectName(QStringLiteral("topBar"));
     topBar->setFixedHeight(62);
-    topBar->setStyleSheet(QStringLiteral("QWidget#topBar { background:#2a1f16; border:2px solid #b5883a; border-radius:4px; }"));
+    topBar->setStyleSheet(QStringLiteral("QWidget#topBar { background:#2a1c0c; border:2px solid #c49434; }"));
     auto* topLayout = new QHBoxLayout(topBar);
     topLayout->setContentsMargins(10, 4, 10, 4);
     topLayout->setSpacing(12);

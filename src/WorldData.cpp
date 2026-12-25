@@ -214,14 +214,17 @@ MapZone createHarborwatch() {
         QStringLiteral("Harborwatch — 海風與鹽燈之港"),
         false, 9, rows);
 
-    // Fix interior stone tiles cleanly around town fountain/plaza so east gate & center look crisp
-    z.setTile(11, 9, TileType::Cobble); z.setTile(12, 9, TileType::Cobble);
-    z.setTile(13, 9, TileType::Cobble); z.setTile(14, 9, TileType::Cobble);
-    z.setTile(11, 10, TileType::Cobble); z.setTile(12, 10, TileType::Cobble);
-    z.setTile(13, 10, TileType::Cobble); z.setTile(14, 10, TileType::Cobble);
-    z.setTile(11, 11, TileType::Cobble); z.setTile(12, 11, TileType::Cobble);
-    z.setTile(13, 11, TileType::Cobble); z.setTile(14, 11, TileType::Cobble);
+    // Fountain basin: stone rim around a walkable stone floor, so the plaza reads as a raised volume.
+    for (int x = 11; x <= 14; ++x) z.setTile(x, 9, TileType::LowStoneWall);
+    z.setTile(11, 10, TileType::LowStoneWall); z.setTile(14, 10, TileType::LowStoneWall);
+    z.setTile(11, 11, TileType::LowStoneWall); z.setTile(14, 11, TileType::LowStoneWall);
     z.setTile(12, 10, TileType::StoneFloor); z.setTile(13, 10, TileType::StoneFloor);
+    z.setTile(12, 11, TileType::StoneFloor); z.setTile(13, 11, TileType::StoneFloor);
+    for (int y = 9; y <= 11; ++y) {
+        for (int x = 11; x <= 14; ++x) {
+            if (z.tileAt(x, y) == TileType::LowStoneWall) z.setGround(x, y, TileType::Cobble);
+        }
+    }
     // Inn cellar & ale corner
     z.setTile(4, 2, TileType::WoodFloor);
     z.setTile(5, 2, TileType::WoodFloor);

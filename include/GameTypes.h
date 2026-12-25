@@ -37,6 +37,7 @@ enum class TileType {
     StoneWall,
     WoodWall,
     DungeonWall,
+    LowStoneWall,
     RoofRed,
     RoofBlue,
     Tree,
@@ -314,6 +315,7 @@ inline QString tileDisplayName(TileType t) {
     case TileType::MistBarrier: return QStringLiteral("迷霧結界");
     case TileType::Portal: return QStringLiteral("傳送光陣");
     case TileType::StairsDown: return QStringLiteral("向下的石階");
+    case TileType::LowStoneWall: return QStringLiteral("石砌池緣");
     case TileType::StairsUp: return QStringLiteral("向上的石階");
     case TileType::Count: return QStringLiteral("未知");
     }

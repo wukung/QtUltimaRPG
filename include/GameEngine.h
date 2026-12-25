@@ -149,7 +149,7 @@ private:
 
     QString m_currentZoneId;
     int m_playerX = 13;
-    int m_playerY = 10;
+    int m_playerY = 7;
     Direction m_facing = Direction::South;
     QVector<QPoint> m_partyTrail;
     int m_gold = 120;
