@@ -4,10 +4,10 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
-## [Unreleased]
+## [v1.0.1] - 2026-12-25 ([`b1c0532`](https://github.com/wukung/QtUltimaRPG/commit/b1c0532))
 
 ### 變更（Changed）
-- 畫面全面改版：48×48 地塊與精靈、64×64 頭像、15×13 地圖視窗、地形邊緣過渡、雕石外框、多色光源與紙娃娃人形剪影。
+- 畫面全面改版：48×48 地塊與精靈、64×64 頭像、15×13 地圖視窗、地形邊緣過渡、雕石外框、多色光源與紙娃娃人形剪影（[PR #5](https://github.com/wukung/QtUltimaRPG/pull/5)）。
 
 ### 修正（Fixed）
 - 未探索的地塊完全遮蔽，柔化邊緣改畫在可見的一側，不再透出牆後的地形。
