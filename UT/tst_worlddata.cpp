@@ -9,6 +9,7 @@ private slots:
     void entityReferencesValid();
     void chestsAreVisibleAndReachable();
     void cavernGateGuardsWarden();
+    void spireBarrierGuardsArchon();
 
 private:
     static QSet<QPoint> reachableFrom(const MapZone& z, const QVector<QPoint>& starts);
@@ -153,6 +154,33 @@ void TestWorldData::cavernGateGuardsWarden() {
     }
     const QSet<QPoint> after = reachableFrom(z, entrance);
     QVERIFY(after.contains(warden));
+    QVERIFY(after.contains(exitPortal));
+}
+
+void TestWorldData::spireBarrierGuardsArchon() {
+    MapZone z = WorldData::createWorldMaps().value(QStringLiteral("spire_of_seals"));
+    const QVector<QPoint> entrance = { QPoint(14, 18) };
+    const QPoint archon(13, 3);
+    const QPoint exitPortal(13, 1);
+
+    const QSet<QPoint> before = reachableFrom(z, entrance);
+    int pillars = 0;
+    for (int y = 0; y < z.height; ++y) {
+        for (int x = 0; x < z.width; ++x) {
+            if (z.tileAt(x, y) != TileType::SevenStarPillarOff) continue;
+            ++pillars;
+            QVERIFY(canTouch(before, QPoint(x, y)));
+        }
+    }
+    QCOMPARE(pillars, 3);
+    QVERIFY(!before.contains(archon));
+    QVERIFY(!before.contains(exitPortal));
+
+    for (TileType& t : z.tiles) {
+        if (t == TileType::MistBarrier) t = TileType::DarkFloor;
+    }
+    const QSet<QPoint> after = reachableFrom(z, entrance);
+    QVERIFY(after.contains(archon));
     QVERIFY(after.contains(exitPortal));
 }
 

@@ -127,6 +127,8 @@ private:
     void spawnFloating(int tx, int ty, const QString& text, const QColor& color);
     void spawnSpellFx(int tx, int ty, const QColor& color, int radius = 1);
     bool hasLineOfSight(int x0, int y0, int x1, int y1) const;
+    bool isPathClear(int x0, int y0, int x1, int y1) const;
+    bool canPlayerReach(int tx, int ty) const;
     NPC* findNpcByIdMutable(const QString& npcId);
     void recruitLyra();
     void recruitSeraphina();

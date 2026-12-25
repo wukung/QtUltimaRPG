@@ -28,6 +28,10 @@ private slots:
     void newGameAndLoadEndDialogue();
     void duelStartsOnSeraphinasOwnTile();
     void lateRecruitsHaveStatsForTheirLevel();
+    void wallsBlockTalkingAndLooting();
+    void obstaclesBlockAttacksAndSpells_data();
+    void obstaclesBlockAttacksAndSpells();
+    void cannotCampNearEnemies();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -363,6 +367,105 @@ void TestGameEngine::lateRecruitsHaveStatsForTheirLevel() {
     QCOMPARE(late.baseInt, grown.baseInt);
     QCOMPARE(late.nextLevelXp, grown.nextLevelXp);
     QCOMPARE(late.xp, 0);
+}
+
+void TestGameEngine::wallsBlockTalkingAndLooting() {
+    GameEngine engine;
+    // Outside the east wall of the blacksmith's shop, two tiles from the chest.
+    teleport(engine, QStringLiteral("harborwatch"), 25, 3);
+    engine.getItemAt(23, 3);
+    engine.useTile(23, 3);
+    QCOMPARE(engine.currentZone().tileAt(23, 3), TileType::ChestClosed);
+    QVERIFY(!engine.hasItem(QStringLiteral("iron_shield")));
+    teleport(engine, QStringLiteral("harborwatch"), 22, 2);
+    engine.useTile(23, 3);
+    QVERIFY(engine.hasItem(QStringLiteral("iron_shield")));
+
+    // Outside the west wall of Evelyn's temple.
+    teleport(engine, QStringLiteral("mistveil"), 9, 3);
+    engine.talkAtTile(12, 3);
+    QVERIFY(!engine.isInDialogue());
+    teleport(engine, QStringLiteral("mistveil"), 12, 4);
+    engine.talkAtTile(12, 3);
+    QCOMPARE(engine.activeNpcId(), QStringLiteral("evelyn"));
+
+    // Furniture does not block a conversation.
+    engine.endDialogue();
+    engine.currentZoneMutable().setTile(12, 4, TileType::Counter);
+    teleport(engine, QStringLiteral("mistveil"), 12, 5);
+    engine.talkAtTile(12, 3);
+    QCOMPARE(engine.activeNpcId(), QStringLiteral("evelyn"));
+}
+
+void TestGameEngine::obstaclesBlockAttacksAndSpells_data() {
+    QTest::addColumn<int>("obstacle");
+    QTest::addColumn<bool>("blocked");
+    QTest::newRow("wall") << static_cast<int>(TileType::StoneWall) << true;
+    QTest::newRow("closed door") << static_cast<int>(TileType::DoorClosed) << true;
+    QTest::newRow("mist barrier") << static_cast<int>(TileType::MistBarrier) << true;
+    QTest::newRow("closed portcullis") << static_cast<int>(TileType::PortcullisClosed) << true;
+    QTest::newRow("open floor") << static_cast<int>(TileType::StoneFloor) << false;
+    QTest::newRow("fence") << static_cast<int>(TileType::Fence) << false;
+}
+
+void TestGameEngine::obstaclesBlockAttacksAndSpells() {
+    QFETCH(int, obstacle);
+    QFETCH(bool, blocked);
+
+    GameEngine engine;
+    const int px = engine.playerX();
+    const int py = engine.playerY();
+    auto& z = engine.currentZoneMutable();
+    z.setTile(px + 1, py, static_cast<TileType>(obstacle));
+    z.monsters.clear();
+    z.monsters.append({ QStringLiteral("test_dummy"), QStringLiteral("dummy"), QStringLiteral("cult_acolyte"),
+        px + 2, py, 9999, 9999, 0, 0, 0, 0, 0, 0, true, true, QString(), QString(), QString() });
+    auto hurtBy = [&](auto action) {
+        const int hp = engine.currentZone().monsters[0].hp;
+        action();
+        return engine.currentZone().monsters[0].hp < hp;
+    };
+
+    QCOMPARE(hurtBy([&]() { engine.attackAtTile(px + 2, py); }), !blocked);
+
+    engine.selectSpell(SpellId::GaleStep);
+    const int mp = engine.party()[0].mp;
+    QCOMPARE(hurtBy([&]() { engine.castSpellAt(px + 2, py); }), !blocked);
+    // A spell that cannot reach its target costs nothing.
+    QCOMPARE(engine.party()[0].mp == mp, blocked);
+
+    engine.selectSpell(SpellId::TempestOfBlades);
+    QCOMPARE(hurtBy([&]() { engine.castSpellAt(px, py); }), !blocked);
+}
+
+void TestGameEngine::cannotCampNearEnemies() {
+    GameEngine engine;
+    const int px = engine.playerX();
+    const int py = engine.playerY();
+    auto& z = engine.currentZoneMutable();
+    z.monsters.clear();
+    z.monsters.append({ QStringLiteral("test_ogre"), QStringLiteral("ogre"), QStringLiteral("cult_acolyte"),
+        px + 1, py, 9999, 9999, 30, 0, 0, 0, 5, 0, true, true, QString(), QString(), QString() });
+    engine.attackAtTile(px + 1, py);
+    const int hurtHp = engine.party()[0].hp;
+    QVERIFY(hurtHp < engine.party()[0].maxHp);
+
+    const int minutes = engine.gameMinutes();
+    engine.restParty();
+    QCOMPARE(engine.party()[0].hp, hurtHp);
+    QCOMPARE(engine.gameMinutes(), minutes);
+
+    // Out of its aggro range, camping works.
+    engine.currentZoneMutable().monsters[0].x = px + 6;
+    engine.restParty();
+    QVERIFY(engine.party()[0].hp > hurtHp);
+
+    // So does camping next to a dead monster.
+    engine.currentZoneMutable().monsters[0].x = px + 1;
+    engine.currentZoneMutable().monsters[0].alive = false;
+    const int laterMinutes = engine.gameMinutes();
+    engine.restParty();
+    QVERIFY(engine.gameMinutes() > laterMinutes);
 }
 
 QTEST_MAIN(TestGameEngine)
