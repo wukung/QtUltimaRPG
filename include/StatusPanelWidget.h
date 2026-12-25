@@ -38,6 +38,8 @@ private:
     void refreshEquipmentTab();
     void refreshSpellsTab();
     void refreshQuestTab();
+    void prepareSpell(QListWidgetItem* item);
+    void castSpell(QListWidgetItem* item);
 
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
@@ -50,6 +52,7 @@ private:
     QMap<EquipSlot, QPushButton*> m_slotButtons;
     QListWidget* m_bagList = nullptr;
     QListWidget* m_spellList = nullptr;
+    QVector<SpellId> m_shownSpells;
     QLabel* m_spellDescLabel = nullptr;
     QListWidget* m_questList = nullptr;
     MinimapWidget* m_minimap = nullptr;

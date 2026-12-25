@@ -25,6 +25,9 @@ private slots:
     void defeatedPartyCannotCampOrSave();
     void leversOpenCavernGate();
     void oldSavesGetMapFixes();
+    void newGameAndLoadEndDialogue();
+    void duelStartsOnSeraphinasOwnTile();
+    void lateRecruitsHaveStatsForTheirLevel();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -289,6 +292,77 @@ void TestGameEngine::oldSavesGetMapFixes() {
     // A zone the player has not visited yet uses the current map.
     teleport(loaded, QStringLiteral("whispering_woods"), 18, 5);
     QCOMPARE(loaded.currentZone().tileAt(18, 4), TileType::LeverOff);
+}
+
+void TestGameEngine::newGameAndLoadEndDialogue() {
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/dialogue.json");
+    GameEngine engine;
+    QVERIFY(engine.saveToFile(path));
+    QSignalSpy ended(&engine, &GameEngine::dialogueEnded);
+
+    engine.talkToNpc(QStringLiteral("marta"));
+    QVERIFY(engine.loadFromFile(path));
+    QVERIFY(!engine.isInDialogue());
+    QCOMPARE(ended.count(), 1);
+
+    engine.talkToNpc(QStringLiteral("marta"));
+    engine.newGame();
+    QVERIFY(!engine.isInDialogue());
+    QCOMPARE(ended.count(), 2);
+
+    // A failed load changes nothing, so the conversation goes on.
+    engine.talkToNpc(QStringLiteral("marta"));
+    QVERIFY(!engine.loadFromFile(dir.path() + QStringLiteral("/missing.json")));
+    QVERIFY(engine.isInDialogue());
+    QCOMPARE(ended.count(), 2);
+}
+
+void TestGameEngine::duelStartsOnSeraphinasOwnTile() {
+    GameEngine engine;
+    // South of Seraphina, where a player coming from the west gate talks to her.
+    teleport(engine, QStringLiteral("ironcrest"), 13, 10);
+    engine.talkToNpc(QStringLiteral("seraphina_npc"));
+    engine.submitDialogueKeyword(QStringLiteral("比武"));
+    const Monster* duel = findMonster(engine, QStringLiteral("duel_seraphina"));
+    QVERIFY(duel);
+    QCOMPARE(QPoint(duel->x, duel->y), QPoint(13, 9));
+}
+
+void TestGameEngine::lateRecruitsHaveStatsForTheirLevel() {
+    auto recruitLyraAfterXp = [](int xp) {
+        GameEngine engine;
+        const int px = engine.playerX();
+        const int py = engine.playerY();
+        engine.currentZoneMutable().monsters.append({ QStringLiteral("test_dummy"), QStringLiteral("dummy"), QStringLiteral("cult_acolyte"),
+            px + 1, py, 1, 1, 0, 0, xp, 0, 0, 0, true, true, QString(), QString(), QString() });
+        engine.attackAtTile(px + 1, py);
+        teleport(engine, QStringLiteral("mistveil"), 12, 4);
+        engine.talkToNpc(QStringLiteral("evelyn"));
+        engine.submitDialogueKeyword(QStringLiteral("靈藥"));
+        return engine.party();
+    };
+
+    const Character early = recruitLyraAfterXp(0).last();
+    QCOMPARE(early.id, QStringLiteral("lyra"));
+    QCOMPARE(early.level, 2);
+    QCOMPARE(early.maxHp, 105);
+
+    const QVector<Character> party = recruitLyraAfterXp(1500);
+    const Character late = party.last();
+    QVERIFY(late.level > 3);
+    QCOMPARE(late.level, party.first().level);
+    // The same as if she had joined early and gained the levels herself.
+    Character grown = early;
+    while (grown.level < late.level) grown.gainXp(grown.nextLevelXp);
+    QCOMPARE(late.maxHp, grown.maxHp);
+    QCOMPARE(late.hp, late.maxHp);
+    QCOMPARE(late.maxMp, grown.maxMp);
+    QCOMPARE(late.baseAtk, grown.baseAtk);
+    QCOMPARE(late.baseDef, grown.baseDef);
+    QCOMPARE(late.baseInt, grown.baseInt);
+    QCOMPARE(late.nextLevelXp, grown.nextLevelXp);
+    QCOMPARE(late.xp, 0);
 }
 
 QTEST_MAIN(TestGameEngine)

@@ -32,6 +32,11 @@ Monster makeMistveilAmbusher() {
              QStringLiteral("企圖攔截晨星靈藥與萊拉的蝕月教徒！") };
 }
 
+// Recruits are defined at a base level. Grow them by the normal level-up rules.
+void raiseToLevel(Character& c, int level) {
+    while (c.level < level) c.gainXp(c.nextLevelXp - c.xp);
+}
+
 QString slotToString(EquipSlot s) {
     switch (s) {
     case EquipSlot::Weapon: return QStringLiteral("weapon");
@@ -60,6 +65,7 @@ GameEngine::GameEngine(QObject* parent) : QObject(parent) {
 }
 
 void GameEngine::newGame() {
+    endDialogue();
     m_zones = WorldData::createWorldMaps();
     m_party = WorldData::createInitialParty();
     m_quests = WorldData::createInitialQuests();
@@ -81,7 +87,6 @@ void GameEngine::newGame() {
     m_commandMode = CommandMode::Explore;
     m_activePartyIndex = 0;
     m_selectedSpell = SpellId::GaleStep;
-    m_activeNpcId.clear();
     m_gameWon = false;
     m_partyDefeated = false;
     m_floatingTexts.clear();
@@ -1079,12 +1084,13 @@ void GameEngine::recruitLyra() {
     lyra.title = QStringLiteral("月裔聖女 / 妖靈血脈");
     lyra.spriteId = QStringLiteral("lyra");
     lyra.portraitId = QStringLiteral("lyra");
-    lyra.level = qMax(2, m_party[0].level);
+    lyra.level = 2;
     lyra.xp = 0; lyra.nextLevelXp = 130;
     lyra.hp = 105; lyra.maxHp = 105;
     lyra.mp = 75; lyra.maxMp = 75;
     lyra.baseAtk = 12; lyra.baseDef = 8; lyra.baseInt = 19;
     lyra.spells = { SpellId::AegisHeal, SpellId::FrostNova, SpellId::SeraphicWrath };
+    raiseToLevel(lyra, m_party[0].level);
     m_party.append(lyra);
 
     if (m_zones.contains(QStringLiteral("mistveil"))) {
@@ -1107,13 +1113,14 @@ void GameEngine::recruitSeraphina() {
     sera.title = QStringLiteral("鐵冠城劍爵千金");
     sera.spriteId = QStringLiteral("seraphina");
     sera.portraitId = QStringLiteral("seraphina");
-    sera.level = qMax(3, m_party[0].level);
+    sera.level = 3;
     sera.xp = 0; sera.nextLevelXp = 160;
     sera.hp = 135; sera.maxHp = 135;
     sera.mp = 55; sera.maxMp = 55;
     sera.baseAtk = 20; sera.baseDef = 12; sera.baseInt = 12;
     sera.spells = { SpellId::SilverLash, SpellId::GildedBarrage };
     sera.equipped[EquipSlot::Weapon] = QStringLiteral("knight_longsword");
+    raiseToLevel(sera, m_party[0].level);
     m_party.append(sera);
 
     logStyled(QStringLiteral("★ 「哼，算你贏了！本小姐就陪你們走一趟！」<b>瑟拉菲娜·范斯</b> 加入了隊伍！"), QStringLiteral("#8f2626"));
@@ -1130,12 +1137,13 @@ void GameEngine::recruitPippa() {
     pippa.title = QStringLiteral("林野德魯伊");
     pippa.spriteId = QStringLiteral("pippa");
     pippa.portraitId = QStringLiteral("pippa");
-    pippa.level = qMax(4, m_party[0].level);
+    pippa.level = 4;
     pippa.xp = 0; pippa.nextLevelXp = 190;
     pippa.hp = 125; pippa.maxHp = 125;
     pippa.mp = 85; pippa.maxMp = 85;
     pippa.baseAtk = 15; pippa.baseDef = 10; pippa.baseInt = 22;
     pippa.spells = { SpellId::VerdantMend, SpellId::ThornSnare, SpellId::CrimsonTempest };
+    raiseToLevel(pippa, m_party[0].level);
     m_party.append(pippa);
 
     for (Character& c : m_party) { c.hp = c.maxHp; c.mp = c.maxMp; }
@@ -1150,15 +1158,20 @@ void GameEngine::recruitPippa() {
 
 void GameEngine::startSeraphinaDuel() {
     MapZone& z = currentZoneMutable();
+    Monster duel = makeSeraphinaDuelMonster();
     for (NPC& n : z.npcs) {
-        if (n.id == QStringLiteral("seraphina_npc")) n.visible = false;
+        if (n.id != QStringLiteral("seraphina_npc")) continue;
+        n.visible = false;
+        // Fight from her own tile: any other tile might be taken, even by the player.
+        duel.x = n.x;
+        duel.y = n.y;
     }
     bool alreadySpawned = false;
     for (const Monster& m : z.monsters) {
         if (m.bossTag == QStringLiteral("seraphina_duel")) alreadySpawned = true;
     }
     if (!alreadySpawned) {
-        z.monsters.append(makeSeraphinaDuelMonster());
+        z.monsters.append(duel);
     }
     setCombatMode(true);
     emit stateChanged();
@@ -1472,12 +1485,12 @@ bool GameEngine::loadFromFile(const QString& filePath) {
     if (!doc.isObject()) return false;
     QJsonObject root = doc.object();
 
+    endDialogue();
     m_zones = WorldData::createWorldMaps();
     m_quests = WorldData::createInitialQuests();
     m_flags.clear();
     m_inventory.clear();
     m_party.clear();
-    m_activeNpcId.clear();
 
     m_currentZoneId = root[QStringLiteral("currentZoneId")].toString(QStringLiteral("harborwatch"));
     if (!m_zones.contains(m_currentZoneId)) m_currentZoneId = QStringLiteral("harborwatch");
