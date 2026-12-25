@@ -5,6 +5,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRadialGradient>
+#include <algorithm>
 
 namespace {
 
@@ -93,7 +94,7 @@ QPoint MapViewportWidget::screenToTile(const QPoint& pos) const {
 }
 
 void MapViewportWidget::drawTerrainBlending(QPainter& p, const MapZone& zone, int tx, int ty, const QRect& r) const {
-    const TileType t = zone.tileAt(tx, ty);
+    const TileType t = zone.groundAt(tx, ty);
     const int edge = qMax(4, r.width() / 5);
 
     if (isWaterTile(t)) {
@@ -116,13 +117,13 @@ void MapViewportWidget::drawTerrainBlending(QPainter& p, const MapZone& zone, in
             }
             p.fillRect(er, g);
         };
-        if (zone.inBounds(tx, ty - 1) && isLandTile(zone.tileAt(tx, ty - 1)))
+        if (zone.inBounds(tx, ty - 1) && isLandTile(zone.groundAt(tx, ty - 1)))
             drawShoreEdge(QRect(r.left(), r.top(), r.width(), edge), Qt::Horizontal, false);
-        if (zone.inBounds(tx, ty + 1) && isLandTile(zone.tileAt(tx, ty + 1)))
+        if (zone.inBounds(tx, ty + 1) && isLandTile(zone.groundAt(tx, ty + 1)))
             drawShoreEdge(QRect(r.left(), r.bottom() - edge + 1, r.width(), edge), Qt::Horizontal, true);
-        if (zone.inBounds(tx - 1, ty) && isLandTile(zone.tileAt(tx - 1, ty)))
+        if (zone.inBounds(tx - 1, ty) && isLandTile(zone.groundAt(tx - 1, ty)))
             drawShoreEdge(QRect(r.left(), r.top(), edge, r.height()), Qt::Vertical, false);
-        if (zone.inBounds(tx + 1, ty) && isLandTile(zone.tileAt(tx + 1, ty)))
+        if (zone.inBounds(tx + 1, ty) && isLandTile(zone.groundAt(tx + 1, ty)))
             drawShoreEdge(QRect(r.right() - edge + 1, r.top(), edge, r.height()), Qt::Vertical, true);
     } else if (t == TileType::Path || t == TileType::Sand) {
         // Gentle grassy overhang where paths or sand meet grass
@@ -140,13 +141,13 @@ void MapViewportWidget::drawTerrainBlending(QPainter& p, const MapZone& zone, in
             p.fillRect(er, g);
         };
         const int gEdge = qMax(3, r.width() / 7);
-        if (zone.inBounds(tx, ty - 1) && isGrassLike(zone.tileAt(tx, ty - 1)))
+        if (zone.inBounds(tx, ty - 1) && isGrassLike(zone.groundAt(tx, ty - 1)))
             drawGrassEdge(QRect(r.left(), r.top(), r.width(), gEdge), Qt::Horizontal, false);
-        if (zone.inBounds(tx, ty + 1) && isGrassLike(zone.tileAt(tx, ty + 1)))
+        if (zone.inBounds(tx, ty + 1) && isGrassLike(zone.groundAt(tx, ty + 1)))
             drawGrassEdge(QRect(r.left(), r.bottom() - gEdge + 1, r.width(), gEdge), Qt::Horizontal, true);
-        if (zone.inBounds(tx - 1, ty) && isGrassLike(zone.tileAt(tx - 1, ty)))
+        if (zone.inBounds(tx - 1, ty) && isGrassLike(zone.groundAt(tx - 1, ty)))
             drawGrassEdge(QRect(r.left(), r.top(), gEdge, r.height()), Qt::Vertical, false);
-        if (zone.inBounds(tx + 1, ty) && isGrassLike(zone.tileAt(tx + 1, ty)))
+        if (zone.inBounds(tx + 1, ty) && isGrassLike(zone.groundAt(tx + 1, ty)))
             drawGrassEdge(QRect(r.right() - gEdge + 1, r.top(), gEdge, r.height()), Qt::Vertical, true);
     }
 }
@@ -219,7 +220,7 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     p.save();
     p.setClipRect(mapRect);
 
-    // 1. Base tiles + auto-blending + directional 3/4 cast shadows
+    // 1. Layer 0 (Ground terrain + blending), Layer 1 (Transparent overlay tiles), Layer 2 (3/4 drop shadows)
     for (int row = 0; row < VIEW_ROWS; ++row) {
         for (int col = 0; col < VIEW_COLS; ++col) {
             int tx = startX + col;
@@ -231,11 +232,18 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
                 continue;
             }
 
-            TileType t = zone.tileAt(tx, ty);
-            p.drawPixmap(r, m_atlas->tilePixmap(t, tileAnim));
+            const TileType t = zone.tileAt(tx, ty);
+            const TileType ground = isOverlayTile(t) ? zone.groundAt(tx, ty) : t;
+            p.drawPixmap(r, m_atlas->tilePixmap(ground, tileAnim));
             drawTerrainBlending(p, zone, tx, ty, r);
 
-            // Soft 3/4 directional ground shadow south/east of solid structures & trees
+            // Layer 1: Transparent object/overlay tile composited cleanly over the ground
+            if (isOverlayTile(t)) {
+                p.drawPixmap(r, m_atlas->tilePixmap(t, tileAnim));
+            }
+
+            // Layer 2: Soft 3/4 directional shadow south/east of solid structures & trees.
+            // It also falls on walkable overlays such as carpets, piers and open doors.
             if (isTileWalkable(t)) {
                 if (ty > 0 && castsShadow(zone.tileAt(tx, ty - 1))) {
                     const int sh = qMax(6, r.height() / 4);
@@ -255,10 +263,31 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
         }
     }
 
-    // 2. Ground items with gentle contact shadow
+    // 1.5. Layer 3: Stacked transparent MapObjects (sorted by zOrder)
+    QVector<const MapObject*> visibleObjects;
+    visibleObjects.reserve(zone.objects.size());
+    for (const MapObject& obj : zone.objects) {
+        if (obj.x < startX || obj.x >= startX + VIEW_COLS || obj.y < startY || obj.y >= startY + VIEW_ROWS) continue;
+        if (!m_engine->isTileVisible(obj.x, obj.y) && !zone.isExplored(obj.x, obj.y)) continue;
+        visibleObjects.append(&obj);
+    }
+    std::stable_sort(visibleObjects.begin(), visibleObjects.end(),
+                     [](const MapObject* a, const MapObject* b) { return a->zOrder < b->zOrder; });
+    for (const MapObject* obj : visibleObjects) {
+        const QPixmap pm = m_atlas->objectPixmap(obj->objectId, tileAnim);
+        if (pm.isNull()) continue;
+        const int oy = obj->offsetY * tileSize / TileAtlas::TILE_SIZE;
+        p.drawPixmap(tileRect(obj->x, obj->y, gm).translated(0, oy), pm);
+    }
+
+    // 2. Layer 4: Ground items (or stacked neatly on tabletops/counters) with contact shadow
     for (const MapItem& mi : zone.items) {
         if (mi.picked || !m_engine->isTileVisible(mi.x, mi.y)) continue;
         QRect r = tileRect(mi.x, mi.y, gm);
+        const TileType under = zone.tileAt(mi.x, mi.y);
+        if (under == TileType::Table || under == TileType::Counter) {
+            r.translate(0, -tileSize / 6);
+        }
         if (m_engine->itemDb().contains(mi.itemId)) {
             QPixmap icon = m_atlas->itemIcon(m_engine->itemDb().value(mi.itemId).iconId);
             const int pad = tileSize / 4;
@@ -360,29 +389,37 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
         const double lRad = tileSize * 2.8 * flicker;
         QImage lightMap;
         QPainter lp;
+        auto addLight = [&](int tx, int ty, const QColor& color) {
+            if (lightMap.isNull()) {
+                lightMap = QImage((mapRect.width() + 1) / 2, (mapRect.height() + 1) / 2, QImage::Format_RGB32);
+                lightMap.fill(Qt::black);
+                lp.begin(&lightMap);
+                lp.scale(0.5, 0.5);
+                lp.translate(-mapRect.topLeft());
+                lp.setCompositionMode(QPainter::CompositionMode_Lighten);
+            }
+            const QPointF lc = tileRect(tx, ty, gm).center();
+            // Opaque colours: Lighten is a plain maximum only without alpha.
+            QRadialGradient lg(lc, lRad);
+            lg.setColorAt(0.0, scaledColor(color, 86));
+            lg.setColorAt(0.55, scaledColor(color, 34));
+            lg.setColorAt(1.0, Qt::black);
+            lp.fillRect(QRectF(lc.x() - lRad, lc.y() - lRad, lRad * 2, lRad * 2), lg);
+        };
         for (int row = 0; row < VIEW_ROWS; ++row) {
             for (int col = 0; col < VIEW_COLS; ++col) {
                 int tx = startX + col;
                 int ty = startY + row;
                 if (!zone.inBounds(tx, ty) || !m_engine->isTileVisible(tx, ty)) continue;
                 TileType t = zone.tileAt(tx, ty);
-                if (!isTileLightSource(t)) continue;
-                if (lightMap.isNull()) {
-                    lightMap = QImage((mapRect.width() + 1) / 2, (mapRect.height() + 1) / 2, QImage::Format_RGB32);
-                    lightMap.fill(Qt::black);
-                    lp.begin(&lightMap);
-                    lp.scale(0.5, 0.5);
-                    lp.translate(-mapRect.topLeft());
-                    lp.setCompositionMode(QPainter::CompositionMode_Lighten);
+                if (isTileLightSource(t)) {
+                    addLight(tx, ty, lightColorForTile(t));
                 }
-                const QPointF lc = tileRect(tx, ty, gm).center();
-                const QColor color = lightColorForTile(t);
-                // Opaque colours: Lighten is a plain maximum only without alpha.
-                QRadialGradient lg(lc, lRad);
-                lg.setColorAt(0.0, scaledColor(color, 86));
-                lg.setColorAt(0.55, scaledColor(color, 34));
-                lg.setColorAt(1.0, Qt::black);
-                lp.fillRect(QRectF(lc.x() - lRad, lc.y() - lRad, lRad * 2, lRad * 2), lg);
+            }
+        }
+        for (const MapObject* obj : visibleObjects) {
+            if (obj->emitsLight && m_engine->isTileVisible(obj->x, obj->y)) {
+                addLight(obj->x, obj->y, obj->lightColor);
             }
         }
         if (!lightMap.isNull()) {

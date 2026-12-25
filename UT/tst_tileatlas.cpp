@@ -6,6 +6,8 @@ class TestTileAtlas : public QObject {
 private slots:
     void tilesAllValidAndAnimated();
     void meadowFlowersDoNotBlink();
+    void overlayTilesHaveTransparentBackground();
+    void objectsAllValidAndTransparent();
     void spritesAndPortraitsValid();
     void commandAndItemIconsValid();
 };
@@ -26,6 +28,39 @@ void TestTileAtlas::meadowFlowersDoNotBlink() {
     const QImage first = atlas.tilePixmap(TileType::Grass, 0).toImage();
     for (int f = 1; f < 4; ++f) {
         QCOMPARE(atlas.tilePixmap(TileType::Grass, f).toImage(), first);
+    }
+}
+
+void TestTileAtlas::overlayTilesHaveTransparentBackground() {
+    TileAtlas atlas;
+    for (int i = 0; i < static_cast<int>(TileType::Count); ++i) {
+        const TileType t = static_cast<TileType>(i);
+        if (!isOverlayTile(t)) continue;
+        const QImage img = atlas.tilePixmap(t, 0).toImage().convertToFormat(QImage::Format_ARGB32);
+        bool hasTransparent = false;
+        for (int y = 0; y < img.height() && !hasTransparent; ++y) {
+            for (int x = 0; x < img.width(); ++x) {
+                if (img.pixelColor(x, y).alpha() == 0) {
+                    hasTransparent = true;
+                    break;
+                }
+            }
+        }
+        QVERIFY2(hasTransparent, qPrintable(QStringLiteral("Overlay tile is opaque: ") + tileDisplayName(t)));
+    }
+}
+
+void TestTileAtlas::objectsAllValidAndTransparent() {
+    TileAtlas atlas;
+    QVERIFY(atlas.knownObjects().size() >= 14);
+    for (const QString& id : atlas.knownObjects()) {
+        for (int f = 0; f < 4; ++f) {
+            const QPixmap pm = atlas.objectPixmap(id, f);
+            QVERIFY2(!pm.isNull(), qPrintable(QStringLiteral("Object null: ") + id));
+            QCOMPARE(pm.size(), QSize(TileAtlas::TILE_SIZE, TileAtlas::TILE_SIZE));
+            const QImage img = pm.toImage().convertToFormat(QImage::Format_ARGB32);
+            QCOMPARE(img.pixelColor(0, 0).alpha(), 0);
+        }
     }
 }
 

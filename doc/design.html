@@ -690,6 +690,7 @@
           </div>
         </div>
         <ul>
+          <li><strong>Ultima VI 透明多層物件疊加管線</strong>：所有物件、家具、植物、橋樑、碼頭、寶箱、火把與機關皆以透明背景（<code>Qt::transparent</code>）繪製，與底層地形分離（<code>groundTiles</code> + <code>tiles</code> + <code>objects</code>），可任意疊加在石板、草地、木板或水面之上，並支援物品與燭台／餐具／卷軸等 <code>MapObject</code> 依 <code>zOrder</code> 與 <code>offsetY</code> 堆疊於桌面與地毯。渲染順序：<strong>Layer 0 底層地形與邊緣過渡 → Layer 1 透明物件圖塊 → Layer 2 3/4 方向陰影 → Layer 3 堆疊裝飾物（<code>MapObject</code>）→ Layer 4 地面／桌面道具 → Layer 5 角色與怪物 → Layer 6 晝夜色調、半解析度最大值光源圖與 LOS 柔化陰影</strong>。</li>
           <li><strong>地形邊緣過渡與雕石框</strong>：水域與陸地交界處自動繪製柔化沙岸浪花，道路與草地交界柔化草緣；地圖視窗外圍環繞 9px 斜切石雕與四角銅鉚釘框。</li>
           <li><strong>3/4 斜角方向陰影</strong>：牆體、樹冠、屋頂、雕像與封印柱均以頂面亮階 + 立面暗階繪製，並於南側／東側地塊投射漸層接地陰影。</li>
           <li><strong>視線遮蔽（LOS）與多光源</strong>：每步移動以 Bresenham 射線計算可見性並柔化邊緣過渡；營火、火把、月石雕像、七星柱與傳送陣皆投射對應色溫的動態光暈。</li>

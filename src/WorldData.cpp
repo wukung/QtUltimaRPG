@@ -63,14 +63,114 @@ MapZone buildZone(const QString& id, const QString& name, const QString& subtitl
     z.height = rows.size();
     z.width = rows.isEmpty() ? 0 : rows[0].size();
     z.tiles.resize(z.width * z.height);
+    z.groundTiles.resize(z.width * z.height);
     z.explored.fill(false, z.width * z.height);
     for (int y = 0; y < z.height; ++y) {
         for (int x = 0; x < z.width; ++x) {
             QChar ch = (x < rows[y].size()) ? rows[y][x] : QChar('.');
-            z.tiles[y * z.width + x] = charToTile(ch);
+            const TileType t = charToTile(ch);
+            z.tiles[y * z.width + x] = t;
+            z.groundTiles[y * z.width + x] = t;
         }
     }
     return z;
+}
+
+void inferGroundTiles(MapZone& z) {
+    const TileType fallback = z.isDungeon ? TileType::DarkFloor : TileType::Grass;
+    const QPoint ortho[4] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+    const QPoint diag[4] = { {1,1}, {1,-1}, {-1,1}, {-1,-1} };
+
+    auto isCarpetLike = [](TileType t) {
+        return t == TileType::CarpetRed || t == TileType::CarpetBlue || t == TileType::Altar;
+    };
+
+    auto pickNeighborFloor = [&](int x, int y) {
+        QMap<TileType, int> counts;
+        for (const QPoint& d : ortho) {
+            int nx = x + d.x(), ny = y + d.y();
+            if (!z.inBounds(nx, ny)) continue;
+            const TileType nt = z.tileAt(nx, ny);
+            if (!isOverlayTile(nt) && isTileWalkable(nt)) counts[nt] += 2;
+        }
+        if (counts.isEmpty()) {
+            for (const QPoint& d : diag) {
+                int nx = x + d.x(), ny = y + d.y();
+                if (!z.inBounds(nx, ny)) continue;
+                const TileType nt = z.tileAt(nx, ny);
+                if (!isOverlayTile(nt) && isTileWalkable(nt)) counts[nt] += 1;
+            }
+        }
+        if (counts.isEmpty()) {
+            // Furniture surrounded by carpet stands on the same floor as the carpet.
+            for (const QPoint& d : ortho) {
+                if (z.inBounds(x + d.x(), y + d.y()) && isCarpetLike(z.tileAt(x + d.x(), y + d.y())))
+                    return z.groundAt(x + d.x(), y + d.y());
+            }
+            return fallback;
+        }
+        TileType best = fallback;
+        int bestCount = -1;
+        for (auto it = counts.constBegin(); it != counts.constEnd(); ++it) {
+            if (it.value() > bestCount) { bestCount = it.value(); best = it.key(); }
+        }
+        return best;
+    };
+
+    if (z.groundTiles.size() != z.width * z.height) z.groundTiles = z.tiles;
+
+    // Each connected carpet lies on one floor: the most common one along its border.
+    QVector<bool> carpetDone(z.width * z.height, false);
+    for (int start = 0; start < carpetDone.size(); ++start) {
+        if (carpetDone[start] || !isCarpetLike(z.tiles[start])) continue;
+        QVector<QPoint> region = { QPoint(start % z.width, start / z.width) };
+        carpetDone[start] = true;
+        QMap<TileType, int> counts;
+        for (int i = 0; i < region.size(); ++i) {
+            const QPoint cur = region[i];
+            for (const QPoint& d : ortho) {
+                const QPoint n = cur + d;
+                if (!z.inBounds(n.x(), n.y())) continue;
+                const TileType nt = z.tileAt(n.x(), n.y());
+                const int idx = n.y() * z.width + n.x();
+                if (isCarpetLike(nt)) {
+                    if (!carpetDone[idx]) {
+                        carpetDone[idx] = true;
+                        region.append(n);
+                    }
+                } else if (!isOverlayTile(nt) && isTileWalkable(nt)) {
+                    ++counts[nt];
+                }
+            }
+        }
+        // Wall-to-wall carpets have no bare floor next to them.
+        TileType floor = z.isDungeon ? TileType::DarkFloor : TileType::StoneFloor;
+        int bestCount = 0;
+        for (auto it = counts.constBegin(); it != counts.constEnd(); ++it) {
+            if (it.value() > bestCount) { bestCount = it.value(); floor = it.key(); }
+        }
+        for (const QPoint& c : region) z.setGround(c.x(), c.y(), floor);
+    }
+
+    for (int y = 0; y < z.height; ++y) {
+        for (int x = 0; x < z.width; ++x) {
+            const TileType t = z.tileAt(x, y);
+            if (!isOverlayTile(t)) {
+                z.setGround(x, y, t);
+                continue;
+            }
+            if (isCarpetLike(t)) continue;
+            if (t == TileType::Bridge || t == TileType::Pier || t == TileType::Boat) {
+                z.setGround(x, y, TileType::ShallowWater);
+            } else if (t == TileType::TorchWall) {
+                z.setGround(x, y, z.isDungeon ? TileType::DungeonWall : TileType::StoneWall);
+            } else if (t == TileType::Tree || t == TileType::PineTree || t == TileType::Bush) {
+                z.setGround(x, y, TileType::Grass);
+            } else {
+                z.setGround(x, y, pickNeighborFloor(x, y));
+            }
+        }
+    }
 }
 
 void addCommonAliases(NPC& npc) {
@@ -266,6 +366,37 @@ MapZone createHarborwatch() {
                        QStringLiteral("瑪塔姨媽仍病重在床，先乘渡輪去「霧紗聖島」取回晨星靈藥再東行吧！"),
                        QStringLiteral("沿東路前往「鐵冠城」。") });
 
+    // Stacked Ultima VI objects (transparently composited over floors and furniture)
+    z.objects.append({ QStringLiteral("hw_feast"), QStringLiteral("table_feast"), 5, 3, 2, -7, false, false, QColor(),
+                       QStringLiteral("木桌上擺著剛出爐的麵包與麥酒杯。") });
+    z.objects.append({ QStringLiteral("hw_candle"), QStringLiteral("candelabra"), 6, 5, 2, -6, false, true, QColor(255, 198, 96),
+                       QStringLiteral("吧台上的三叉黃銅燭台，映出溫暖燭光。") });
+    z.objects.append({ QStringLiteral("hw_barrel1"), QStringLiteral("barrel"), 4, 4, 1, 0, false, false, QColor(),
+                       QStringLiteral("裝滿望港海鹽與麥芽的橡木桶。") });
+    z.objects.append({ QStringLiteral("hw_sack1"), QStringLiteral("sack"), 4, 5, 1, 0, false, false, QColor(),
+                       QStringLiteral("鼓鼓的亞麻麵粉袋。") });
+    z.objects.append({ QStringLiteral("hw_anvil"), QStringLiteral("anvil"), 20, 2, 1, 0, false, false, QColor(),
+                       QStringLiteral("格倫鐵匠日夜錘煉的鑄鐵鐵砧。") });
+    z.objects.append({ QStringLiteral("hw_wrack"), QStringLiteral("weapon_rack"), 22, 2, 1, 0, false, false, QColor(),
+                       QStringLiteral("整齊陳列著長劍與槍戟的武器架。") });
+    z.objects.append({ QStringLiteral("hw_scrolls"), QStringLiteral("table_scrolls"), 21, 3, 2, -6, false, false, QColor(),
+                       QStringLiteral("鐵舖櫃台上的帳冊與羽毛筆。") });
+    z.objects.append({ QStringLiteral("hw_crate1"), QStringLiteral("crate"), 12, 15, 1, 0, false, false, QColor(),
+                       QStringLiteral("準備運往霧紗聖島的補給木箱。") });
+    z.objects.append({ QStringLiteral("hw_barrel2"), QStringLiteral("barrel"), 14, 15, 1, 0, false, false, QColor(),
+                       QStringLiteral("綁著鐵箍的碼頭淡水桶。") });
+    z.objects.append({ QStringLiteral("hw_banner_l"), QStringLiteral("banner_blue"), 11, 7, 1, 0, false, false, QColor(),
+                       QStringLiteral("望港村的海藍紋章旗幟。") });
+    z.objects.append({ QStringLiteral("hw_banner_r"), QStringLiteral("banner_blue"), 14, 7, 1, 0, false, false, QColor(),
+                       QStringLiteral("望港村的海藍紋章旗幟。") });
+    z.objects.append({ QStringLiteral("hw_flower1"), QStringLiteral("flower_bed"), 9, 13, 0, 0, false, false, QColor(),
+                       QStringLiteral("盛開的野花叢。") });
+    z.objects.append({ QStringLiteral("hw_flower2"), QStringLiteral("flower_bed"), 17, 13, 0, 0, false, false, QColor(),
+                       QStringLiteral("盛開的野花叢。") });
+    z.objects.append({ QStringLiteral("hw_plant1"), QStringLiteral("potted_plant"), 19, 13, 1, 0, false, false, QColor(),
+                       QStringLiteral("村莊庭園的蕨類陶盆。") });
+
+    inferGroundTiles(z);
     return z;
 }
 
@@ -369,6 +500,23 @@ MapZone createMistveil() {
     z.portals.append({ 13, 18, QStringLiteral("harborwatch"), 13, 17, QString(), QString(),
                        QStringLiteral("搭渡輪返回「望港村」。") });
 
+    // Stacked Ultima VI objects
+    z.objects.append({ QStringLiteral("mv_shelf"), QStringLiteral("bookshelf"), 14, 2, 1, 0, false, false, QColor(),
+                       QStringLiteral("擺滿古月裔典籍的橡木書架。") });
+    z.objects.append({ QStringLiteral("mv_plant1"), QStringLiteral("potted_plant"), 11, 4, 1, 0, false, false, QColor(),
+                       QStringLiteral("聖殿內的月光蕨盆栽。") });
+    z.objects.append({ QStringLiteral("mv_plant2"), QStringLiteral("potted_plant"), 14, 4, 1, 0, false, false, QColor(),
+                       QStringLiteral("聖殿內的月光蕨盆栽。") });
+    z.objects.append({ QStringLiteral("mv_banner_l"), QStringLiteral("banner_blue"), 11, 5, 1, 0, false, false, QColor(),
+                       QStringLiteral("蓮華聖殿的雙月旌旗。") });
+    z.objects.append({ QStringLiteral("mv_banner_r"), QStringLiteral("banner_blue"), 14, 5, 1, 0, false, false, QColor(),
+                       QStringLiteral("蓮華聖殿的雙月旌旗。") });
+    z.objects.append({ QStringLiteral("mv_flower1"), QStringLiteral("flower_bed"), 9, 9, 0, 0, false, false, QColor(),
+                       QStringLiteral("聖島霧氣滋養的繁花。") });
+    z.objects.append({ QStringLiteral("mv_flower2"), QStringLiteral("flower_bed"), 16, 9, 0, 0, false, false, QColor(),
+                       QStringLiteral("聖島霧氣滋養的繁花。") });
+
+    inferGroundTiles(z);
     return z;
 }
 
@@ -491,6 +639,21 @@ MapZone createIroncrest() {
     z.portals.append({ 27, 10, QStringLiteral("whispering_woods"), 2, 10, QString(), QString(),
                        QStringLiteral("東行進入「低語之森與月井洞窟」。") });
 
+    // Stacked Ultima VI objects
+    z.objects.append({ QStringLiteral("ic_banner_l"), QStringLiteral("banner_red"), 10, 7, 1, 0, false, false, QColor(),
+                       QStringLiteral("鐵冠范斯家族的赤金戰旗。") });
+    z.objects.append({ QStringLiteral("ic_banner_r"), QStringLiteral("banner_red"), 17, 7, 1, 0, false, false, QColor(),
+                       QStringLiteral("鐵冠范斯家族的赤金戰旗。") });
+    z.objects.append({ QStringLiteral("ic_rack"), QStringLiteral("weapon_rack"), 4, 2, 1, 0, false, false, QColor(),
+                       QStringLiteral("軍需官陳列的鐵冠制式武器架。") });
+    z.objects.append({ QStringLiteral("ic_anvil"), QStringLiteral("anvil"), 6, 2, 1, 0, false, false, QColor(),
+                       QStringLiteral("用於修補盔甲的重型鐵砧。") });
+    z.objects.append({ QStringLiteral("ic_scrolls"), QStringLiteral("table_scrolls"), 6, 3, 2, -6, false, false, QColor(),
+                       QStringLiteral("記載軍備與比武名冊的卷軸。") });
+    z.objects.append({ QStringLiteral("ic_candle"), QStringLiteral("candelabra"), 21, 2, 2, 0, false, true, QColor(255, 198, 96),
+                       QStringLiteral("旅店客房內的黃銅燭台。") });
+
+    inferGroundTiles(z);
     return z;
 }
 
@@ -587,6 +750,15 @@ MapZone createWhisperingWoods() {
                        QStringLiteral("前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"),
                        QStringLiteral("步下石階前往「鎮魔高塔」。") });
 
+    // Stacked Ultima VI objects
+    z.objects.append({ QStringLiteral("ww_bones1"), QStringLiteral("bones"), 19, 6, 0, 0, false, false, QColor(),
+                       QStringLiteral("散落於洞窟石地上的陳舊白骨。") });
+    z.objects.append({ QStringLiteral("ww_bones2"), QStringLiteral("bones"), 24, 12, 0, 0, false, false, QColor(),
+                       QStringLiteral("前任冒險者遺留的遺骸。") });
+    z.objects.append({ QStringLiteral("ww_brazier"), QStringLiteral("brazier"), 21, 14, 1, 0, false, true, QColor(255, 178, 72),
+                       QStringLiteral("洞窟深處仍燃燒著的鐵製火盆。") });
+
+    inferGroundTiles(z);
     return z;
 }
 
@@ -685,6 +857,21 @@ MapZone createSpireOfSeals() {
                        QStringLiteral("傳送陣仍在蝕月大執事的控制中，先擊敗他吧！"),
                        QStringLiteral("踏入傳送光陣前往終章「蝕月古神殿」。") });
 
+    // Stacked Ultima VI objects
+    z.objects.append({ QStringLiteral("sp_rune1"), QStringLiteral("cracked_rune"), 4, 11, 0, 0, false, false, QColor(),
+                       QStringLiteral("刻於七星封印柱前的古老星陣。") });
+    z.objects.append({ QStringLiteral("sp_rune2"), QStringLiteral("cracked_rune"), 13, 11, 0, 0, false, false, QColor(),
+                       QStringLiteral("刻於七星封印柱前的古老星陣。") });
+    z.objects.append({ QStringLiteral("sp_rune3"), QStringLiteral("cracked_rune"), 22, 11, 0, 0, false, false, QColor(),
+                       QStringLiteral("刻於七星封印柱前的古老星陣。") });
+    z.objects.append({ QStringLiteral("sp_brazier_l"), QStringLiteral("brazier"), 11, 7, 1, 0, false, true, QColor(255, 178, 72),
+                       QStringLiteral("鎮魔大殿內的青銅火盆。") });
+    z.objects.append({ QStringLiteral("sp_brazier_r"), QStringLiteral("brazier"), 15, 7, 1, 0, false, true, QColor(255, 178, 72),
+                       QStringLiteral("鎮魔大殿內的青銅火盆。") });
+    z.objects.append({ QStringLiteral("sp_bones"), QStringLiteral("bones"), 9, 13, 0, 0, false, false, QColor(),
+                       QStringLiteral("高塔守衛留下的枯骨。") });
+
+    inferGroundTiles(z);
     return z;
 }
 
@@ -772,6 +959,21 @@ MapZone createSunkenTemple() {
     z.portals.append({ 14, 18, QStringLiteral("spire_of_seals"), 13, 3, QString(), QString(),
                        QStringLiteral("返回「鎮魔高塔」。") });
 
+    // Stacked Ultima VI objects
+    z.objects.append({ QStringLiteral("st_brazier1"), QStringLiteral("brazier"), 10, 3, 1, 0, false, true, QColor(255, 168, 72),
+                       QStringLiteral("古神殿祭壇旁的儀式火盆。") });
+    z.objects.append({ QStringLiteral("st_brazier2"), QStringLiteral("brazier"), 17, 3, 1, 0, false, true, QColor(255, 168, 72),
+                       QStringLiteral("古神殿祭壇旁的儀式火盆。") });
+    z.objects.append({ QStringLiteral("st_brazier3"), QStringLiteral("brazier"), 11, 10, 1, 0, false, true, QColor(255, 168, 72),
+                       QStringLiteral("指引長橋方向的守殿火盆。") });
+    z.objects.append({ QStringLiteral("st_brazier4"), QStringLiteral("brazier"), 16, 10, 1, 0, false, true, QColor(255, 168, 72),
+                       QStringLiteral("指引長橋方向的守殿火盆。") });
+    z.objects.append({ QStringLiteral("st_rune1"), QStringLiteral("cracked_rune"), 13, 5, 0, 0, false, false, QColor(),
+                       QStringLiteral("散發微光的蝕月符陣。") });
+    z.objects.append({ QStringLiteral("st_rune2"), QStringLiteral("cracked_rune"), 14, 5, 0, 0, false, false, QColor(),
+                       QStringLiteral("散發微光的蝕月符陣。") });
+
+    inferGroundTiles(z);
     return z;
 }
 

@@ -12,6 +12,9 @@ private slots:
     void cleanup();
     void unexploredTilesRevealNothing();
     void clusteredLightsDoNotAddUp();
+    void transparentObjectShowsUnderlyingGround();
+    void stackedObjectsRenderOnTopOfTable();
+    void wallsCastShadowsOnCarpets();
 
 private:
     static constexpr int TILE = 48;
@@ -90,6 +93,51 @@ void TestMapViewport::clusteredLightsDoNotAddUp() {
     const QColor four = render().pixelColor(centre);
     QVERIFY2(qAbs(four.red() - one.red()) <= 4,
              qPrintable(QStringLiteral("one altar: %1, four altars: %2").arg(one.red()).arg(four.red())));
+}
+
+void TestMapViewport::transparentObjectShowsUnderlyingGround() {
+    MapZone& zone = m_engine->currentZoneMutable();
+    zone.isDungeon = false;
+    zone.objects.clear();
+    const int tx = m_engine->playerX() + 1;
+    const int ty = m_engine->playerY();
+    zone.setGround(tx, ty, TileType::Cobble);
+    zone.setTile(tx, ty, TileType::Campfire);
+    const QPoint corner(FRAME + 8 * TILE + 2, FRAME + 6 * TILE + 2);
+    const QColor onCobble = render().pixelColor(corner);
+
+    zone.setGround(tx, ty, TileType::Grass);
+    const QColor onGrass = render().pixelColor(corner);
+    QVERIFY2(onCobble != onGrass, "Campfire corner should reveal the underlying ground tile");
+    QVERIFY2(onGrass.green() > onGrass.red(), "Grass corner behind campfire should look green");
+}
+
+void TestMapViewport::stackedObjectsRenderOnTopOfTable() {
+    MapZone& zone = m_engine->currentZoneMutable();
+    zone.isDungeon = false;
+    zone.objects.clear();
+    const int tx = m_engine->playerX() + 1;
+    const int ty = m_engine->playerY();
+    zone.setGround(tx, ty, TileType::WoodFloor);
+    zone.setTile(tx, ty, TileType::Table);
+    const QRect tileBox(FRAME + 8 * TILE, FRAME + 6 * TILE, TILE, TILE);
+    const QImage bare = render().copy(tileBox);
+
+    zone.objects.append({ QStringLiteral("t_candle"), QStringLiteral("candelabra"),
+                          tx, ty, 2, -6, false, true, QColor(255, 198, 96), QString() });
+    const QImage stacked = render().copy(tileBox);
+    QVERIFY2(stacked != bare, "Stacked candelabra should visibly render on top of the table");
+}
+
+void TestMapViewport::wallsCastShadowsOnCarpets() {
+    m_engine->currentZoneMutable().objects.clear();
+    setTile(1, 0, TileType::CarpetRed);
+    // Inside the carpet itself, past its transparent border.
+    const QPoint nearWall(FRAME + 8 * TILE + TILE / 2, FRAME + 6 * TILE + 4);
+    const int open = render().pixelColor(nearWall).red();
+    setTile(1, -1, TileType::StoneWall);
+    const int shaded = render().pixelColor(nearWall).red();
+    QVERIFY2(shaded < open - 10, qPrintable(QStringLiteral("open: %1, below a wall: %2").arg(open).arg(shaded)));
 }
 
 QTEST_MAIN(TestMapViewport)

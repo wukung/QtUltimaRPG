@@ -259,19 +259,29 @@ void GameEngine::computeVisibility() {
         }
     }
 
-    // Also allow light-source tiles inside radius+3 to softly reveal adjacent tiles
+    // Also allow light-source tiles and lit MapObjects within 10 tiles to softly reveal
+    // adjacent tiles, but only those the player has a clear line of sight to
+    auto revealAround = [&](int x, int y) {
+        for (int ny = qMax(0, y - 2); ny <= qMin(z.height - 1, y + 2); ++ny) {
+            for (int nx = qMax(0, x - 2); nx <= qMin(z.width - 1, x + 2); ++nx) {
+                if ((nx - x) * (nx - x) + (ny - y) * (ny - y) <= 5
+                    && hasLineOfSight(m_playerX, m_playerY, nx, ny)) {
+                    m_visibility[ny * z.width + nx] = true;
+                    z.setExplored(nx, ny, true);
+                }
+            }
+        }
+    };
     for (int y = qMax(0, m_playerY - 10); y <= qMin(z.height - 1, m_playerY + 10); ++y) {
         for (int x = qMax(0, m_playerX - 10); x <= qMin(z.width - 1, m_playerX + 10); ++x) {
             if (isTileLightSource(z.tileAt(x, y))) {
-                for (int ny = qMax(0, y - 2); ny <= qMin(z.height - 1, y + 2); ++ny) {
-                    for (int nx = qMax(0, x - 2); nx <= qMin(z.width - 1, x + 2); ++nx) {
-                        if ((nx - x) * (nx - x) + (ny - y) * (ny - y) <= 5) {
-                            m_visibility[ny * z.width + nx] = true;
-                            z.setExplored(nx, ny, true);
-                        }
-                    }
-                }
+                revealAround(x, y);
             }
+        }
+    }
+    for (const MapObject& obj : z.objects) {
+        if (obj.emitsLight && qAbs(obj.x - m_playerX) <= 10 && qAbs(obj.y - m_playerY) <= 10) {
+            revealAround(obj.x, obj.y);
         }
     }
 }
@@ -422,6 +432,11 @@ bool GameEngine::movePlayer(Direction dir) {
         }
         return false;
     }
+    for (const MapObject& obj : z.objects) {
+        if (obj.blocksMovement && obj.x == nx && obj.y == ny) {
+            return false;
+        }
+    }
 
     m_playerX = nx;
     m_playerY = ny;
@@ -534,6 +549,16 @@ void GameEngine::lookAtTile(int tx, int ty) {
     }
     if (const Portal* p = portalAt(tx, ty)) {
         logStyled(QStringLiteral("【觀察】%1").arg(p->description), QStringLiteral("#25537a"));
+        return;
+    }
+    QStringList objDescs;
+    for (const MapObject& obj : z.objects) {
+        if (obj.x == tx && obj.y == ty && !obj.lookDescription.isEmpty()) {
+            objDescs << obj.lookDescription;
+        }
+    }
+    if (!objDescs.isEmpty()) {
+        logStyled(QStringLiteral("【觀察】%1 — %2").arg(tileDisplayName(z.tileAt(tx, ty)), objDescs.join(QStringLiteral(" "))), QStringLiteral("#5b4631"));
         return;
     }
     logStyled(QStringLiteral("【觀察】%1").arg(tileDisplayName(z.tileAt(tx, ty))), QStringLiteral("#5b4631"));
@@ -929,6 +954,11 @@ void GameEngine::processMonsterTurns() {
             if (!z.inBounds(c.x(), c.y())) continue;
             if (c.x() == m_playerX && c.y() == m_playerY) continue;
             if (!isTileWalkable(z.tileAt(c.x(), c.y()))) continue;
+            bool blockedByObj = false;
+            for (const MapObject& obj : z.objects) {
+                if (obj.blocksMovement && obj.x == c.x() && obj.y == c.y()) { blockedByObj = true; break; }
+            }
+            if (blockedByObj) continue;
             if (npcAt(c.x(), c.y()) || monsterAt(c.x(), c.y())) continue;
             m.x = c.x();
             m.y = c.y();
@@ -1380,6 +1410,11 @@ QString GameEngine::describeTileBrief(int x, int y) const {
     if (const NPC* n = npcAt(x, y)) return QStringLiteral("%1（%2）").arg(n->name, n->role);
     if (const MapItem* mi = mapItemAt(x, y)) return m_itemDb.value(mi->itemId).name;
     if (const Portal* p = portalAt(x, y)) return p->description;
+    for (const MapObject& obj : currentZone().objects) {
+        if (obj.x == x && obj.y == y && !obj.lookDescription.isEmpty()) {
+            return QStringLiteral("%1（%2）").arg(tileDisplayName(currentZone().tileAt(x, y)), obj.lookDescription);
+        }
+    }
     return tileDisplayName(currentZone().tileAt(x, y));
 }
 
@@ -1496,6 +1531,9 @@ bool GameEngine::saveToFile(const QString& filePath) const {
         QJsonArray tileArr;
         for (TileType t : z.tiles) tileArr.append(static_cast<int>(t));
         zo[QStringLiteral("tiles")] = tileArr;
+        QJsonArray groundArr;
+        for (TileType gt : z.groundTiles) groundArr.append(static_cast<int>(gt));
+        zo[QStringLiteral("groundTiles")] = groundArr;
 
         QString expStr;
         expStr.reserve(z.explored.size());
@@ -1535,7 +1573,11 @@ bool GameEngine::saveToFile(const QString& filePath) const {
     // QSaveFile replaces the previous save only once everything has been written.
     QSaveFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) return false;
-    file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+    const QByteArray payload = QJsonDocument(root).toJson(QJsonDocument::Compact);
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return false;
+    }
     return file.commit();
 }
 
@@ -1617,9 +1659,17 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         // A zone that was never visited has no changes to restore. Keep its current map,
         // so that map fixes also reach older saves.
         QJsonArray tileArr = zo[QStringLiteral("tiles")].toArray();
+        QJsonArray groundArr = zo[QStringLiteral("groundTiles")].toArray();
         if (tileArr.size() == z.tiles.size() && expStr.contains(QLatin1Char('1'))) {
+            const bool hasGround = (groundArr.size() == z.groundTiles.size());
             for (int i = 0; i < tileArr.size(); ++i) {
-                z.tiles[i] = static_cast<TileType>(tileArr[i].toInt());
+                const TileType t = static_cast<TileType>(tileArr[i].toInt());
+                z.tiles[i] = t;
+                if (hasGround) {
+                    z.groundTiles[i] = static_cast<TileType>(groundArr[i].toInt());
+                } else if (!isOverlayTile(t)) {
+                    z.groundTiles[i] = t;
+                }
             }
         }
         if (expStr.size() == z.explored.size()) {
