@@ -764,6 +764,7 @@ void drawPortraitBust(QImage& img, const QColor& skin, const QColor& hair,
 
 TileAtlas::TileAtlas() {
     buildTiles();
+    buildObjects();
     buildSprites();
     buildPortraits();
     buildCommandIcons();
@@ -776,6 +777,14 @@ QPixmap TileAtlas::tilePixmap(TileType type, int animFrame) const {
         return m_tiles.value(0).value(0);
     }
     return m_tiles[idx][qAbs(animFrame) % m_tiles[idx].size()];
+}
+
+QPixmap TileAtlas::objectPixmap(const QString& objectId, int animFrame) const {
+    auto it = m_objects.constFind(objectId);
+    if (it == m_objects.constEnd() || it->isEmpty()) {
+        return QPixmap();
+    }
+    return (*it)[qAbs(animFrame) % it->size()];
 }
 
 QPixmap TileAtlas::spritePixmap(const QString& spriteId, int animFrame) const {
@@ -810,8 +819,6 @@ static bool isAnimatedTile(TileType type) {
     case TileType::TallGrass:
     case TileType::ShallowWater:
     case TileType::DeepWater:
-    case TileType::Bridge:
-    case TileType::Pier:
     case TileType::Lava:
     case TileType::Altar:
     case TileType::TorchWall:
@@ -888,10 +895,9 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         drawWaterTile(img, true, frame);
         break;
     case TileType::Bridge: {
-        drawWaterTile(img, false, frame);
         paintNoisyRect(img, 0, 8, T, 32, QColor(138, 96, 54), 7, 811);
         QPainter p(&img);
-        // Side shadow on water
+        // Side shadow over transparent water underneath
         p.fillRect(0, 39, T, 5, QColor(0, 0, 0, 78));
         // Timber bridge deck planks
         for (int x = 0; x < T; x += 6) {
@@ -912,10 +918,9 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Pier: {
-        drawWaterTile(img, false, frame);
         paintNoisyRect(img, 5, 0, 38, T, QColor(126, 88, 48), 7, 821);
         QPainter p(&img);
-        // Pilings standing in water
+        // Pilings standing in water underneath
         p.fillRect(2, 0, 5, T, QColor(58, 36, 18));
         p.fillRect(41, 0, 5, T, QColor(58, 36, 18));
         for (int y = 0; y < T; y += 6) {
@@ -949,13 +954,12 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::CarpetRed: {
-        drawWoodFloorBase(img);
-        paintNoisyRect(img, 2, 2, T - 4, T - 4, QColor(138, 28, 34), 6, 841);
+        paintNoisyRect(img, 3, 3, T - 6, T - 6, QColor(138, 28, 34), 6, 841);
         QPainter p(&img);
         p.setPen(QPen(QColor(226, 188, 92), 2.0));
-        p.drawRect(5, 5, T - 10, T - 10);
+        p.drawRect(6, 6, T - 12, T - 12);
         p.setPen(QPen(QColor(186, 48, 52), 1.0));
-        p.drawRect(8, 8, T - 16, T - 16);
+        p.drawRect(9, 9, T - 18, T - 18);
         p.setBrush(QColor(238, 202, 102));
         p.setPen(Qt::NoPen);
         QPolygonF d; d << QPointF(24, 16) << QPointF(32, 24) << QPointF(24, 32) << QPointF(16, 24);
@@ -966,11 +970,10 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::CarpetBlue: {
-        drawStoneFloorBase(img, false);
-        paintNoisyRect(img, 2, 2, T - 4, T - 4, QColor(34, 64, 126), 6, 851);
+        paintNoisyRect(img, 3, 3, T - 6, T - 6, QColor(34, 64, 126), 6, 851);
         QPainter p(&img);
         p.setPen(QPen(QColor(216, 224, 242), 2.0));
-        p.drawRect(5, 5, T - 10, T - 10);
+        p.drawRect(6, 6, T - 12, T - 12);
         p.setBrush(QColor(232, 208, 126));
         p.setPen(Qt::NoPen);
         p.drawEllipse(QPointF(24, 24), 6.5, 6.5);
@@ -979,7 +982,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Altar: {
-        drawStoneFloorBase(img, true);
         paintNoisyRect(img, 4, 6, 40, 34, QColor(78, 22, 38), 6, 861);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
@@ -1038,7 +1040,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         drawShingleRoof(img, QColor(44, 72, 122), QColor(78, 116, 174), QColor(24, 42, 76));
         break;
     case TileType::Tree: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         // Dappled ground shadow
@@ -1069,7 +1070,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::PineTree: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setPen(Qt::NoPen);
@@ -1094,7 +1094,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Bush: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setPen(Qt::NoPen);
@@ -1134,7 +1133,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Fence: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.fillRect(0, 34, T, 4, QColor(0, 0, 0, 65));
         p.fillRect(0, 19, T, 5, QColor(148, 102, 56));
@@ -1147,30 +1145,25 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Table: {
-        drawWoodFloorBase(img);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.fillRect(4, 36, 40, 6, QColor(0, 0, 0, 80));
         // Legs
         p.fillRect(6, 30, 5, 11, QColor(82, 48, 24));
         p.fillRect(37, 30, 5, 11, QColor(82, 48, 24));
-        // Tabletop
+        // Bare tabletop so MapObjects and MapItems stack cleanly on top
         QLinearGradient tg(4, 10, 44, 30);
         tg.setColorAt(0.0, QColor(178, 122, 68));
         tg.setColorAt(1.0, QColor(128, 82, 42));
         p.setBrush(tg);
         p.setPen(QPen(QColor(68, 42, 18), 1.2));
         p.drawRoundedRect(QRectF(4, 10, 40, 21), 2.5, 2.5);
-        // Tiny ceramic mug & parchment cloth
-        p.setBrush(QColor(232, 220, 192));
-        p.setPen(QPen(QColor(112, 82, 48), 0.7));
-        p.drawRect(QRectF(18, 13, 12, 13));
-        p.setBrush(QColor(186, 126, 62));
-        p.drawEllipse(QPointF(12, 19), 3.0, 3.0);
+        p.setPen(QPen(QColor(112, 70, 34, 95), 0.9));
+        p.drawLine(6, 17, 42, 17);
+        p.drawLine(6, 24, 42, 24);
         break;
     }
     case TileType::Counter: {
-        drawWoodFloorBase(img);
         paintNoisyRect(img, 0, 14, T, 24, QColor(102, 64, 34), 5, 881);
         paintNoisyRect(img, 0, 10, T, 10, QColor(168, 118, 66), 5, 882);
         QPainter p(&img);
@@ -1179,7 +1172,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::DoorClosed: {
-        drawStoneFloorBase(img, false);
         {
             QPainter frameP(&img);
             frameP.setRenderHint(QPainter::Antialiasing, true);
@@ -1200,7 +1192,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::DoorOpen: {
-        drawWoodFloorBase(img);
         QPainter p(&img);
         p.fillRect(2, 2, 9, 44, QColor(118, 76, 36));
         p.fillRect(4, 2, 2, 44, QColor(168, 118, 68));
@@ -1208,7 +1199,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::PortcullisClosed: {
-        drawStoneFloorBase(img, true);
         QPainter p(&img);
         p.fillRect(0, 4, T, 5, QColor(52, 54, 64));
         p.fillRect(0, 22, T, 5, QColor(52, 54, 64));
@@ -1220,13 +1210,11 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::PortcullisOpen: {
-        drawStoneFloorBase(img, true);
         QPainter p(&img);
         p.fillRect(0, 2, T, 5, QColor(92, 96, 112));
         break;
     }
     case TileType::ChestClosed: {
-        drawStoneFloorBase(img, false);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setPen(Qt::NoPen);
@@ -1251,7 +1239,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::ChestOpen: {
-        drawStoneFloorBase(img, false);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setBrush(QColor(102, 62, 28));
@@ -1265,18 +1252,24 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::TorchWall: {
-        drawObliqueWallBase(img, QColor(76, 72, 84), QColor(52, 48, 58), QColor(20, 18, 24), QColor(108, 102, 118), true);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
+        // Wrought-iron sconce + wooden torch overlaid transparently onto any wall
+        p.setBrush(QColor(0, 0, 0, 90));
+        p.setPen(Qt::NoPen);
+        p.drawEllipse(QPointF(24, 38), 5.0, 2.5);
         p.fillRect(22, 24, 4, 15, QColor(122, 76, 36));
         p.fillRect(20, 22, 8, 4, QColor(62, 58, 66));
         drawFlame(p, 24.0, 21.0, 0.92, frame);
         break;
     }
     case TileType::Campfire: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
+        // Subtle alpha ground shadow under firepit ring
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 80));
+        p.drawEllipse(QPointF(24, 31), 17, 10.5);
         // Ring of river stones
         for (int i = 0; i < 8; ++i) {
             double a = i * (M_PI * 0.25);
@@ -1297,7 +1290,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Bed: {
-        drawWoodFloorBase(img);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.fillRect(6, 4, 36, 42, QColor(92, 56, 28));
@@ -1314,7 +1306,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Signpost: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setBrush(QColor(0, 0, 0, 80));
@@ -1330,7 +1321,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Boat: {
-        drawWaterTile(img, false, frame);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setBrush(QColor(0, 0, 0, 80));
@@ -1358,7 +1348,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
     }
     case TileType::LeverOff:
     case TileType::LeverOn: {
-        drawStoneFloorBase(img, true);
         bool on = (type == TileType::LeverOn);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
@@ -1376,7 +1365,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
     }
     case TileType::MoonStatueOff:
     case TileType::MoonStatueOn: {
-        drawGrassBase(img, false, 0);
         bool lit = (type == TileType::MoonStatueOn);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
@@ -1408,7 +1396,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
     }
     case TileType::SevenStarPillarOff:
     case TileType::SevenStarPillarOn: {
-        drawStoneFloorBase(img, true);
         bool lit = (type == TileType::SevenStarPillarOn);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
@@ -1442,10 +1429,14 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::MistBarrier: {
-        drawGrassBase(img, false, 0);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
-        p.fillRect(0, 0, T, T, QColor(148, 186, 224, 140));
+        // Translucent swirling mist barrier with transparent edges so ground peeks through
+        QRadialGradient baseFog(QPointF(24, 24), 25);
+        baseFog.setColorAt(0.0, QColor(186, 214, 242, 165));
+        baseFog.setColorAt(0.7, QColor(148, 186, 224, 115));
+        baseFog.setColorAt(1.0, QColor(148, 186, 224, 0));
+        p.fillRect(0, 0, T, T, baseFog);
         double shift = frame * 6.0;
         for (int i = 0; i < 6; ++i) {
             double cx = std::fmod(i * 14.0 + shift, 56.0) - 4.0;
@@ -1460,7 +1451,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::Portal: {
-        drawStoneFloorBase(img, true);
         QPainter p(&img);
         p.setRenderHint(QPainter::Antialiasing, true);
         double pulse = (frame % 2 == 0) ? 1.0 : 0.88;
@@ -1478,7 +1468,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::StairsDown: {
-        drawStoneFloorBase(img, true);
         QPainter p(&img);
         p.fillRect(5, 5, 38, 38, QColor(14, 12, 18));
         for (int i = 0; i < 6; ++i) {
@@ -1491,7 +1480,6 @@ QPixmap TileAtlas::makeTile(TileType type, int frame) {
         break;
     }
     case TileType::StairsUp: {
-        drawStoneFloorBase(img, true);
         QPainter p(&img);
         for (int i = 0; i < 6; ++i) {
             int shade = 68 + i * 24;
@@ -1949,4 +1937,258 @@ void TileAtlas::buildItemIcons() {
         p.fillRect(10, 9, 4, 13, QColor(138, 88, 42));
         drawFlame(p, 12.0, 9.0, 0.85, 0);
     });
+}
+
+void TileAtlas::buildObjects() {
+    const QStringList staticIds = {
+        QStringLiteral("barrel"),
+        QStringLiteral("crate"),
+        QStringLiteral("sack"),
+        QStringLiteral("anvil"),
+        QStringLiteral("table_feast"),
+        QStringLiteral("table_scrolls"),
+        QStringLiteral("bookshelf"),
+        QStringLiteral("banner_red"),
+        QStringLiteral("banner_blue"),
+        QStringLiteral("weapon_rack"),
+        QStringLiteral("bones"),
+        QStringLiteral("cracked_rune"),
+        QStringLiteral("flower_bed"),
+        QStringLiteral("potted_plant")
+    };
+    for (const QString& id : staticIds) {
+        m_objects[id] = { makeObject(id, 0) };
+    }
+    const QStringList animIds = {
+        QStringLiteral("candelabra"),
+        QStringLiteral("brazier")
+    };
+    for (const QString& id : animIds) {
+        QVector<QPixmap> frames;
+        frames.reserve(4);
+        for (int f = 0; f < 4; ++f) frames.append(makeObject(id, f));
+        m_objects[id] = frames;
+    }
+}
+
+QPixmap TileAtlas::makeObject(const QString& id, int frame) {
+    QImage img(T, T, QImage::Format_ARGB32);
+    img.fill(Qt::transparent);
+    QPainter p(&img);
+    p.setRenderHint(QPainter::Antialiasing, true);
+
+    if (id == QStringLiteral("barrel")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 95));
+        p.drawEllipse(QPointF(24, 40), 12, 4.5);
+        QLinearGradient bg(13, 14, 35, 14);
+        bg.setColorAt(0.0, QColor(96, 62, 32));
+        bg.setColorAt(0.4, QColor(156, 106, 56));
+        bg.setColorAt(1.0, QColor(82, 50, 24));
+        p.setBrush(bg);
+        p.setPen(QPen(QColor(46, 26, 12), 1.1));
+        p.drawRoundedRect(QRectF(13, 14, 22, 26), 6, 8);
+        p.setBrush(QColor(138, 92, 48));
+        p.drawEllipse(QPointF(24, 15.5), 10.5, 4.2);
+        p.setPen(QPen(QColor(52, 54, 62), 2.4));
+        p.drawLine(14, 22, 34, 22);
+        p.drawLine(14, 33, 34, 33);
+    } else if (id == QStringLiteral("crate")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 95));
+        p.drawRect(11, 38, 28, 5);
+        QLinearGradient cg(10, 14, 38, 38);
+        cg.setColorAt(0.0, QColor(172, 124, 68));
+        cg.setColorAt(1.0, QColor(112, 74, 36));
+        p.setBrush(cg);
+        p.setPen(QPen(QColor(56, 34, 16), 1.2));
+        p.drawRect(QRectF(10, 14, 28, 25));
+        p.setPen(QPen(QColor(82, 52, 24), 1.8));
+        p.drawLine(12, 22, 36, 22);
+        p.drawLine(12, 31, 36, 31);
+        p.drawLine(11, 15, 37, 38);
+    } else if (id == QStringLiteral("sack")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 88));
+        p.drawEllipse(QPointF(24, 39), 11, 4);
+        QRadialGradient sg(QPointF(21, 28), 13);
+        sg.setColorAt(0.0, QColor(208, 178, 126));
+        sg.setColorAt(1.0, QColor(138, 108, 66));
+        p.setBrush(sg);
+        p.setPen(QPen(QColor(78, 56, 30), 1.1));
+        p.drawEllipse(QPointF(24, 29), 10.5, 10.0);
+        p.setBrush(QColor(186, 154, 104));
+        QPolygonF top; top << QPointF(20, 19) << QPointF(28, 19) << QPointF(30, 13) << QPointF(18, 13);
+        p.drawPolygon(top);
+        p.setPen(QPen(QColor(102, 70, 36), 2.0));
+        p.drawLine(20, 19, 28, 19);
+    } else if (id == QStringLiteral("anvil")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 100));
+        p.drawEllipse(QPointF(24, 39), 14, 4.5);
+        p.setBrush(QColor(92, 62, 34));
+        p.setPen(QPen(QColor(42, 26, 12), 1.0));
+        p.drawRect(QRectF(15, 29, 18, 10));
+        QLinearGradient ag(10, 16, 38, 29);
+        ag.setColorAt(0.0, QColor(136, 142, 156));
+        ag.setColorAt(0.6, QColor(78, 82, 92));
+        ag.setColorAt(1.0, QColor(42, 44, 52));
+        p.setBrush(ag);
+        p.setPen(QPen(QColor(28, 30, 36), 1.1));
+        QPainterPath av;
+        av.moveTo(9, 20); av.lineTo(36, 20); av.lineTo(39, 23); av.lineTo(31, 26);
+        av.lineTo(31, 31); av.lineTo(17, 31); av.lineTo(17, 25); av.lineTo(9, 22);
+        av.closeSubpath();
+        p.drawPath(av);
+    } else if (id == QStringLiteral("candelabra")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 70));
+        p.drawEllipse(QPointF(24, 34), 9, 3.0);
+        p.setPen(QPen(QColor(218, 178, 76), 2.4, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(24, 18, 24, 33);
+        p.drawLine(17, 33, 31, 33);
+        p.drawArc(QRectF(16, 18, 16, 10), 180 * 16, 180 * 16);
+        p.drawLine(16, 19, 16, 23);
+        p.drawLine(32, 19, 32, 23);
+        for (double cx : { 16.0, 24.0, 32.0 }) {
+            p.fillRect(QRectF(cx - 1.5, 13, 3, 6), QColor(246, 238, 212));
+            drawFlame(p, cx, 12.0, 0.42, (frame + static_cast<int>(cx)) % 4);
+        }
+    } else if (id == QStringLiteral("brazier")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 95));
+        p.drawEllipse(QPointF(24, 41), 12, 4.2);
+        p.setPen(QPen(QColor(52, 50, 58), 2.6, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(17, 29, 14, 40);
+        p.drawLine(31, 29, 34, 40);
+        p.drawLine(24, 30, 24, 41);
+        p.setBrush(QColor(68, 62, 72));
+        p.setPen(QPen(QColor(186, 142, 62), 1.2));
+        p.drawChord(QRectF(12, 18, 24, 17), 180 * 16, 180 * 16);
+        drawFlame(p, 24.0, 23.0, 1.05, frame);
+    } else if (id == QStringLiteral("table_feast")) {
+        // Wooden plate, loaf of bread, and ale tankard stacked on a tabletop
+        p.setBrush(QColor(238, 232, 216));
+        p.setPen(QPen(QColor(142, 124, 96), 0.9));
+        p.drawEllipse(QPointF(19, 25), 6.5, 4.5);
+        p.setBrush(QColor(208, 142, 66));
+        p.setPen(QPen(QColor(126, 74, 28), 0.9));
+        p.drawEllipse(QPointF(19, 24), 4.2, 2.8);
+        p.setBrush(QColor(172, 102, 42));
+        p.setPen(QPen(QColor(82, 44, 16), 0.9));
+        p.drawRoundedRect(QRectF(29, 18, 7, 10), 1.5, 1.5);
+        p.fillRect(29, 17, 7, 2, QColor(246, 238, 214));
+        p.setBrush(QColor(198, 66, 62));
+        p.drawEllipse(QPointF(26, 28), 2.5, 2.2);
+    } else if (id == QStringLiteral("table_scrolls")) {
+        // Unrolled parchment scroll, inkwell & feather quill
+        p.setBrush(QColor(244, 228, 186));
+        p.setPen(QPen(QColor(138, 102, 54), 1.0));
+        p.drawRoundedRect(QRectF(12, 19, 17, 12), 2, 2);
+        p.setPen(QPen(QColor(112, 78, 36), 0.8));
+        p.drawLine(15, 23, 25, 23);
+        p.drawLine(15, 27, 23, 27);
+        p.setBrush(QColor(34, 42, 58));
+        p.setPen(QPen(QColor(192, 168, 92), 0.8));
+        p.drawEllipse(QPointF(33, 25), 3.6, 3.6);
+        p.setPen(QPen(QColor(248, 242, 226), 1.8, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(QPointF(33, 24), QPointF(39, 13));
+    } else if (id == QStringLiteral("bookshelf")) {
+        p.setBrush(QColor(0, 0, 0, 90)); p.setPen(Qt::NoPen);
+        p.fillRect(6, 38, 36, 5, QColor(0, 0, 0, 90));
+        p.setBrush(QColor(102, 62, 30));
+        p.setPen(QPen(QColor(46, 26, 12), 1.2));
+        p.drawRect(QRectF(6, 5, 36, 36));
+        p.fillRect(9, 9, 30, 12, QColor(42, 24, 12));
+        p.fillRect(9, 25, 30, 12, QColor(42, 24, 12));
+        const QColor spines[6] = {
+            QColor(172, 46, 48), QColor(46, 98, 162), QColor(56, 138, 72),
+            QColor(186, 146, 48), QColor(126, 62, 148), QColor(168, 86, 44)
+        };
+        for (int i = 0; i < 6; ++i) {
+            p.fillRect(10 + i * 5, 11 + (i % 2), 4, 10 - (i % 2), spines[i]);
+            p.fillRect(10 + i * 5, 27 + ((i + 1) % 2), 4, 10 - ((i + 1) % 2), spines[(i + 3) % 6]);
+        }
+    } else if (id == QStringLiteral("banner_red") || id == QStringLiteral("banner_blue")) {
+        bool red = (id == QStringLiteral("banner_red"));
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 80));
+        p.drawEllipse(QPointF(24, 41), 8, 3);
+        p.fillRect(22, 6, 4, 35, QColor(112, 78, 42));
+        p.fillRect(14, 8, 20, 3, QColor(218, 178, 76));
+        QPainterPath flag;
+        flag.moveTo(15, 11); flag.lineTo(33, 11); flag.lineTo(33, 30);
+        flag.lineTo(24, 35); flag.lineTo(15, 30); flag.closeSubpath();
+        p.setBrush(red ? QColor(168, 32, 38) : QColor(36, 72, 142));
+        p.setPen(QPen(QColor(238, 198, 84), 1.4));
+        p.drawPath(flag);
+        p.setBrush(QColor(246, 212, 98));
+        p.setPen(Qt::NoPen);
+        QPolygonF emblem; emblem << QPointF(24, 16) << QPointF(28, 22) << QPointF(24, 28) << QPointF(20, 22);
+        p.drawPolygon(emblem);
+    } else if (id == QStringLiteral("weapon_rack")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 85));
+        p.fillRect(8, 38, 32, 4, QColor(0, 0, 0, 85));
+        p.setPen(QPen(QColor(96, 60, 30), 3.0));
+        p.drawLine(10, 12, 10, 39);
+        p.drawLine(38, 12, 38, 39);
+        p.drawLine(9, 16, 39, 16);
+        p.drawLine(9, 32, 39, 32);
+        for (int sx : { 17, 24, 31 }) {
+            p.setPen(QPen(QColor(218, 228, 242), 2.4));
+            p.drawLine(sx, 8, sx, 34);
+            p.setPen(QPen(QColor(226, 186, 76), 2.2));
+            p.drawLine(sx - 3, 28, sx + 3, 28);
+        }
+    } else if (id == QStringLiteral("bones")) {
+        p.setPen(QPen(QColor(218, 210, 192, 225), 2.6, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(14, 30, 32, 18);
+        p.drawLine(16, 20, 30, 32);
+        p.setBrush(QColor(232, 224, 206, 235));
+        p.setPen(QPen(QColor(112, 104, 88), 0.9));
+        p.drawEllipse(QPointF(26, 23), 5.5, 5.2);
+        p.setBrush(QColor(42, 36, 32));
+        p.setPen(Qt::NoPen);
+        p.drawEllipse(QPointF(24, 23), 1.3, 1.3);
+        p.drawEllipse(QPointF(28, 23), 1.3, 1.3);
+    } else if (id == QStringLiteral("cracked_rune")) {
+        p.setPen(QPen(QColor(168, 196, 238, 145), 1.6));
+        p.setBrush(Qt::NoBrush);
+        p.drawEllipse(QPointF(24, 24), 17, 13);
+        p.setPen(QPen(QColor(238, 202, 108, 165), 1.2));
+        QPolygonF tri; tri << QPointF(24, 12) << QPointF(36, 31) << QPointF(12, 31);
+        p.drawPolygon(tri);
+    } else if (id == QStringLiteral("flower_bed")) {
+        p.setPen(Qt::NoPen);
+        const struct Fl { double x, y; QColor c; } fls[] = {
+            {12, 16, QColor(246, 224, 96)}, {22, 13, QColor(238, 112, 142)},
+            {34, 18, QColor(148, 212, 252)}, {16, 30, QColor(246, 168, 86)},
+            {28, 32, QColor(244, 238, 218)}, {36, 28, QColor(218, 138, 242)}
+        };
+        for (const auto& f : fls) {
+            p.setBrush(QColor(42, 92, 36, 190));
+            p.drawEllipse(QPointF(f.x, f.y + 2), 4.0, 2.5);
+            p.setBrush(f.c);
+            p.drawEllipse(QPointF(f.x, f.y), 2.8, 2.6);
+            p.setBrush(QColor(255, 248, 196));
+            p.drawEllipse(QPointF(f.x, f.y), 1.0, 1.0);
+        }
+    } else if (id == QStringLiteral("potted_plant")) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 88));
+        p.drawEllipse(QPointF(24, 41), 10, 3.8);
+        p.setBrush(QColor(168, 86, 52));
+        p.setPen(QPen(QColor(92, 42, 22), 1.0));
+        QPolygonF pot; pot << QPointF(16, 27) << QPointF(32, 27) << QPointF(29, 40) << QPointF(19, 40);
+        p.drawPolygon(pot);
+        p.fillRect(15, 25, 18, 4, QColor(192, 102, 62));
+        for (int i = -2; i <= 2; ++i) {
+            p.setBrush(QColor(52, 138, 56 + (i + 2) * 8));
+            p.setPen(QPen(QColor(24, 72, 28), 0.7));
+            p.drawEllipse(QPointF(24 + i * 5.0, 18 + qAbs(i) * 2.0), 5.2, 6.8);
+        }
+    }
+
+    return QPixmap::fromImage(img);
 }

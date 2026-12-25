@@ -120,6 +120,46 @@ enum class SpellTargetType {
     AllyOrParty
 };
 
+inline bool isOverlayTile(TileType t) {
+    switch (t) {
+    case TileType::Bridge:
+    case TileType::Pier:
+    case TileType::CarpetRed:
+    case TileType::CarpetBlue:
+    case TileType::Altar:
+    case TileType::Tree:
+    case TileType::PineTree:
+    case TileType::Bush:
+    case TileType::Fence:
+    case TileType::Table:
+    case TileType::Counter:
+    case TileType::DoorClosed:
+    case TileType::DoorOpen:
+    case TileType::PortcullisClosed:
+    case TileType::PortcullisOpen:
+    case TileType::ChestClosed:
+    case TileType::ChestOpen:
+    case TileType::TorchWall:
+    case TileType::Campfire:
+    case TileType::Bed:
+    case TileType::Signpost:
+    case TileType::Boat:
+    case TileType::LeverOff:
+    case TileType::LeverOn:
+    case TileType::MoonStatueOff:
+    case TileType::MoonStatueOn:
+    case TileType::SevenStarPillarOff:
+    case TileType::SevenStarPillarOn:
+    case TileType::MistBarrier:
+    case TileType::Portal:
+    case TileType::StairsDown:
+    case TileType::StairsUp:
+        return true;
+    default:
+        return false;
+    }
+}
+
 inline bool isTileWalkable(TileType t) {
     switch (t) {
     case TileType::Grass:
@@ -412,6 +452,19 @@ struct Monster {
     QString lookDescription;
 };
 
+struct MapObject {
+    QString id;
+    QString objectId;
+    int x = 0;
+    int y = 0;
+    int zOrder = 0;
+    int offsetY = 0;
+    bool blocksMovement = false;
+    bool emitsLight = false;
+    QColor lightColor = QColor(255, 192, 92);
+    QString lookDescription;
+};
+
 struct MapItem {
     QString id;
     QString itemId;
@@ -455,10 +508,12 @@ struct MapZone {
     int height = 0;
     bool isDungeon = false;
     int baseLightRadius = 8;
+    QVector<TileType> groundTiles;
     QVector<TileType> tiles;
     QVector<bool> explored;
     QVector<NPC> npcs;
     QVector<Monster> monsters;
+    QVector<MapObject> objects;
     QVector<MapItem> items;
     QVector<Portal> portals;
     QVector<ChestData> chests;
@@ -468,13 +523,36 @@ struct MapZone {
         return x >= 0 && y >= 0 && x < width && y < height;
     }
 
+    TileType groundAt(int x, int y) const {
+        if (!inBounds(x, y)) return TileType::DeepWater;
+        const int idx = y * width + x;
+        if (idx < groundTiles.size()) return groundTiles[idx];
+        return isDungeon ? TileType::DarkFloor : TileType::Grass;
+    }
+
+    void setGround(int x, int y, TileType t) {
+        if (!inBounds(x, y)) return;
+        if (groundTiles.size() != width * height) {
+            groundTiles.fill(isDungeon ? TileType::DarkFloor : TileType::Grass, width * height);
+        }
+        groundTiles[y * width + x] = t;
+    }
+
     TileType tileAt(int x, int y) const {
         if (!inBounds(x, y)) return TileType::DeepWater;
         return tiles[y * width + x];
     }
 
     void setTile(int x, int y, TileType t) {
-        if (inBounds(x, y)) tiles[y * width + x] = t;
+        if (!inBounds(x, y)) return;
+        const int idx = y * width + x;
+        tiles[idx] = t;
+        if (!isOverlayTile(t)) {
+            if (groundTiles.size() != width * height) {
+                groundTiles.fill(isDungeon ? TileType::DarkFloor : TileType::Grass, width * height);
+            }
+            groundTiles[idx] = t;
+        }
     }
 
     bool isExplored(int x, int y) const {

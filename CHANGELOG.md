@@ -4,6 +4,14 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
+## [Unreleased]
+
+### 新增（Added）
+- 透明多層物件疊加：地形底層（`groundTiles`）、物件地塊與可堆疊的裝飾物（`MapObject`）分開繪製，桌面、吧台與地毯上可擺放燭台、餐具、卷軸、火盆等物件，並可觀察其描述。
+
+### 變更（Changed）
+- 光源只會照亮玩家視線可及的地塊，不再隔牆揭露關著門的房間。
+
 ## [v1.0.1] - 2026-12-25 ([`b1c0532`](https://github.com/wukung/QtUltimaRPG/commit/b1c0532))
 
 ### 變更（Changed）

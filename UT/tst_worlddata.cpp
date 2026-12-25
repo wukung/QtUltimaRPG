@@ -10,6 +10,8 @@ private slots:
     void chestsAreVisibleAndReachable();
     void cavernGateGuardsWarden();
     void spireBarrierGuardsArchon();
+    void everyZoneIsConnectedByPortals();
+    void carpetsLieOnIndoorFloors();
 
 private:
     static QSet<QPoint> reachableFrom(const MapZone& z, const QVector<QPoint>& starts);
@@ -182,6 +184,50 @@ void TestWorldData::spireBarrierGuardsArchon() {
     const QSet<QPoint> after = reachableFrom(z, entrance);
     QVERIFY(after.contains(archon));
     QVERIFY(after.contains(exitPortal));
+}
+
+void TestWorldData::everyZoneIsConnectedByPortals() {
+    const auto maps = WorldData::createWorldMaps();
+    QSet<QString> seen = { QStringLiteral("harborwatch") };
+    QStringList queue = { QStringLiteral("harborwatch") };
+    while (!queue.isEmpty()) {
+        for (const Portal& p : maps.value(queue.takeFirst()).portals) {
+            if (seen.contains(p.targetZoneId)) continue;
+            seen.insert(p.targetZoneId);
+            queue.append(p.targetZoneId);
+        }
+    }
+    for (auto it = maps.constBegin(); it != maps.constEnd(); ++it) {
+        QVERIFY2(seen.contains(it.key()), qPrintable(QStringLiteral("No way to reach ") + it.key()));
+    }
+
+    // The road east stays closed until Marta is cured.
+    bool found = false;
+    for (const Portal& p : maps.value(QStringLiteral("harborwatch")).portals) {
+        if (p.targetZoneId != QStringLiteral("ironcrest")) continue;
+        found = true;
+        QCOMPARE(QPoint(p.x, p.y), QPoint(27, 10));
+        QCOMPARE(p.requiredFlag, QStringLiteral("marta_cured"));
+        QVERIFY(!p.lockedMessage.isEmpty());
+    }
+    QVERIFY(found);
+}
+
+void TestWorldData::carpetsLieOnIndoorFloors() {
+    const auto maps = WorldData::createWorldMaps();
+    for (const MapZone& z : maps) {
+        for (int y = 0; y < z.height; ++y) {
+            for (int x = 0; x < z.width; ++x) {
+                const TileType t = z.tileAt(x, y);
+                if (t != TileType::CarpetRed && t != TileType::CarpetBlue && t != TileType::Altar) continue;
+                const TileType g = z.groundAt(x, y);
+                QVERIFY2(g == TileType::StoneFloor || g == TileType::DarkFloor || g == TileType::WoodFloor,
+                         qPrintable(QStringLiteral("%1 (%2,%3) lies on %4").arg(z.id).arg(x).arg(y).arg(tileDisplayName(g))));
+            }
+        }
+    }
+    // The chest in the shrine shares its floor.
+    QCOMPARE(maps.value(QStringLiteral("mistveil")).groundAt(11, 2), TileType::StoneFloor);
 }
 
 QTEST_MAIN(TestWorldData)

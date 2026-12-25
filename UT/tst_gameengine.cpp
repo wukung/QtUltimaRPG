@@ -32,6 +32,7 @@ private slots:
     void obstaclesBlockAttacksAndSpells_data();
     void obstaclesBlockAttacksAndSpells();
     void cannotCampNearEnemies();
+    void lightsDoNotRevealThroughWalls();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -466,6 +467,34 @@ void TestGameEngine::cannotCampNearEnemies() {
     const int laterMinutes = engine.gameMinutes();
     engine.restParty();
     QVERIFY(engine.gameMinutes() > laterMinutes);
+}
+
+void TestGameEngine::lightsDoNotRevealThroughWalls() {
+    GameEngine engine;
+    // On the street south of the Ironcrest inn. Its door is closed.
+    teleport(engine, QStringLiteral("ironcrest"), 20, 5);
+    QCOMPARE(engine.currentZone().id, QStringLiteral("ironcrest"));
+    QCOMPARE(engine.currentZone().tileAt(22, 4), TileType::DoorClosed);
+    for (const QPoint& p : { QPoint(21, 2), QPoint(22, 2), QPoint(23, 2) }) {
+        QVERIFY(!engine.isTileVisible(p.x(), p.y()));
+        QVERIFY(!engine.currentZone().isExplored(p.x(), p.y()));
+    }
+
+    // The same goes for light-source tiles.
+    MapZone& z = engine.currentZoneMutable();
+    z.setTile(21, 2, TileType::Campfire);
+    engine.computeVisibility();
+    QVERIFY(!engine.isTileVisible(21, 2));
+
+    // A light in the open is still seen from beyond the player's own light.
+    z.isDungeon = true;
+    z.baseLightRadius = 2;
+    engine.computeVisibility();
+    QVERIFY(!engine.isTileVisible(11, 5));
+    z.objects.append({ QStringLiteral("t_brazier"), QStringLiteral("brazier"), 11, 5, 1, 0, false, true,
+                       QColor(255, 178, 72), QString() });
+    engine.computeVisibility();
+    QVERIFY(engine.isTileVisible(11, 5));
 }
 
 QTEST_MAIN(TestGameEngine)
