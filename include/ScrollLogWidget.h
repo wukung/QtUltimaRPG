@@ -3,6 +3,7 @@
 
 #include "GameEngine.h"
 #include "TileAtlas.h"
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -43,7 +44,7 @@ private:
     QWidget* m_chipContainer = nullptr;
     QHBoxLayout* m_chipLayout = nullptr;
     QWidget* m_shopContainer = nullptr;
-    QHBoxLayout* m_shopLayout = nullptr;
+    QGridLayout* m_shopLayout = nullptr;
     QLineEdit* m_keywordEdit = nullptr;
     QPushButton* m_askBtn = nullptr;
 };

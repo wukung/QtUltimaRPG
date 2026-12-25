@@ -54,7 +54,7 @@ ScrollLogWidget::ScrollLogWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
 
     m_shopContainer = new QWidget();
     m_shopContainer->setStyleSheet(QStringLiteral("border:none;"));
-    m_shopLayout = new QHBoxLayout(m_shopContainer);
+    m_shopLayout = new QGridLayout(m_shopContainer);
     m_shopLayout->setContentsMargins(0, 0, 0, 0);
     m_shopLayout->setSpacing(4);
     m_shopContainer->hide();
@@ -145,19 +145,21 @@ void ScrollLogWidget::rebuildNpcControls(const NPC& npc) {
     if (!npc.shopItemIds.isEmpty()) {
         auto* lbl = new QLabel(QStringLiteral("交易:"));
         lbl->setStyleSheet(QStringLiteral("color:#54361b; font-size:10.5px; font-weight:bold;"));
-        m_shopLayout->addWidget(lbl);
-        for (int i = 0; i < qMin(3, npc.shopItemIds.size()); ++i) {
-            const QString id = npc.shopItemIds[i];
+        m_shopLayout->addWidget(lbl, 0, 0);
+        const int columns = 3;
+        int shown = 0;
+        for (const QString& id : npc.shopItemIds) {
             if (!m_engine->itemDb().contains(id)) continue;
             const Item& it = m_engine->itemDb().value(id);
-            auto* b = new QPushButton(QStringLiteral("%1 %2G").arg(it.name.left(4)).arg(it.price));
+            auto* b = new QPushButton(QStringLiteral("%1 %2G").arg(it.name).arg(it.price));
             b->setFocusPolicy(Qt::NoFocus);
             b->setToolTip(QStringLiteral("購買 %1（%2 G）— %3").arg(it.name).arg(it.price).arg(it.description));
             b->setStyleSheet(QStringLiteral("QPushButton { background:#35593c; color:#eaf7ec; border:1px solid #73a87b; font-size:10px; padding:2px 5px; border-radius:2px; }"));
             connect(b, &QPushButton::clicked, this, [this, id]() { m_engine->buyShopItem(id); });
-            m_shopLayout->addWidget(b);
+            m_shopLayout->addWidget(b, shown / columns, 1 + shown % columns);
+            ++shown;
         }
-        m_shopLayout->addStretch(1);
+        m_shopLayout->setColumnStretch(columns + 1, 1);
         m_shopContainer->show();
     } else {
         m_shopContainer->hide();

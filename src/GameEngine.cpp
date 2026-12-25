@@ -1539,13 +1539,15 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         if (!m_zones.contains(it.key())) continue;
         MapZone& z = m_zones[it.key()];
         QJsonObject zo = it.value().toObject();
+        QString expStr = zo[QStringLiteral("explored")].toString();
+        // A zone that was never visited has no changes to restore. Keep its current map,
+        // so that map fixes also reach older saves.
         QJsonArray tileArr = zo[QStringLiteral("tiles")].toArray();
-        if (tileArr.size() == z.tiles.size()) {
+        if (tileArr.size() == z.tiles.size() && expStr.contains(QLatin1Char('1'))) {
             for (int i = 0; i < tileArr.size(); ++i) {
                 z.tiles[i] = static_cast<TileType>(tileArr[i].toInt());
             }
         }
-        QString expStr = zo[QStringLiteral("explored")].toString();
         if (expStr.size() == z.explored.size()) {
             for (int i = 0; i < expStr.size(); ++i) {
                 z.explored[i] = (expStr[i] == QLatin1Char('1'));
@@ -1553,7 +1555,10 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         }
         QJsonArray chestArr = zo[QStringLiteral("chests")].toArray();
         for (int i = 0; i < qMin(chestArr.size(), z.chests.size()); ++i) {
-            z.chests[i].opened = chestArr[i].toBool();
+            ChestData& ch = z.chests[i];
+            ch.opened = chestArr[i].toBool();
+            // Older saves have plain floor where some closed chests should be.
+            z.setTile(ch.x, ch.y, ch.opened ? TileType::ChestOpen : TileType::ChestClosed);
         }
         QJsonArray itemArr = zo[QStringLiteral("items")].toArray();
         for (int i = 0; i < qMin(itemArr.size(), z.items.size()); ++i) {
