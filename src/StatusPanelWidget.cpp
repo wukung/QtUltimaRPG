@@ -4,6 +4,7 @@
 #include <QPainter>
 #include <QProgressBar>
 #include <QScrollArea>
+#include <QSignalBlocker>
 
 MinimapWidget::MinimapWidget(GameEngine* engine, QWidget* parent)
     : QWidget(parent), m_engine(engine) {
@@ -152,24 +153,14 @@ QWidget* StatusPanelWidget::buildSpellsTab() {
     layout->addWidget(hint);
 
     m_spellList = new QListWidget();
+    m_spellList->setObjectName(QStringLiteral("spellList"));
     m_spellList->setFocusPolicy(Qt::NoFocus);
+    // The highlighted spell is always the engine's selected spell.
     connect(m_spellList, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* cur) {
-        if (!cur) return;
-        SpellId id = static_cast<SpellId>(cur->data(Qt::UserRole).toInt());
-        if (m_engine->spellDb().contains(id)) {
-            m_spellDescLabel->setText(m_engine->spellDb().value(id).description);
-        }
+        if (cur) prepareSpell(cur);
     });
-    connect(m_spellList, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* item) {
-        if (!item) return;
-        SpellId id = static_cast<SpellId>(item->data(Qt::UserRole).toInt());
-        m_engine->selectSpell(id);
-        const Spell& sp = m_engine->spellDb().value(id);
-        if (sp.targetType != SpellTargetType::SingleEnemy) {
-            m_engine->castSpellAt(m_engine->playerX(), m_engine->playerY());
-            m_engine->setCommandMode(CommandMode::Explore);
-        }
-    });
+    connect(m_spellList, &QListWidget::itemClicked, this, &StatusPanelWidget::prepareSpell);
+    connect(m_spellList, &QListWidget::itemDoubleClicked, this, &StatusPanelWidget::castSpell);
     layout->addWidget(m_spellList);
 
     m_spellDescLabel = new QLabel();
@@ -180,18 +171,24 @@ QWidget* StatusPanelWidget::buildSpellsTab() {
     auto* castBtn = new QPushButton(QStringLiteral("準備 / 立即施放選取法術"));
     castBtn->setFocusPolicy(Qt::NoFocus);
     connect(castBtn, &QPushButton::clicked, this, [this]() {
-        if (auto* cur = m_spellList->currentItem()) {
-            SpellId id = static_cast<SpellId>(cur->data(Qt::UserRole).toInt());
-            m_engine->selectSpell(id);
-            const Spell& sp = m_engine->spellDb().value(id);
-            if (sp.targetType != SpellTargetType::SingleEnemy) {
-                m_engine->castSpellAt(m_engine->playerX(), m_engine->playerY());
-                m_engine->setCommandMode(CommandMode::Explore);
-            }
-        }
+        if (auto* cur = m_spellList->currentItem()) castSpell(cur);
     });
     layout->addWidget(castBtn);
     return w;
+}
+
+void StatusPanelWidget::prepareSpell(QListWidgetItem* item) {
+    const SpellId id = static_cast<SpellId>(item->data(Qt::UserRole).toInt());
+    if (m_engine->selectedSpell() == id && m_engine->commandMode() == CommandMode::CastTarget) return;
+    m_engine->selectSpell(id);
+}
+
+void StatusPanelWidget::castSpell(QListWidgetItem* item) {
+    prepareSpell(item);
+    // Single-target spells wait for a click on the map.
+    if (m_engine->spellDb().value(m_engine->selectedSpell()).targetType == SpellTargetType::SingleEnemy) return;
+    m_engine->castSpellAt(m_engine->playerX(), m_engine->playerY());
+    m_engine->setCommandMode(CommandMode::Explore);
 }
 
 QWidget* StatusPanelWidget::buildQuestTab() {
@@ -325,26 +322,40 @@ void StatusPanelWidget::refreshEquipmentTab() {
 }
 
 void StatusPanelWidget::refreshSpellsTab() {
-    m_spellList->clear();
-    if (m_engine->party().isEmpty()) return;
-    int idx = qBound(0, m_engine->activePartyIndex(), m_engine->party().size() - 1);
-    const Character& c = m_engine->party()[idx];
+    QVector<SpellId> spells;
+    if (!m_engine->party().isEmpty()) {
+        int idx = qBound(0, m_engine->activePartyIndex(), m_engine->party().size() - 1);
+        for (SpellId id : m_engine->party()[idx].spells) {
+            if (m_engine->spellDb().contains(id)) spells.append(id);
+        }
+    }
 
-    for (SpellId id : c.spells) {
-        if (!m_engine->spellDb().contains(id)) continue;
-        const Spell& sp = m_engine->spellDb().value(id);
-        QString label = QStringLiteral("%1  (MP %2%3)")
-                            .arg(sp.name)
-                            .arg(sp.mpCost)
-                            .arg(sp.goldCost > 0 ? QStringLiteral(", %1G").arg(sp.goldCost) : QString());
-        auto* li = new QListWidgetItem(label);
-        li->setData(Qt::UserRole, static_cast<int>(id));
-        li->setToolTip(sp.description);
-        m_spellList->addItem(li);
+    // Refreshing must not count as the player choosing a spell.
+    const QSignalBlocker blocker(m_spellList);
+    // Rebuild only on changes: a refresh between the two clicks would break double-clicking.
+    if (spells != m_shownSpells) {
+        m_shownSpells = spells;
+        m_spellList->clear();
+        for (SpellId id : spells) {
+            const Spell& sp = m_engine->spellDb().value(id);
+            QString label = QStringLiteral("%1  (MP %2%3)")
+                                .arg(sp.name)
+                                .arg(sp.mpCost)
+                                .arg(sp.goldCost > 0 ? QStringLiteral(", %1G").arg(sp.goldCost) : QString());
+            auto* li = new QListWidgetItem(label);
+            li->setData(Qt::UserRole, static_cast<int>(id));
+            li->setToolTip(sp.description);
+            m_spellList->addItem(li);
+        }
     }
-    if (m_spellList->count() > 0) {
-        m_spellList->setCurrentRow(0);
+    if (spells.isEmpty()) {
+        m_spellDescLabel->clear();
+        return;
     }
+    // Like castSpellAt(), fall back to the first spell if the selected one is not known.
+    const int row = qMax(0, static_cast<int>(spells.indexOf(m_engine->selectedSpell())));
+    m_spellList->setCurrentRow(row);
+    m_spellDescLabel->setText(m_engine->spellDb().value(spells[row]).description);
 }
 
 void StatusPanelWidget::refreshQuestTab() {

@@ -21,8 +21,11 @@ private slots:
     void decliningReviveWithoutSaveIsNotStuck();
     void shopOffersEveryItem_data();
     void shopOffersEveryItem();
+    void highlightedSpellIsTheOneCast();
+    void doubleClickCastsSpell();
 
 private:
+    static void clickSpell(QListWidget* list, int row, bool twice = false);
     static void defeatParty(GameEngine* engine);
     QTimer m_clicker;
     int m_questions = 0;
@@ -138,6 +141,65 @@ void TestMainWindow::shopOffersEveryItem() {
     }
     const QString shot = qEnvironmentVariable("SHOP_SCREENSHOT_DIR");
     if (!shot.isEmpty()) w.grab().save(shot + QLatin1Char('/') + npcId + QStringLiteral(".png"));
+}
+
+void TestMainWindow::clickSpell(QListWidget* list, int row, bool twice) {
+    const QPoint pos = list->visualItemRect(list->item(row)).center();
+    QTest::mouseClick(list->viewport(), Qt::LeftButton, Qt::NoModifier, pos);
+    if (twice) QTest::mouseDClick(list->viewport(), Qt::LeftButton, Qt::NoModifier, pos);
+}
+
+void TestMainWindow::highlightedSpellIsTheOneCast() {
+    MainWindow w;
+    w.show();
+    w.findChild<StatusPanelWidget*>()->showTab(2);
+    GameEngine* engine = w.engine();
+    auto* list = w.findChild<QListWidget*>(QStringLiteral("spellList"));
+    QVERIFY(list);
+    auto highlighted = [list]() { return static_cast<SpellId>(list->currentItem()->data(Qt::UserRole).toInt()); };
+    const QVector<SpellId> spells = engine->party()[0].spells;
+    QVERIFY(spells.size() >= 2);
+    QCOMPARE(highlighted(), engine->selectedSpell());
+
+    clickSpell(list, 1);
+    QCOMPARE(engine->selectedSpell(), spells[1]);
+    QCOMPARE(engine->commandMode(), CommandMode::CastTarget);
+    QCOMPARE(highlighted(), spells[1]);
+
+    // Any later refresh keeps the highlight.
+    engine->setCommandMode(CommandMode::Explore);
+    QCOMPARE(highlighted(), spells[1]);
+
+    // Clicking the highlighted spell again prepares it again.
+    clickSpell(list, 1);
+    QCOMPARE(engine->commandMode(), CommandMode::CastTarget);
+
+    // Learning a spell rebuilds the list and selects the new spell.
+    engine->addItem(QStringLiteral("dragonfire_ale"), 1);
+    engine->talkToNpc(QStringLiteral("aldous"));
+    engine->submitDialogueKeyword(QStringLiteral("麥酒"));
+    QCOMPARE(engine->selectedSpell(), SpellId::AstralSlash);
+    QCOMPARE(list->count(), spells.size() + 1);
+    QCOMPARE(highlighted(), SpellId::AstralSlash);
+}
+
+void TestMainWindow::doubleClickCastsSpell() {
+    MainWindow w;
+    w.show();
+    w.findChild<StatusPanelWidget*>()->showTab(2);
+    GameEngine* engine = w.engine();
+    auto* list = w.findChild<QListWidget*>(QStringLiteral("spellList"));
+    int row = -1;
+    for (int i = 0; i < list->count(); ++i) {
+        const auto id = static_cast<SpellId>(list->item(i)->data(Qt::UserRole).toInt());
+        if (engine->spellDb().value(id).targetType != SpellTargetType::SingleEnemy) row = i;
+    }
+    QVERIFY(row >= 0);
+    const auto id = static_cast<SpellId>(list->item(row)->data(Qt::UserRole).toInt());
+    const int mp = engine->party()[0].mp;
+    clickSpell(list, row, true);
+    QCOMPARE(engine->party()[0].mp, mp - engine->spellDb().value(id).mpCost);
+    QCOMPARE(engine->commandMode(), CommandMode::Explore);
 }
 
 QTEST_MAIN(TestMainWindow)
