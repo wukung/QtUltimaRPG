@@ -7,6 +7,12 @@ private slots:
     void mapsExistAndHaveValidBounds();
     void portalsTargetWalkableTiles();
     void entityReferencesValid();
+    void chestsAreVisibleAndReachable();
+    void cavernGateGuardsWarden();
+
+private:
+    static QSet<QPoint> reachableFrom(const MapZone& z, const QVector<QPoint>& starts);
+    static bool canTouch(const QSet<QPoint>& reachable, const QPoint& p);
 };
 
 void TestWorldData::mapsExistAndHaveValidBounds() {
@@ -79,6 +85,75 @@ void TestWorldData::entityReferencesValid() {
             QVERIFY2(items.contains(mi.itemId), qPrintable(mi.itemId));
         }
     }
+}
+
+// Tiles the player can walk to, opening ordinary doors on the way.
+QSet<QPoint> TestWorldData::reachableFrom(const MapZone& z, const QVector<QPoint>& starts) {
+    QSet<QPoint> seen;
+    QVector<QPoint> queue = starts;
+    while (!queue.isEmpty()) {
+        const QPoint p = queue.takeLast();
+        if (seen.contains(p) || !z.inBounds(p.x(), p.y())) continue;
+        const TileType t = z.tileAt(p.x(), p.y());
+        if (!isTileWalkable(t) && t != TileType::DoorClosed) continue;
+        seen.insert(p);
+        queue << p + QPoint(1, 0) << p + QPoint(-1, 0) << p + QPoint(0, 1) << p + QPoint(0, -1);
+    }
+    return seen;
+}
+
+bool TestWorldData::canTouch(const QSet<QPoint>& reachable, const QPoint& p) {
+    return reachable.contains(p + QPoint(1, 0)) || reachable.contains(p + QPoint(-1, 0))
+        || reachable.contains(p + QPoint(0, 1)) || reachable.contains(p + QPoint(0, -1));
+}
+
+void TestWorldData::chestsAreVisibleAndReachable() {
+    const auto maps = WorldData::createWorldMaps();
+    for (MapZone z : maps) {
+        // Assume that the zone's puzzles are solved.
+        for (TileType& t : z.tiles) {
+            if (t == TileType::PortcullisClosed || t == TileType::MistBarrier) t = TileType::Path;
+        }
+        QVector<QPoint> entrances;
+        for (const MapZone& from : maps) {
+            for (const Portal& p : from.portals) {
+                if (p.targetZoneId == z.id) entrances << QPoint(p.targetX, p.targetY);
+            }
+        }
+        const QSet<QPoint> reachable = reachableFrom(z, entrances);
+        for (const ChestData& c : z.chests) {
+            const QString where = QStringLiteral("%1 chest (%2,%3)").arg(z.id).arg(c.x).arg(c.y);
+            QVERIFY2(z.tileAt(c.x, c.y) == TileType::ChestClosed, qPrintable(where));
+            QVERIFY2(canTouch(reachable, QPoint(c.x, c.y)), qPrintable(where));
+        }
+    }
+}
+
+void TestWorldData::cavernGateGuardsWarden() {
+    MapZone z = WorldData::createWorldMaps().value(QStringLiteral("whispering_woods"));
+    const QVector<QPoint> entrance = { QPoint(2, 10) };
+    const QPoint warden(22, 12);
+    const QPoint exitPortal(22, 18);
+
+    const QSet<QPoint> before = reachableFrom(z, entrance);
+    int levers = 0;
+    for (int y = 0; y < z.height; ++y) {
+        for (int x = 0; x < z.width; ++x) {
+            if (z.tileAt(x, y) != TileType::LeverOff) continue;
+            ++levers;
+            QVERIFY(canTouch(before, QPoint(x, y)));
+        }
+    }
+    QCOMPARE(levers, 2);
+    QVERIFY(!before.contains(warden));
+    QVERIFY(!before.contains(exitPortal));
+
+    for (TileType& t : z.tiles) {
+        if (t == TileType::PortcullisClosed) t = TileType::PortcullisOpen;
+    }
+    const QSet<QPoint> after = reachableFrom(z, entrance);
+    QVERIFY(after.contains(warden));
+    QVERIFY(after.contains(exitPortal));
 }
 
 QTEST_MAIN(TestWorldData)

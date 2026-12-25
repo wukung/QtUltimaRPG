@@ -1,4 +1,7 @@
 #include <QtTest>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTemporaryDir>
 #include "GameEngine.h"
 
@@ -20,6 +23,8 @@ private slots:
     void saveKeepsMistveilAmbusher();
     void failedSaveKeepsPreviousSave();
     void defeatedPartyCannotCampOrSave();
+    void leversOpenCavernGate();
+    void oldSavesGetMapFixes();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -231,6 +236,59 @@ void TestGameEngine::defeatedPartyCannotCampOrSave() {
     engine.reviveAtInn();
     QVERIFY(!engine.isPartyDefeated());
     QVERIFY(engine.saveToFile(path));
+}
+
+void TestGameEngine::leversOpenCavernGate() {
+    GameEngine engine;
+    teleport(engine, QStringLiteral("whispering_woods"), 18, 5);
+    engine.useTile(18, 4);
+    QCOMPARE(engine.currentZone().tileAt(18, 4), TileType::LeverOn);
+    QCOMPARE(engine.currentZone().tileAt(22, 9), TileType::PortcullisClosed);
+    teleport(engine, QStringLiteral("whispering_woods"), 26, 5);
+    engine.useTile(26, 4);
+    QCOMPARE(engine.currentZone().tileAt(22, 9), TileType::PortcullisOpen);
+    QCOMPARE(engine.currentZone().tileAt(23, 9), TileType::PortcullisOpen);
+}
+
+// Saves made before the chests and levers were fixed contain the broken tiles.
+void TestGameEngine::oldSavesGetMapFixes() {
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/old.json");
+    GameEngine engine;
+    QVERIFY(engine.saveToFile(path));
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
+    file.close();
+    QJsonObject zones = root[QStringLiteral("zones")].toObject();
+    auto breakTile = [&zones](const QString& zoneId, int index, TileType t) {
+        QJsonObject zone = zones[zoneId].toObject();
+        QJsonArray tiles = zone[QStringLiteral("tiles")].toArray();
+        tiles[index] = static_cast<int>(t);
+        zone[QStringLiteral("tiles")] = tiles;
+        zones[zoneId] = zone;
+    };
+    breakTile(QStringLiteral("harborwatch"), 3 * 28 + 23, TileType::WoodFloor);
+    breakTile(QStringLiteral("whispering_woods"), 4 * 30 + 18, TileType::DarkFloor);
+    root[QStringLiteral("zones")] = zones;
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QJsonDocument(root).toJson());
+    file.close();
+
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    QCOMPARE(loaded.currentZone().tileAt(23, 3), TileType::ChestClosed);
+    teleport(loaded, QStringLiteral("harborwatch"), 23, 4);
+    loaded.useTile(23, 3);
+    QVERIFY(loaded.hasItem(QStringLiteral("iron_shield")));
+    // An opened chest stays open.
+    QVERIFY(loaded.saveToFile(path));
+    QVERIFY(loaded.loadFromFile(path));
+    QCOMPARE(loaded.currentZone().tileAt(23, 3), TileType::ChestOpen);
+    // A zone the player has not visited yet uses the current map.
+    teleport(loaded, QStringLiteral("whispering_woods"), 18, 5);
+    QCOMPARE(loaded.currentZone().tileAt(18, 4), TileType::LeverOff);
 }
 
 QTEST_MAIN(TestGameEngine)

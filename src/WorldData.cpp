@@ -88,7 +88,7 @@ MapZone createHarborwatch() {
         "TTTTTTTTTTTT^^^^TTTTTTTTTTTT",
         "T..RRRRRR..::::::..UUUUUU..T",
         "T..HwwwwH..:cccc:..HwwwwH..T",
-        "T..HwtBwH..:cccc:..Hw==wH..T",
+        "T..HwtBwH..:cccc:..Hw==CH..T",
         "T..HwwwwH..:cccc:..HwwwwH..T",
         "T..Hww==H..:c**c:..HwwwwH..T",
         "T..H+HHHH..:cccc:..HHH+HH..T",
@@ -274,7 +274,7 @@ MapZone createMistveil() {
     const QStringList rows = {
         "WWWWWWWWWWWWWWWWWWWWWWWWWW",
         "WWWWWWWW~~UUUUUU~~WWWWWWWW",
-        "WWWWWW~~..HuuuuH..~~WWWWWW",
+        "WWWWWW~~..HCuuuH..~~WWWWWW",
         "WWWW~~..T.HuuuuH.T..~~WWWW",
         "WWW~~.M...HuuuuH...M.~~WWW",
         "WW~~..,...HHH+HH..,...~~WW",
@@ -377,7 +377,7 @@ MapZone createIroncrest() {
     const QStringList rows = {
         "############################",
         "#..RRRRRR..cccccc..RRRRRR..#",
-        "#..HwwwwH..cccccc..HwwwwH..#",
+        "#..HwwwwH..cccccc..HwwwCH..#",
         "#..Hw==wH..cccccc..HwBBwH..#",
         "#..H+HHHH..cccccc..HHH+HH..#",
         "#..::::::..cccccc..::::::..#",
@@ -531,16 +531,24 @@ MapZone createWhisperingWoods() {
     z.setTile(15, 9, TileType::DoorClosed);
     // Cavern entrance & stairs connection visually clear
     z.setTile(13, 15, TileType::Path);
-    // Levers
-    z.setTile(18, 4, TileType::LeverOff);
-    z.setTile(26, 4, TileType::LeverOff);
     // Portcullis blocking boss room
     z.setTile(22, 9, TileType::PortcullisClosed);
     z.setTile(23, 9, TileType::PortcullisClosed);
+    // The gate passage is the only way into the boss room: open it to the hall above,
+    // and wall off the side corridors on both sides of the room.
+    z.setTile(22, 7, TileType::DarkFloor);
+    z.setTile(23, 7, TileType::DarkFloor);
+    for (int y : { 12, 18 }) {
+        z.setTile(20, y, TileType::DungeonWall);
+        z.setTile(25, y, TileType::DungeonWall);
+    }
     // Ensure path from door into cavern
     for (int x = 16; x <= 26; ++x) z.setTile(x, 3, TileType::DarkFloor);
-    for (int y = 4; y <= 14; ++y) z.setTile(18, y, TileType::DarkFloor);
-    for (int y = 4; y <= 14; ++y) z.setTile(26, y, TileType::DarkFloor);
+    for (int y = 5; y <= 14; ++y) z.setTile(18, y, TileType::DarkFloor);
+    for (int y = 5; y <= 14; ++y) z.setTile(26, y, TileType::DarkFloor);
+    // Levers, at the top of both corridors
+    z.setTile(18, 4, TileType::LeverOff);
+    z.setTile(26, 4, TileType::LeverOff);
     // Outer corridor connects to door
     z.setTile(11, 9, TileType::Path); z.setTile(12, 9, TileType::Path);
     z.setTile(13, 9, TileType::Path); z.setTile(14, 9, TileType::Path);

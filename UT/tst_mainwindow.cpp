@@ -19,6 +19,8 @@ private slots:
     void cleanup();
     void loadingFromDefeatDialogIsSafe();
     void decliningReviveWithoutSaveIsNotStuck();
+    void shopOffersEveryItem_data();
+    void shopOffersEveryItem();
 
 private:
     static void defeatParty(GameEngine* engine);
@@ -91,6 +93,51 @@ void TestMainWindow::decliningReviveWithoutSaveIsNotStuck() {
     QTRY_COMPARE(m_questions, 1);
     QTRY_VERIFY(!engine->isPartyDefeated());
     for (const Character& c : engine->party()) QVERIFY(c.hp > 0);
+}
+
+void TestMainWindow::shopOffersEveryItem_data() {
+    QTest::addColumn<QString>("zoneId");
+    QTest::addColumn<QString>("npcId");
+    QTest::newRow("blacksmith") << QStringLiteral("harborwatch") << QStringLiteral("hw_merchant");
+    QTest::newRow("quartermaster") << QStringLiteral("ironcrest") << QStringLiteral("ic_merchant");
+}
+
+void TestMainWindow::shopOffersEveryItem() {
+    QFETCH(QString, zoneId);
+    QFETCH(QString, npcId);
+
+    MainWindow w;
+    w.show();
+    GameEngine* engine = w.engine();
+    if (engine->currentZoneId() != zoneId) {
+        auto& z = engine->currentZoneMutable();
+        const int px = engine->playerX();
+        const int py = engine->playerY() + 1;
+        z.setTile(px, py, TileType::StoneFloor);
+        z.portals.prepend({ px, py, zoneId, 5, 5, QString(), QString(), QString() });
+        engine->movePlayer(Direction::South);
+    }
+    engine->talkToNpc(npcId);
+    QCOMPARE(engine->activeNpcId(), npcId);
+    QCoreApplication::processEvents();
+
+    QStringList shopItems;
+    for (const NPC& n : engine->currentZone().npcs) {
+        if (n.id == npcId) shopItems = n.shopItemIds;
+    }
+    QVERIFY(shopItems.size() > 3);
+    for (const QString& id : shopItems) {
+        const Item item = engine->itemDb().value(id);
+        QPushButton* found = nullptr;
+        for (QPushButton* b : w.findChildren<QPushButton*>()) {
+            if (b->toolTip().contains(QStringLiteral("購買 ") + item.name)) found = b;
+        }
+        QVERIFY2(found, qPrintable(id));
+        QVERIFY2(found->isVisible(), qPrintable(id));
+        QVERIFY2(w.rect().contains(QRect(found->mapTo(&w, QPoint(0, 0)), found->size())), qPrintable(id));
+    }
+    const QString shot = qEnvironmentVariable("SHOP_SCREENSHOT_DIR");
+    if (!shot.isEmpty()) w.grab().save(shot + QLatin1Char('/') + npcId + QStringLiteral(".png"));
 }
 
 QTEST_MAIN(TestMainWindow)
