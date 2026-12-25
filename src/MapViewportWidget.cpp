@@ -1,5 +1,6 @@
 #include "MapViewportWidget.h"
 #include <QDateTime>
+#include <QImage>
 #include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
@@ -37,6 +38,10 @@ QColor lightColorForTile(TileType t) {
     default:
         return QColor(255, 198, 108);
     }
+}
+
+QColor scaledColor(const QColor& c, int level) {
+    return QColor(c.red() * level / 255, c.green() * level / 255, c.blue() * level / 255);
 }
 
 } // namespace
@@ -349,7 +354,12 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
         pGrad.setColorAt(1.0, QColor(255, 148, 48, 0));
         p.fillRect(mapRect, pGrad);
 
-        // Visible world light sources (campfires, torches, statues, pillars, portals)
+        // Visible world light sources (campfires, torches, statues, pillars, portals).
+        // They are merged by maximum in a half-resolution light map, so that a cluster
+        // of lights is never brighter than a single one.
+        const double lRad = tileSize * 2.8 * flicker;
+        QImage lightMap;
+        QPainter lp;
         for (int row = 0; row < VIEW_ROWS; ++row) {
             for (int col = 0; col < VIEW_COLS; ++col) {
                 int tx = startX + col;
@@ -357,31 +367,70 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
                 if (!zone.inBounds(tx, ty) || !m_engine->isTileVisible(tx, ty)) continue;
                 TileType t = zone.tileAt(tx, ty);
                 if (!isTileLightSource(t)) continue;
-                QRect lr = tileRect(tx, ty, gm);
-                QColor lc = lightColorForTile(t);
-                double lRad = tileSize * 2.8 * flicker;
-                QRadialGradient lg(lr.center(), lRad);
-                lg.setColorAt(0.0, QColor(lc.red(), lc.green(), lc.blue(), 86));
-                lg.setColorAt(0.55, QColor(lc.red(), lc.green(), lc.blue(), 34));
-                lg.setColorAt(1.0, QColor(lc.red(), lc.green(), lc.blue(), 0));
-                p.fillRect(mapRect, lg);
+                if (lightMap.isNull()) {
+                    lightMap = QImage((mapRect.width() + 1) / 2, (mapRect.height() + 1) / 2, QImage::Format_RGB32);
+                    lightMap.fill(Qt::black);
+                    lp.begin(&lightMap);
+                    lp.scale(0.5, 0.5);
+                    lp.translate(-mapRect.topLeft());
+                    lp.setCompositionMode(QPainter::CompositionMode_Lighten);
+                }
+                const QPointF lc = tileRect(tx, ty, gm).center();
+                const QColor color = lightColorForTile(t);
+                // Opaque colours: Lighten is a plain maximum only without alpha.
+                QRadialGradient lg(lc, lRad);
+                lg.setColorAt(0.0, scaledColor(color, 86));
+                lg.setColorAt(0.55, scaledColor(color, 34));
+                lg.setColorAt(1.0, Qt::black);
+                lp.fillRect(QRectF(lc.x() - lRad, lc.y() - lRad, lRad * 2, lRad * 2), lg);
             }
+        }
+        if (!lightMap.isNull()) {
+            lp.end();
+            p.drawImage(QRect(mapRect.topLeft(), lightMap.size() * 2), lightMap);
         }
         p.setCompositionMode(QPainter::CompositionMode_SourceOver);
     }
 
-    // 8. Soft feathered LOS shadow mask (avoids harsh blocky black corners)
+    // 8. LOS shadow mask. Unexplored tiles are fully covered; the soft edge is painted
+    // on the visible side, so that it never shows what lies in the dark.
+    const QColor shadow(8, 7, 12);
+    const QColor shadowSoft(8, 7, 12, 170);
+    const QColor shadowNone(8, 7, 12, 0);
+    const int feather = qMax(4, tileSize / 4);
+    auto isUnknown = [&](int tx, int ty) {
+        return zone.inBounds(tx, ty) && !m_engine->isTileVisible(tx, ty) && !zone.isExplored(tx, ty);
+    };
+    auto fillFeather = [&](const QRect& er, const QPoint& from, const QPoint& to) {
+        QLinearGradient g(from, to);
+        g.setColorAt(0.0, shadowSoft);
+        g.setColorAt(1.0, shadowNone);
+        p.fillRect(er, g);
+    };
     for (int row = 0; row < VIEW_ROWS; ++row) {
         for (int col = 0; col < VIEW_COLS; ++col) {
             int tx = startX + col;
             int ty = startY + row;
-            if (!zone.inBounds(tx, ty) || m_engine->isTileVisible(tx, ty)) continue;
+            if (!zone.inBounds(tx, ty)) continue;
             QRect r(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
-            bool touchesVisible = m_engine->isTileVisible(tx - 1, ty) || m_engine->isTileVisible(tx + 1, ty) ||
-                                  m_engine->isTileVisible(tx, ty - 1) || m_engine->isTileVisible(tx, ty + 1);
-            int alpha = zone.isExplored(tx, ty) ? (zone.isDungeon ? 185 : 138)
-                                                : (touchesVisible ? 195 : 242);
-            p.fillRect(r, QColor(8, 7, 12, alpha));
+            if (isUnknown(tx, ty)) {
+                p.fillRect(r, shadow);
+                continue;
+            }
+            if (!m_engine->isTileVisible(tx, ty)) {
+                p.fillRect(r, QColor(8, 7, 12, zone.isDungeon ? 185 : 138));
+                continue;
+            }
+            const int right = r.left() + tileSize;
+            const int bottom = r.top() + tileSize;
+            if (isUnknown(tx, ty - 1))
+                fillFeather(QRect(r.left(), r.top(), tileSize, feather), r.topLeft(), QPoint(r.left(), r.top() + feather));
+            if (isUnknown(tx, ty + 1))
+                fillFeather(QRect(r.left(), bottom - feather, tileSize, feather), QPoint(r.left(), bottom), QPoint(r.left(), bottom - feather));
+            if (isUnknown(tx - 1, ty))
+                fillFeather(QRect(r.left(), r.top(), feather, tileSize), r.topLeft(), QPoint(r.left() + feather, r.top()));
+            if (isUnknown(tx + 1, ty))
+                fillFeather(QRect(right - feather, r.top(), feather, tileSize), QPoint(right, r.top()), QPoint(right - feather, r.top()));
         }
     }
 

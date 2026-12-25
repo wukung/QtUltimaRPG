@@ -98,7 +98,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // Top Celestial Bar
     auto* topBar = new QWidget(central);
     topBar->setObjectName(QStringLiteral("topBar"));
-    topBar->setFixedHeight(58);
+    topBar->setFixedHeight(62);
     topBar->setStyleSheet(QStringLiteral("QWidget#topBar { background:#2a1f16; border:2px solid #b5883a; border-radius:4px; }"));
     auto* topLayout = new QHBoxLayout(topBar);
     topLayout->setContentsMargins(10, 4, 10, 4);

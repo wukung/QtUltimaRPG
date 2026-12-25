@@ -78,8 +78,8 @@ void drawGrassBase(QImage& img, bool tall = false, int frame = 0) {
         p.drawLine(QPointF(bx, by), QPointF(bx + tilt + sway, by - bh));
     }
 
-    // Occasional tiny meadow wildflowers on plain grass
-    if (!tall && (hash2D(frame, 4, 19) % 2 == 0)) {
+    // Tiny meadow wildflowers on plain grass
+    if (!tall) {
         const QPointF f1(11, 16), f2(35, 31);
         p.setPen(Qt::NoPen);
         p.setBrush(QColor(238, 226, 160, 165));
@@ -807,7 +807,6 @@ QPixmap TileAtlas::itemIcon(const QString& iconId) const {
 
 static bool isAnimatedTile(TileType type) {
     switch (type) {
-    case TileType::Grass:
     case TileType::TallGrass:
     case TileType::ShallowWater:
     case TileType::DeepWater:

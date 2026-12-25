@@ -5,6 +5,7 @@ class TestTileAtlas : public QObject {
     Q_OBJECT
 private slots:
     void tilesAllValidAndAnimated();
+    void meadowFlowersDoNotBlink();
     void spritesAndPortraitsValid();
     void commandAndItemIconsValid();
 };
@@ -17,6 +18,14 @@ void TestTileAtlas::tilesAllValidAndAnimated() {
             QVERIFY2(!pm.isNull(), "Tile pixmap should not be null");
             QCOMPARE(pm.size(), QSize(TileAtlas::TILE_SIZE, TileAtlas::TILE_SIZE));
         }
+    }
+}
+
+void TestTileAtlas::meadowFlowersDoNotBlink() {
+    TileAtlas atlas;
+    const QImage first = atlas.tilePixmap(TileType::Grass, 0).toImage();
+    for (int f = 1; f < 4; ++f) {
+        QCOMPARE(atlas.tilePixmap(TileType::Grass, f).toImage(), first);
     }
 }
 
