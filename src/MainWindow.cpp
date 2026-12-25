@@ -11,7 +11,7 @@
 
 CelestialSundialWidget::CelestialSundialWidget(GameEngine* engine, QWidget* parent)
     : QWidget(parent), m_engine(engine) {
-    setFixedSize(48, 48);
+    setFixedSize(54, 54);
 }
 
 void CelestialSundialWidget::paintEvent(QPaintEvent*) {
@@ -22,41 +22,60 @@ void CelestialSundialWidget::paintEvent(QPaintEvent*) {
     int mins = m_engine ? (m_engine->gameMinutes() % 1440) : 510;
     double angle = (mins / 1440.0) * 2.0 * M_PI - M_PI / 2.0;
 
-    // Sky hemisphere
-    p.setBrush(QColor(18, 24, 42));
-    p.setPen(QPen(QColor(214, 168, 72), 2.5));
-    p.drawEllipse(3, 3, 42, 42);
+    // Outer engraved brass armillary ring
+    p.setBrush(QColor(18, 22, 38));
+    p.setPen(QPen(QColor(218, 174, 76), 2.8));
+    p.drawEllipse(QRectF(2.5, 2.5, 49, 49));
+    p.setPen(QPen(QColor(108, 76, 28), 1.0));
+    p.drawEllipse(QRectF(5.5, 5.5, 43, 43));
 
-    QColor skyColor(
-        static_cast<int>(22 + dl * 56),
-        static_cast<int>(36 + dl * 94),
-        static_cast<int>(64 + dl * 116)
-    );
-    p.setBrush(skyColor);
+    // Smooth sky hemisphere gradient
+    QLinearGradient sky(27, 6, 27, 27);
+    sky.setColorAt(0.0, QColor(static_cast<int>(16 + dl * 48), static_cast<int>(28 + dl * 92), static_cast<int>(58 + dl * 124)));
+    sky.setColorAt(1.0, QColor(static_cast<int>(38 + dl * 96), static_cast<int>(52 + dl * 110), static_cast<int>(82 + dl * 118)));
+    p.setBrush(sky);
     p.setPen(Qt::NoPen);
-    p.drawChord(5, 5, 38, 38, 0, 180 * 16);
+    p.drawChord(QRectF(5.5, 5.5, 43, 43), 0, 180 * 16);
+
+    // Subtle stars at night
+    if (dl < 0.65) {
+        p.setBrush(QColor(248, 244, 224, static_cast<int>((0.65 - dl) * 340)));
+        p.drawEllipse(QPointF(18, 15), 1.0, 1.0);
+        p.drawEllipse(QPointF(34, 13), 1.0, 1.0);
+        p.drawEllipse(QPointF(26, 10), 0.9, 0.9);
+    }
+
+    // Distant mountain horizon silhouette
+    p.setBrush(QColor(28, 34, 42));
+    QPolygonF mtn;
+    mtn << QPointF(6, 27) << QPointF(16, 20) << QPointF(24, 25) << QPointF(34, 19) << QPointF(48, 27);
+    p.drawPolygon(mtn);
 
     // Sun & Twin Moons
-    double cx = 24.0;
-    double cy = 24.0;
-    double r = 13.0;
-    p.setBrush(QColor(255, 222, 92));
-    p.drawEllipse(QPointF(cx + std::cos(angle) * r, cy + std::sin(angle) * r), 4.2, 4.2);
+    double cx = 27.0, cy = 27.0, r = 15.0;
+    QPointF sunPos(cx + std::cos(angle) * r, cy + std::sin(angle) * r);
+    QRadialGradient sunGlow(sunPos, 8.0);
+    sunGlow.setColorAt(0.0, QColor(255, 242, 168, 255));
+    sunGlow.setColorAt(0.5, QColor(255, 204, 72, 140));
+    sunGlow.setColorAt(1.0, QColor(255, 180, 42, 0));
+    p.setBrush(sunGlow);
+    p.drawEllipse(sunPos, 8.0, 8.0);
+    p.setBrush(QColor(255, 228, 104));
+    p.drawEllipse(sunPos, 4.2, 4.2);
 
-    p.setBrush(QColor(224, 238, 255));
-    p.drawEllipse(QPointF(cx + std::cos(angle + M_PI) * r, cy + std::sin(angle + M_PI) * r), 3.0, 3.0);
+    p.setBrush(QColor(226, 240, 255));
+    p.drawEllipse(QPointF(cx + std::cos(angle + M_PI) * r, cy + std::sin(angle + M_PI) * r), 3.2, 3.2);
+    p.setBrush(QColor(122, 238, 218));
+    p.drawEllipse(QPointF(cx + std::cos(angle + 2.2) * (r - 2.2), cy + std::sin(angle + 2.2) * (r - 2.2)), 2.4, 2.4);
 
-    p.setBrush(QColor(122, 232, 218));
-    p.drawEllipse(QPointF(cx + std::cos(angle + 2.2) * (r - 2.0), cy + std::sin(angle + 2.2) * (r - 2.0)), 2.2, 2.2);
-
-    // Brass horizon bar
-    p.setPen(QPen(QColor(186, 140, 56), 2));
-    p.drawLine(4, 24, 44, 24);
+    // Engraved brass horizon bar
+    p.setPen(QPen(QColor(214, 168, 72), 2.2));
+    p.drawLine(4, 27, 50, 27);
 }
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle(QStringLiteral("《星劍奇譚：妖靈血脈》 — Qt 6 Ultima VI RPG"));
-    resize(1180, 740);
+    resize(1220, 760);
     setFocusPolicy(Qt::StrongFocus);
 
     m_atlas = new TileAtlas();

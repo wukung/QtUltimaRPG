@@ -15,7 +15,7 @@ void TestTileAtlas::tilesAllValidAndAnimated() {
         for (int f = 0; f < 4; ++f) {
             QPixmap pm = atlas.tilePixmap(static_cast<TileType>(i), f);
             QVERIFY2(!pm.isNull(), "Tile pixmap should not be null");
-            QCOMPARE(pm.size(), QSize(16, 16));
+            QCOMPARE(pm.size(), QSize(TileAtlas::TILE_SIZE, TileAtlas::TILE_SIZE));
         }
     }
 }
@@ -27,7 +27,7 @@ void TestTileAtlas::spritesAndPortraitsValid() {
         for (int f = 0; f < 2; ++f) {
             QPixmap pm = atlas.spritePixmap(id, f);
             QVERIFY2(!pm.isNull(), qPrintable(QStringLiteral("Sprite null: ") + id));
-            QCOMPARE(pm.size(), QSize(16, 16));
+            QCOMPARE(pm.size(), QSize(TileAtlas::SPRITE_SIZE, TileAtlas::SPRITE_SIZE));
         }
     }
 
@@ -35,7 +35,7 @@ void TestTileAtlas::spritesAndPortraitsValid() {
     for (const QString& id : atlas.knownPortraits()) {
         QPixmap pm = atlas.portraitPixmap(id);
         QVERIFY2(!pm.isNull(), qPrintable(QStringLiteral("Portrait null: ") + id));
-        QCOMPARE(pm.size(), QSize(32, 32));
+        QCOMPARE(pm.size(), QSize(TileAtlas::PORTRAIT_SIZE, TileAtlas::PORTRAIT_SIZE));
     }
 }
 
@@ -45,7 +45,7 @@ void TestTileAtlas::commandAndItemIconsValid() {
     for (const QString& id : atlas.knownCommandIcons()) {
         QPixmap pm = atlas.commandIcon(id);
         QVERIFY(!pm.isNull());
-        QCOMPARE(pm.size(), QSize(24, 24));
+        QCOMPARE(pm.size(), QSize(TileAtlas::COMMAND_ICON_SIZE, TileAtlas::COMMAND_ICON_SIZE));
     }
     const QStringList itemIcons = {
         QStringLiteral("potion_red"), QStringLiteral("potion_blue"),
@@ -58,7 +58,7 @@ void TestTileAtlas::commandAndItemIconsValid() {
     for (const QString& id : itemIcons) {
         QPixmap pm = atlas.itemIcon(id);
         QVERIFY(!pm.isNull());
-        QCOMPARE(pm.size(), QSize(16, 16));
+        QCOMPARE(pm.size(), QSize(TileAtlas::ITEM_ICON_SIZE, TileAtlas::ITEM_ICON_SIZE));
     }
 }
 

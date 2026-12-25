@@ -314,7 +314,7 @@
       <div class="meta-strip">
         <span class="badge">引擎：Qt 6.12 Widgets + QPainter</span>
         <span class="badge">語言：C++17 / CMake</span>
-        <span class="badge">視角：13×11 3/4 斜角像素視窗</span>
+        <span class="badge">視角：15×13 3/4 斜角像素視窗（48×48 原生解析度）</span>
         <span class="badge">測試：Qt Test (ctest)</span>
         <span class="badge">路徑：~/workspace/Qt/QtUltimaRPG</span>
       </div>
@@ -342,7 +342,7 @@
           <div class="card">
             <h4>設計三大支柱</h4>
             <ul>
-              <li><strong>沉浸式像素模擬</strong>：完全由程式碼在 <code>TileAtlas</code> 內生成的 VGA 色盤像素精靈、四幀水火動畫、3/4 牆樹地面投影陰影與 32×32 角色頭像。</li>
+              <li><strong>精細 VGA 圖形重構</strong>：升級 <code>TileAtlas</code> 至 48×48 原生圖塊與角色精靈（較初版提升 9 倍像素密度）、64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框與可視化紙娃娃。</li>
               <li><strong>史詩西幻改編敘事</strong>：保留仙劍核心情感脈絡（客棧少年、宿命聖女、傲氣女爵、精靈德魯伊、醉劍修士與蝕月陰謀），轉化為劍與魔法的騎士聖殿世界觀。</li>
               <li><strong>工程紀律與可驗證性</strong>：延續 <code>QtBricks</code> 的 CMake 靜態核心庫架構（<code>QtUltimaRPGCore</code>），搭配 Qt Test 單元測試與離線截圖驗證。</li>
             </ul>
@@ -530,9 +530,9 @@
       <section id="sec-visual">
         <h2><span class="sec-num">03</span>Ultima VI 視覺與介面模擬設計</h2>
         <p>
-          主視窗採經典 <strong>1180×740</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月日晷條」，
-          左側 62% 為 <strong>13×11 地塊的 3/4 斜角像素視窗</strong>，
-          右側 38% 由上而下依序堆疊「隊伍/紙娃娃/法術/任務與小地圖」分頁面板、
+          主視窗採經典 <strong>1220×760</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月渾天日晷」，
+          左側 62% 為 <strong>15×13 地塊的 3/4 斜角精細視窗（48×48 原生圖塊 + 雕石鍛銅外框）</strong>，
+          右側 38% 由上而下依序堆疊「隊伍 / 紙娃娃人形剪影 / 法術 / 任務與小地圖」分頁面板、
           「2×5 十動詞圖示指令列」及「羊皮紙卷軸與關鍵字對話區」。
         </p>
 
@@ -690,9 +690,9 @@
           </div>
         </div>
         <ul>
-          <li><strong>3/4 斜角投影</strong>：牆體、樹冠、屋頂、雕像與封印柱均以頂面亮階 + 立面暗階繪製，並於南側地塊投射半透明接地陰影。</li>
-          <li><strong>視線遮蔽（LOS）</strong>：每步移動以 Bresenham 射線計算可見性；遮光磚（實牆、關門、密林、屋頂）會投射真實陰影，已探索地塊同步寫入小地圖。</li>
-          <li><strong>晝夜循環與火把</strong>：每次移動推進遊戲時間 +3 分鐘。夜間與地下洞窟（月井洞窟、鎮魔高塔）壓暗環境光，並於隊伍周圍與火把／營火磚渲染暖色徑向光照。</li>
+          <li><strong>地形邊緣過渡與雕石框</strong>：水域與陸地交界處自動繪製柔化沙岸浪花，道路與草地交界柔化草緣；地圖視窗外圍環繞 9px 斜切石雕與四角銅鉚釘框。</li>
+          <li><strong>3/4 斜角方向陰影</strong>：牆體、樹冠、屋頂、雕像與封印柱均以頂面亮階 + 立面暗階繪製，並於南側／東側地塊投射漸層接地陰影。</li>
+          <li><strong>視線遮蔽（LOS）與多光源</strong>：每步移動以 Bresenham 射線計算可見性並柔化邊緣過渡；營火、火把、月石雕像、七星柱與傳送陣皆投射對應色溫的動態光暈。</li>
         </ul>
       </section>
 
@@ -771,7 +771,7 @@
             <rect x="28" y="152" width="210" height="88" rx="5" fill="#2e241b" stroke="#c79a44" stroke-width="2" />
             <text x="133" y="178" text-anchor="middle" fill="#f7dfaa" font-size="13" font-weight="bold">WorldData + TileAtlas</text>
             <text x="133" y="198" text-anchor="middle" fill="#d9c39b" font-size="11">6 張 ASCII 戰役地圖與劇情</text>
-            <text x="133" y="216" text-anchor="middle" fill="#d9c39b" font-size="11">16×16 地塊 / 32×32 頭像</text>
+            <text x="133" y="216" text-anchor="middle" fill="#d9c39b" font-size="11">48×48 地塊 / 64×64 頭像</text>
 
             <!-- Core Engine -->
             <rect x="315" y="66" width="250" height="148" rx="6" fill="#3c2617" stroke="#f0bf5c" stroke-width="2.5" />
@@ -816,7 +816,7 @@
           <tbody>
             <tr>
               <td><code>tst_tileatlas.cpp</code></td>
-              <td>驗證所有 <code>TileType</code> 四幀動畫圖塊、角色/怪物精靈、32×32 頭像與 24×24 指令圖示均為非空且尺寸正確。</td>
+              <td>驗證所有 <code>TileType</code> 四幀 48×48 圖塊、角色/怪物精靈、64×64 頭像、32×32 指令圖示與 24×24 道具圖示均為非空且尺寸正確。</td>
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>

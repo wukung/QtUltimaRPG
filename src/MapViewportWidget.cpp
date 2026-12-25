@@ -1,13 +1,50 @@
 #include "MapViewportWidget.h"
 #include <QDateTime>
+#include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRadialGradient>
 
+namespace {
+
+bool isWaterTile(TileType t) {
+    return t == TileType::ShallowWater || t == TileType::DeepWater;
+}
+
+bool isLandTile(TileType t) {
+    return t == TileType::Grass || t == TileType::TallGrass || t == TileType::Path ||
+           t == TileType::Cobble || t == TileType::Sand || t == TileType::Bush ||
+           t == TileType::Tree || t == TileType::PineTree || t == TileType::Signpost;
+}
+
+bool isGrassLike(TileType t) {
+    return t == TileType::Grass || t == TileType::TallGrass;
+}
+
+QColor lightColorForTile(TileType t) {
+    switch (t) {
+    case TileType::Campfire:
+    case TileType::TorchWall:
+    case TileType::Lava:
+        return QColor(255, 178, 72);
+    case TileType::MoonStatueOn:
+    case TileType::Portal:
+        return QColor(112, 224, 255);
+    case TileType::SevenStarPillarOn:
+        return QColor(255, 220, 96);
+    case TileType::Altar:
+        return QColor(246, 118, 156);
+    default:
+        return QColor(255, 198, 108);
+    }
+}
+
+} // namespace
+
 MapViewportWidget::MapViewportWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent)
     : QWidget(parent), m_engine(engine), m_atlas(atlas) {
     setMouseTracking(true);
-    setMinimumSize(520, 440);
+    setMinimumSize(560, 420);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     m_animTimer = new QTimer(this);
@@ -21,64 +58,163 @@ MapViewportWidget::MapViewportWidget(GameEngine* engine, TileAtlas* atlas, QWidg
     connect(m_engine, &GameEngine::stateChanged, this, QOverload<>::of(&QWidget::update));
 }
 
-QRect MapViewportWidget::tileRect(int tx, int ty) const {
-    const int tileSize = qMax(24, qMin(width() / VIEW_COLS, height() / VIEW_ROWS));
-    const int gridW = tileSize * VIEW_COLS;
-    const int gridH = tileSize * VIEW_ROWS;
-    const int originX = (width() - gridW) / 2;
-    const int originY = (height() - gridH) / 2;
+MapViewportWidget::GridMetrics MapViewportWidget::computeGridMetrics() const {
+    GridMetrics m;
+    const int availW = qMax(100, width() - FRAME_PAD * 2);
+    const int availH = qMax(100, height() - FRAME_PAD * 2);
+    m.tileSize = qMax(28, qMin(availW / VIEW_COLS, availH / VIEW_ROWS));
+    m.gridW = m.tileSize * VIEW_COLS;
+    m.gridH = m.tileSize * VIEW_ROWS;
+    m.originX = (width() - m.gridW) / 2;
+    m.originY = (height() - m.gridH) / 2;
+    m.startX = m_engine ? (m_engine->playerX() - VIEW_COLS / 2) : 0;
+    m.startY = m_engine ? (m_engine->playerY() - VIEW_ROWS / 2) : 0;
+    m.mapRect = QRect(m.originX, m.originY, m.gridW, m.gridH);
+    return m;
+}
 
-    const int startX = m_engine->playerX() - VIEW_COLS / 2;
-    const int startY = m_engine->playerY() - VIEW_ROWS / 2;
-    const int col = tx - startX;
-    const int row = ty - startY;
-    return QRect(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
+QRect MapViewportWidget::tileRect(int tx, int ty, const GridMetrics& m) const {
+    return QRect(m.originX + (tx - m.startX) * m.tileSize, m.originY + (ty - m.startY) * m.tileSize, m.tileSize, m.tileSize);
 }
 
 QPoint MapViewportWidget::screenToTile(const QPoint& pos) const {
-    const int tileSize = qMax(24, qMin(width() / VIEW_COLS, height() / VIEW_ROWS));
-    const int gridW = tileSize * VIEW_COLS;
-    const int gridH = tileSize * VIEW_ROWS;
-    const int originX = (width() - gridW) / 2;
-    const int originY = (height() - gridH) / 2;
-
-    int col = (pos.x() - originX) / tileSize;
-    int row = (pos.y() - originY) / tileSize;
-    if (pos.x() < originX || pos.y() < originY || col < 0 || col >= VIEW_COLS || row < 0 || row >= VIEW_ROWS) {
+    const GridMetrics m = computeGridMetrics();
+    int col = (pos.x() - m.originX) / m.tileSize;
+    int row = (pos.y() - m.originY) / m.tileSize;
+    if (!m.mapRect.contains(pos) || col < 0 || col >= VIEW_COLS || row < 0 || row >= VIEW_ROWS) {
         return QPoint(-1, -1);
     }
-    int tx = m_engine->playerX() - VIEW_COLS / 2 + col;
-    int ty = m_engine->playerY() - VIEW_ROWS / 2 + row;
-    return QPoint(tx, ty);
+    return QPoint(m.startX + col, m.startY + row);
+}
+
+void MapViewportWidget::drawTerrainBlending(QPainter& p, const MapZone& zone, int tx, int ty, const QRect& r) const {
+    const TileType t = zone.tileAt(tx, ty);
+    const int edge = qMax(4, r.width() / 5);
+
+    if (isWaterTile(t)) {
+        // Soft sandy/foamy shoreline curves along edges adjacent to land
+        auto drawShoreEdge = [&](const QRect& er, Qt::Orientation orient, bool flip) {
+            QLinearGradient g;
+            if (orient == Qt::Horizontal) {
+                g = QLinearGradient(er.left(), er.top(), er.left(), er.bottom());
+            } else {
+                g = QLinearGradient(er.left(), er.top(), er.right(), er.top());
+            }
+            if (!flip) {
+                g.setColorAt(0.0, QColor(232, 224, 198, 175));
+                g.setColorAt(0.45, QColor(142, 214, 240, 120));
+                g.setColorAt(1.0, QColor(42, 114, 168, 0));
+            } else {
+                g.setColorAt(0.0, QColor(42, 114, 168, 0));
+                g.setColorAt(0.55, QColor(142, 214, 240, 120));
+                g.setColorAt(1.0, QColor(232, 224, 198, 175));
+            }
+            p.fillRect(er, g);
+        };
+        if (zone.inBounds(tx, ty - 1) && isLandTile(zone.tileAt(tx, ty - 1)))
+            drawShoreEdge(QRect(r.left(), r.top(), r.width(), edge), Qt::Horizontal, false);
+        if (zone.inBounds(tx, ty + 1) && isLandTile(zone.tileAt(tx, ty + 1)))
+            drawShoreEdge(QRect(r.left(), r.bottom() - edge + 1, r.width(), edge), Qt::Horizontal, true);
+        if (zone.inBounds(tx - 1, ty) && isLandTile(zone.tileAt(tx - 1, ty)))
+            drawShoreEdge(QRect(r.left(), r.top(), edge, r.height()), Qt::Vertical, false);
+        if (zone.inBounds(tx + 1, ty) && isLandTile(zone.tileAt(tx + 1, ty)))
+            drawShoreEdge(QRect(r.right() - edge + 1, r.top(), edge, r.height()), Qt::Vertical, true);
+    } else if (t == TileType::Path || t == TileType::Sand) {
+        // Gentle grassy overhang where paths or sand meet grass
+        auto drawGrassEdge = [&](const QRect& er, Qt::Orientation orient, bool flip) {
+            QLinearGradient g = (orient == Qt::Horizontal)
+                ? QLinearGradient(er.left(), er.top(), er.left(), er.bottom())
+                : QLinearGradient(er.left(), er.top(), er.right(), er.top());
+            if (!flip) {
+                g.setColorAt(0.0, QColor(58, 106, 44, 130));
+                g.setColorAt(1.0, QColor(58, 106, 44, 0));
+            } else {
+                g.setColorAt(0.0, QColor(58, 106, 44, 0));
+                g.setColorAt(1.0, QColor(58, 106, 44, 130));
+            }
+            p.fillRect(er, g);
+        };
+        const int gEdge = qMax(3, r.width() / 7);
+        if (zone.inBounds(tx, ty - 1) && isGrassLike(zone.tileAt(tx, ty - 1)))
+            drawGrassEdge(QRect(r.left(), r.top(), r.width(), gEdge), Qt::Horizontal, false);
+        if (zone.inBounds(tx, ty + 1) && isGrassLike(zone.tileAt(tx, ty + 1)))
+            drawGrassEdge(QRect(r.left(), r.bottom() - gEdge + 1, r.width(), gEdge), Qt::Horizontal, true);
+        if (zone.inBounds(tx - 1, ty) && isGrassLike(zone.tileAt(tx - 1, ty)))
+            drawGrassEdge(QRect(r.left(), r.top(), gEdge, r.height()), Qt::Vertical, false);
+        if (zone.inBounds(tx + 1, ty) && isGrassLike(zone.tileAt(tx + 1, ty)))
+            drawGrassEdge(QRect(r.right() - gEdge + 1, r.top(), gEdge, r.height()), Qt::Vertical, true);
+    }
+}
+
+void MapViewportWidget::drawCarvedStoneFrame(QPainter& p, const QRect& mapRect) const {
+    const QRect outer = mapRect.adjusted(-FRAME_PAD, -FRAME_PAD, FRAME_PAD, FRAME_PAD);
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing, true);
+
+    // Chiseled stone frame body
+    QLinearGradient sg(outer.topLeft(), outer.bottomRight());
+    sg.setColorAt(0.0, QColor(126, 112, 92));
+    sg.setColorAt(0.5, QColor(88, 76, 62));
+    sg.setColorAt(1.0, QColor(52, 44, 36));
+    p.setPen(QPen(QColor(24, 18, 12), 2));
+    p.setBrush(sg);
+    p.drawRoundedRect(outer, 4, 4);
+
+    // Top-left bevel highlight & bottom-right shadow
+    p.setPen(QPen(QColor(178, 158, 126, 180), 1.5));
+    p.drawLine(outer.topLeft() + QPoint(2, 2), outer.topRight() + QPoint(-2, 2));
+    p.drawLine(outer.topLeft() + QPoint(2, 2), outer.bottomLeft() + QPoint(2, -2));
+
+    // Inner bronze molding around map viewport
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(QColor(204, 158, 68), 2.0));
+    p.drawRect(mapRect.adjusted(-2, -2, 1, 1));
+    p.setPen(QPen(QColor(46, 32, 16), 1.0));
+    p.drawRect(mapRect.adjusted(-4, -4, 3, 3));
+
+    // 4 antique bronze corner rivets
+    const QPoint corners[4] = {
+        outer.topLeft() + QPoint(5, 5),
+        outer.topRight() + QPoint(-5, 5),
+        outer.bottomLeft() + QPoint(5, -5),
+        outer.bottomRight() + QPoint(-5, -5)
+    };
+    for (const QPoint& c : corners) {
+        p.setBrush(QColor(218, 174, 78));
+        p.setPen(QPen(QColor(58, 38, 14), 1.0));
+        p.drawEllipse(QPointF(c), 3.2, 3.2);
+        p.setBrush(QColor(255, 236, 168));
+        p.setPen(Qt::NoPen);
+        p.drawEllipse(QPointF(c + QPoint(-1, -1)), 1.1, 1.1);
+    }
+    p.restore();
 }
 
 void MapViewportWidget::paintEvent(QPaintEvent*) {
     QPainter p(this);
-    p.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    p.setRenderHint(QPainter::Antialiasing, true);
     p.fillRect(rect(), QColor(14, 11, 9));
 
     if (!m_engine || !m_atlas) return;
     const MapZone& zone = m_engine->currentZone();
 
-    const int tileSize = qMax(24, qMin(width() / VIEW_COLS, height() / VIEW_ROWS));
-    const int gridW = tileSize * VIEW_COLS;
-    const int gridH = tileSize * VIEW_ROWS;
-    const int originX = (width() - gridW) / 2;
-    const int originY = (height() - gridH) / 2;
-
-    const int startX = m_engine->playerX() - VIEW_COLS / 2;
-    const int startY = m_engine->playerY() - VIEW_ROWS / 2;
+    const GridMetrics gm = computeGridMetrics();
+    const int tileSize = gm.tileSize;
+    const int originX = gm.originX;
+    const int originY = gm.originY;
+    const int startX = gm.startX;
+    const int startY = gm.startY;
+    const QRect mapRect = gm.mapRect;
     const int tileAnim = (m_animTick / 3) % 4;
     const int spriteAnim = (m_animTick / 4) % 2;
 
-    // Frame border
-    p.setPen(QPen(QColor(186, 140, 56), 3));
-    p.drawRect(originX - 2, originY - 2, gridW + 3, gridH + 3);
+    drawCarvedStoneFrame(p, mapRect);
 
     p.save();
-    p.setClipRect(originX, originY, gridW, gridH);
+    p.setClipRect(mapRect);
 
-    // 1. Base tiles + oblique shadows
+    // 1. Base tiles + auto-blending + directional 3/4 cast shadows
     for (int row = 0; row < VIEW_ROWS; ++row) {
         for (int col = 0; col < VIEW_COLS; ++col) {
             int tx = startX + col;
@@ -86,27 +222,45 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
             QRect r(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
 
             if (!zone.inBounds(tx, ty)) {
-                p.fillRect(r, zone.isDungeon ? QColor(12, 10, 14) : QColor(16, 44, 88));
+                p.fillRect(r, zone.isDungeon ? QColor(12, 10, 14) : QColor(18, 48, 92));
                 continue;
             }
 
             TileType t = zone.tileAt(tx, ty);
             p.drawPixmap(r, m_atlas->tilePixmap(t, tileAnim));
+            drawTerrainBlending(p, zone, tx, ty, r);
 
-            // 3/4 oblique ground shadow south of walls/trees/statues
-            if (isTileWalkable(t) && ty > 0 && castsShadow(zone.tileAt(tx, ty - 1))) {
-                p.fillRect(QRect(r.left(), r.top(), r.width(), qMax(4, r.height() / 5)), QColor(0, 0, 0, 68));
+            // Soft 3/4 directional ground shadow south/east of solid structures & trees
+            if (isTileWalkable(t)) {
+                if (ty > 0 && castsShadow(zone.tileAt(tx, ty - 1))) {
+                    const int sh = qMax(6, r.height() / 4);
+                    QLinearGradient sg(r.left(), r.top(), r.left(), r.top() + sh);
+                    sg.setColorAt(0.0, QColor(0, 0, 0, 92));
+                    sg.setColorAt(1.0, QColor(0, 0, 0, 0));
+                    p.fillRect(QRect(r.left(), r.top(), r.width(), sh), sg);
+                }
+                if (tx > 0 && castsShadow(zone.tileAt(tx - 1, ty))) {
+                    const int sw = qMax(4, r.width() / 7);
+                    QLinearGradient sg(r.left(), r.top(), r.left() + sw, r.top());
+                    sg.setColorAt(0.0, QColor(0, 0, 0, 56));
+                    sg.setColorAt(1.0, QColor(0, 0, 0, 0));
+                    p.fillRect(QRect(r.left(), r.top(), sw, r.height()), sg);
+                }
             }
         }
     }
 
-    // 2. Ground items
+    // 2. Ground items with gentle contact shadow
     for (const MapItem& mi : zone.items) {
         if (mi.picked || !m_engine->isTileVisible(mi.x, mi.y)) continue;
-        QRect r = tileRect(mi.x, mi.y);
+        QRect r = tileRect(mi.x, mi.y, gm);
         if (m_engine->itemDb().contains(mi.itemId)) {
             QPixmap icon = m_atlas->itemIcon(m_engine->itemDb().value(mi.itemId).iconId);
-            QRect ir = r.adjusted(tileSize / 5, tileSize / 5, -tileSize / 5, -tileSize / 5);
+            const int pad = tileSize / 4;
+            QRect ir = r.adjusted(pad, pad, -pad, -pad);
+            p.setPen(Qt::NoPen);
+            p.setBrush(QColor(0, 0, 0, 88));
+            p.drawEllipse(QPointF(r.center().x(), r.bottom() - pad + 1), ir.width() * 0.42, 3.0);
             p.drawPixmap(ir, icon);
         }
     }
@@ -114,94 +268,120 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     // 3. NPCs
     for (const NPC& npc : zone.npcs) {
         if (!npc.visible || !m_engine->isTileVisible(npc.x, npc.y)) continue;
-        QRect r = tileRect(npc.x, npc.y);
+        QRect r = tileRect(npc.x, npc.y, gm);
         p.drawPixmap(r, m_atlas->spritePixmap(npc.spriteId, spriteAnim));
-        // Subtle indicator dot if merchant or quest npc
         if (!npc.shopItemIds.isEmpty()) {
-            p.setBrush(QColor(246, 206, 86));
-            p.setPen(QColor(68, 44, 16));
-            p.drawEllipse(r.right() - 9, r.top() + 2, 7, 7);
+            p.setBrush(QColor(248, 206, 82));
+            p.setPen(QPen(QColor(68, 44, 16), 1.0));
+            p.drawEllipse(QPointF(r.right() - 6, r.top() + 6), 3.2, 3.2);
         } else if (!npc.specialTrigger.isEmpty()) {
             p.setBrush(QColor(112, 226, 255));
-            p.setPen(QColor(24, 52, 82));
-            p.drawEllipse(r.right() - 9, r.top() + 2, 7, 7);
+            p.setPen(QPen(QColor(24, 52, 82), 1.0));
+            p.drawEllipse(QPointF(r.right() - 6, r.top() + 6), 3.2, 3.2);
         }
     }
 
-    // 4. Monsters with miniature HP bars
+    // 4. Monsters with bronze-framed HP bars
     for (const Monster& m : zone.monsters) {
         if (!m.alive || !m_engine->isTileVisible(m.x, m.y)) continue;
-        QRect r = tileRect(m.x, m.y);
+        QRect r = tileRect(m.x, m.y, gm);
         p.drawPixmap(r, m_atlas->spritePixmap(m.spriteId, spriteAnim));
         if (m.stunTurns > 0) {
             p.setPen(QPen(QColor(126, 226, 255), 2));
-            p.drawEllipse(r.adjusted(4, 2, -4, -tileSize + 10));
+            p.setBrush(Qt::NoBrush);
+            p.drawEllipse(r.adjusted(6, 2, -6, -tileSize + 12));
         }
-        // HP bar
-        int bw = tileSize - 6;
-        int bx = r.left() + 3;
-        int by = r.top() - 1;
-        if (by < originY + 2) by = r.top() + 2;
-        p.fillRect(bx, by, bw, 4, QColor(32, 12, 12));
+        const int bw = tileSize - 8;
+        const int bx = r.left() + 4;
+        const int by = qMax(originY + 2, r.top() - 2);
+        p.fillRect(bx - 1, by - 1, bw + 2, 6, QColor(28, 18, 12));
+        p.fillRect(bx, by, bw, 4, QColor(62, 16, 16));
         double ratio = (m.maxHp > 0) ? (static_cast<double>(m.hp) / m.maxHp) : 0.0;
-        p.fillRect(bx, by, static_cast<int>(bw * ratio), 4, m.bossTag.isEmpty() ? QColor(218, 56, 56) : QColor(246, 178, 52));
+        p.fillRect(bx, by, static_cast<int>(bw * ratio), 4, m.bossTag.isEmpty() ? QColor(222, 58, 58) : QColor(246, 186, 56));
     }
 
-    // 5. Party followers (subtle Ultima trail behind leader)
+    // 5. Party followers (Ultima trail behind leader)
     const QVector<Character>& party = m_engine->party();
     const QVector<QPoint> trail = m_engine->partyTrail();
     for (int i = qMin(party.size() - 1, trail.size() - 1); i >= 1; --i) {
         if (party[i].hp <= 0) continue;
         QPoint pt = trail[i];
         if (pt == QPoint(m_engine->playerX(), m_engine->playerY())) continue;
-        QRect r = tileRect(pt.x(), pt.y());
+        QRect r = tileRect(pt.x(), pt.y(), gm);
         p.drawPixmap(r, m_atlas->spritePixmap(party[i].spriteId, spriteAnim));
     }
 
-    // 6. Player / Party leader
-    QRect playerRect = tileRect(m_engine->playerX(), m_engine->playerY());
+    // 6. Player / Party leader (mirrored via painter transform without reallocating)
+    QRect playerRect = tileRect(m_engine->playerX(), m_engine->playerY(), gm);
     QString leaderSprite = party.isEmpty() ? QStringLiteral("rowan") : party[0].spriteId;
     if (m_engine->combatMode()) {
-        p.setPen(QPen(QColor(238, 78, 68, 210), 2));
+        p.setPen(QPen(QColor(238, 78, 68, 215), 2));
         p.setBrush(Qt::NoBrush);
-        p.drawRect(playerRect.adjusted(2, 2, -2, -2));
+        p.drawRoundedRect(playerRect.adjusted(2, 2, -2, -2), 4, 4);
     }
-    p.drawPixmap(playerRect, m_atlas->spritePixmap(leaderSprite, spriteAnim));
+    const QPixmap playerPm = m_atlas->spritePixmap(leaderSprite, spriteAnim);
+    if (m_engine->playerFacing() == Direction::West) {
+        p.save();
+        p.translate(playerRect.center());
+        p.scale(-1, 1);
+        p.drawPixmap(QRect(-playerRect.width() / 2, -playerRect.height() / 2, playerRect.width(), playerRect.height()), playerPm);
+        p.restore();
+    } else {
+        p.drawPixmap(playerRect, playerPm);
+    }
 
-    // 7. Ambient day/night tint + warm torchlight glow
+    // 7. Ambient day/night tint + multi-source warm/arcane flickering lights
     double dl = m_engine->daylightFactor();
-    if (dl < 0.92) {
-        int darkness = static_cast<int>((1.0 - dl) * (zone.isDungeon ? 190 : 145));
-        QColor tint = zone.isDungeon ? QColor(12, 10, 22, darkness) : QColor(18, 24, 52, darkness);
-        p.fillRect(originX, originY, gridW, gridH, tint);
+    if (dl < 0.94) {
+        int darkness = static_cast<int>((1.0 - dl) * (zone.isDungeon ? 185 : 140));
+        QColor tint = zone.isDungeon ? QColor(12, 10, 24, darkness) : QColor(18, 26, 56, darkness);
+        p.fillRect(mapRect, tint);
 
-        // Warm radial torch glow on player
-        QPointF pc = playerRect.center();
-        double rad = tileSize * m_engine->currentLightRadius() * 0.95;
-        QRadialGradient grad(pc, rad);
-        int warmAlpha = (m_engine->torchTurns() > 0) ? 72 : 34;
-        grad.setColorAt(0.0, QColor(255, 200, 108, warmAlpha));
-        grad.setColorAt(0.55, QColor(255, 162, 64, warmAlpha / 2));
-        grad.setColorAt(1.0, QColor(255, 162, 64, 0));
         p.setCompositionMode(QPainter::CompositionMode_Plus);
-        p.fillRect(originX, originY, gridW, gridH, grad);
+        // Player torchlight
+        const QPointF pc = playerRect.center();
+        const double flicker = (m_animTick % 2 == 0) ? 1.0 : 1.03;
+        const double pRad = tileSize * m_engine->currentLightRadius() * 0.9 * flicker;
+        QRadialGradient pGrad(pc, pRad);
+        const int pAlpha = (m_engine->torchTurns() > 0) ? 74 : 36;
+        pGrad.setColorAt(0.0, QColor(255, 206, 118, pAlpha));
+        pGrad.setColorAt(0.55, QColor(255, 162, 64, pAlpha / 2));
+        pGrad.setColorAt(1.0, QColor(255, 148, 48, 0));
+        p.fillRect(mapRect, pGrad);
+
+        // Visible world light sources (campfires, torches, statues, pillars, portals)
+        for (int row = 0; row < VIEW_ROWS; ++row) {
+            for (int col = 0; col < VIEW_COLS; ++col) {
+                int tx = startX + col;
+                int ty = startY + row;
+                if (!zone.inBounds(tx, ty) || !m_engine->isTileVisible(tx, ty)) continue;
+                TileType t = zone.tileAt(tx, ty);
+                if (!isTileLightSource(t)) continue;
+                QRect lr = tileRect(tx, ty, gm);
+                QColor lc = lightColorForTile(t);
+                double lRad = tileSize * 2.8 * flicker;
+                QRadialGradient lg(lr.center(), lRad);
+                lg.setColorAt(0.0, QColor(lc.red(), lc.green(), lc.blue(), 86));
+                lg.setColorAt(0.55, QColor(lc.red(), lc.green(), lc.blue(), 34));
+                lg.setColorAt(1.0, QColor(lc.red(), lc.green(), lc.blue(), 0));
+                p.fillRect(mapRect, lg);
+            }
+        }
         p.setCompositionMode(QPainter::CompositionMode_SourceOver);
     }
 
-    // 8. LOS Darkness mask (true Ultima VI shadowcasting feel)
+    // 8. Soft feathered LOS shadow mask (avoids harsh blocky black corners)
     for (int row = 0; row < VIEW_ROWS; ++row) {
         for (int col = 0; col < VIEW_COLS; ++col) {
             int tx = startX + col;
             int ty = startY + row;
-            if (!zone.inBounds(tx, ty)) continue;
-            if (!m_engine->isTileVisible(tx, ty)) {
-                QRect r(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
-                if (zone.isExplored(tx, ty)) {
-                    p.fillRect(r, QColor(8, 7, 10, zone.isDungeon ? 195 : 155));
-                } else {
-                    p.fillRect(r, QColor(5, 4, 6, 248));
-                }
-            }
+            if (!zone.inBounds(tx, ty) || m_engine->isTileVisible(tx, ty)) continue;
+            QRect r(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
+            bool touchesVisible = m_engine->isTileVisible(tx - 1, ty) || m_engine->isTileVisible(tx + 1, ty) ||
+                                  m_engine->isTileVisible(tx, ty - 1) || m_engine->isTileVisible(tx, ty + 1);
+            int alpha = zone.isExplored(tx, ty) ? (zone.isDungeon ? 185 : 138)
+                                                : (touchesVisible ? 195 : 242);
+            p.fillRect(r, QColor(8, 7, 12, alpha));
         }
     }
 
@@ -210,7 +390,7 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     for (const SpellEffect& fx : m_engine->spellEffects()) {
         double progress = static_cast<double>(now - fx.createdMs) / qMax(1, fx.durationMs);
         if (progress < 0.0 || progress > 1.0) continue;
-        QRect r = tileRect(fx.tileX, fx.tileY);
+        QRect r = tileRect(fx.tileX, fx.tileY, gm);
         QColor c = fx.color;
         c.setAlphaF(1.0 - progress);
         double rad = tileSize * (0.4 + progress * (fx.radiusTiles + 0.5));
@@ -220,33 +400,40 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     }
 
     // 10. Floating damage / notification text
-    QFont ftFont(QStringLiteral("PingFang TC"), 11, QFont::Bold);
+    QFont ftFont(QStringLiteral("PingFang TC"), 12, QFont::Bold);
     p.setFont(ftFont);
     for (const FloatingText& ft : m_engine->floatingTexts()) {
         double progress = static_cast<double>(now - ft.createdMs) / qMax(1, ft.durationMs);
         if (progress < 0.0 || progress > 1.0) continue;
-        QRect r = tileRect(ft.tileX, ft.tileY);
+        QRect r = tileRect(ft.tileX, ft.tileY, gm);
         int dy = static_cast<int>(progress * 26);
         QColor shadow(12, 8, 6, static_cast<int>((1.0 - progress) * 230));
         QColor fg = ft.color;
         fg.setAlphaF(1.0 - progress);
-        QRect tr(r.center().x() - 80, r.top() - dy - 10, 160, 22);
+        QRect tr(r.center().x() - 80, r.top() - dy - 12, 160, 22);
         p.setPen(shadow);
         p.drawText(tr.translated(1, 1), Qt::AlignCenter, ft.text);
         p.setPen(fg);
         p.drawText(tr, Qt::AlignCenter, ft.text);
     }
 
-    // 11. Hover reticle
+    // 11. Subtle contextual corner-bracket hover reticle
     if (zone.inBounds(m_hoverTile.x(), m_hoverTile.y())) {
-        QRect hr = tileRect(m_hoverTile.x(), m_hoverTile.y());
-        QColor rc(238, 198, 92, 220);
+        QRect hr = tileRect(m_hoverTile.x(), m_hoverTile.y(), gm).adjusted(1, 1, -2, -2);
+        QColor rc(242, 204, 96, 230);
         if (m_engine->commandMode() == CommandMode::AttackTarget) rc = QColor(246, 78, 68, 240);
         else if (m_engine->commandMode() == CommandMode::CastTarget) rc = QColor(98, 212, 255, 240);
         else if (m_engine->commandMode() == CommandMode::TalkTarget) rc = QColor(120, 242, 162, 240);
-        p.setPen(QPen(rc, 2));
-        p.setBrush(Qt::NoBrush);
-        p.drawRect(hr.adjusted(1, 1, -2, -2));
+        p.setPen(QPen(rc, 2.0));
+        const int bl = qMax(6, tileSize / 5);
+        p.drawLine(hr.topLeft(), hr.topLeft() + QPoint(bl, 0));
+        p.drawLine(hr.topLeft(), hr.topLeft() + QPoint(0, bl));
+        p.drawLine(hr.topRight(), hr.topRight() + QPoint(-bl, 0));
+        p.drawLine(hr.topRight(), hr.topRight() + QPoint(0, bl));
+        p.drawLine(hr.bottomLeft(), hr.bottomLeft() + QPoint(bl, 0));
+        p.drawLine(hr.bottomLeft(), hr.bottomLeft() + QPoint(0, -bl));
+        p.drawLine(hr.bottomRight(), hr.bottomRight() + QPoint(-bl, 0));
+        p.drawLine(hr.bottomRight(), hr.bottomRight() + QPoint(0, -bl));
     }
 
     p.restore();

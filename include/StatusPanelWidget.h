@@ -14,11 +14,23 @@ class MinimapWidget : public QWidget {
     Q_OBJECT
 public:
     explicit MinimapWidget(GameEngine* engine, QWidget* parent = nullptr);
-    QSize sizeHint() const override { return QSize(220, 120); }
+    QSize sizeHint() const override { return QSize(240, 124); }
 protected:
     void paintEvent(QPaintEvent* event) override;
 private:
     GameEngine* m_engine = nullptr;
+};
+
+class PaperdollWidget : public QWidget {
+    Q_OBJECT
+public:
+    explicit PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent = nullptr);
+    QSize sizeHint() const override { return QSize(112, 134); }
+protected:
+    void paintEvent(QPaintEvent* event) override;
+private:
+    GameEngine* m_engine = nullptr;
+    TileAtlas* m_atlas = nullptr;
 };
 
 class StatusPanelWidget : public QWidget {
@@ -48,7 +60,7 @@ private:
     QVBoxLayout* m_partyLayout = nullptr;
     QLabel* m_equipCharLabel = nullptr;
     QLabel* m_equipStatsLabel = nullptr;
-    QLabel* m_equipPortraitLabel = nullptr;
+    PaperdollWidget* m_paperdoll = nullptr;
     QMap<EquipSlot, QPushButton*> m_slotButtons;
     QListWidget* m_bagList = nullptr;
     QListWidget* m_spellList = nullptr;
