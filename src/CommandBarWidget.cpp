@@ -75,10 +75,10 @@ CommandBarWidget::CommandBarWidget(GameEngine* engine, TileAtlas* atlas, QWidget
 
 QPushButton* CommandBarWidget::makeBtn(const QString& iconId, const QString& label, const QString& tip) {
     auto* btn = new QPushButton(QIcon(m_atlas->commandIcon(iconId)), label);
-    btn->setIconSize(QSize(18, 18));
+    btn->setIconSize(QSize(22, 22));
     btn->setToolTip(tip);
     btn->setFocusPolicy(Qt::NoFocus);
-    btn->setFixedHeight(32);
+    btn->setFixedHeight(34);
     btn->setStyleSheet(QStringLiteral(
         "QPushButton { background:#3d2d1e; border:1px solid #967038; color:#f3dcb0; font-size:10.5px; border-radius:3px; padding:1px 3px; }"
         "QPushButton:hover { background:#543e29; }"));

@@ -23,6 +23,7 @@ private slots:
     void shopOffersEveryItem();
     void highlightedSpellIsTheOneCast();
     void doubleClickCastsSpell();
+    void sundialFitsInsideTopBar();
 
 private:
     static void clickSpell(QListWidget* list, int row, bool twice = false);
@@ -200,6 +201,18 @@ void TestMainWindow::doubleClickCastsSpell() {
     clickSpell(list, row, true);
     QCOMPARE(engine->party()[0].mp, mp - engine->spellDb().value(id).mpCost);
     QCOMPARE(engine->commandMode(), CommandMode::Explore);
+}
+
+void TestMainWindow::sundialFitsInsideTopBar() {
+    MainWindow w;
+    w.show();
+    auto* sundial = w.findChild<CelestialSundialWidget*>();
+    QVERIFY(sundial);
+    const QWidget* bar = sundial->parentWidget();
+    const int border = 2;
+    const QRect inside = bar->rect().adjusted(border, border, -border, -border);
+    QVERIFY2(inside.contains(sundial->geometry()),
+             qPrintable(QStringLiteral("sundial bottom %1, bar inside bottom %2").arg(sundial->geometry().bottom()).arg(inside.bottom())));
 }
 
 QTEST_MAIN(TestMainWindow)

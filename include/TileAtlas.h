@@ -9,6 +9,12 @@
 
 class TileAtlas {
 public:
+    static constexpr int TILE_SIZE = 48;
+    static constexpr int SPRITE_SIZE = 48;
+    static constexpr int PORTRAIT_SIZE = 64;
+    static constexpr int COMMAND_ICON_SIZE = 32;
+    static constexpr int ITEM_ICON_SIZE = 24;
+
     TileAtlas();
 
     QPixmap tilePixmap(TileType type, int animFrame = 0) const;
@@ -34,11 +40,11 @@ private:
     QPixmap makeCommandIcon(const QString& id);
     QPixmap makeItemIcon(const QString& id);
 
-    QVector<QVector<QPixmap>> m_tiles; // [TileType][0..3]
-    QMap<QString, QVector<QPixmap>> m_sprites; // id -> [0..1]
-    QMap<QString, QPixmap> m_portraits; // id -> 32x32
-    QMap<QString, QPixmap> m_commandIcons; // id -> 24x24
-    QMap<QString, QPixmap> m_itemIcons; // id -> 16x16
+    QVector<QVector<QPixmap>> m_tiles;         // [TileType][0..3] (48x48)
+    QMap<QString, QVector<QPixmap>> m_sprites; // id -> [0..1] (48x48)
+    QMap<QString, QPixmap> m_portraits;        // id -> 64x64
+    QMap<QString, QPixmap> m_commandIcons;     // id -> 32x32
+    QMap<QString, QPixmap> m_itemIcons;        // id -> 24x24
 };
 
 #endif // TILEATLAS_H

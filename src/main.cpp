@@ -3,6 +3,7 @@
 #include <QCommandLineParser>
 #include <QTimer>
 #include "MainWindow.h"
+#include "StatusPanelWidget.h"
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
@@ -13,8 +14,10 @@ int main(int argc, char* argv[]) {
     parser.addHelpOption();
     QCommandLineOption shotOpt(QStringLiteral("screenshot"), QStringLiteral("Render gameplay window to PNG and exit."), QStringLiteral("path"));
     QCommandLineOption shotDlgOpt(QStringLiteral("screenshot-dialogue"), QStringLiteral("Open NPC dialogue, render window to PNG and exit."), QStringLiteral("path"));
+    QCommandLineOption shotEqOpt(QStringLiteral("screenshot-equip"), QStringLiteral("Open equipment paperdoll tab, render window to PNG and exit."), QStringLiteral("path"));
     parser.addOption(shotOpt);
     parser.addOption(shotDlgOpt);
+    parser.addOption(shotEqOpt);
     parser.process(app);
 
     MainWindow win;
@@ -22,12 +25,20 @@ int main(int argc, char* argv[]) {
 
     const bool hasShot = parser.isSet(shotOpt);
     const bool hasShotDlg = parser.isSet(shotDlgOpt);
-    if (hasShot || hasShotDlg) {
-        const QString outPath = hasShotDlg ? parser.value(shotDlgOpt) : parser.value(shotOpt);
+    const bool hasShotEq = parser.isSet(shotEqOpt);
+    if (hasShot || hasShotDlg || hasShotEq) {
+        const QString outPath = hasShotEq ? parser.value(shotEqOpt)
+                              : (hasShotDlg ? parser.value(shotDlgOpt) : parser.value(shotOpt));
         if (hasShotDlg) {
             win.engine()->addItem(QStringLiteral("dragonfire_ale"), 1);
             win.engine()->talkToNpc(QStringLiteral("aldous"));
             win.engine()->submitDialogueKeyword(QStringLiteral("麥酒"));
+        } else if (hasShotEq) {
+            win.engine()->addItem(QStringLiteral("iron_shield"), 1);
+            win.engine()->addItem(QStringLiteral("steel_helm"), 1);
+            win.engine()->equipItem(QStringLiteral("iron_shield"));
+            win.engine()->equipItem(QStringLiteral("steel_helm"));
+            if (auto* sp = win.findChild<StatusPanelWidget*>()) sp->showTab(1);
         }
         QTimer::singleShot(250, &win, [&win, &app, outPath]() {
             win.grab().save(outPath);

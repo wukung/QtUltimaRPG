@@ -30,7 +30,7 @@ ScrollLogWidget::ScrollLogWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
     auto* topRow = new QHBoxLayout();
     topRow->setSpacing(6);
     m_npcPortrait = new QLabel();
-    m_npcPortrait->setFixedSize(36, 36);
+    m_npcPortrait->setFixedSize(48, 48);
     m_npcPortrait->setStyleSheet(QStringLiteral("border:1px solid #7c5829;"));
     topRow->addWidget(m_npcPortrait);
 
@@ -119,7 +119,7 @@ bool ScrollLogWidget::eventFilter(QObject* watched, QEvent* event) {
 }
 
 void ScrollLogWidget::rebuildNpcControls(const NPC& npc) {
-    m_npcPortrait->setPixmap(m_atlas->portraitPixmap(npc.portraitId).scaled(34, 34, Qt::KeepAspectRatio, Qt::FastTransformation));
+    m_npcPortrait->setPixmap(m_atlas->portraitPixmap(npc.portraitId).scaled(46, 46, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     m_npcName->setText(QStringLiteral("%1 — %2").arg(npc.name, npc.role));
 
     while (QLayoutItem* item = m_chipLayout->takeAt(0)) {

@@ -14,7 +14,7 @@ class CelestialSundialWidget : public QWidget {
     Q_OBJECT
 public:
     explicit CelestialSundialWidget(GameEngine* engine, QWidget* parent = nullptr);
-    QSize sizeHint() const override { return QSize(48, 48); }
+    QSize sizeHint() const override { return QSize(54, 54); }
 protected:
     void paintEvent(QPaintEvent* event) override;
 private:
