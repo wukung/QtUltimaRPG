@@ -1,0 +1,57 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+QtUltimaRPG（《星劍奇譚：妖靈血脈》）是 Ultima VI 風格的 3/4 斜角 RPG，使用 Qt 6 Widgets、C++17 與 CMake。遊戲文字、文件與多數註解為繁體中文。
+
+## 指令
+
+```bash
+cmake -B build -G Ninja
+cmake --build build
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure -j5
+
+# 單一測試套件／單一測試函式
+QT_QPA_PLATFORM=offscreen ctest --test-dir build -R tst_gameengine --output-on-failure
+QT_QPA_PLATFORM=offscreen ./build/UT/tst_gameengine leversOpenCavernGate
+
+# 執行遊戲（macOS）
+open build/QtUltimaRPG.app
+
+# 截圖後自動結束；另有 --screenshot-dialogue 與 --screenshot-equip
+QT_QPA_PLATFORM=offscreen ./build/QtUltimaRPG.app/Contents/MacOS/QtUltimaRPG --screenshot out.png
+
+# 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv（兩者都納入版本控制）
+cmake --build build --target tileset
+```
+
+專案沒有設定 linter。
+
+## 架構
+
+除了 `main.cpp`，所有程式都在靜態庫 `QtUltimaRPGCore`，主程式與 `UT/` 的測試都連結它。
+
+- **`GameEngine`** 持有全部遊戲狀態與規則（移動、戰鬥、對話、謎題、LOS、存讀檔），不依賴任何 widget。Widget 呼叫它的方法，再靠 `stateChanged` 等 signal 重繪。
+- **`WorldData`** 以程式碼建立初始資料：六張 ASCII 地圖、NPC、物品、法術與任務。謎題與劇情的觸發邏輯則在 `GameEngine`。
+- **`GameTypes.h`** 定義共用型別，以及地塊屬性函式（可否通行、是否遮光、`isOverlayTile` 等）。
+
+`partyDefeated` 必須維持 `Qt::QueuedConnection`：它在怪物回合途中發出，而對話框可能讀檔，換掉引擎正在走訪的地圖。
+
+### 地圖繪製
+
+`tools/tilegen.cpp` 離線產生圖塊檔 → `TileAtlas` 依編號取圖 → `TileComposer` 把每一格轉成「編號＋階層」清單 → `MapViewportWidget` 依清單繪製。牆、屋頂、地毯如何與鄰格相連，只由 `TileComposer` 決定。頭像、指令圖示與道具圖示不在圖塊檔內，由 `TileAtlas` 執行時繪製。
+
+- `MapZone` 分三層：`groundTiles`（底層地形）、`tiles`（地塊）、`objects`（裝飾物）。`setTile` 放入 overlay 地塊時會保留原本的底層地形。
+- 高物由 `TileIds::stackOf` 定義的多節圖塊疊成，產圖工具與 `TileComposer` 共用這份定義。前後遮擋只看接地的那一格。
+- 尚未探索的格子不能透露任何資訊。`compose` 與 `isBasin` 的 `known` 參數就是為此存在，未知鄰格的類型不可影響繪製結果。
+
+### 編號與存檔相容性
+
+- 存檔以整數記錄 `TileType`，圖塊檔也以它為編號：新項目只能加在 `Count` 之前，不可重排。`TileIds.h` 的編號同樣不可更動，新的 object 與 actor 名稱加在清單尾端。`SpellId` 也以整數存檔。
+- 寶箱、地上物品與 NPC 的狀態依陣列索引存檔，因此 `WorldData` 中的既有項目不可重排，新項目加在尾端。
+- 讀檔時先重建目前版本的地圖，再套用存檔內容；從未探索過的區域保留新地圖。修改地圖後要考慮已探索區域的舊存檔，作法可參考 `loadFromFile` 對 `LowStoneWall` 的處理與 `oldSaves*` 測試。
+
+## 文件與版號
+
+- 版號同時記在 `CMakeLists.txt` 與 `CHANGELOG.md`。
+- 設計文件是 `doc/design.html`，內含視窗尺寸、按鍵、繪製流程與測試涵蓋表。改動這些部分時一併更新。
