@@ -1,5 +1,9 @@
 #include <QtTest>
 #include "MapViewportWidget.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTemporaryDir>
 
 // Renders the viewport at exactly 48 px per tile, with the player in the middle.
 class TestMapViewport : public QObject {
@@ -17,6 +21,7 @@ private slots:
     void wallsCastShadowsOnCarpets();
     void playerSpriteFollowsFacing();
     void depthFollowsGroundContact();
+    void followerStaysVisibleRoundCorner();
 
 private:
     static constexpr int TILE = 48;
@@ -174,6 +179,49 @@ void TestMapViewport::depthFollowsGroundContact() {
     const QImage behind = render();
     QCOMPARE(behind.copy(face), open.copy(face));
     QVERIFY(behind.copy(feet) != open.copy(feet));
+}
+
+void TestMapViewport::followerStaysVisibleRoundCorner() {
+    // 四人走過一格寬的 L 形走廊：最後一人轉角前不在隊長視線內，仍要畫出來。
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("party.json"));
+    auto turnCorner = [&](int members) {
+        m_engine->newGame();
+        if (!m_engine->saveToFile(path)) return QImage();
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) return QImage();
+        QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+        f.close();
+        QJsonArray party = root[QStringLiteral("party")].toArray();
+        while (party.size() < members) party.append(party.first());
+        root[QStringLiteral("party")] = party;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return QImage();
+        f.write(QJsonDocument(root).toJson());
+        f.close();
+        if (!m_engine->loadFromFile(path)) return QImage();
+
+        MapZone& zone = m_engine->currentZoneMutable();
+        zone.npcs.clear();
+        zone.monsters.clear();
+        zone.items.clear();
+        zone.objects.clear();
+        for (int y = 0; y < zone.height; ++y)
+            for (int x = 0; x < zone.width; ++x) zone.setTile(x, y, TileType::StoneWall);
+        for (int dx = 0; dx <= 2; ++dx) setTile(dx, 0, TileType::Cobble);
+        setTile(2, 1, TileType::Cobble);
+        m_engine->movePlayer(Direction::East);
+        m_engine->movePlayer(Direction::East);
+        m_engine->movePlayer(Direction::South);
+        return render();
+    };
+    const QImage three = turnCorner(3);
+    const QImage four = turnCorner(4);
+    QCOMPARE(m_engine->party().size(), 4);
+    const QPoint last = m_engine->partyTrail().at(3);
+    QCOMPARE(last, QPoint(m_engine->playerX() - 2, m_engine->playerY() - 1));
+    QVERIFY(!m_engine->isTileVisible(last.x(), last.y()));
+    const QRect head(FRAME + 5 * TILE + 18, FRAME + 5 * TILE, 12, 14);
+    QVERIFY(three.copy(head) != four.copy(head));
 }
 
 QTEST_MAIN(TestMapViewport)

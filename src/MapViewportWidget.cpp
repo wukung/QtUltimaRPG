@@ -245,14 +245,16 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     QVector<Subject> subjects;
     for (int i = 0; i < cells.size(); ++i) {
         const CellTiles& c = cells[i];
-        if (!c.visible) continue;
         const QRect r = tileRect(c.tx, c.ty, gm);
         const QPoint at(c.tx, c.ty);
         bool actor = at == here;
-        for (const NPC& n : zone.npcs) actor |= n.visible && QPoint(n.x, n.y) == at;
-        for (const Monster& m : zone.monsters) actor |= m.alive && QPoint(m.x, m.y) == at;
         for (int k = 1; k < qMin(party.size(), trail.size()); ++k) actor |= party[k].hp > 0 && trail[k] == at;
+        if (c.visible) {
+            for (const NPC& n : zone.npcs) actor |= n.visible && QPoint(n.x, n.y) == at;
+            for (const Monster& m : zone.monsters) actor |= m.alive && QPoint(m.x, m.y) == at;
+        }
         if (actor) subjects.append({actorBody(r), i});
+        if (!c.visible) continue;
         bool item = isTileInteractive(zone.tileAt(c.tx, c.ty)) && !TileComposer::isWallLike(zone.tileAt(c.tx, c.ty));
         for (const MapItem& mi : zone.items) item |= !mi.picked && QPoint(mi.x, mi.y) == at;
         if (item) {
@@ -275,11 +277,11 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     };
 
     // 回傳角色身體的概略範圍，供血條與標記定位
-    auto drawActor = [&](const QRect& r, const QString& sprite, Direction facing, int frame) {
+    auto drawActor = [&](const QRect& r, const QString& sprite, Direction facing, int frame, bool dim = false) {
         p.setPen(Qt::NoPen);
         p.setBrush(QColor(0, 0, 0, 90));
         p.drawEllipse(QRectF(r.left() + 12 * scale, r.top() + 31 * scale, 25 * scale, 10 * scale));
-        m_atlas->draw(p, TileIds::actorId(sprite, facing), frame, r.topLeft(), scale);
+        m_atlas->draw(p, TileIds::actorId(sprite, facing), frame, r.topLeft(), scale, dim);
         return actorBody(r);
     };
 
@@ -298,8 +300,17 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
                 p.setOpacity(1.0);
             }
         };
+        // 隊員走在隊長後面，轉過牆角時可能暫時不在視線內，仍要畫出來
+        auto drawFollowers = [&]() {
+            for (int i = qMin(party.size() - 1, trail.size() - 1); i >= 1; --i) {
+                if (party[i].hp <= 0 || trail[i] != QPoint(tx, ty) || trail[i] == here) continue;
+                const QPoint ahead = trail[i - 1]; // 面向前一位隊友的位置
+                drawActor(r, party[i].spriteId, directionTo(tx, ty, ahead.x(), ahead.y()), walkFrame, !c.visible);
+            }
+        };
         drawStanding(false);
         if (!c.visible) {
+            drawFollowers();
             drawStanding(true);
             continue;
         }
@@ -342,12 +353,7 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
             p.fillRect(bx, by, static_cast<int>(bw * ratio), 3, m.bossTag.isEmpty() ? QColor(222, 58, 58) : QColor(246, 186, 56));
         }
 
-        for (int i = qMin(party.size() - 1, trail.size() - 1); i >= 1; --i) {
-            if (party[i].hp <= 0 || trail[i] != QPoint(tx, ty) || trail[i] == here) continue;
-            // 隊員面向前一位隊友的位置
-            const QPoint ahead = trail[i - 1];
-            drawActor(r, party[i].spriteId, directionTo(tx, ty, ahead.x(), ahead.y()), walkFrame);
-        }
+        drawFollowers();
 
         if (tx == px && ty == py) {
             const QString leader = party.isEmpty() ? QStringLiteral("rowan") : party[0].spriteId;

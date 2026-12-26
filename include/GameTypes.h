@@ -23,6 +23,7 @@ inline Direction directionTo(int fromX, int fromY, int toX, int toY) {
     return dy < 0 ? Direction::North : Direction::South;
 }
 
+// 存檔以整數記錄這些值，assets/tileset 也以它為編號：新項目只能加在 Count 之前。
 enum class TileType {
     Grass,
     TallGrass,
@@ -44,7 +45,6 @@ enum class TileType {
     StoneWall,
     WoodWall,
     DungeonWall,
-    LowStoneWall,
     RoofRed,
     RoofBlue,
     Tree,
@@ -76,6 +76,7 @@ enum class TileType {
     Portal,
     StairsDown,
     StairsUp,
+    LowStoneWall,
     Count
 };
 
