@@ -36,6 +36,8 @@ public:
     // at 是地塊左上角的螢幕位置。
     void draw(QPainter& p, int id, int frame, const QPointF& at, double scale = 1.0, bool dim = false) const;
     QImage tileImage(int id, int frame = 0) const;
+    // 圖塊在 at（相對於地塊左上角，以 48px 計）是否有不透明的像素。
+    bool covers(int id, const QPointF& at) const;
 
     QPixmap portraitPixmap(const QString& portraitId) const;
     QPixmap commandIcon(const QString& iconName) const;

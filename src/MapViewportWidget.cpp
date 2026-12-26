@@ -82,6 +82,42 @@ QPoint MapViewportWidget::screenToTile(const QPoint& pos) const {
     return QPoint(m.startX + col, m.startY + row);
 }
 
+QPoint MapViewportWidget::pickTile(const QPoint& pos) const {
+    const QPoint base = screenToTile(pos);
+    if (!m_engine || !m_atlas) return base;
+    const MapZone& zone = m_engine->currentZone();
+    if (!zone.inBounds(base.x(), base.y())) return base;
+    auto isMechanism = [](TileType t) {
+        return isTileInteractive(t) || t == TileType::PortcullisClosed || t == TileType::PortcullisOpen;
+    };
+
+    // 指到的格子本身有人、道具或機關時，以它為準
+    if (base == QPoint(m_engine->playerX(), m_engine->playerY())) return base;
+    if (m_engine->isTileVisible(base.x(), base.y()) &&
+        (m_engine->npcAt(base.x(), base.y()) || m_engine->monsterAt(base.x(), base.y()) ||
+         m_engine->mapItemAt(base.x(), base.y()) || isMechanism(zone.tileAt(base.x(), base.y())))) {
+        return base;
+    }
+
+    // 高物往左上方延伸，所以只需檢查東側與南側。由前往後找第一個畫在這個像素上的圖塊。
+    const GridMetrics gm = computeGridMetrics();
+    const double scale = double(gm.tileSize) / TileAtlas::TILE_SIZE;
+    auto isKnown = [&](int tx, int ty) {
+        return zone.inBounds(tx, ty) && (m_engine->isTileVisible(tx, ty) || zone.isExplored(tx, ty));
+    };
+    for (int ty = base.y() + 2; ty >= base.y(); --ty) {
+        for (int tx = base.x() + 1; tx >= base.x(); --tx) {
+            if (!isKnown(tx, ty)) continue;
+            const QPointF local = QPointF(pos - tileRect(tx, ty, gm).topLeft()) / scale;
+            for (const TilePlacement& t : TileComposer::compose(zone, tx, ty, isKnown)) {
+                if (t.layer < TileLayer::Standing || !m_atlas->covers(t.id, local - t.offset())) continue;
+                return isMechanism(zone.tileAt(tx, ty)) ? QPoint(tx, ty) : base;
+            }
+        }
+    }
+    return base;
+}
+
 void MapViewportWidget::drawCarvedStoneFrame(QPainter& p, const QRect& mapRect) const {
     const QRect outer = mapRect.adjusted(-FRAME_PAD, -FRAME_PAD, FRAME_PAD, FRAME_PAD);
     p.save();
@@ -465,7 +501,7 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
 }
 
 void MapViewportWidget::mouseMoveEvent(QMouseEvent* event) {
-    QPoint t = screenToTile(event->pos());
+    QPoint t = pickTile(event->pos());
     if (t != m_hoverTile) {
         m_hoverTile = t;
         if (m_engine && m_engine->currentZone().inBounds(t.x(), t.y())) {
@@ -479,7 +515,7 @@ void MapViewportWidget::mouseMoveEvent(QMouseEvent* event) {
 
 void MapViewportWidget::mousePressEvent(QMouseEvent* event) {
     if (!m_engine) return;
-    QPoint t = screenToTile(event->pos());
+    QPoint t = pickTile(event->pos());
     if (!m_engine->currentZone().inBounds(t.x(), t.y())) return;
 
     if (event->button() == Qt::RightButton) {

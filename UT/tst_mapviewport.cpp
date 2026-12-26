@@ -22,6 +22,7 @@ private slots:
     void playerSpriteFollowsFacing();
     void depthFollowsGroundContact();
     void followerStaysVisibleRoundCorner();
+    void tallMechanismsAreClickableAboveTheirTile();
 
 private:
     static constexpr int TILE = 48;
@@ -29,6 +30,8 @@ private:
 
     void setTile(int dx, int dy, TileType t);
     QImage render();
+    // 在 (dx, dy) 那一格左上角起算的 (x, y) 處送出滑鼠事件
+    void sendMouse(QEvent::Type type, int dx, int dy, int x, int y);
 
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
@@ -67,6 +70,13 @@ void TestMapViewport::setTile(int dx, int dy, TileType t) {
 QImage TestMapViewport::render() {
     m_engine->computeVisibility();
     return m_view->grab().toImage().convertToFormat(QImage::Format_RGB32);
+}
+
+void TestMapViewport::sendMouse(QEvent::Type type, int dx, int dy, int x, int y) {
+    const QPointF pos(FRAME + (7 + dx) * TILE + x, FRAME + (6 + dy) * TILE + y);
+    const Qt::MouseButton button = type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton;
+    QMouseEvent event(type, pos, m_view->mapToGlobal(pos), button, button, Qt::NoModifier);
+    QCoreApplication::sendEvent(m_view, &event);
 }
 
 void TestMapViewport::unexploredTilesRevealNothing() {
@@ -223,6 +233,45 @@ void TestMapViewport::followerStaysVisibleRoundCorner() {
     QVERIFY(!m_engine->isTileVisible(last.x(), last.y()));
     const QRect head(FRAME + 5 * TILE + 18, FRAME + 5 * TILE, 12, 14);
     QVERIFY(three.copy(head) != four.copy(head));
+}
+
+void TestMapViewport::tallMechanismsAreClickableAboveTheirTile() {
+    m_engine->currentZoneMutable().objects.clear();
+    QString hovered;
+    connect(m_view, &MapViewportWidget::tileHovered, this, [&](const QString& s) { hovered = s; });
+    auto hover = [&](int dx, int dy, int x, int y) {
+        QEvent leave(QEvent::Leave);
+        QCoreApplication::sendEvent(m_view, &leave);
+        sendMouse(QEvent::MouseMove, dx, dy, x, y);
+        return hovered;
+    };
+    const QString pillar = tileDisplayName(TileType::SevenStarPillarOff);
+    const QString floor = tileDisplayName(TileType::Cobble);
+
+    // 柱頂畫在北邊那一格，仍屬於柱子；柱子旁的空地不受影響
+    setTile(0, -1, TileType::SevenStarPillarOff);
+    m_engine->computeVisibility();
+    QCOMPARE(hover(0, -1, 24, 24), pillar);
+    QCOMPARE(hover(0, -2, 10, 36), pillar);
+    QCOMPARE(hover(0, -2, 44, 36), floor);
+    QCOMPARE(hover(0, -2, 10, 4), floor);
+
+    // 站在柱子後方的人優先
+    NPC npc;
+    npc.id = QStringLiteral("t_npc");
+    npc.name = QStringLiteral("測試者");
+    npc.x = m_engine->playerX();
+    npc.y = m_engine->playerY() - 2;
+    npc.visible = true;
+    m_engine->currentZoneMutable().npcs.append(npc);
+    QVERIFY(hover(0, -2, 10, 36).contains(npc.name));
+    m_engine->currentZoneMutable().npcs.clear();
+
+    // 點門的上半部可以開門
+    setTile(0, -1, TileType::DoorClosed);
+    m_engine->computeVisibility();
+    sendMouse(QEvent::MouseButtonPress, 0, -2, 20, 42);
+    QCOMPARE(m_engine->currentZone().tileAt(m_engine->playerX(), m_engine->playerY() - 1), TileType::DoorOpen);
 }
 
 QTEST_MAIN(TestMapViewport)

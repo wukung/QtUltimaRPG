@@ -31,29 +31,22 @@ int wallBase(TileType t) {
 }
 
 template <typename Pred>
-int maskOf(const MapZone& z, int x, int y, Pred joins) {
+int maskOf(const MapZone& z, int x, int y, const TileComposer::KnownFn& known, Pred joins) {
     using namespace TileIds;
     const struct { int dx, dy, bit; } dirs[8] = {{0, -1, N}, {1, 0, E}, {0, 1, S}, {-1, 0, W},
                                                  {1, -1, NE}, {1, 1, SE}, {-1, 1, SW}, {-1, -1, NW}};
     int m = 0;
     for (const auto& d : dirs) {
-        // 地圖外視為相連，邊界的牆才不會露出斷面
-        if (!z.inBounds(x + d.dx, y + d.dy) || joins(z.tileAt(x + d.dx, y + d.dy))) m |= d.bit;
+        const int nx = x + d.dx, ny = y + d.dy;
+        // 地圖外視為相連，邊界的牆才不會露出斷面。未探索的鄰格也一律視為相連，接縫才不會透露那裡有什麼。
+        if (!z.inBounds(nx, ny) || (known && !known(nx, ny)) || joins(z.tileAt(nx, ny))) m |= d.bit;
     }
     return normalizeMask(m);
 }
 
-bool isBasin(const MapZone& z, int x, int y) {
-    if (z.tileAt(x, y) != TileType::StoneFloor) return false;
-    const int d[4][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
-    return std::any_of(std::begin(d), std::end(d), [&](const int* v) {
-        return z.inBounds(x + v[0], y + v[1]) && z.tileAt(x + v[0], y + v[1]) == TileType::LowStoneWall;
-    });
-}
-
-TileType floorAt(const MapZone& z, int x, int y) {
+TileType floorAt(const MapZone& z, int x, int y, const TileComposer::KnownFn& known) {
     const TileType fallback = z.isDungeon ? TileType::DarkFloor : TileType::Grass;
-    if (isBasin(z, x, y)) return TileType::ShallowWater;
+    if (z.isBasin(x, y, known)) return TileType::ShallowWater;
     const TileType g = z.groundAt(x, y);
     if (splitsGround(g) || isOverlayTile(g) || g == TileType::Mountain) return fallback;
     return g;
@@ -102,26 +95,26 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
             const int dx = (q & 1) ? 1 : -1, dy = (q & 2) ? 1 : -1;
             const int cand[3][2] = {{x + dx, y}, {x, y + dy}, {x + dx, y + dy}};
             for (const auto& c : cand) {
-                if (!z.inBounds(c[0], c[1]) || splitsGround(z.tileAt(c[0], c[1]))) continue;
-                if (!known || known(c[0], c[1])) {
-                    TilePlacement g = ground(floorAt(z, c[0], c[1]), x, y,
-                                             QRect(dx > 0 ? HALF : 0, dy > 0 ? HALF : 0, HALF, HALF));
-                    g.source = QPoint(c[0], c[1]);
-                    out.append(g);
-                }
+                // 先確認看過這一格，再讀它的類型
+                if (!z.inBounds(c[0], c[1]) || (known && !known(c[0], c[1]))) continue;
+                if (splitsGround(z.tileAt(c[0], c[1]))) continue;
+                TilePlacement g = ground(floorAt(z, c[0], c[1], known), x, y,
+                                         QRect(dx > 0 ? HALF : 0, dy > 0 ? HALF : 0, HALF, HALF));
+                g.source = QPoint(c[0], c[1]);
+                out.append(g);
                 break;
             }
         }
     } else {
-        const TileType g = floorAt(z, x, y);
+        const TileType g = floorAt(z, x, y, known);
         out.append(ground(g, x, y));
         const int d[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
         for (int side = 0; side < 4; ++side) {
             const int nx = x + d[side][0], ny = y + d[side][1];
             if (!z.inBounds(nx, ny) || splitsGround(z.tileAt(nx, ny)) || (known && !known(nx, ny))) continue;
-            const TileType n = floorAt(z, nx, ny);
+            const TileType n = floorAt(z, nx, ny, known);
             const bool grassy = n == TileType::Grass || n == TileType::TallGrass;
-            if (isWater(g) && !isBasin(z, x, y) && !isAnimatedGround(n)) add(TileIds::ShoreEdge + side, TileLayer::Edge, 0);
+            if (isWater(g) && !z.isBasin(x, y, known) && !isAnimatedGround(n)) add(TileIds::ShoreEdge + side, TileLayer::Edge, 0);
             else if (grassy && (g == TileType::Path || g == TileType::Sand || g == TileType::Cobble))
                 add(TileIds::GrassEdge + side, TileLayer::Edge, 0);
         }
@@ -130,21 +123,25 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
     // 地塊本身
     const int id = static_cast<int>(t);
     if (isWall(t)) {
-        add(wallBase(t) + maskOf(z, x, y, isWallLike), TileLayer::Standing, 0);
+        add(wallBase(t) + maskOf(z, x, y, known, isWallLike), TileLayer::Standing, 0);
     } else if (t == TileType::TorchWall) {
         const TileType m = z.groundAt(x, y);
-        const int mask = maskOf(z, x, y, isWallLike);
+        const int mask = maskOf(z, x, y, known, isWallLike);
         add(wallBase(m) + mask, TileLayer::Standing, 0);
-        const bool side = (mask & TileIds::S) && !(mask & TileIds::E);
+        bool side = (mask & TileIds::S) && !(mask & TileIds::E);
+        if (known && !known(x + 1, y)) {
+            // 東側未探索，改由牆的走向判斷
+            side = (mask & TileIds::N) && (mask & TileIds::S) && !(mask & TileIds::W);
+        }
         add(id + (side ? TileIds::SideVariant : 0), TileLayer::Standing);
     } else if (t == TileType::LowStoneWall) {
-        add(TileIds::LowWall + maskOf(z, x, y, [](TileType n) { return n == TileType::LowStoneWall; }), TileLayer::Standing, 0);
+        add(TileIds::LowWall + maskOf(z, x, y, known, [](TileType n) { return n == TileType::LowStoneWall; }), TileLayer::Standing, 0);
     } else if (isRoof(t)) {
-        const int mask = maskOf(z, x, y, isWallLike) & (TileIds::E | TileIds::S | TileIds::W);
+        const int mask = maskOf(z, x, y, known, isWallLike) & (TileIds::E | TileIds::S | TileIds::W);
         add((t == TileType::RoofBlue ? TileIds::RoofBlue : TileIds::RoofRed) + mask, TileLayer::Standing, 0);
     } else if (isGate(t)) {
         // 南北都接牆、東西沒有時，門開在南北向的牆上
-        const int mask = maskOf(z, x, y, isWallLike);
+        const int mask = maskOf(z, x, y, known, isWallLike);
         const int ns = !!(mask & TileIds::N) + !!(mask & TileIds::S), ew = !!(mask & TileIds::E) + !!(mask & TileIds::W);
         const bool side = ns > ew;
         add(id + (side ? TileIds::SideVariant : 0), TileLayer::Standing, 0);
@@ -162,10 +159,10 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
         add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 32);
         add(TileIds::PillarCapital + lit, TileLayer::Standing, -1, 56);
     } else if (t == TileType::Counter || t == TileType::Fence) {
-        const int mask = maskOf(z, x, y, [t](TileType n) { return n == t; }) & 15;
+        const int mask = maskOf(z, x, y, known, [t](TileType n) { return n == t; }) & 15;
         add((t == TileType::Counter ? TileIds::Counter : TileIds::Fence) + mask, TileLayer::Standing, 0);
     } else if (isCarpet(t)) {
-        const int mask = maskOf(z, x, y, [t](TileType n) { return n == t; }) & 15;
+        const int mask = maskOf(z, x, y, known, [t](TileType n) { return n == t; }) & 15;
         add((t == TileType::CarpetRed ? TileIds::CarpetRed : TileIds::CarpetBlue) + mask, TileLayer::Flat, 0);
     } else if (t == TileType::Bridge || t == TileType::Pier || t == TileType::Altar || t == TileType::StairsDown) {
         add(id, TileLayer::Flat);

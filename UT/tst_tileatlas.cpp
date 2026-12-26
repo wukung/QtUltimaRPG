@@ -10,6 +10,7 @@ private slots:
     void everyTileTypeComposes();
     void wallsShowTopAndFace();
     void wallsJoinNeighbours();
+    void unknownNeighboursDoNotLeak();
     void stackedSegmentsAlign();
     void objectsAndActorsValid();
     void commandAndItemIconsValid();
@@ -76,6 +77,40 @@ void TestTileAtlas::wallsJoinNeighbours() {
     QCOMPARE(standing(1, 2), int(TileIds::StoneWall + TileIds::E));
     QCOMPARE(standing(3, 2), int(TileIds::StoneWall + TileIds::W));
     QCOMPARE(standing(2, 2), static_cast<int>(TileType::DoorClosed));
+}
+
+void TestTileAtlas::unknownNeighboursDoNotLeak() {
+    // 未探索鄰格無論是什麼地塊，已知格子的圖塊清單都必須相同。
+    auto describe = [](const QVector<TilePlacement>& tiles) {
+        QStringList out;
+        for (const TilePlacement& t : tiles) {
+            out << QStringLiteral("%1@%2,%3 %4,%5").arg(t.id).arg(t.clip.x()).arg(t.clip.y()).arg(t.source.x()).arg(t.source.y());
+        }
+        return out.join(QLatin1Char('|'));
+    };
+    const TileType surroundings[] = { TileType::Cobble, TileType::StoneWall, TileType::LowStoneWall };
+    for (TileType around : surroundings) {
+        for (int c = 0; c < static_cast<int>(TileType::Count); ++c) {
+            for (int hidden = 0; hidden < 9; ++hidden) {
+                if (hidden == 4) continue;
+                const int hx = 1 + hidden % 3, hy = 1 + hidden / 3;
+                auto known = [&](int x, int y) { return x != hx || y != hy; };
+                QString first;
+                for (int n = 0; n < static_cast<int>(TileType::Count); ++n) {
+                    MapZone z;
+                    z.width = 5; z.height = 5;
+                    z.tiles.fill(around, 25);
+                    z.groundTiles.fill(TileType::Cobble, 25);
+                    z.setTile(2, 2, static_cast<TileType>(c));
+                    z.setTile(hx, hy, static_cast<TileType>(n));
+                    const QString now = describe(TileComposer::compose(z, 2, 2, known));
+                    if (n == 0) first = now;
+                    QVERIFY2(now == first, qPrintable(QStringLiteral("%1 reveals unexplored %2")
+                        .arg(tileDisplayName(static_cast<TileType>(c)), tileDisplayName(static_cast<TileType>(n)))));
+                }
+            }
+        }
+    }
 }
 
 void TestTileAtlas::stackedSegmentsAlign() {

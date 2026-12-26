@@ -37,6 +37,8 @@ private:
 
     GridMetrics computeGridMetrics() const;
     QPoint screenToTile(const QPoint& pos) const;
+    // 滑鼠指到的地塊。門、封印柱等高物畫到北邊格子上的部分，算在它接地的那一格。
+    QPoint pickTile(const QPoint& pos) const;
     QRect tileRect(int tx, int ty, const GridMetrics& m) const;
     void drawCarvedStoneFrame(QPainter& p, const QRect& mapRect) const;
 

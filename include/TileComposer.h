@@ -40,7 +40,7 @@ using KnownFn = std::function<bool(int, int)>;
 bool isWallLike(TileType t);   // 會與牆相連的地塊，包含門、閘門與屋頂
 int liftAt(const MapZone& zone, int x, int y);
 
-// known 用來判斷鄰格是否已被玩家看過；牆的另一側尚未探索時不會洩漏地面。
+// known 用來判斷鄰格是否已被玩家看過；未探索鄰格的類型不會影響結果。
 QVector<TilePlacement> compose(const MapZone& zone, int x, int y, const KnownFn& known = {});
 
 } // namespace TileComposer

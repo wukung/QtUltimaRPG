@@ -301,6 +301,15 @@ QImage TileAtlas::tileImage(int id, int frame) const {
     return t ? m_sheet.copy(t->src).toImage() : QImage();
 }
 
+bool TileAtlas::covers(int id, const QPointF& at) const {
+    const Tile* t = tile(id);
+    if (!t) return false;
+    const QPointF px = (at - QPointF(t->origin)) * t->pixelsPerUnit;
+    const QPoint q(qFloor(px.x()), qFloor(px.y()));
+    if (!QRect(QPoint(0, 0), t->src.size()).contains(q)) return false; // 多數圖塊在這裡就排除，不必取圖
+    return tileImage(id).pixelColor(q).alpha() >= 128;
+}
+
 QPixmap TileAtlas::portraitPixmap(const QString& portraitId) const {
     auto it = m_portraits.constFind(portraitId);
     if (it != m_portraits.constEnd()) return *it;

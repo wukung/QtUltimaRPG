@@ -8,6 +8,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <functional>
 
 enum class Direction {
     North,
@@ -564,6 +565,19 @@ struct MapZone {
             }
             groundTiles[idx] = t;
         }
+    }
+
+    // 水池內部：四周有矮牆的石地板，畫成水面。
+    // known 有值時，只依玩家看過的鄰格判斷。
+    bool isBasin(int x, int y, const std::function<bool(int, int)>& known = {}) const {
+        if (tileAt(x, y) != TileType::StoneFloor) return false;
+        const int d[4][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        for (const auto& v : d) {
+            const int nx = x + v[0], ny = y + v[1];
+            if (known && !known(nx, ny)) continue;
+            if (tileAt(nx, ny) == TileType::LowStoneWall) return true;
+        }
+        return false;
     }
 
     bool isExplored(int x, int y) const {

@@ -25,6 +25,7 @@ private slots:
     void defeatedPartyCannotCampOrSave();
     void leversOpenCavernGate();
     void oldSavesGetMapFixes();
+    void oldSavesCloseTheHarborPool();
     void newGameAndLoadEndDialogue();
     void duelStartsOnSeraphinasOwnTile();
     void lateRecruitsHaveStatsForTheirLevel();
@@ -297,6 +298,58 @@ void TestGameEngine::oldSavesGetMapFixes() {
     // A zone the player has not visited yet uses the current map.
     teleport(loaded, QStringLiteral("whispering_woods"), 18, 5);
     QCOMPARE(loaded.currentZone().tileAt(18, 4), TileType::LeverOff);
+}
+
+void TestGameEngine::oldSavesCloseTheHarborPool() {
+    // 舊版的池緣是可通行的石板路，新遊戲起點 (13, 10) 就在池內。
+    QTemporaryDir dir;
+    const QString path = dir.path() + QStringLiteral("/old.json");
+    for (const QPoint& start : { QPoint(13, 10), QPoint(12, 10), QPoint(13, 9), QPoint(13, 7) }) {
+        for (bool withGround : { true, false }) {
+            GameEngine engine;
+            MapZone& z = engine.currentZoneMutable();
+            for (int y = 9; y <= 11; ++y) {
+                for (int x = 11; x <= 14; ++x) {
+                    if (z.tileAt(x, y) == TileType::LowStoneWall) z.setTile(x, y, TileType::Cobble);
+                }
+            }
+            QVERIFY(engine.saveToFile(path));
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QJsonObject root = QJsonDocument::fromJson(file.readAll()).object();
+            file.close();
+            root[QStringLiteral("playerX")] = start.x();
+            root[QStringLiteral("playerY")] = start.y();
+            if (!withGround) {
+                QJsonObject zones = root[QStringLiteral("zones")].toObject();
+                QJsonObject harbor = zones[QStringLiteral("harborwatch")].toObject();
+                harbor.remove(QStringLiteral("groundTiles"));
+                zones[QStringLiteral("harborwatch")] = harbor;
+                root[QStringLiteral("zones")] = zones;
+            }
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(QJsonDocument(root).toJson());
+            file.close();
+
+            GameEngine loaded;
+            QVERIFY(loaded.loadFromFile(path));
+            const MapZone& now = loaded.currentZone();
+            const MapZone fresh = GameEngine().currentZone();
+            for (int y = 9; y <= 11; ++y) {
+                for (int x = 11; x <= 14; ++x) {
+                    const bool water = y == 10 && (x == 12 || x == 13);
+                    QCOMPARE(now.tileAt(x, y), water ? TileType::StoneFloor : TileType::LowStoneWall);
+                    QCOMPARE(now.groundAt(x, y), fresh.groundAt(x, y));
+                }
+            }
+            const QPoint at(loaded.playerX(), loaded.playerY());
+            QVERIFY(!QRect(11, 9, 4, 3).contains(at));
+            QVERIFY(isTileWalkable(now.tileAt(at.x(), at.y())));
+            QVERIFY(qAbs(at.x() - start.x()) + qAbs(at.y() - start.y()) <= 2);
+            if (start == QPoint(13, 7)) QCOMPARE(at, start); // 池外的玩家留在原地
+            QCOMPARE(loaded.partyTrail().first(), at);
+        }
+    }
 }
 
 void TestGameEngine::newGameAndLoadEndDialogue() {
