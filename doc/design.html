@@ -342,7 +342,7 @@
           <div class="card">
             <h4>設計三大支柱</h4>
             <ul>
-              <li><strong>精細 VGA 圖形重構</strong>：升級 <code>TileAtlas</code> 至 48×48 原生圖塊與角色精靈（較初版提升 9 倍像素密度）、64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框與可視化紙娃娃。</li>
+              <li><strong>精細 VGA 圖形重構</strong>：地圖格為 48×48 邏輯像素，圖塊與角色由 <code>tools/tilegen.cpp</code> 離線產生，立體圖塊以每邏輯像素 2×2 個像素繪製；另有 64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框與可視化紙娃娃。</li>
               <li><strong>史詩西幻改編敘事</strong>：保留仙劍核心情感脈絡（客棧少年、宿命聖女、傲氣女爵、精靈德魯伊、醉劍修士與蝕月陰謀），轉化為劍與魔法的騎士聖殿世界觀。</li>
               <li><strong>工程紀律與可驗證性</strong>：延續 <code>QtBricks</code> 的 CMake 靜態核心庫架構（<code>QtUltimaRPGCore</code>），搭配 Qt Test 單元測試與離線截圖驗證。</li>
             </ul>
@@ -350,7 +350,7 @@
           <div class="card">
             <h4>技術限制與設計對策</h4>
             <ul>
-              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code> 或外部圖片資源。</li>
+              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code>。圖塊檔與開場／結局 CG 以 Qt 資源編入程式，執行時不需另外的圖檔。</li>
               <li>所有地圖、對話、任務、裝備與法術均封裝於 <code>WorldData</code>，確保開箱即玩、離線零相依。</li>
               <li>支援 JSON 完整存檔與讀檔，保存所有地圖機關狀態、已探索迷霧、角色裝備、任務旗標與晝夜時間。</li>
             </ul>
@@ -389,7 +389,7 @@
               <td>趙靈兒</td>
               <td><strong>萊拉·希爾瓦尼斯</strong><br />Lyra Sylvanis</td>
               <td>月裔聖女 / 妖靈血脈</td>
-              <td>第二位入隊。體內流動上古海神與妖精聖血；擅長「晨曦聖療」、「霜華新星」與水系淨化魔法。</td>
+              <td>第二位入隊。體內流動上古海神與妖精聖血；擅長「晨曦聖療」、「霜華新星」與「聖輝審判」。</td>
             </tr>
             <tr>
               <td>林月如</td>
@@ -401,13 +401,13 @@
               <td>阿奴</td>
               <td><strong>皮帕·布萊爾</strong><br />Pippa Briar</td>
               <td>古神殿林野德魯伊</td>
-              <td>第四位入隊。在蝕月古神殿入口加入並為全隊恢復；擅長「翠藤治癒」、「荊棘纏繞」與毒靈術。</td>
+              <td>第四位入隊。在蝕月古神殿入口加入並為全隊恢復；擅長「翠藤治癒」、「荊棘纏繞」與「赤月風暴」。</td>
             </tr>
             <tr>
               <td>酒劍仙</td>
               <td><strong>醉劍聖·奧爾多斯</strong><br />Brother Aldous</td>
               <td>雲遊苦修劍士</td>
-              <td>在望港村廣場醉臥。玩家於酒館地窖取得「龍焰麥酒」交予他後，即傳授絕學「星落斬」。</td>
+              <td>在望港村廣場醉臥。玩家於鹽燈旅店北牆旁取得「龍焰麥酒」交予他後，即傳授絕學「星落斬」。</td>
             </tr>
             <tr>
               <td>李大娘</td>
@@ -519,7 +519,7 @@
             <text x="930" y="155" text-anchor="middle" fill="#f8d2c6" font-size="10.5">&amp; 深淵海獸</text>
 
             <text x="510" y="244" text-anchor="middle" fill="#b49c74" font-size="11" font-family="PingFang TC, sans-serif">
-              終局勝利條件：擊敗馬拉科爾與深淵海獸後，觸發《雙月重輝》終幕尾聲對話框。
+              終局勝利條件：擊敗馬拉科爾與深淵海獸後，顯示《雙月重輝》結局 CG 與旁白。
             </text>
           </svg>
           <div class="diagram-caption">圖 1：《星劍奇譚：妖靈血脈》六章節地圖拓撲與主線推進</div>
@@ -548,7 +548,7 @@
             <circle cx="62" cy="31" r="3" fill="#e5efff" />
             <circle cx="40" cy="35" r="2.2" fill="#89d6d0" />
             <text x="88" y="34" fill="#f5dfb1" font-size="14" font-weight="bold">望港村 (Harborwatch)</text>
-            <text x="88" y="53" fill="#c9ae80" font-size="11">上午 08:30 · 晴朗 · 金幣 120 G · 火把 40 回合</text>
+            <text x="88" y="53" fill="#c9ae80" font-size="11">上午 08:30 · 金幣 120 G · 火把 25 回合 · 隊員 1 人</text>
             <rect x="690" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
             <text x="720" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">新遊戲</text>
             <rect x="758" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
@@ -577,7 +577,7 @@
             <!-- Light radius overlay illustration -->
             <circle cx="306" cy="298" r="145" fill="none" stroke="#f0c766" stroke-width="1.5" stroke-dasharray="6,5" opacity="0.7" />
             <text x="306" y="114" text-anchor="middle" fill="#f7e2b2" font-size="13" font-weight="bold">
-              左側 62% · MapViewportWidget (13×11 地塊 / 3/4 斜角投影)
+              左側 62% · MapViewportWidget (15×13 地塊 / 3/4 斜角投影)
             </text>
             <text x="306" y="514" text-anchor="middle" fill="#dcebf7" font-size="12">
               四幀水火動畫 · 地面陰影 · 視線射線遮蔽 (LOS) · 懸浮傷害數字 · 法術光環
@@ -628,7 +628,7 @@
               <text x="652" y="349">互動 6</text>
               <text x="720" y="349">裝備 7</text>
               <text x="788" y="349">紮營 8</text>
-              <text x="856" y="349">存讀 9</text>
+              <text x="856" y="349">存檔 9</text>
               <text x="924" y="349">日誌 0</text>
             </g>
             <text x="788" y="373" text-anchor="middle" fill="#e6c36c" font-size="10.5">[F] 戰鬥模式切換 · 模式：自由探索</text>
@@ -651,7 +651,7 @@
             <rect x="898" y="502" width="56" height="28" rx="3" fill="#4f361e" stroke="#b98a3b" />
             <text x="926" y="520" text-anchor="middle" fill="#f7e2b2" font-size="11">詢問</text>
           </svg>
-          <div class="diagram-caption">圖 2：Ultima VI 經典分欄視窗佈局線框圖（1180×740）</div>
+          <div class="diagram-caption">圖 2：Ultima VI 經典分欄視窗佈局線框圖（1220×760）</div>
         </div>
 
         <h3>VGA 靈感色盤與渲染規格</h3>
@@ -690,10 +690,12 @@
           </div>
         </div>
         <ul>
-          <li><strong>Ultima VI 透明多層物件疊加管線</strong>：所有物件、家具、植物、橋樑、碼頭、寶箱、火把與機關皆以透明背景（<code>Qt::transparent</code>）繪製，與底層地形分離（<code>groundTiles</code> + <code>tiles</code> + <code>objects</code>），可任意疊加在石板、草地、木板或水面之上，並支援物品與燭台／餐具／卷軸等 <code>MapObject</code> 依 <code>zOrder</code> 與 <code>offsetY</code> 堆疊於桌面與地毯。渲染順序：<strong>Layer 0 底層地形與邊緣過渡 → Layer 1 透明物件圖塊 → Layer 2 3/4 方向陰影 → Layer 3 堆疊裝飾物（<code>MapObject</code>）→ Layer 4 地面／桌面道具 → Layer 5 依朝向繪製的角色與怪物 → Layer 6 晝夜色調、半解析度最大值光源圖與 LOS 柔化陰影</strong>。牆體圖塊上半為斜向條紋頂面、下半為立面，拼接時頂面相連，南向與外側才露出立面。</li>
+          <li><strong>編號＋階層拼接管線</strong>：所有圖塊存於單一檔案 <code>assets/tileset.png</code>，以 <code>TileIds.h</code> 的固定編號索引。地圖資料分為底層地形（<code>groundTiles</code>）、地塊（<code>tiles</code>）與裝飾物（<code>MapObject</code>），由 <code>TileComposer</code> 把每一格轉成階層清單：<strong>Ground 地面 → Edge 草緣與水岸 → Flat 地毯、棧道等貼地物 → Standing 有高度的地形與家具 → Object 依 <code>zOrder</code> 疊放的裝飾物</strong>。</li>
+          <li><strong>繪製順序</strong>：<strong>貼地階層 → 地面投影 → 視野邊緣柔化 → 有高度的階層、道具與角色 → 晝夜色調與光源圖（光源間取最大值）→ 法術特效與浮動文字</strong>。有高度的部分由北到南、由西到東逐格繪製，前後順序只看接地的那一格。</li>
+          <li><strong>高物堆疊</strong>：牆、門、屋頂、樹與七星封印柱由多節圖塊往上疊成。上層遮住人物或道具時會單獨淡化；點選高物的上半部，等同點選它接地的那一格。桌上物件的高度由桌子決定。</li>
           <li><strong>地形邊緣過渡與雕石框</strong>：水域與陸地交界處自動繪製柔化沙岸浪花，道路與草地交界柔化草緣；地圖視窗外圍環繞 9px 斜切石雕與四角銅鉚釘框。</li>
           <li><strong>3/4 斜角投影</strong>：所有物件由立體模型以同一個斜投影算出頂面（亮）、南面（中）與東面（暗），並向東南方投射地面陰影。</li>
-          <li><strong>視線遮蔽（LOS）與多光源</strong>：每步移動以 Bresenham 射線計算可見性並柔化邊緣過渡；營火、火把、月石雕像、七星柱與傳送陣皆投射對應色溫的動態光暈。</li>
+          <li><strong>視線遮蔽（LOS）與多光源</strong>：每步移動以 Bresenham 射線計算可見性並柔化邊緣過渡；營火、火把、熔岩、祭壇、點亮的月石雕像與七星柱、傳送陣，以及燭台與火盆都會投射對應色溫的動態光暈。光源只照亮玩家視線可及的地塊；圖塊拼接也不會透露未探索鄰格的類型。</li>
         </ul>
       </section>
 
@@ -716,11 +718,11 @@
             <tr><td>施法 (Cast)</td><td><span class="kbd">2</span> 或 <span class="kbd">C</span></td><td>切換至法術分頁或施放目前選中的法術（青框瞄準游標）。</td></tr>
             <tr><td>交談 (Talk)</td><td><span class="kbd">3</span> 或 <span class="kbd">T</span></td><td>點擊相鄰或附近 NPC 開啟羊皮紙關鍵字對話框與商人交易清單。</td></tr>
             <tr><td>觀察 (Look)</td><td><span class="kbd">4</span> 或 <span class="kbd">L</span> / 滑鼠右鍵</td><td>檢視任意地塊、告示牌、寶箱、NPC 或怪物的古典敘述與數值。</td></tr>
-            <tr><td>拾取 (Get)</td><td><span class="kbd">5</span> 或 <span class="kbd">G</span></td><td>拾取腳下或鄰格物品（如酒館地窖的「龍焰麥酒」）。</td></tr>
+            <tr><td>拾取 (Get)</td><td><span class="kbd">5</span> 或 <span class="kbd">G</span></td><td>拾取腳下或鄰格物品（如旅店北牆旁的「龍焰麥酒」）。</td></tr>
             <tr><td>互動 (Use)</td><td><span class="kbd">6</span> 或 <span class="kbd">U</span> / <span class="kbd">E</span></td><td>開關門、拉下洞窟拉桿、點亮月石雕像／七星封印柱、開啟寶箱、睡床回血。</td></tr>
             <tr><td>裝備 (Inventory)</td><td><span class="kbd">7</span> 或 <span class="kbd">I</span></td><td>切換右側面板至紙娃娃裝備欄與背包清單。</td></tr>
-            <tr><td>紮營 (Rest)</td><td><span class="kbd">8</span> 或 <span class="kbd">R</span></td><td>原地紮營休息並推進 4 小時，大幅回復隊伍 HP/MP。</td></tr>
-            <tr><td>存檔 / 讀檔</td><td><span class="kbd">9</span> 或 <span class="kbd">F5</span></td><td>寫入完整 JSON 存檔（包含地圖變更、機關、隊伍與任務進度）。</td></tr>
+            <tr><td>紮營 (Rest)</td><td><span class="kbd">8</span> 或 <span class="kbd">R</span></td><td>原地紮營休息並推進 4 小時，大幅回復隊伍 HP/MP。敵人在附近時無法紮營。</td></tr>
+            <tr><td>存檔 (Save)</td><td><span class="kbd">9</span> 或 <span class="kbd">F5</span></td><td>寫入完整 JSON 存檔（包含地圖變更、機關、隊伍與任務進度）。讀檔使用頂部的「讀檔」按鈕。</td></tr>
             <tr><td>任務日誌 (Journal)</td><td><span class="kbd">0</span> 或 <span class="kbd">J</span></td><td>切換至任務追蹤清單與當前區域已探索小地圖。</td></tr>
             <tr><td>戰鬥模式 / 換人</td><td><span class="kbd">F</span> / <span class="kbd">Tab</span> / <span class="kbd">Esc</span></td><td>切換自由探索與戰鬥模式；<code>Tab</code> 輪換操控隊員；<code>Esc</code> 取消指令。</td></tr>
           </tbody>
@@ -740,7 +742,7 @@
             <h4>謎題、戰鬥與成長機制</h4>
             <ul>
               <li><strong>三層核心謎題</strong>：霧紗聖島「四月石雕像」→ 解除迷霧屏障；月井洞窟「雙鐵閘拉桿」→ 開啟蛇妖守衛密室；鎮魔高塔「三座七星封印柱」→ 降下內殿封鎖。</li>
-              <li><strong>法術體系</strong>：包含單體劍氣（星落斬、銀光長鞭）、控場（荊棘纏繞）、全體範圍（劍氣風暴、霜華新星、金羽劍雨、赤月風暴）與聖療（晨曦聖療、翠藤治癒）。</li>
+              <li><strong>法術體系</strong>：包含單體劍氣（星落斬、疾風刃、銀光長鞭、聖輝審判）、控場（荊棘纏繞）、全體範圍（劍氣風暴、霜華新星、金羽劍雨、赤月風暴）與聖療（晨曦聖療、翠藤治癒）。</li>
               <li><strong>紙娃娃裝備</strong>：頭盔、武器、護甲、盾牌、飾品五槽位，即時加總至 <code>totalAtk() / totalDef() / totalInt()</code>。</li>
             </ul>
           </div>
@@ -752,7 +754,7 @@
         <h2><span class="sec-num">05</span>Qt 6 軟體架構與單元測試</h2>
         <p>
           架構遵循 <strong>Model–Core–View 分離原則</strong>：所有遊戲規則、地圖、LOS 演算法與 JSON 序列化集中在無介面耦合的
-          <code>GameEngine</code>；<code>tilegen</code> 離線產生單一圖塊檔，<code>TileAtlas</code> 依編號取圖，<code>TileComposer</code> 把每格轉成「編號＋階層」清單；四個專責 Qt Widget 透過 Signal / Slot 與引擎雙向同步。
+          <code>GameEngine</code>；<code>tilegen</code> 離線產生單一圖塊檔，<code>TileAtlas</code> 依編號取圖，<code>TileComposer</code> 把每格轉成「編號＋階層」清單；<code>MapViewportWidget</code> 依清單繪製地圖。四個專責 Qt Widget 透過 Signal / Slot 與引擎雙向同步。
         </p>
 
         <div class="diagram-frame">
@@ -770,9 +772,9 @@
             <text x="133" y="98" text-anchor="middle" fill="#d9c39b" font-size="11">NPC / 怪物 / 地圖結構</text>
 
             <rect x="28" y="152" width="210" height="88" rx="5" fill="#2e241b" stroke="#c79a44" stroke-width="2" />
-            <text x="133" y="178" text-anchor="middle" fill="#f7dfaa" font-size="13" font-weight="bold">WorldData + TileAtlas</text>
+            <text x="133" y="178" text-anchor="middle" fill="#f7dfaa" font-size="10" font-weight="bold">WorldData / TileAtlas / TileComposer</text>
             <text x="133" y="198" text-anchor="middle" fill="#d9c39b" font-size="11">6 張 ASCII 戰役地圖與劇情</text>
-            <text x="133" y="216" text-anchor="middle" fill="#d9c39b" font-size="11">48×48 地塊 / 64×64 頭像</text>
+            <text x="133" y="216" text-anchor="middle" fill="#d9c39b" font-size="11">圖塊檔取圖 / 編號＋階層拼接</text>
 
             <!-- Core Engine -->
             <rect x="315" y="66" width="250" height="148" rx="6" fill="#3c2617" stroke="#f0bf5c" stroke-width="2.5" />
@@ -787,7 +789,7 @@
             <rect x="645" y="24" width="305" height="232" rx="6" fill="#24201b" stroke="#7aa3c7" stroke-width="2" />
             <text x="797" y="48" text-anchor="middle" fill="#b4d6f4" font-size="13" font-weight="bold">MainWindow（Qt Widgets 視圖層）</text>
             <rect x="665" y="62" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
-            <text x="797" y="85" text-anchor="middle" fill="#f4e2bc" font-size="11">MapViewportWidget（13×11 渲染 + 光影）</text>
+            <text x="797" y="85" text-anchor="middle" fill="#f4e2bc" font-size="11">MapViewportWidget（15×13 渲染 + 光影）</text>
             <rect x="665" y="108" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
             <text x="797" y="131" text-anchor="middle" fill="#f4e2bc" font-size="11">StatusPanelWidget（隊伍 / 紙娃娃 / 法術 / 小地圖）</text>
             <rect x="665" y="154" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
@@ -817,15 +819,23 @@
           <tbody>
             <tr>
               <td><code>tst_tileatlas.cpp</code></td>
-              <td>驗證所有 <code>TileType</code> 四幀 48×48 圖塊、角色/怪物精靈、64×64 頭像、32×32 指令圖示與 24×24 道具圖示均為非空且尺寸正確。</td>
+              <td>驗證 <code>TileComposer</code> 產生的每個編號都有圖塊、牆面相連、高物各節對齊、未探索鄰格不影響拼接結果，以及物件、四向角色、頭像、指令與道具圖示有效。</td>
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>
-              <td>驗證六張戰役地圖列寬一致、所有傳送點皆落於可行走地塊、NPC/怪物/寶箱未越界，且引用之物品與法術皆存在。</td>
+              <td>驗證地塊存檔數值不變、六張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過，以及地毯底下為室內地板。</td>
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 射線陰影、醉劍聖換酒授藝、霧紗島四石像解謎、萊拉/瑟拉菲娜/皮帕入隊、戰鬥施法升級、裝備數值與 JSON 存讀檔往復一致。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值，以及 JSON 存讀檔與舊存檔相容。</td>
+            </tr>
+            <tr>
+              <td><code>tst_mapviewport.cpp</code></td>
+              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見，以及高物上半部可點選。</td>
+            </tr>
+            <tr>
+              <td><code>tst_mainwindow.cpp</code></td>
+              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面，以及開場與結局 CG 的顯示時機。</td>
             </tr>
           </tbody>
         </table>
@@ -834,7 +844,10 @@
         <pre>cmake -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-open build/QtUltimaRPG.app</pre>
+open build/QtUltimaRPG.app
+
+# 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv
+cmake --build build --target tileset</pre>
       </section>
     </main>
 

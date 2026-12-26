@@ -4,7 +4,9 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
-## [Unreleased]
+## [v1.0.2] - 2026-12-26 ([`e060676`](https://github.com/wukung/QtUltimaRPG/commit/e060676))
+
+本版包含 [PR #6](https://github.com/wukung/QtUltimaRPG/pull/6)（多層地圖物件）與 [PR #7](https://github.com/wukung/QtUltimaRPG/pull/7)（3/4 斜角視角與圖塊拼接）。
 
 ### 新增（Added）
 - 加入望港村開場與雙月重輝結局 CG，並附繁體中文旁白。
@@ -24,6 +26,7 @@
 - 點擊或指向封印柱、門等高物的上半部，會選到該機關，不再選到後方的地板。
 - 讀取舊存檔時套用望港村封閉的池緣，並把站在池內的玩家移到最近的空地。
 - 牆面接縫、牆腳地面與水池不再透露未探索鄰格的類型。
+- 設計文件與 README 依目前程式更新：繪製流程、視窗尺寸、法術、操作說明與測試涵蓋範圍。
 
 ## [v1.0.1] - 2026-12-25 ([`b1c0532`](https://github.com/wukung/QtUltimaRPG/commit/b1c0532))
 
