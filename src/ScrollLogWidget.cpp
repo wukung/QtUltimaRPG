@@ -12,7 +12,7 @@ ScrollLogWidget::ScrollLogWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
     m_logBrowser = new QTextBrowser(this);
     m_logBrowser->setFocusPolicy(Qt::NoFocus);
     m_logBrowser->setStyleSheet(QStringLiteral(
-        "QTextBrowser { background:#f5e8cb; color:#2b1b0e; border:1px solid #96703c; "
+        "QTextBrowser { background:#f3e2b4; color:#3a1808; border:2px solid #c49434; "
         "font-family:'PingFang TC','Songti TC',Georgia,serif; font-size:12.5px; padding:6px; }"
     ));
     root->addWidget(m_logBrowser, 1);

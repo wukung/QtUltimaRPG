@@ -1,5 +1,9 @@
 #include <QtTest>
 #include "MapViewportWidget.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTemporaryDir>
 
 // Renders the viewport at exactly 48 px per tile, with the player in the middle.
 class TestMapViewport : public QObject {
@@ -15,6 +19,10 @@ private slots:
     void transparentObjectShowsUnderlyingGround();
     void stackedObjectsRenderOnTopOfTable();
     void wallsCastShadowsOnCarpets();
+    void playerSpriteFollowsFacing();
+    void depthFollowsGroundContact();
+    void followerStaysVisibleRoundCorner();
+    void tallMechanismsAreClickableAboveTheirTile();
 
 private:
     static constexpr int TILE = 48;
@@ -22,6 +30,8 @@ private:
 
     void setTile(int dx, int dy, TileType t);
     QImage render();
+    // 在 (dx, dy) 那一格左上角起算的 (x, y) 處送出滑鼠事件
+    void sendMouse(QEvent::Type type, int dx, int dy, int x, int y);
 
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
@@ -60,6 +70,13 @@ void TestMapViewport::setTile(int dx, int dy, TileType t) {
 QImage TestMapViewport::render() {
     m_engine->computeVisibility();
     return m_view->grab().toImage().convertToFormat(QImage::Format_RGB32);
+}
+
+void TestMapViewport::sendMouse(QEvent::Type type, int dx, int dy, int x, int y) {
+    const QPointF pos(FRAME + (7 + dx) * TILE + x, FRAME + (6 + dy) * TILE + y);
+    const Qt::MouseButton button = type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton;
+    QMouseEvent event(type, pos, m_view->mapToGlobal(pos), button, button, Qt::NoModifier);
+    QCoreApplication::sendEvent(m_view, &event);
 }
 
 void TestMapViewport::unexploredTilesRevealNothing() {
@@ -135,9 +152,126 @@ void TestMapViewport::wallsCastShadowsOnCarpets() {
     // Inside the carpet itself, past its transparent border.
     const QPoint nearWall(FRAME + 8 * TILE + TILE / 2, FRAME + 6 * TILE + 4);
     const int open = render().pixelColor(nearWall).red();
-    setTile(1, -1, TileType::StoneWall);
+    for (int dx = 0; dx <= 2; ++dx) setTile(dx, -1, TileType::StoneWall);
     const int shaded = render().pixelColor(nearWall).red();
     QVERIFY2(shaded < open - 10, qPrintable(QStringLiteral("open: %1, below a wall: %2").arg(open).arg(shaded)));
+}
+
+void TestMapViewport::playerSpriteFollowsFacing() {
+    // 被牆擋住時仍會轉身，因此位置不變、只有朝向改變。
+    for (int i = -1; i <= 1; ++i) {
+        for (int j = -1; j <= 1; ++j) if (i || j) setTile(i, j, TileType::LowStoneWall);
+    }
+    const QPoint at(m_engine->playerX(), m_engine->playerY());
+    QVector<QImage> views;
+    for (Direction d : {Direction::North, Direction::South, Direction::East, Direction::West}) {
+        m_engine->movePlayer(d);
+        QCOMPARE(QPoint(m_engine->playerX(), m_engine->playerY()), at);
+        const QImage img = render();
+        QVERIFY(!views.contains(img));
+        views.append(img);
+    }
+}
+
+void TestMapViewport::depthFollowsGroundContact() {
+    m_engine->currentZoneMutable().objects.clear();
+    const QRect feet(FRAME + 7 * TILE + 16, FRAME + 6 * TILE + 26, 16, 8);
+    // Probe the opaque centre of Rowan's head, above the foreground wall.
+    const QRect face(FRAME + 7 * TILE + 15, FRAME + 6 * TILE + 7, 4, 4);
+    const QImage open = render();
+
+    // 牆在北側：人物站在牆前，全身不受影響。
+    for (int dx = -1; dx <= 1; ++dx) setTile(dx, -1, TileType::StoneWall);
+    QCOMPARE(render().copy(face), open.copy(face));
+    for (int dx = -1; dx <= 1; ++dx) setTile(dx, -1, TileType::Cobble);
+
+    // 牆在南側：上層擋住腿部但會淡化，頭部仍完整可見。
+    for (int dx = -1; dx <= 1; ++dx) setTile(dx, 1, TileType::StoneWall);
+    const QImage behind = render();
+    QCOMPARE(behind.copy(face), open.copy(face));
+    QVERIFY(behind.copy(feet) != open.copy(feet));
+}
+
+void TestMapViewport::followerStaysVisibleRoundCorner() {
+    // 四人走過一格寬的 L 形走廊：最後一人轉角前不在隊長視線內，仍要畫出來。
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("party.json"));
+    auto turnCorner = [&](int members) {
+        m_engine->newGame();
+        if (!m_engine->saveToFile(path)) return QImage();
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) return QImage();
+        QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+        f.close();
+        QJsonArray party = root[QStringLiteral("party")].toArray();
+        while (party.size() < members) party.append(party.first());
+        root[QStringLiteral("party")] = party;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return QImage();
+        f.write(QJsonDocument(root).toJson());
+        f.close();
+        if (!m_engine->loadFromFile(path)) return QImage();
+
+        MapZone& zone = m_engine->currentZoneMutable();
+        zone.npcs.clear();
+        zone.monsters.clear();
+        zone.items.clear();
+        zone.objects.clear();
+        for (int y = 0; y < zone.height; ++y)
+            for (int x = 0; x < zone.width; ++x) zone.setTile(x, y, TileType::StoneWall);
+        for (int dx = 0; dx <= 2; ++dx) setTile(dx, 0, TileType::Cobble);
+        setTile(2, 1, TileType::Cobble);
+        m_engine->movePlayer(Direction::East);
+        m_engine->movePlayer(Direction::East);
+        m_engine->movePlayer(Direction::South);
+        return render();
+    };
+    const QImage three = turnCorner(3);
+    const QImage four = turnCorner(4);
+    QCOMPARE(m_engine->party().size(), 4);
+    const QPoint last = m_engine->partyTrail().at(3);
+    QCOMPARE(last, QPoint(m_engine->playerX() - 2, m_engine->playerY() - 1));
+    QVERIFY(!m_engine->isTileVisible(last.x(), last.y()));
+    const QRect head(FRAME + 5 * TILE + 18, FRAME + 5 * TILE, 12, 14);
+    QVERIFY(three.copy(head) != four.copy(head));
+}
+
+void TestMapViewport::tallMechanismsAreClickableAboveTheirTile() {
+    m_engine->currentZoneMutable().objects.clear();
+    QString hovered;
+    connect(m_view, &MapViewportWidget::tileHovered, this, [&](const QString& s) { hovered = s; });
+    auto hover = [&](int dx, int dy, int x, int y) {
+        QEvent leave(QEvent::Leave);
+        QCoreApplication::sendEvent(m_view, &leave);
+        sendMouse(QEvent::MouseMove, dx, dy, x, y);
+        return hovered;
+    };
+    const QString pillar = tileDisplayName(TileType::SevenStarPillarOff);
+    const QString floor = tileDisplayName(TileType::Cobble);
+
+    // 柱頂畫在北邊那一格，仍屬於柱子；柱子旁的空地不受影響
+    setTile(0, -1, TileType::SevenStarPillarOff);
+    m_engine->computeVisibility();
+    QCOMPARE(hover(0, -1, 24, 24), pillar);
+    QCOMPARE(hover(0, -2, 10, 36), pillar);
+    QCOMPARE(hover(0, -2, 44, 36), floor);
+    QCOMPARE(hover(0, -2, 10, 4), floor);
+
+    // 站在柱子後方的人優先
+    NPC npc;
+    npc.id = QStringLiteral("t_npc");
+    npc.name = QStringLiteral("測試者");
+    npc.x = m_engine->playerX();
+    npc.y = m_engine->playerY() - 2;
+    npc.visible = true;
+    m_engine->currentZoneMutable().npcs.append(npc);
+    QVERIFY(hover(0, -2, 10, 36).contains(npc.name));
+    m_engine->currentZoneMutable().npcs.clear();
+
+    // 點門的上半部可以開門
+    setTile(0, -1, TileType::DoorClosed);
+    m_engine->computeVisibility();
+    sendMouse(QEvent::MouseButtonPress, 0, -2, 20, 42);
+    QCOMPARE(m_engine->currentZone().tileAt(m_engine->playerX(), m_engine->playerY() - 1), TileType::DoorOpen);
 }
 
 QTEST_MAIN(TestMapViewport)

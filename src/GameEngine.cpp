@@ -10,6 +10,7 @@
 #include <QRandomGenerator>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -77,9 +78,9 @@ void GameEngine::newGame() {
 
     m_currentZoneId = QStringLiteral("harborwatch");
     m_playerX = 13;
-    m_playerY = 10;
+    m_playerY = 7;
     m_facing = Direction::South;
-    m_partyTrail = { QPoint(13, 10) };
+    m_partyTrail = { QPoint(13, 7) };
     m_gold = 120;
     m_gameMinutes = 8 * 60 + 30;
     m_torchTurns = 25;
@@ -932,6 +933,7 @@ void GameEngine::processMonsterTurns() {
         }
         int dist = manhattan(m.x, m.y, m_playerX, m_playerY);
         if (dist > m.aggroRange) continue;
+        m.facing = directionTo(m.x, m.y, m_playerX, m_playerY);
 
         if (dist == 1) {
             damageRandomPartyMember(m.atk, m.name);
@@ -960,6 +962,7 @@ void GameEngine::processMonsterTurns() {
             }
             if (blockedByObj) continue;
             if (npcAt(c.x(), c.y()) || monsterAt(c.x(), c.y())) continue;
+            m.facing = directionTo(m.x, m.y, c.x(), c.y());
             m.x = c.x();
             m.y = c.y();
             break;
@@ -1053,6 +1056,7 @@ void GameEngine::talkToNpc(const QString& npcId) {
     NPC* npc = findNpcByIdMutable(npcId);
     if (!npc || !npc->visible) return;
     m_activeNpcId = npcId;
+    npc->facing = directionTo(npc->x, npc->y, m_playerX, m_playerY); // 轉身面向玩家
     logStyled(QStringLiteral("與 <b>%1</b>（%2）交談：").arg(npc->name, npc->role), QStringLiteral("#25537a"));
     logStyled(npc->greeting, QStringLiteral("#2d1d10"));
     emit dialogueStarted(*npc, npc->greeting);
@@ -1581,6 +1585,30 @@ bool GameEngine::saveToFile(const QString& filePath) const {
     return file.commit();
 }
 
+// 舊存檔的玩家可能站在如今已封閉的水池內，移到最近的空地。
+void GameEngine::movePlayerOutOfBasin() {
+    const MapZone& z = currentZone();
+    if (!z.isBasin(m_playerX, m_playerY) && z.tileAt(m_playerX, m_playerY) != TileType::LowStoneWall) return;
+    QPoint best(-1, -1);
+    int bestDist = z.width + z.height;
+    for (int y = 0; y < z.height; ++y) {
+        for (int x = 0; x < z.width; ++x) {
+            const int dist = manhattan(x, y, m_playerX, m_playerY);
+            if (dist >= bestDist || !isTileWalkable(z.tileAt(x, y)) || z.isBasin(x, y)) continue;
+            if (npcAt(x, y) || monsterAt(x, y) || portalAt(x, y)) continue;
+            const bool blocked = std::any_of(z.objects.begin(), z.objects.end(), [&](const MapObject& o) {
+                return o.blocksMovement && o.x == x && o.y == y;
+            });
+            if (blocked) continue;
+            best = QPoint(x, y);
+            bestDist = dist;
+        }
+    }
+    if (best.x() < 0) return;
+    m_playerX = best.x();
+    m_playerY = best.y();
+}
+
 bool GameEngine::loadFromFile(const QString& filePath) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) return false;
@@ -1598,7 +1626,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
     m_currentZoneId = root[QStringLiteral("currentZoneId")].toString(QStringLiteral("harborwatch"));
     if (!m_zones.contains(m_currentZoneId)) m_currentZoneId = QStringLiteral("harborwatch");
     m_playerX = root[QStringLiteral("playerX")].toInt(13);
-    m_playerY = root[QStringLiteral("playerY")].toInt(10);
+    m_playerY = root[QStringLiteral("playerY")].toInt(7);
     m_facing = static_cast<Direction>(root[QStringLiteral("facing")].toInt(1));
     m_gold = root[QStringLiteral("gold")].toInt(120);
     m_gameMinutes = root[QStringLiteral("gameMinutes")].toInt(8 * 60 + 30);
@@ -1663,6 +1691,8 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         if (tileArr.size() == z.tiles.size() && expStr.contains(QLatin1Char('1'))) {
             const bool hasGround = (groundArr.size() == z.groundTiles.size());
             for (int i = 0; i < tileArr.size(); ++i) {
+                // 池緣不會在遊戲中改變。舊存檔在這裡是可通行的石板路，保留目前地圖的池緣。
+                if (z.tiles[i] == TileType::LowStoneWall) continue;
                 const TileType t = static_cast<TileType>(tileArr[i].toInt());
                 z.tiles[i] = t;
                 if (hasGround) {
@@ -1712,6 +1742,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         }
     }
 
+    movePlayerOutOfBasin();
     m_partyTrail = { QPoint(m_playerX, m_playerY) };
     computeVisibility();
     emit zoneChanged(currentZone().name, currentZone().subtitle);

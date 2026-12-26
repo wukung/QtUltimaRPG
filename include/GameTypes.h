@@ -8,6 +8,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <functional>
 
 enum class Direction {
     North,
@@ -16,6 +17,14 @@ enum class Direction {
     West
 };
 
+// 從一格看向另一格時的朝向，以距離較大的軸為準。
+inline Direction directionTo(int fromX, int fromY, int toX, int toY) {
+    const int dx = toX - fromX, dy = toY - fromY;
+    if (qAbs(dx) > qAbs(dy)) return dx > 0 ? Direction::East : Direction::West;
+    return dy < 0 ? Direction::North : Direction::South;
+}
+
+// 存檔以整數記錄這些值，assets/tileset 也以它為編號：新項目只能加在 Count 之前。
 enum class TileType {
     Grass,
     TallGrass,
@@ -68,6 +77,7 @@ enum class TileType {
     Portal,
     StairsDown,
     StairsUp,
+    LowStoneWall,
     Count
 };
 
@@ -314,6 +324,7 @@ inline QString tileDisplayName(TileType t) {
     case TileType::MistBarrier: return QStringLiteral("迷霧結界");
     case TileType::Portal: return QStringLiteral("傳送光陣");
     case TileType::StairsDown: return QStringLiteral("向下的石階");
+    case TileType::LowStoneWall: return QStringLiteral("石砌池緣");
     case TileType::StairsUp: return QStringLiteral("向上的石階");
     case TileType::Count: return QStringLiteral("未知");
     }
@@ -450,6 +461,7 @@ struct Monster {
     QString bossTag; // e.g., "seraphina_duel", "serpent_warden", "inquisitor_archon", "malakor", "leviathan"
     QString dropItemId;
     QString lookDescription;
+    Direction facing = Direction::South;
 };
 
 struct MapObject {
@@ -553,6 +565,19 @@ struct MapZone {
             }
             groundTiles[idx] = t;
         }
+    }
+
+    // 水池內部：四周有矮牆的石地板，畫成水面。
+    // known 有值時，只依玩家看過的鄰格判斷。
+    bool isBasin(int x, int y, const std::function<bool(int, int)>& known = {}) const {
+        if (tileAt(x, y) != TileType::StoneFloor) return false;
+        const int d[4][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        for (const auto& v : d) {
+            const int nx = x + v[0], ny = y + v[1];
+            if (known && !known(nx, ny)) continue;
+            if (tileAt(nx, ny) == TileType::LowStoneWall) return true;
+        }
+        return false;
     }
 
     bool isExplored(int x, int y) const {

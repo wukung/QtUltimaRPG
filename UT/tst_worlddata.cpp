@@ -4,6 +4,7 @@
 class TestWorldData : public QObject {
     Q_OBJECT
 private slots:
+    void tileTypeValuesMatchSavedGames();
     void mapsExistAndHaveValidBounds();
     void portalsTargetWalkableTiles();
     void entityReferencesValid();
@@ -228,6 +229,15 @@ void TestWorldData::carpetsLieOnIndoorFloors() {
     }
     // The chest in the shrine shares its floor.
     QCOMPARE(maps.value(QStringLiteral("mistveil")).groundAt(11, 2), TileType::StoneFloor);
+}
+
+void TestWorldData::tileTypeValuesMatchSavedGames() {
+    // 存檔以整數記錄地塊。這些是 v1.0.1 的值，改動會讓舊存檔的地圖錯亂。
+    QCOMPARE(static_cast<int>(TileType::RoofRed), 19);
+    QCOMPARE(static_cast<int>(TileType::Tree), 21);
+    QCOMPARE(static_cast<int>(TileType::DoorClosed), 28);
+    QCOMPARE(static_cast<int>(TileType::Portal), 46);
+    QCOMPARE(static_cast<int>(TileType::StairsUp), 48);
 }
 
 QTEST_MAIN(TestWorldData)

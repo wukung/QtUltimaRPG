@@ -25,6 +25,27 @@ target_link_libraries(QtUltimaRPGCore PUBLIC
     Qt6::Widgets
 )
 
+# 圖塊檔由 tilegen 離線產生並納入版本控制。改過 tools/tilegen.cpp 後執行：
+#   cmake --build build --target tileset
+qt_add_resources(QtUltimaRPGCore "tileset"
+    PREFIX "/"
+    FILES assets/tileset.png assets/tileset.tsv
+)
+
+qt_add_resources(QtUltimaRPGCore "cinematics"
+    PREFIX "/"
+    FILES assets/cinematics/opening.jpg assets/cinematics/ending.jpg
+)
+
+add_executable(tilegen EXCLUDE_FROM_ALL tools/tilegen.cpp)
+target_include_directories(tilegen PRIVATE include)
+target_link_libraries(tilegen PRIVATE Qt6::Gui)
+target_compile_options(tilegen PRIVATE -O2)
+add_custom_target(tileset
+    COMMAND tilegen "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+    COMMENT "Rendering assets/tileset.png"
+)
+
 add_executable(QtUltimaRPG src/main.cpp)
 target_link_libraries(QtUltimaRPG PRIVATE QtUltimaRPGCore)
 

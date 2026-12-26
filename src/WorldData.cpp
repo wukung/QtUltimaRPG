@@ -214,14 +214,18 @@ MapZone createHarborwatch() {
         QStringLiteral("Harborwatch — 海風與鹽燈之港"),
         false, 9, rows);
 
-    // Fix interior stone tiles cleanly around town fountain/plaza so east gate & center look crisp
-    z.setTile(11, 9, TileType::Cobble); z.setTile(12, 9, TileType::Cobble);
-    z.setTile(13, 9, TileType::Cobble); z.setTile(14, 9, TileType::Cobble);
-    z.setTile(11, 10, TileType::Cobble); z.setTile(12, 10, TileType::Cobble);
-    z.setTile(13, 10, TileType::Cobble); z.setTile(14, 10, TileType::Cobble);
-    z.setTile(11, 11, TileType::Cobble); z.setTile(12, 11, TileType::Cobble);
-    z.setTile(13, 11, TileType::Cobble); z.setTile(14, 11, TileType::Cobble);
+    // Fountain basin: stone rim around a walkable stone floor, so the plaza reads as a raised volume.
+    for (int x = 11; x <= 14; ++x) z.setTile(x, 9, TileType::LowStoneWall);
+    z.setTile(11, 10, TileType::LowStoneWall); z.setTile(14, 10, TileType::LowStoneWall);
+    z.setTile(11, 11, TileType::LowStoneWall); z.setTile(14, 11, TileType::LowStoneWall);
     z.setTile(12, 10, TileType::StoneFloor); z.setTile(13, 10, TileType::StoneFloor);
+    // 南側池緣，讓水池四面封閉、不會被走進去
+    z.setTile(12, 11, TileType::LowStoneWall); z.setTile(13, 11, TileType::LowStoneWall);
+    for (int y = 9; y <= 11; ++y) {
+        for (int x = 11; x <= 14; ++x) {
+            if (z.tileAt(x, y) == TileType::LowStoneWall) z.setGround(x, y, TileType::Cobble);
+        }
+    }
     // Inn cellar & ale corner
     z.setTile(4, 2, TileType::WoodFloor);
     z.setTile(5, 2, TileType::WoodFloor);
@@ -259,6 +263,7 @@ MapZone createHarborwatch() {
     marta.spriteId = QStringLiteral("innkeeper");
     marta.portraitId = QStringLiteral("marta");
     marta.x = 6; marta.y = 3;
+    marta.facing = Direction::South;
     marta.greeting = QStringLiteral("「咳咳……羅溫，別為我擔心。旅店來了幾個黑袍怪客，我這身寒熱恐怕不是尋常風寒……」");
     marta.keywords[QStringLiteral("姓名")] = QStringLiteral("「傻孩子，我是撫養你長大的瑪塔姨媽啊。」");
     marta.keywords[QStringLiteral("職業")] = QStringLiteral("「經營這間『鹽燈旅店』二十年，就靠它把你拉拔長大。」");
@@ -282,6 +287,7 @@ MapZone createHarborwatch() {
     cultist.spriteId = QStringLiteral("cultist");
     cultist.portraitId = QStringLiteral("cultist");
     cultist.x = 7; cultist.y = 4;
+    cultist.facing = Direction::West;
     cultist.greeting = QStringLiteral("「小子，少多管閒事。雙月的時代就快結束了……」");
     cultist.keywords[QStringLiteral("姓名")] = QStringLiteral("「名字？在偉大的蝕月教團裡，名字毫無意義。」");
     cultist.keywords[QStringLiteral("職業")] = QStringLiteral("「我只是替大審判官馬拉科爾尋覓迷失的妖靈血脈。」");
@@ -300,6 +306,7 @@ MapZone createHarborwatch() {
     aldous.spriteId = QStringLiteral("sword_saint");
     aldous.portraitId = QStringLiteral("aldous");
     aldous.x = 15; aldous.y = 8;
+    aldous.facing = Direction::West;
     aldous.greeting = QStringLiteral("「嗝……小夥子，這村子海風腥得要命，有沒有好酒啊？來壺『龍焰麥酒』我就教你一招！」");
     aldous.keywords[QStringLiteral("姓名")] = QStringLiteral("「貧道……咳，老夫奧爾多斯，曾經是星劍修會的護教劍聖，如今只是愛喝酒的糟老頭。」");
     aldous.keywords[QStringLiteral("職業")] = QStringLiteral("「以劍問天、以酒忘憂。天下邪祟，一劍星落便能斬碎！」");
