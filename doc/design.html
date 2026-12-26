@@ -334,7 +334,7 @@
         <h2><span class="sec-num">01</span>遊戲概述與核心理念</h2>
         <p>
           本專案致力於重現 1990 年代 PC RPG 黃金時期 <strong>Ultima VI</strong> 最具代表性的遊戲手感：
-          無縫的地圖內探索與回合制戰鬥（不切換至獨立戰鬥畫面）、16×16 基底的 3/4 斜角立體磚塊像素美術、
+          無縫的地圖內探索與回合制戰鬥（不切換至獨立戰鬥畫面）、48×48 原生解析度的 3/4 斜角立體磚塊美術、
           基於射線遮蔽（LOS）的火把光照與晝夜日晷循環、雙窗格古典羊皮紙介面，
           以及能自由詢問 <code>姓名</code>、<code>職業</code>、<code>傳聞</code> 的關鍵字對話系統。
         </p>
@@ -690,9 +690,9 @@
           </div>
         </div>
         <ul>
-          <li><strong>Ultima VI 透明多層物件疊加管線</strong>：所有物件、家具、植物、橋樑、碼頭、寶箱、火把與機關皆以透明背景（<code>Qt::transparent</code>）繪製，與底層地形分離（<code>groundTiles</code> + <code>tiles</code> + <code>objects</code>），可任意疊加在石板、草地、木板或水面之上，並支援物品與燭台／餐具／卷軸等 <code>MapObject</code> 依 <code>zOrder</code> 與 <code>offsetY</code> 堆疊於桌面與地毯。渲染順序：<strong>Layer 0 底層地形與邊緣過渡 → Layer 1 透明物件圖塊 → Layer 2 3/4 方向陰影 → Layer 3 堆疊裝飾物（<code>MapObject</code>）→ Layer 4 地面／桌面道具 → Layer 5 角色與怪物 → Layer 6 晝夜色調、半解析度最大值光源圖與 LOS 柔化陰影</strong>。</li>
+          <li><strong>Ultima VI 透明多層物件疊加管線</strong>：所有物件、家具、植物、橋樑、碼頭、寶箱、火把與機關皆以透明背景（<code>Qt::transparent</code>）繪製，與底層地形分離（<code>groundTiles</code> + <code>tiles</code> + <code>objects</code>），可任意疊加在石板、草地、木板或水面之上，並支援物品與燭台／餐具／卷軸等 <code>MapObject</code> 依 <code>zOrder</code> 與 <code>offsetY</code> 堆疊於桌面與地毯。渲染順序：<strong>Layer 0 底層地形與邊緣過渡 → Layer 1 透明物件圖塊 → Layer 2 3/4 方向陰影 → Layer 3 堆疊裝飾物（<code>MapObject</code>）→ Layer 4 地面／桌面道具 → Layer 5 依朝向繪製的角色與怪物 → Layer 6 晝夜色調、半解析度最大值光源圖與 LOS 柔化陰影</strong>。牆體圖塊上半為斜向條紋頂面、下半為立面，拼接時頂面相連，南向與外側才露出立面。</li>
           <li><strong>地形邊緣過渡與雕石框</strong>：水域與陸地交界處自動繪製柔化沙岸浪花，道路與草地交界柔化草緣；地圖視窗外圍環繞 9px 斜切石雕與四角銅鉚釘框。</li>
-          <li><strong>3/4 斜角方向陰影</strong>：牆體、樹冠、屋頂、雕像與封印柱均以頂面亮階 + 立面暗階繪製，並於南側／東側地塊投射漸層接地陰影。</li>
+          <li><strong>3/4 斜角投影</strong>：所有物件由立體模型以同一個斜投影算出頂面（亮）、南面（中）與東面（暗），並向東南方投射地面陰影。</li>
           <li><strong>視線遮蔽（LOS）與多光源</strong>：每步移動以 Bresenham 射線計算可見性並柔化邊緣過渡；營火、火把、月石雕像、七星柱與傳送陣皆投射對應色溫的動態光暈。</li>
         </ul>
       </section>
@@ -752,7 +752,7 @@
         <h2><span class="sec-num">05</span>Qt 6 軟體架構與單元測試</h2>
         <p>
           架構遵循 <strong>Model–Core–View 分離原則</strong>：所有遊戲規則、地圖、LOS 演算法與 JSON 序列化集中在無介面耦合的
-          <code>GameEngine</code>；<code>TileAtlas</code> 負責離線像素資源快取；四個專責 Qt Widget 透過 Signal / Slot 與引擎雙向同步。
+          <code>GameEngine</code>；<code>tilegen</code> 離線產生單一圖塊檔，<code>TileAtlas</code> 依編號取圖，<code>TileComposer</code> 把每格轉成「編號＋階層」清單；四個專責 Qt Widget 透過 Signal / Slot 與引擎雙向同步。
         </p>
 
         <div class="diagram-frame">

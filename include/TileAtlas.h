@@ -2,51 +2,58 @@
 #define TILEATLAS_H
 
 #include "GameTypes.h"
+#include <QHash>
+#include <QImage>
 #include <QMap>
 #include <QPixmap>
+#include <QPoint>
+#include <QRect>
 #include <QString>
 #include <QVector>
+
+class QPainter;
 
 class TileAtlas {
 public:
     static constexpr int TILE_SIZE = 48;
-    static constexpr int SPRITE_SIZE = 48;
     static constexpr int PORTRAIT_SIZE = 64;
     static constexpr int COMMAND_ICON_SIZE = 32;
     static constexpr int ITEM_ICON_SIZE = 24;
 
     TileAtlas();
 
-    QPixmap tilePixmap(TileType type, int animFrame = 0) const;
-    QPixmap objectPixmap(const QString& objectId, int animFrame = 0) const;
-    QPixmap spritePixmap(const QString& spriteId, int animFrame = 0) const;
+    // 圖塊檔中的一張圖。origin 是相對於地塊左上角的繪製位置，高物會是負值。
+    struct Tile {
+        QRect src;
+        QPoint origin;
+    };
+
+    // 依編號（見 TileIds.h）取圖；編號不存在時回傳 nullptr。
+    const Tile* tile(int id, int frame = 0) const;
+    // at 是地塊左上角的螢幕位置。
+    void draw(QPainter& p, int id, int frame, const QPointF& at, double scale = 1.0, bool dim = false) const;
+    QImage tileImage(int id, int frame = 0) const;
+
     QPixmap portraitPixmap(const QString& portraitId) const;
     QPixmap commandIcon(const QString& iconName) const;
     QPixmap itemIcon(const QString& iconId) const;
 
-    QStringList knownObjects() const { return m_objects.keys(); }
-    QStringList knownSprites() const { return m_sprites.keys(); }
     QStringList knownPortraits() const { return m_portraits.keys(); }
     QStringList knownCommandIcons() const { return m_commandIcons.keys(); }
 
 private:
-    void buildTiles();
-    void buildObjects();
-    void buildSprites();
+    void loadTileset();
     void buildPortraits();
     void buildCommandIcons();
     void buildItemIcons();
 
-    QPixmap makeTile(TileType type, int frame);
-    QPixmap makeObject(const QString& id, int frame);
-    QPixmap makeCharacterSprite(const QString& id, int frame);
     QPixmap makePortrait(const QString& id);
     QPixmap makeCommandIcon(const QString& id);
     QPixmap makeItemIcon(const QString& id);
 
-    QVector<QVector<QPixmap>> m_tiles;         // [TileType][0..3] (48x48)
-    QMap<QString, QVector<QPixmap>> m_objects; // id -> [0..3] or [0] (48x48, transparent)
-    QMap<QString, QVector<QPixmap>> m_sprites; // id -> [0..1] (48x48)
+    QPixmap m_sheet;                           // assets/tileset.png
+    QPixmap m_dimSheet;                        // 同一張圖的壓暗版本
+    QHash<int, QVector<Tile>> m_tiles;         // 編號 -> 各動畫格
     QMap<QString, QPixmap> m_portraits;        // id -> 64x64
     QMap<QString, QPixmap> m_commandIcons;     // id -> 32x32
     QMap<QString, QPixmap> m_itemIcons;        // id -> 24x24

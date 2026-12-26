@@ -38,13 +38,14 @@ private:
     GridMetrics computeGridMetrics() const;
     QPoint screenToTile(const QPoint& pos) const;
     QRect tileRect(int tx, int ty, const GridMetrics& m) const;
-    void drawTerrainBlending(QPainter& p, const MapZone& zone, int tx, int ty, const QRect& r) const;
     void drawCarvedStoneFrame(QPainter& p, const QRect& mapRect) const;
 
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
     QTimer* m_animTimer = nullptr;
     int m_animTick = 0;
+    int m_walkUntilTick = 0;
+    QPoint m_lastPlayerTile = QPoint(-1, -1);
     QPoint m_hoverTile = QPoint(-1, -1);
 
     static constexpr int VIEW_COLS = 15;

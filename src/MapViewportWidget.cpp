@@ -1,4 +1,5 @@
 #include "MapViewportWidget.h"
+#include "TileComposer.h"
 #include <QDateTime>
 #include <QImage>
 #include <QLinearGradient>
@@ -8,283 +9,6 @@
 #include <algorithm>
 
 namespace {
-
-bool isWaterTile(TileType t) {
-    return t == TileType::ShallowWater || t == TileType::DeepWater;
-}
-
-bool isLandTile(TileType t) {
-    return t == TileType::Grass || t == TileType::TallGrass || t == TileType::Path ||
-           t == TileType::Cobble || t == TileType::Sand || t == TileType::Bush ||
-           t == TileType::Tree || t == TileType::PineTree || t == TileType::Signpost;
-}
-
-bool isGrassLike(TileType t) {
-    return t == TileType::Grass || t == TileType::TallGrass;
-}
-
-bool isStructureTile(TileType t) {
-    return t == TileType::StoneWall || t == TileType::WoodWall || t == TileType::DungeonWall ||
-           t == TileType::LowStoneWall ||
-           t == TileType::RoofRed || t == TileType::RoofBlue || t == TileType::Mountain;
-}
-
-bool isWallTile(TileType t) {
-    return t == TileType::StoneWall || t == TileType::WoodWall || t == TileType::DungeonWall ||
-           t == TileType::LowStoneWall;
-}
-
-bool isFlatOverlay(TileType t) {
-    return t == TileType::Bridge || t == TileType::Pier || t == TileType::CarpetRed ||
-           t == TileType::CarpetBlue || t == TileType::Altar || t == TileType::StairsDown ||
-           t == TileType::StairsUp || t == TileType::MistBarrier || t == TileType::Portal;
-}
-
-bool isRoomFloor(TileType t) {
-    return t == TileType::WoodFloor || t == TileType::StoneFloor || t == TileType::DarkFloor ||
-           t == TileType::CarpetRed || t == TileType::CarpetBlue;
-}
-
-bool isRoofTile(TileType t) {
-    return t == TileType::RoofRed || t == TileType::RoofBlue;
-}
-
-TileType tileOr(const MapZone& zone, int tx, int ty, TileType fallback) {
-    return zone.inBounds(tx, ty) ? zone.tileAt(tx, ty) : fallback;
-}
-
-bool fountainBasin(const MapZone& zone, int tx, int ty) {
-    if (zone.tileAt(tx, ty) != TileType::StoneFloor) return false;
-    const int dx[4] = {0, 0, -1, 1};
-    const int dy[4] = {-1, 1, 0, 0};
-    for (int i = 0; i < 4; ++i) {
-        if (zone.inBounds(tx + dx[i], ty + dy[i]) &&
-            zone.tileAt(tx + dx[i], ty + dy[i]) == TileType::LowStoneWall) {
-            return true;
-        }
-    }
-    return false;
-}
-
-struct WallStyle {
-    QColor top;
-    QColor topHi;
-    QColor topLo;
-    QColor face;
-    QColor faceHi;
-    QColor mortar;
-    bool wood = false;
-};
-
-WallStyle wallStyle(TileType t) {
-    if (t == TileType::WoodWall) {
-        return {QColor(148, 100, 52), QColor(196, 148, 84), QColor(88, 52, 24),
-                QColor(186, 164, 128), QColor(214, 194, 156), QColor(56, 32, 16), true};
-    }
-    if (t == TileType::DungeonWall) {
-        return {QColor(92, 86, 104), QColor(124, 116, 138), QColor(52, 48, 62),
-                QColor(46, 42, 56), QColor(68, 62, 80), QColor(18, 16, 22), false};
-    }
-    return {QColor(196, 188, 168), QColor(232, 224, 204), QColor(128, 118, 100),
-            QColor(68, 58, 50), QColor(104, 90, 76), QColor(32, 26, 22), false};
-}
-
-void paintWallCap(QPainter& p, const QRect& cap, const WallStyle& st, bool coping) {
-    if (cap.height() <= 0 || cap.width() <= 0) return;
-    p.fillRect(cap, st.top);
-    p.fillRect(cap.left(), cap.top(), cap.width(), qMax(2, cap.height() / 7), st.topHi);
-    p.fillRect(cap.left(), cap.bottom() - 1, cap.width(), 2, st.topLo);
-    p.fillRect(cap.left(), cap.top(), 1, cap.height(), st.topHi);
-    p.fillRect(cap.right(), cap.top(), 1, cap.height(), st.topLo);
-    if (coping) {
-        // Raised stone coping: a bright lip, not a floor grid.
-        p.fillRect(cap.left() + 1, cap.top() + 2, qMax(1, cap.width() - 2), 2, st.topHi);
-        if (cap.height() > 8) {
-            p.fillRect(cap.left() + 2, cap.center().y(), qMax(1, cap.width() - 4), 1, st.topLo);
-        }
-    } else if (st.wood) {
-        // Beam seen from above: one center ridge, not floorboards.
-        const int mid = cap.center().x();
-        p.fillRect(mid, cap.top() + 2, 2, qMax(1, cap.height() - 4), st.topHi);
-        p.fillRect(cap.left() + 2, cap.top() + 2, 1, qMax(1, cap.height() - 4), st.topLo);
-    } else {
-        const int joint = qMax(8, cap.width() / 2);
-        for (int x = cap.left() + joint; x < cap.right() - 2; x += joint) {
-            p.fillRect(x, cap.top() + 3, 1, qMax(1, cap.height() - 6), st.topLo);
-        }
-    }
-}
-
-void paintWallSide(QPainter& p, const QRect& side, const WallStyle& st, bool west) {
-    if (side.height() <= 0 || side.width() <= 0) return;
-    p.fillRect(side, west ? st.face.darker(115) : st.mortar.darker(125));
-    p.fillRect(side.left(), side.top(), side.width(), 2, st.topLo);
-    const int course = qMax(5, side.height() / 5);
-    for (int y = side.top() + course; y < side.bottom() - 1; y += course) {
-        p.fillRect(side.left(), y, side.width(), 1, west ? st.mortar : st.face);
-    }
-    if (west) p.fillRect(side.left(), side.top(), 1, side.height(), QColor(16, 12, 8));
-    else p.fillRect(side.right(), side.top(), 1, side.height(), QColor(16, 12, 8));
-}
-
-void paintWallFace(QPainter& p, const QRect& face, const WallStyle& st, bool window) {
-    if (face.height() <= 0) return;
-    p.fillRect(face, st.face);
-    // Lower courses fall into shade so the south face reads as a vertical wall.
-    const int shadeTop = face.top() + face.height() * 2 / 3;
-    if (shadeTop < face.bottom()) {
-        p.fillRect(face.left(), shadeTop, face.width(), face.bottom() - shadeTop,
-                   QColor(st.face.red() * 3 / 4, st.face.green() * 3 / 4, st.face.blue() * 3 / 4));
-    }
-    const int course = qMax(4, face.height() / 4);
-    for (int y = face.top() + course; y < face.bottom() - 1; y += course) {
-        p.fillRect(face.left(), y, face.width(), 1, st.mortar);
-    }
-    if (st.wood) {
-        const int post = qMax(2, face.width() / 12);
-        const int xs[4] = {face.left(), face.left() + face.width() / 3,
-                           face.left() + (face.width() * 2) / 3, face.right() - post + 1};
-        for (int x : xs) p.fillRect(x, face.top(), post, face.height(), st.mortar);
-        p.fillRect(face.left(), face.top(), face.width(), 1, st.faceHi);
-        if (window && face.height() >= 12 && face.width() >= 16) {
-            const int ww = qMax(6, face.width() / 4);
-            const int wh = qMax(6, face.height() / 3);
-            const QRect win(face.center().x() - ww / 2, face.top() + face.height() / 4, ww, wh);
-            p.fillRect(win, QColor(236, 204, 96));
-            p.fillRect(win.adjusted(1, 1, -1, -1), QColor(255, 232, 140));
-            p.setPen(st.mortar);
-            p.drawRect(win.adjusted(0, 0, -1, -1));
-            p.drawLine(win.center().x(), win.top(), win.center().x(), win.bottom() - 1);
-        }
-    } else {
-        const int brick = qMax(8, face.width() / 3);
-        for (int row = 0, y = face.top(); y < face.bottom(); ++row, y += course) {
-            const int off = (row & 1) ? brick / 2 : 0;
-            for (int x = face.left() + off; x < face.right(); x += brick) {
-                p.fillRect(x, y, 1, qMin(course, face.bottom() - y), st.mortar);
-                if (x + 2 < face.right()) {
-                    p.fillRect(x + 2, y + 1, qMin(3, face.right() - x - 2), 1, st.faceHi);
-                }
-            }
-        }
-    }
-    p.fillRect(face.left(), face.bottom() - 1, face.width(), 2, QColor(16, 12, 8));
-}
-
-void drawObliqueWallBlock(QPainter& p, const MapZone& zone, int tx, int ty, const QRect& r, TileType t) {
-    const int S = r.width();
-    const bool low = t == TileType::LowStoneWall;
-    const WallStyle st = wallStyle(t);
-    const TileType south = tileOr(zone, tx, ty + 1, TileType::Grass);
-    const TileType north = tileOr(zone, tx, ty - 1, TileType::Grass);
-    const bool southWall = isWallTile(south);
-    const bool southRoof = isRoofTile(south);
-    const bool southInterior = isRoomFloor(south);
-    const bool southOpen = !southWall && !southRoof;
-    const bool westOpen = !isWallTile(tileOr(zone, tx - 1, ty, TileType::Grass));
-    const bool eastOpen = !isWallTile(tileOr(zone, tx + 1, ty, TileType::Grass));
-    const bool northOpen = !isWallTile(north) && !isRoofTile(north);
-
-    const int rise = low ? S / 6 : (northOpen ? S / 3 : S / 5);
-    const int capH = low ? qMax(12, S * 8 / 16) : qMax(16, S * 8 / 16);
-    const int blockTop = r.top() - rise;
-    const int thick = low ? qMax(5, S / 6) : qMax(7, S / 5);
-
-    int faceBottom = r.bottom() + 1;
-    if (southOpen && southInterior) {
-        faceBottom = r.bottom() + (low ? S / 4 : S / 5);
-    } else if (southOpen) {
-        faceBottom = r.bottom() + (low ? S / 2 : S * 3 / 4);
-    }
-    const int blockBottom = southOpen ? faceBottom : r.bottom() + 1;
-
-    const int topLeft = r.left() + (westOpen ? thick : 0);
-    const int topRight = r.right() - (eastOpen ? thick : 0);
-    const int topW = qMax(4, topRight - topLeft + 1);
-
-    if (!southOpen) {
-        // Joined to the south: the run reads as a wall top with thick sides.
-        paintWallCap(p, QRect(topLeft, blockTop, topW, r.bottom() - blockTop + 1), st, low);
-    } else {
-        const int capBottom = blockTop + capH;
-        paintWallCap(p, QRect(topLeft, blockTop, topW, capH), st, low);
-        paintWallFace(p, QRect(r.left(), capBottom - 1, S, faceBottom - capBottom + 1), st,
-                      st.wood && !southInterior);
-        if (!southInterior) {
-            p.fillRect(r.left(), faceBottom, S, qMax(4, S / 6), QColor(0, 0, 0, 130));
-        } else {
-            p.fillRect(r.left(), faceBottom, S, qMax(2, S / 12), QColor(0, 0, 0, 90));
-        }
-    }
-
-    if (westOpen) paintWallSide(p, QRect(r.left(), blockTop, thick, blockBottom - blockTop), st, true);
-    if (eastOpen) paintWallSide(p, QRect(r.right() - thick + 1, blockTop, thick, blockBottom - blockTop), st, false);
-}
-
-QRect standingRect(const QRect& tile, double scaleW, double scaleH) {
-    const int w = qMax(8, static_cast<int>(tile.width() * scaleW));
-    const int h = qMax(8, static_cast<int>(tile.height() * scaleH));
-    return QRect(tile.center().x() - w / 2, tile.bottom() - h + 1, w, h);
-}
-
-void standingScale(TileType t, double& scaleW, double& scaleH) {
-    scaleW = 1.0;
-    scaleH = 1.0;
-    switch (t) {
-    case TileType::Tree: scaleW = 2.15; scaleH = 2.55; break;
-    case TileType::PineTree: scaleW = 1.70; scaleH = 2.70; break;
-    case TileType::Bush: scaleW = 0.58; scaleH = 0.48; break;
-    case TileType::Mountain: scaleW = 1.55; scaleH = 2.05; break;
-    case TileType::Fence: scaleW = 1.0; scaleH = 0.58; break;
-    case TileType::Table: scaleW = 0.98; scaleH = 0.62; break;
-    case TileType::Counter: scaleW = 1.0; scaleH = 0.68; break;
-    case TileType::DoorClosed:
-    case TileType::DoorOpen: scaleW = 0.86; scaleH = 1.38; break;
-    case TileType::ChestClosed:
-    case TileType::ChestOpen: scaleW = 0.50; scaleH = 0.44; break;
-    case TileType::Campfire: scaleW = 0.56; scaleH = 0.50; break;
-    case TileType::Bed: scaleW = 0.92; scaleH = 0.78; break;
-    case TileType::Signpost: scaleW = 0.62; scaleH = 1.28; break;
-    case TileType::Boat: scaleW = 1.20; scaleH = 0.78; break;
-    case TileType::MoonStatueOff:
-    case TileType::MoonStatueOn: scaleW = 0.72; scaleH = 1.35; break;
-    case TileType::SevenStarPillarOff:
-    case TileType::SevenStarPillarOn: scaleW = 0.58; scaleH = 1.55; break;
-    case TileType::TorchWall: scaleW = 0.42; scaleH = 0.78; break;
-    case TileType::LeverOff:
-    case TileType::LeverOn: scaleW = 0.48; scaleH = 0.58; break;
-    case TileType::PortcullisClosed:
-    case TileType::PortcullisOpen: scaleW = 1.0; scaleH = 1.15; break;
-    default: break;
-    }
-}
-
-void objectScale(const QString& id, double& scaleW, double& scaleH) {
-    scaleW = 0.62;
-    scaleH = 0.70;
-    if (id == QStringLiteral("candelabra") || id == QStringLiteral("table_feast") ||
-        id == QStringLiteral("table_scrolls")) {
-        scaleW = 0.32;
-        scaleH = 0.30;
-    } else if (id == QStringLiteral("flower_bed") || id == QStringLiteral("bones") ||
-               id == QStringLiteral("cracked_rune")) {
-        scaleW = 0.62;
-        scaleH = 0.32;
-    } else if (id == QStringLiteral("banner_red") || id == QStringLiteral("banner_blue") ||
-               id == QStringLiteral("weapon_rack") || id == QStringLiteral("bookshelf")) {
-        scaleW = 0.70;
-        scaleH = 1.35;
-    } else if (id == QStringLiteral("brazier") || id == QStringLiteral("potted_plant")) {
-        scaleW = 0.46;
-        scaleH = 0.70;
-    } else if (id == QStringLiteral("barrel")) {
-        scaleW = 0.48;
-        scaleH = 0.66;
-    } else if (id == QStringLiteral("crate") || id == QStringLiteral("sack")) {
-        scaleW = 0.50;
-        scaleH = 0.46;
-    }
-}
 
 QColor lightColorForTile(TileType t) {
     switch (t) {
@@ -331,7 +55,9 @@ MapViewportWidget::GridMetrics MapViewportWidget::computeGridMetrics() const {
     GridMetrics m;
     const int availW = qMax(100, width() - FRAME_PAD * 2);
     const int availH = qMax(100, height() - FRAME_PAD * 2);
-    m.tileSize = qMax(28, qMin(availW / VIEW_COLS, availH / VIEW_ROWS));
+    // Keep tiles at native 48px. A larger window must not enlarge the pixels.
+    const int fit = qMin(availW / VIEW_COLS, availH / VIEW_ROWS);
+    m.tileSize = qBound(28, fit, TileAtlas::TILE_SIZE);
     m.gridW = m.tileSize * VIEW_COLS;
     m.gridH = m.tileSize * VIEW_ROWS;
     m.originX = (width() - m.gridW) / 2;
@@ -354,59 +80,6 @@ QPoint MapViewportWidget::screenToTile(const QPoint& pos) const {
         return QPoint(-1, -1);
     }
     return QPoint(m.startX + col, m.startY + row);
-}
-
-void MapViewportWidget::drawTerrainBlending(QPainter& p, const MapZone& zone, int tx, int ty, const QRect& r) const {
-    const TileType t = zone.groundAt(tx, ty);
-    const int px = qMax(2, r.width() / 16);
-
-    auto stamp = [&](int x, int y, const QColor& c) {
-        p.fillRect(QRect(r.left() + x * px, r.top() + y * px, px, px), c);
-    };
-
-    if (isWaterTile(t)) {
-        const QColor sand(204, 176, 112);
-        const QColor foam(220, 236, 244);
-        const QColor wet(56, 140, 212);
-        auto shoreH = [&](int y0, bool inwardDown) {
-            for (int x = 0; x < 16; ++x) {
-                const int jag = ((x * 3 + tx + ty) & 3) == 0 ? 1 : 0;
-                stamp(x, inwardDown ? y0 + jag : y0 - jag, sand);
-                stamp(x, inwardDown ? y0 + 1 + jag : y0 - 1 - jag, foam);
-                if ((x + tx) & 1) stamp(x, inwardDown ? y0 + 2 : y0 - 2, wet);
-            }
-        };
-        auto shoreV = [&](int x0, bool inwardRight) {
-            for (int y = 0; y < 16; ++y) {
-                const int jag = ((y * 3 + tx + ty) & 3) == 0 ? 1 : 0;
-                stamp(inwardRight ? x0 + jag : x0 - jag, y, sand);
-                stamp(inwardRight ? x0 + 1 + jag : x0 - 1 - jag, y, foam);
-            }
-        };
-        if (zone.inBounds(tx, ty - 1) && isLandTile(zone.groundAt(tx, ty - 1))) shoreH(0, true);
-        if (zone.inBounds(tx, ty + 1) && isLandTile(zone.groundAt(tx, ty + 1))) shoreH(15, false);
-        if (zone.inBounds(tx - 1, ty) && isLandTile(zone.groundAt(tx - 1, ty))) shoreV(0, true);
-        if (zone.inBounds(tx + 1, ty) && isLandTile(zone.groundAt(tx + 1, ty))) shoreV(15, false);
-    } else if (t == TileType::Path || t == TileType::Sand) {
-        const QColor grass(56, 140, 36);
-        const QColor grassD(40, 112, 28);
-        auto grassEdgeH = [&](int y) {
-            for (int x = 0; x < 16; ++x) {
-                if (((x + tx + ty) & 1) == 0) stamp(x, y, grass);
-                else stamp(x, y, grassD);
-            }
-        };
-        auto grassEdgeV = [&](int x) {
-            for (int y = 0; y < 16; ++y) {
-                if (((y + tx) & 1) == 0) stamp(x, y, grass);
-                else stamp(x, y, grassD);
-            }
-        };
-        if (zone.inBounds(tx, ty - 1) && isGrassLike(zone.groundAt(tx, ty - 1))) grassEdgeH(0);
-        if (zone.inBounds(tx, ty + 1) && isGrassLike(zone.groundAt(tx, ty + 1))) grassEdgeH(15);
-        if (zone.inBounds(tx - 1, ty) && isGrassLike(zone.groundAt(tx - 1, ty))) grassEdgeV(0);
-        if (zone.inBounds(tx + 1, ty) && isGrassLike(zone.groundAt(tx + 1, ty))) grassEdgeV(15);
-    }
 }
 
 void MapViewportWidget::drawCarvedStoneFrame(QPainter& p, const QRect& mapRect) const {
@@ -454,322 +127,280 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
     const int startX = gm.startX;
     const int startY = gm.startY;
     const QRect mapRect = gm.mapRect;
-    const int tileAnim = (m_animTick / 3) % 4;
-    const int spriteAnim = (m_animTick / 4) % 2;
+    const int tileAnim = (m_animTick / 2) % 4;
+    const double scale = double(tileSize) / TileAtlas::TILE_SIZE;
+    const int px = m_engine->playerX();
+    const int py = m_engine->playerY();
+
+    // 移動後播放一輪步行動畫，靜止時站好
+    const QPoint here(px, py);
+    if (here != m_lastPlayerTile) {
+        if (m_lastPlayerTile.x() >= 0) m_walkUntilTick = m_animTick + 4;
+        m_lastPlayerTile = here;
+    }
+    const int walkFrame = m_animTick < m_walkUntilTick ? (m_animTick & 3) : 0;
 
     drawCarvedStoneFrame(p, mapRect);
 
     p.save();
     p.setClipRect(mapRect);
 
-    auto drawActor = [&](const QRect& tile, const QPixmap& pm, bool mirror) {
-        const QRect dest = standingRect(tile, 0.78, 1.22);
-        p.fillRect(QRect(dest.center().x() - dest.width() / 3, dest.bottom() - 2, dest.width() * 2 / 3, 3),
-                   QColor(0, 0, 0, 110));
-        if (mirror) {
-            p.save();
-            p.translate(dest.center());
-            p.scale(-1, 1);
-            p.drawPixmap(QRect(-dest.width() / 2, -dest.height() / 2, dest.width(), dest.height()), pm);
-            p.restore();
-        } else {
-            p.drawPixmap(dest, pm);
-        }
-        return dest;
+    auto isKnown = [&](int tx, int ty) {
+        return zone.inBounds(tx, ty) && (m_engine->isTileVisible(tx, ty) || zone.isExplored(tx, ty));
     };
 
-    // Ground plane only. Standing walls, roofs, trees and furniture are drawn later,
-    // north to south, so their height can overlap the tile behind them.
-    for (int row = 0; row < VIEW_ROWS; ++row) {
-        for (int col = 0; col < VIEW_COLS; ++col) {
-            int tx = startX + col;
-            int ty = startY + row;
-            QRect r(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
-
-            if (!zone.inBounds(tx, ty)) {
-                p.fillRect(r, zone.isDungeon ? QColor(12, 10, 14) : QColor(18, 48, 92));
-                continue;
-            }
-
-            const TileType t = zone.tileAt(tx, ty);
-            TileType ground = t;
-            if (isOverlayTile(t) || isStructureTile(t)) {
-                ground = zone.groundAt(tx, ty);
-                if (isStructureTile(ground) || isOverlayTile(ground)) {
-                    ground = zone.isDungeon ? TileType::DarkFloor : TileType::Grass;
-                }
-            }
-            if (fountainBasin(zone, tx, ty)) {
-                p.drawPixmap(r, m_atlas->tilePixmap(TileType::ShallowWater, tileAnim));
-                p.fillRect(r, QColor(12, 48, 110, 50));
-                p.fillRect(r.left(), r.top(), r.width(), qMax(3, r.height() / 8), QColor(8, 24, 56, 150));
-            } else {
-                p.drawPixmap(r, m_atlas->tilePixmap(ground, tileAnim));
-            }
-            drawTerrainBlending(p, zone, tx, ty, r);
-
-            if (isFlatOverlay(t)) {
-                p.drawPixmap(r, m_atlas->tilePixmap(t, tileAnim));
-            }
-
-            if (isTileWalkable(t)) {
-                if (ty > 0 && castsShadow(zone.tileAt(tx, ty - 1))) {
-                    const int sh = qMax(3, r.height() / 6);
-                    p.fillRect(QRect(r.left(), r.top(), r.width(), sh), QColor(0, 0, 0, 96));
-                }
-                if (tx > 0 && castsShadow(zone.tileAt(tx - 1, ty))) {
-                    const int sw = qMax(2, r.width() / 10);
-                    p.fillRect(QRect(r.left(), r.top(), sw, r.height()), QColor(0, 0, 0, 56));
-                }
-            }
+    // 每格的「編號 + 階層」清單。高物會越過格線，所以視窗外圍多取幾格。
+    struct CellTiles {
+        int tx, ty;
+        bool visible;
+        QVector<TilePlacement> tiles;
+    };
+    QVector<CellTiles> cells;
+    cells.reserve((VIEW_COLS + 3) * (VIEW_ROWS + 4));
+    for (int ty = startY - 1; ty < startY + VIEW_ROWS + 3; ++ty) {
+        for (int tx = startX - 1; tx < startX + VIEW_COLS + 2; ++tx) {
+            if (!isKnown(tx, ty)) continue;
+            cells.append({tx, ty, m_engine->isTileVisible(tx, ty), TileComposer::compose(zone, tx, ty, isKnown)});
         }
     }
 
-    QVector<const MapObject*> visibleObjects;
-    visibleObjects.reserve(zone.objects.size());
-    for (const MapObject& obj : zone.objects) {
-        if (obj.x < startX - 1 || obj.x >= startX + VIEW_COLS + 1 || obj.y < startY - 1 || obj.y >= startY + VIEW_ROWS + 1) continue;
-        if (!m_engine->isTileVisible(obj.x, obj.y) && !zone.isExplored(obj.x, obj.y)) continue;
-        visibleObjects.append(&obj);
+    // 1. 貼地階層。未探索的格子完全不畫，只留底色。
+    p.fillRect(mapRect, QColor(8, 7, 12));
+    for (const CellTiles& c : cells) {
+        const QRect r = tileRect(c.tx, c.ty, gm);
+        for (const TilePlacement& t : c.tiles) {
+            if (t.layer > TileLayer::Flat) continue;
+            const int frame = t.frame < 0 ? tileAnim : t.frame;
+            if (t.clip.isNull()) {
+                m_atlas->draw(p, t.id, frame, r.topLeft(), scale, !c.visible);
+                continue;
+            }
+            const QPoint a(r.left() + qRound(t.clip.left() * scale), r.top() + qRound(t.clip.top() * scale));
+            const QPoint b(r.left() + qRound((t.clip.left() + t.clip.width()) * scale),
+                           r.top() + qRound((t.clip.top() + t.clip.height()) * scale));
+            p.save();
+            p.setClipRect(QRect(a, QSize(b.x() - a.x(), b.y() - a.y())), Qt::IntersectClip);
+            m_atlas->draw(p, t.id, frame, r.topLeft(), scale, !m_engine->isTileVisible(t.source.x(), t.source.y()));
+            p.restore();
+        }
     }
-    std::stable_sort(visibleObjects.begin(), visibleObjects.end(),
-                     [](const MapObject* a, const MapObject* b) {
-                         if (a->y != b->y) return a->y < b->y;
-                         return a->zOrder < b->zOrder;
-                     });
+
+    // 2. 地面投影。先合成同一張遮罩再疊上，重疊處才不會加倍變黑。
+    QImage shadowMask(mapRect.size(), QImage::Format_ARGB32_Premultiplied);
+    shadowMask.fill(Qt::transparent);
+    {
+        QPainter sp(&shadowMask);
+        sp.translate(-mapRect.topLeft());
+        for (const CellTiles& c : cells) {
+            for (const TilePlacement& t : c.tiles) {
+                if (t.layer >= TileLayer::Standing && !t.onTable) {
+                    m_atlas->draw(sp, t.id | TileIds::ShadowFlag, 0,
+                                  tileRect(c.tx, c.ty, gm).topLeft() + t.shadowOffset() * scale, scale);
+                }
+            }
+        }
+        // 投影不可落在未探索的格子上
+        sp.setCompositionMode(QPainter::CompositionMode_Clear);
+        for (int row = 0; row < VIEW_ROWS; ++row) {
+            for (int col = 0; col < VIEW_COLS; ++col) {
+                if (!isKnown(startX + col, startY + row)) sp.fillRect(tileRect(startX + col, startY + row, gm), Qt::transparent);
+            }
+        }
+    }
+    p.setOpacity(0.38);
+    p.drawImage(mapRect.topLeft(), shadowMask);
+    p.setOpacity(1.0);
+
+    // 視野邊緣柔化，只畫在看得到的一側
+    const int feather = qMax(4, tileSize / 4);
+    for (const CellTiles& c : cells) {
+        if (!c.visible) continue;
+        const QRect r = tileRect(c.tx, c.ty, gm);
+        const int right = r.left() + tileSize, bottom = r.top() + tileSize;
+        auto fade = [&](int nx, int ny, const QRect& er, const QPoint& from, const QPoint& to) {
+            if (!zone.inBounds(nx, ny) || isKnown(nx, ny)) return;
+            QLinearGradient g(from, to);
+            g.setColorAt(0.0, QColor(8, 7, 12, 170));
+            g.setColorAt(1.0, QColor(8, 7, 12, 0));
+            p.fillRect(er, g);
+        };
+        fade(c.tx, c.ty - 1, QRect(r.left(), r.top(), tileSize, feather), r.topLeft(), QPoint(r.left(), r.top() + feather));
+        fade(c.tx, c.ty + 1, QRect(r.left(), bottom - feather, tileSize, feather), QPoint(r.left(), bottom), QPoint(r.left(), bottom - feather));
+        fade(c.tx - 1, c.ty, QRect(r.left(), r.top(), feather, tileSize), r.topLeft(), QPoint(r.left() + feather, r.top()));
+        fade(c.tx + 1, c.ty, QRect(right - feather, r.top(), feather, tileSize), QPoint(right, r.top()), QPoint(right - feather, r.top()));
+    }
 
     const QVector<Character>& party = m_engine->party();
     const QVector<QPoint> trail = m_engine->partyTrail();
-    QRect playerRect = standingRect(tileRect(m_engine->playerX(), m_engine->playerY(), gm), 0.78, 1.22);
 
-    auto rowVisible = [&](int row, int col) {
-        if (col < -1 || col > VIEW_COLS || row < -1 || row > VIEW_ROWS) return false;
-        const bool onScreen = col >= 0 && col < VIEW_COLS && row >= 0 && row < VIEW_ROWS;
-        return onScreen || row == -1 || row == VIEW_ROWS || col == -1 || col == VIEW_COLS;
+    auto actorBody = [&](const QRect& r) {
+        return QRect(r.left() + qRound(11 * scale), r.top() - qRound(7 * scale), qRound(26 * scale), qRound(46 * scale));
     };
 
-    auto drawRoofAt = [&](int tx, int ty) {
-        if (!zone.inBounds(tx, ty) || !isRoofTile(zone.tileAt(tx, ty))) return;
+    // 需要保持可見的目標。order 是所在格的繪製順序，只有排在後面的高物才可能擋住它。
+    struct Subject {
+        QRect rect;
+        int order;
+    };
+    QVector<Subject> subjects;
+    for (int i = 0; i < cells.size(); ++i) {
+        const CellTiles& c = cells[i];
+        if (!c.visible) continue;
+        const QRect r = tileRect(c.tx, c.ty, gm);
+        const QPoint at(c.tx, c.ty);
+        bool actor = at == here;
+        for (const NPC& n : zone.npcs) actor |= n.visible && QPoint(n.x, n.y) == at;
+        for (const Monster& m : zone.monsters) actor |= m.alive && QPoint(m.x, m.y) == at;
+        for (int k = 1; k < qMin(party.size(), trail.size()); ++k) actor |= party[k].hp > 0 && trail[k] == at;
+        if (actor) subjects.append({actorBody(r), i});
+        bool item = isTileInteractive(zone.tileAt(c.tx, c.ty)) && !TileComposer::isWallLike(zone.tileAt(c.tx, c.ty));
+        for (const MapItem& mi : zone.items) item |= !mi.picked && QPoint(mi.x, mi.y) == at;
+        if (item) {
+            const int inset = qRound(12 * scale);
+            subjects.append({r.adjusted(inset, inset, -inset, -inset), i});
+        }
+    }
+    // 堆疊的上層若遮住目標三成以上就淡化；最下面一節永遠實心，保住前後關係。
+    auto hidesSubject = [&](const TilePlacement& t, const QPointF& at, int order) {
+        if (t.lift == 0 || t.onTable) return false;
+        const TileAtlas::Tile* img = m_atlas->tile(t.id, 0);
+        if (!img) return false;
+        const QRect area = QRectF(at + QPointF(img->origin) * scale, QSizeF(img->src.size()) * scale).toRect();
+        for (const Subject& s : subjects) {
+            if (s.order > order || (s.order == order && !t.front)) continue;
+            const QRect hit = area & s.rect;
+            if (hit.width() * hit.height() * 10 > s.rect.width() * s.rect.height() * 3) return true;
+        }
+        return false;
+    };
+
+    // 回傳角色身體的概略範圍，供血條與標記定位
+    auto drawActor = [&](const QRect& r, const QString& sprite, Direction facing, int frame) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 90));
+        p.drawEllipse(QRectF(r.left() + 12 * scale, r.top() + 31 * scale, 25 * scale, 10 * scale));
+        m_atlas->draw(p, TileIds::actorId(sprite, facing), frame, r.topLeft(), scale);
+        return actorBody(r);
+    };
+
+    // 3. 有高度的階層：由北到南、由西到東，後畫的遮住先畫的。
+    // 順序只看接地的那一格：同一物件疊得再高，每一節都跟著底部排序。
+    for (int order = 0; order < cells.size(); ++order) {
+        const CellTiles& c = cells[order];
+        const int tx = c.tx, ty = c.ty;
         const QRect r = tileRect(tx, ty, gm);
-        const int rise = tileSize / 2;
-        const int drop = tileSize * 2 / 3;
-        const QRect dest(r.left() - 3, r.top() - rise, r.width() + 6, r.height() + rise + drop);
-        p.drawPixmap(dest, m_atlas->tilePixmap(zone.tileAt(tx, ty), tileAnim));
-        const int eave = qMax(6, tileSize / 4);
-        p.fillRect(QRect(dest.left(), dest.bottom() - eave, dest.width(), eave), QColor(28, 14, 8, 170));
-        p.fillRect(QRect(dest.left(), dest.bottom() - eave, dest.width(), 2), QColor(232, 196, 120));
-        p.fillRect(QRect(dest.left(), dest.bottom() - 2, dest.width(), 3), QColor(16, 12, 8));
-        p.fillRect(QRect(dest.left(), dest.bottom(), dest.width(), qMax(4, tileSize / 7)), QColor(0, 0, 0, 110));
-    };
-
-    // Painter's order: north rows first, so southern facades and actors overlap them.
-    for (int row = -1; row <= VIEW_ROWS; ++row) {
-        const int ty = startY + row;
-        for (int col = -1; col <= VIEW_COLS; ++col) {
-            const int tx = startX + col;
-            if (!zone.inBounds(tx, ty) || !rowVisible(row, col)) continue;
-            const TileType wall = zone.tileAt(tx, ty);
-            if (isWallTile(wall)) drawObliqueWallBlock(p, zone, tx, ty, tileRect(tx, ty, gm), wall);
-        }
-        // Roof of the row to the north, after this row's walls, so the eave sits on them.
-        for (int col = -1; col <= VIEW_COLS; ++col) {
-            if (!rowVisible(row, col)) continue;
-            drawRoofAt(startX + col, ty - 1);
-        }
-        for (int col = -1; col <= VIEW_COLS; ++col) {
-            const int tx = startX + col;
-            if (!zone.inBounds(tx, ty) || !rowVisible(row, col)) continue;
-
-            const TileType t = zone.tileAt(tx, ty);
-            QRect r = tileRect(tx, ty, gm);
-
-            if ((isStructureTile(t) && !isWallTile(t) && !isRoofTile(t)) ||
-                (isOverlayTile(t) && !isFlatOverlay(t))) {
-                double sw = 1.0, sh = 1.0;
-                standingScale(t, sw, sh);
-                const QRect dest = standingRect(r, sw, sh);
-                if (t != TileType::Mountain) {
-                    p.fillRect(QRect(dest.center().x() - dest.width() / 3, r.bottom() - 3,
-                                     dest.width() * 2 / 3, 3),
-                               QColor(0, 0, 0, 80));
-                }
-                p.drawPixmap(dest, m_atlas->tilePixmap(t, tileAnim));
+        auto drawStanding = [&](bool front) {
+            for (const TilePlacement& t : c.tiles) {
+                if (t.layer < TileLayer::Standing || t.front != front) continue;
+                const QPointF at = QPointF(r.topLeft()) + t.offset() * scale;
+                if (hidesSubject(t, at, order)) p.setOpacity(0.35);
+                m_atlas->draw(p, t.id, t.frame < 0 ? tileAnim : t.frame, at, scale, !c.visible);
+                p.setOpacity(1.0);
             }
-
-            for (const MapObject* obj : visibleObjects) {
-                if (obj->x != tx || obj->y != ty) continue;
-                const QPixmap pm = m_atlas->objectPixmap(obj->objectId, tileAnim);
-                if (pm.isNull()) continue;
-                double ow = 0.62, oh = 0.68;
-                objectScale(obj->objectId, ow, oh);
-                QRect dest = standingRect(r, ow, oh);
-                dest.translate(0, obj->offsetY * tileSize / TileAtlas::TILE_SIZE);
-                p.drawPixmap(dest, pm);
-            }
-
-            for (const MapItem& mi : zone.items) {
-                if (mi.picked || mi.x != tx || mi.y != ty || !m_engine->isTileVisible(mi.x, mi.y)) continue;
-                if (!m_engine->itemDb().contains(mi.itemId)) continue;
-                QRect dest = standingRect(r, 0.24, 0.24);
-                if (t == TileType::Table || t == TileType::Counter) dest.translate(0, -tileSize / 5);
-                p.drawPixmap(dest, m_atlas->itemIcon(m_engine->itemDb().value(mi.itemId).iconId));
-            }
-
-            for (const NPC& npc : zone.npcs) {
-                if (!npc.visible || npc.x != tx || npc.y != ty || !m_engine->isTileVisible(npc.x, npc.y)) continue;
-                const QRect dest = drawActor(r, m_atlas->spritePixmap(npc.spriteId, spriteAnim), false);
-                if (!npc.shopItemIds.isEmpty()) {
-                    p.fillRect(QRect(dest.right() - 4, dest.top() + 2, 4, 4), QColor(248, 206, 82));
-                } else if (!npc.specialTrigger.isEmpty()) {
-                    p.fillRect(QRect(dest.right() - 4, dest.top() + 2, 4, 4), QColor(112, 226, 255));
-                }
-            }
-
-            for (const Monster& m : zone.monsters) {
-                if (!m.alive || m.x != tx || m.y != ty || !m_engine->isTileVisible(m.x, m.y)) continue;
-                const double boss = m.bossTag.isEmpty() ? 1.0 : 1.25;
-                const QRect dest = standingRect(r, 0.84 * boss, 1.24 * boss);
-                p.drawPixmap(dest, m_atlas->spritePixmap(m.spriteId, spriteAnim));
-                if (m.stunTurns > 0) {
-                    p.setPen(QPen(QColor(126, 226, 255), 2));
-                    p.setBrush(Qt::NoBrush);
-                    p.drawRect(dest.adjusted(2, 2, -2, -2));
-                }
-                const int bw = dest.width();
-                const int bx = dest.left();
-                const int by = qMax(originY + 2, dest.top() - 5);
-                p.fillRect(bx - 1, by - 1, bw + 2, 5, QColor(28, 18, 12));
-                p.fillRect(bx, by, bw, 3, QColor(62, 16, 16));
-                double ratio = (m.maxHp > 0) ? (static_cast<double>(m.hp) / m.maxHp) : 0.0;
-                p.fillRect(bx, by, static_cast<int>(bw * ratio), 3, m.bossTag.isEmpty() ? QColor(222, 58, 58) : QColor(246, 186, 56));
-            }
-
-            for (int i = qMin(party.size() - 1, trail.size() - 1); i >= 1; --i) {
-                if (party[i].hp <= 0) continue;
-                QPoint pt = trail[i];
-                if (pt.x() != tx || pt.y() != ty) continue;
-                if (pt == QPoint(m_engine->playerX(), m_engine->playerY())) continue;
-                drawActor(r, m_atlas->spritePixmap(party[i].spriteId, spriteAnim), false);
-            }
-
-            if (tx == m_engine->playerX() && ty == m_engine->playerY()) {
-                QString leaderSprite = party.isEmpty() ? QStringLiteral("rowan") : party[0].spriteId;
-                playerRect = drawActor(r, m_atlas->spritePixmap(leaderSprite, spriteAnim),
-                                       m_engine->playerFacing() == Direction::West);
-                if (m_engine->combatMode()) {
-                    p.setPen(QPen(QColor(238, 78, 68, 215), 2));
-                    p.setBrush(Qt::NoBrush);
-                    p.drawRect(playerRect.adjusted(1, 1, -1, -1));
-                }
-            }
-        }
-    }
-
-    // 7. Ambient day/night tint + multi-source warm/arcane flickering lights
-    double dl = m_engine->daylightFactor();
-    if (dl < 0.94) {
-        int darkness = static_cast<int>((1.0 - dl) * (zone.isDungeon ? 185 : 140));
-        QColor tint = zone.isDungeon ? QColor(12, 10, 24, darkness) : QColor(18, 26, 56, darkness);
-        p.fillRect(mapRect, tint);
-
-        p.setCompositionMode(QPainter::CompositionMode_Plus);
-        // Player torchlight
-        const QPointF pc = playerRect.center();
-        const double flicker = (m_animTick % 2 == 0) ? 1.0 : 1.03;
-        const double pRad = tileSize * m_engine->currentLightRadius() * 0.9 * flicker;
-        QRadialGradient pGrad(pc, pRad);
-        const int pAlpha = (m_engine->torchTurns() > 0) ? 74 : 36;
-        pGrad.setColorAt(0.0, QColor(255, 206, 118, pAlpha));
-        pGrad.setColorAt(0.55, QColor(255, 162, 64, pAlpha / 2));
-        pGrad.setColorAt(1.0, QColor(255, 148, 48, 0));
-        p.fillRect(mapRect, pGrad);
-
-        // Visible world light sources (campfires, torches, statues, pillars, portals).
-        // They are merged by maximum in a half-resolution light map, so that a cluster
-        // of lights is never brighter than a single one.
-        const double lRad = tileSize * 2.8 * flicker;
-        QImage lightMap;
-        QPainter lp;
-        auto addLight = [&](int tx, int ty, const QColor& color) {
-            if (lightMap.isNull()) {
-                lightMap = QImage((mapRect.width() + 1) / 2, (mapRect.height() + 1) / 2, QImage::Format_RGB32);
-                lightMap.fill(Qt::black);
-                lp.begin(&lightMap);
-                lp.scale(0.5, 0.5);
-                lp.translate(-mapRect.topLeft());
-                lp.setCompositionMode(QPainter::CompositionMode_Lighten);
-            }
-            const QPointF lc = tileRect(tx, ty, gm).center();
-            // Opaque colours: Lighten is a plain maximum only without alpha.
-            QRadialGradient lg(lc, lRad);
-            lg.setColorAt(0.0, scaledColor(color, 86));
-            lg.setColorAt(0.55, scaledColor(color, 34));
-            lg.setColorAt(1.0, Qt::black);
-            lp.fillRect(QRectF(lc.x() - lRad, lc.y() - lRad, lRad * 2, lRad * 2), lg);
         };
-        for (int row = 0; row < VIEW_ROWS; ++row) {
-            for (int col = 0; col < VIEW_COLS; ++col) {
-                int tx = startX + col;
-                int ty = startY + row;
-                if (!zone.inBounds(tx, ty) || !m_engine->isTileVisible(tx, ty)) continue;
-                TileType t = zone.tileAt(tx, ty);
-                if (isTileLightSource(t)) {
-                    addLight(tx, ty, lightColorForTile(t));
-                }
+        drawStanding(false);
+        if (!c.visible) {
+            drawStanding(true);
+            continue;
+        }
+
+        for (const MapItem& mi : zone.items) {
+            if (mi.picked || mi.x != tx || mi.y != ty || !m_engine->itemDb().contains(mi.itemId)) continue;
+            const QPixmap icon = m_atlas->itemIcon(m_engine->itemDb().value(mi.itemId).iconId);
+            const int lift = TileComposer::liftAt(zone, tx, ty);
+            const QRectF dest(r.left() + (12 - lift * TileIds::LeanWall) * scale, r.top() + (16 - lift) * scale, icon.width() * scale, icon.height() * scale);
+            p.setPen(Qt::NoPen);
+            p.setBrush(QColor(0, 0, 0, 80));
+            p.drawEllipse(QRectF(dest.left() + 3 * scale, dest.bottom() - 5 * scale, dest.width() - 4 * scale, 7 * scale));
+            p.drawPixmap(dest, icon, QRectF(icon.rect()));
+        }
+
+        for (const NPC& npc : zone.npcs) {
+            if (!npc.visible || npc.x != tx || npc.y != ty) continue;
+            const QRect body = drawActor(r, npc.spriteId, npc.facing, 0);
+            if (!npc.shopItemIds.isEmpty()) {
+                p.fillRect(QRect(body.right() - 4, body.top() + 2, 4, 4), QColor(248, 206, 82));
+            } else if (!npc.specialTrigger.isEmpty()) {
+                p.fillRect(QRect(body.right() - 4, body.top() + 2, 4, 4), QColor(112, 226, 255));
             }
         }
-        for (const MapObject* obj : visibleObjects) {
-            if (obj->emitsLight && m_engine->isTileVisible(obj->x, obj->y)) {
-                addLight(obj->x, obj->y, obj->lightColor);
+
+        for (const Monster& m : zone.monsters) {
+            if (!m.alive || m.x != tx || m.y != ty) continue;
+            const QRect body = drawActor(r, m.spriteId, m.facing, tileAnim);
+            if (m.stunTurns > 0) {
+                p.setPen(QPen(QColor(126, 226, 255), 2));
+                p.setBrush(Qt::NoBrush);
+                p.drawRect(body.adjusted(2, 2, -2, -2));
+            }
+            const int bw = body.width();
+            const int bx = body.left();
+            const int by = qMax(originY + 2, body.top() - 5);
+            p.fillRect(bx - 1, by - 1, bw + 2, 5, QColor(28, 18, 12));
+            p.fillRect(bx, by, bw, 3, QColor(62, 16, 16));
+            const double ratio = (m.maxHp > 0) ? (static_cast<double>(m.hp) / m.maxHp) : 0.0;
+            p.fillRect(bx, by, static_cast<int>(bw * ratio), 3, m.bossTag.isEmpty() ? QColor(222, 58, 58) : QColor(246, 186, 56));
+        }
+
+        for (int i = qMin(party.size() - 1, trail.size() - 1); i >= 1; --i) {
+            if (party[i].hp <= 0 || trail[i] != QPoint(tx, ty) || trail[i] == here) continue;
+            // 隊員面向前一位隊友的位置
+            const QPoint ahead = trail[i - 1];
+            drawActor(r, party[i].spriteId, directionTo(tx, ty, ahead.x(), ahead.y()), walkFrame);
+        }
+
+        if (tx == px && ty == py) {
+            const QString leader = party.isEmpty() ? QStringLiteral("rowan") : party[0].spriteId;
+            const QRect body = drawActor(r, leader, m_engine->playerFacing(), walkFrame);
+            if (m_engine->combatMode()) {
+                p.setPen(QPen(QColor(238, 78, 68, 215), 2));
+                p.setBrush(Qt::NoBrush);
+                p.drawRect(body.adjusted(1, 1, -1, -1));
             }
         }
-        if (!lightMap.isNull()) {
-            lp.end();
-            p.drawImage(QRect(mapRect.topLeft(), lightMap.size() * 2), lightMap);
-        }
-        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+        drawStanding(true); // 比人物更靠近鏡頭的門柱
     }
 
-    // 8. LOS shadow mask. Unexplored tiles are fully covered; the soft edge is painted
-    // on the visible side, so that it never shows what lies in the dark.
-    const QColor shadow(8, 7, 12);
-    const QColor shadowSoft(8, 7, 12, 170);
-    const QColor shadowNone(8, 7, 12, 0);
-    const int feather = qMax(4, tileSize / 4);
-    auto isUnknown = [&](int tx, int ty) {
-        return zone.inBounds(tx, ty) && !m_engine->isTileVisible(tx, ty) && !zone.isExplored(tx, ty);
-    };
-    auto fillFeather = [&](const QRect& er, const QPoint& from, const QPoint& to) {
-        QLinearGradient g(from, to);
-        g.setColorAt(0.0, shadowSoft);
-        g.setColorAt(1.0, shadowNone);
-        p.fillRect(er, g);
-    };
-    for (int row = 0; row < VIEW_ROWS; ++row) {
-        for (int col = 0; col < VIEW_COLS; ++col) {
-            int tx = startX + col;
-            int ty = startY + row;
-            if (!zone.inBounds(tx, ty)) continue;
-            QRect r(originX + col * tileSize, originY + row * tileSize, tileSize, tileSize);
-            if (isUnknown(tx, ty)) {
-                p.fillRect(r, shadow);
-                continue;
-            }
-            if (!m_engine->isTileVisible(tx, ty)) {
-                p.fillRect(r, QColor(8, 7, 12, zone.isDungeon ? 185 : 138));
-                continue;
-            }
-            const int right = r.left() + tileSize;
-            const int bottom = r.top() + tileSize;
-            if (isUnknown(tx, ty - 1))
-                fillFeather(QRect(r.left(), r.top(), tileSize, feather), r.topLeft(), QPoint(r.left(), r.top() + feather));
-            if (isUnknown(tx, ty + 1))
-                fillFeather(QRect(r.left(), bottom - feather, tileSize, feather), QPoint(r.left(), bottom), QPoint(r.left(), bottom - feather));
-            if (isUnknown(tx - 1, ty))
-                fillFeather(QRect(r.left(), r.top(), feather, tileSize), r.topLeft(), QPoint(r.left() + feather, r.top()));
-            if (isUnknown(tx + 1, ty))
-                fillFeather(QRect(right - feather, r.top(), feather, tileSize), QPoint(right, r.top()), QPoint(right - feather, r.top()));
+    // 4. 光照：以相乘套用，黑暗中的未探索區域不會被光暈染亮。
+    // 光源之間取最大值，成群的燈火不會比單一光源更亮。
+    const double dl = m_engine->daylightFactor();
+    if (dl < 0.94) {
+        const double k = (0.94 - dl) / 0.94;
+        const QColor ambient = zone.isDungeon ? QColor(126, 124, 154)
+                                              : QColor(qRound(255 - 165 * k), qRound(255 - 150 * k), qRound(255 - 95 * k));
+        const double flicker = (m_animTick % 2 == 0) ? 1.0 : 1.03;
+        QImage lightMap((mapRect.width() + 1) / 2, (mapRect.height() + 1) / 2, QImage::Format_RGB32);
+        lightMap.fill(Qt::black);
+        QPainter lp(&lightMap);
+        lp.scale(0.5, 0.5);
+        lp.translate(-mapRect.topLeft());
+        auto addLight = [&](const QPointF& at, double radius, const QColor& color, int level) {
+            QRadialGradient g(at, radius);
+            g.setColorAt(0.0, scaledColor(color, level));
+            g.setColorAt(0.55, scaledColor(color, level * 2 / 5));
+            g.setColorAt(1.0, Qt::black);
+            lp.fillRect(QRectF(at.x() - radius, at.y() - radius, radius * 2, radius * 2), g);
+        };
+        lp.setCompositionMode(QPainter::CompositionMode_Lighten);
+        for (const CellTiles& c : cells) {
+            if (!c.visible) continue;
+            const QPointF at = tileRect(c.tx, c.ty, gm).center();
+            const TileType t = zone.tileAt(c.tx, c.ty);
+            if (isTileLightSource(t)) addLight(at, tileSize * 2.8 * flicker, lightColorForTile(t), 120);
         }
+        for (const MapObject& obj : zone.objects) {
+            if (obj.emitsLight && m_engine->isTileVisible(obj.x, obj.y)) {
+                addLight(tileRect(obj.x, obj.y, gm).center(), tileSize * 2.8 * flicker, obj.lightColor, 120);
+            }
+        }
+        lp.setCompositionMode(QPainter::CompositionMode_Plus);
+        addLight(tileRect(px, py, gm).center(), tileSize * m_engine->currentLightRadius() * 0.9 * flicker,
+                 QColor(255, 206, 140), m_engine->torchTurns() > 0 ? 110 : 50);
+        lp.fillRect(mapRect, ambient);
+        lp.end();
+        p.setCompositionMode(QPainter::CompositionMode_Multiply);
+        p.drawImage(QRect(mapRect.topLeft(), lightMap.size() * 2), lightMap);
+        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
     }
 
     // 9. Spell effects

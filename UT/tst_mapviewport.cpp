@@ -15,6 +15,8 @@ private slots:
     void transparentObjectShowsUnderlyingGround();
     void stackedObjectsRenderOnTopOfTable();
     void wallsCastShadowsOnCarpets();
+    void playerSpriteFollowsFacing();
+    void depthFollowsGroundContact();
 
 private:
     static constexpr int TILE = 48;
@@ -135,9 +137,43 @@ void TestMapViewport::wallsCastShadowsOnCarpets() {
     // Inside the carpet itself, past its transparent border.
     const QPoint nearWall(FRAME + 8 * TILE + TILE / 2, FRAME + 6 * TILE + 4);
     const int open = render().pixelColor(nearWall).red();
-    setTile(1, -1, TileType::StoneWall);
+    for (int dx = 0; dx <= 2; ++dx) setTile(dx, -1, TileType::StoneWall);
     const int shaded = render().pixelColor(nearWall).red();
     QVERIFY2(shaded < open - 10, qPrintable(QStringLiteral("open: %1, below a wall: %2").arg(open).arg(shaded)));
+}
+
+void TestMapViewport::playerSpriteFollowsFacing() {
+    // 被牆擋住時仍會轉身，因此位置不變、只有朝向改變。
+    for (int i = -1; i <= 1; ++i) {
+        for (int j = -1; j <= 1; ++j) if (i || j) setTile(i, j, TileType::LowStoneWall);
+    }
+    const QPoint at(m_engine->playerX(), m_engine->playerY());
+    QVector<QImage> views;
+    for (Direction d : {Direction::North, Direction::South, Direction::East, Direction::West}) {
+        m_engine->movePlayer(d);
+        QCOMPARE(QPoint(m_engine->playerX(), m_engine->playerY()), at);
+        const QImage img = render();
+        QVERIFY(!views.contains(img));
+        views.append(img);
+    }
+}
+
+void TestMapViewport::depthFollowsGroundContact() {
+    m_engine->currentZoneMutable().objects.clear();
+    const QRect feet(FRAME + 7 * TILE + 16, FRAME + 6 * TILE + 26, 16, 8);
+    const QRect face(FRAME + 7 * TILE + 21, FRAME + 6 * TILE + 2, 6, 6);
+    const QImage open = render();
+
+    // 牆在北側：人物站在牆前，全身不受影響。
+    for (int dx = -1; dx <= 1; ++dx) setTile(dx, -1, TileType::StoneWall);
+    QCOMPARE(render().copy(face), open.copy(face));
+    for (int dx = -1; dx <= 1; ++dx) setTile(dx, -1, TileType::Cobble);
+
+    // 牆在南側：上層擋住腿部但會淡化，頭部仍完整可見。
+    for (int dx = -1; dx <= 1; ++dx) setTile(dx, 1, TileType::StoneWall);
+    const QImage behind = render();
+    QCOMPARE(behind.copy(face), open.copy(face));
+    QVERIFY(behind.copy(feet) != open.copy(feet));
 }
 
 QTEST_MAIN(TestMapViewport)

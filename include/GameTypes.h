@@ -16,6 +16,13 @@ enum class Direction {
     West
 };
 
+// 從一格看向另一格時的朝向，以距離較大的軸為準。
+inline Direction directionTo(int fromX, int fromY, int toX, int toY) {
+    const int dx = toX - fromX, dy = toY - fromY;
+    if (qAbs(dx) > qAbs(dy)) return dx > 0 ? Direction::East : Direction::West;
+    return dy < 0 ? Direction::North : Direction::South;
+}
+
 enum class TileType {
     Grass,
     TallGrass,
@@ -452,6 +459,7 @@ struct Monster {
     QString bossTag; // e.g., "seraphina_duel", "serpent_warden", "inquisitor_archon", "malakor", "leviathan"
     QString dropItemId;
     QString lookDescription;
+    Direction facing = Direction::South;
 };
 
 struct MapObject {

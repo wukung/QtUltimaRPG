@@ -932,6 +932,7 @@ void GameEngine::processMonsterTurns() {
         }
         int dist = manhattan(m.x, m.y, m_playerX, m_playerY);
         if (dist > m.aggroRange) continue;
+        m.facing = directionTo(m.x, m.y, m_playerX, m_playerY);
 
         if (dist == 1) {
             damageRandomPartyMember(m.atk, m.name);
@@ -960,6 +961,7 @@ void GameEngine::processMonsterTurns() {
             }
             if (blockedByObj) continue;
             if (npcAt(c.x(), c.y()) || monsterAt(c.x(), c.y())) continue;
+            m.facing = directionTo(m.x, m.y, c.x(), c.y());
             m.x = c.x();
             m.y = c.y();
             break;
@@ -1053,6 +1055,7 @@ void GameEngine::talkToNpc(const QString& npcId) {
     NPC* npc = findNpcByIdMutable(npcId);
     if (!npc || !npc->visible) return;
     m_activeNpcId = npcId;
+    npc->facing = directionTo(npc->x, npc->y, m_playerX, m_playerY); // 轉身面向玩家
     logStyled(QStringLiteral("與 <b>%1</b>（%2）交談：").arg(npc->name, npc->role), QStringLiteral("#25537a"));
     logStyled(npc->greeting, QStringLiteral("#2d1d10"));
     emit dialogueStarted(*npc, npc->greeting);
