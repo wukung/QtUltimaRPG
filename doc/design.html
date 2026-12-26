@@ -342,7 +342,7 @@
           <div class="card">
             <h4>設計三大支柱</h4>
             <ul>
-              <li><strong>精細 VGA 圖形重構</strong>：地圖格為 48×48 邏輯像素，圖塊與角色由 <code>tools/tilegen.cpp</code> 離線產生，立體圖塊以每邏輯像素 2×2 個像素繪製；另有 64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框與可視化紙娃娃。</li>
+              <li><strong>精細 VGA 圖形重構</strong>：地圖格為 48×48 邏輯像素，圖塊與角色由 <code>tools/tilegen.cpp</code> 離線產生，立體圖塊以每邏輯像素 2×2 個像素繪製；另有 64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框，以及隨裝備變化的隊員全身立繪。</li>
               <li><strong>史詩西幻改編敘事</strong>：保留仙劍核心情感脈絡（客棧少年、宿命聖女、傲氣女爵、精靈德魯伊、醉劍修士與蝕月陰謀），轉化為劍與魔法的騎士聖殿世界觀。</li>
               <li><strong>工程紀律與可驗證性</strong>：延續 <code>QtBricks</code> 的 CMake 靜態核心庫架構（<code>QtUltimaRPGCore</code>），搭配 Qt Test 單元測試與離線截圖驗證。</li>
             </ul>
@@ -350,7 +350,7 @@
           <div class="card">
             <h4>技術限制與設計對策</h4>
             <ul>
-              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code>。圖塊檔與開場／結局 CG 以 Qt 資源編入程式，執行時不需另外的圖檔。</li>
+              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code>。圖塊檔、隊員立繪與開場／結局 CG 以 Qt 資源編入程式，執行時不需另外的圖檔。</li>
               <li>所有地圖、對話、任務、裝備與法術均封裝於 <code>WorldData</code>，確保開箱即玩、離線零相依。</li>
               <li>支援 JSON 完整存檔與讀檔，保存所有地圖機關狀態、已探索迷霧、角色裝備、任務旗標與晝夜時間。</li>
             </ul>
@@ -413,7 +413,7 @@
               <td>李大娘</td>
               <td><strong>瑪塔姨媽</strong><br />Aunt Marta</td>
               <td>鹽燈旅店老闆娘</td>
-              <td>撫養羅溫長大。遊戲開場突發怪病昏迷，驅動主角前往霧紗聖島尋找「晨星靈藥」。</td>
+              <td>撫養羅溫長大。遊戲開場時突發怪病，在旅店臥床，驅動主角前往霧紗聖島尋找「晨星靈藥」。治癒後起身站在床邊，並開放東門。</td>
             </tr>
             <tr>
               <td>姥姥</td>
@@ -532,7 +532,7 @@
         <p>
           主視窗採經典 <strong>1220×760</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月渾天日晷」，
           左側 62% 為 <strong>15×13 地塊的 3/4 斜角精細視窗（48×48 原生圖塊 + 雕石鍛銅外框）</strong>，
-          右側 38% 由上而下依序堆疊「隊伍 / 紙娃娃人形剪影 / 法術 / 任務與小地圖」分頁面板、
+          右側 38% 由上而下依序堆疊「隊伍與裝備 / 法術 / 任務與小地圖」三分頁面板、
           「2×5 十動詞圖示指令列」及「羊皮紙卷軸與關鍵字對話區」。
         </p>
 
@@ -548,7 +548,7 @@
             <circle cx="62" cy="31" r="3" fill="#e5efff" />
             <circle cx="40" cy="35" r="2.2" fill="#89d6d0" />
             <text x="88" y="34" fill="#f5dfb1" font-size="14" font-weight="bold">望港村 (Harborwatch)</text>
-            <text x="88" y="53" fill="#c9ae80" font-size="11">上午 08:30 · 金幣 120 G · 火把 25 回合 · 隊員 1 人</text>
+            <text x="88" y="53" fill="#c9ae80" font-size="11">上午 08:30 · 金幣 120 G · 火把 25 回合 · 隊員 4 人</text>
             <rect x="690" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
             <text x="720" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">新遊戲</text>
             <rect x="758" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
@@ -585,26 +585,73 @@
 
             <!-- Right 38% Column -->
             <!-- Panel 1: StatusPanelWidget -->
-            <rect x="610" y="78" width="356" height="198" rx="4" fill="#e9d8b3" stroke="#997037" stroke-width="2" />
-            <rect x="610" y="78" width="89" height="28" fill="#3a2819" stroke="#997037" />
-            <text x="654" y="96" text-anchor="middle" fill="#f7dfb0" font-size="12" font-weight="bold">隊伍</text>
-            <rect x="699" y="78" width="89" height="28" fill="#5b4027" stroke="#997037" />
-            <text x="743" y="96" text-anchor="middle" fill="#f0d7a8" font-size="12">裝備</text>
-            <rect x="788" y="78" width="89" height="28" fill="#5b4027" stroke="#997037" />
-            <text x="832" y="96" text-anchor="middle" fill="#f0d7a8" font-size="12">法術</text>
-            <rect x="877" y="78" width="89" height="28" fill="#5b4027" stroke="#997037" />
-            <text x="921" y="96" text-anchor="middle" fill="#f0d7a8" font-size="12">任務</text>
-            <rect x="626" y="118" width="44" height="44" fill="#2a4e73" stroke="#6a4b26" stroke-width="2" />
-            <text x="648" y="145" text-anchor="middle" fill="#fff" font-size="10">頭像</text>
-            <text x="682" y="135" fill="#2d1d10" font-size="12" font-weight="bold">羅溫·維恩 Lv.1 (XP 0/100)</text>
-            <rect x="682" y="142" width="160" height="10" rx="2" fill="#5a1d1d" />
-            <rect x="682" y="142" width="160" height="10" rx="2" fill="#c73939" />
-            <rect x="682" y="156" width="160" height="8" rx="2" fill="#183254" />
-            <rect x="682" y="156" width="120" height="8" rx="2" fill="#3a79c4" />
-            <text x="788" y="210" text-anchor="middle" fill="#5d4227" font-size="12">
-              StatusPanelWidget（紙娃娃欄位 / 背包 / 法術書 / 小地圖）
-            </text>
+            <rect x="610" y="78" width="356" height="254" rx="4" fill="#e9d8b3" stroke="#997037" stroke-width="2" />
+            <rect x="610" y="78" width="118" height="24" fill="#3a2819" stroke="#997037" stroke-width="1" />
+            <text x="669.0" y="94" fill="#f7dfb0" font-size="12" text-anchor="middle" font-weight="bold">隊伍與裝備</text>
+            <rect x="728" y="78" width="70" height="24" fill="#5b4027" stroke="#997037" stroke-width="1" />
+            <text x="763.0" y="94" fill="#f0d7a8" font-size="12" text-anchor="middle">法術</text>
+            <rect x="798" y="78" width="70" height="24" fill="#5b4027" stroke="#997037" stroke-width="1" />
+            <text x="833.0" y="94" fill="#f0d7a8" font-size="12" text-anchor="middle">任務</text>
+            <rect x="618" y="108" width="82" height="32" rx="2" fill="#654324" stroke="#967244" stroke-width="1" />
+            <text x="659" y="122" fill="#fff1ca" font-size="11" text-anchor="middle">羅溫</text>
+            <rect x="622" y="127" width="74" height="4" fill="#35241a" />
+            <rect x="622" y="127" width="74" height="4" fill="#c23434" />
+            <rect x="622" y="133" width="74" height="3" fill="#35241a" />
+            <rect x="622" y="133" width="60" height="3" fill="#356fb8" />
+            <rect x="704" y="108" width="82" height="32" rx="2" fill="#e3cda0" stroke="#967244" stroke-width="1" />
+            <text x="745" y="122" fill="#392512" font-size="11" text-anchor="middle">萊拉</text>
+            <rect x="708" y="127" width="74" height="4" fill="#35241a" />
+            <rect x="708" y="127" width="52" height="4" fill="#c23434" />
+            <rect x="708" y="133" width="74" height="3" fill="#35241a" />
+            <rect x="708" y="133" width="70" height="3" fill="#356fb8" />
+            <rect x="790" y="108" width="82" height="32" rx="2" fill="#e3cda0" stroke="#967244" stroke-width="1" />
+            <text x="831" y="122" fill="#392512" font-size="11" text-anchor="middle">瑟拉菲娜</text>
+            <rect x="794" y="127" width="74" height="4" fill="#35241a" />
+            <rect x="794" y="127" width="66" height="4" fill="#c23434" />
+            <rect x="794" y="133" width="74" height="3" fill="#35241a" />
+            <rect x="794" y="133" width="40" height="3" fill="#356fb8" />
+            <rect x="876" y="108" width="82" height="32" rx="2" fill="#e3cda0" stroke="#967244" stroke-width="1" />
+            <text x="917" y="122" fill="#392512" font-size="11" text-anchor="middle">皮帕</text>
+            <rect x="880" y="127" width="74" height="4" fill="#35241a" />
+            <rect x="880" y="127" width="74" height="4" fill="#c23434" />
+            <rect x="880" y="133" width="74" height="3" fill="#35241a" />
+            <rect x="880" y="133" width="74" height="3" fill="#356fb8" />
+            <text x="618" y="156" fill="#422613" font-size="12" font-weight="bold">羅溫·維恩　Lv.1</text>
+            <text x="618" y="171" fill="#35210f" font-size="10.5">HP 115/115　MP 45/45　攻 19　防 8　智 11</text>
+            <rect x="618" y="178" width="166" height="122" rx="5" fill="#3d2f24" stroke="#aa7e42" stroke-width="1.5" />
+            <circle cx="701" cy="194" r="7" fill="#d9a27c" />
+            <path d="M 688 204 H 714 L 718 244 H 684 Z" fill="#3b4166" />
+            <path d="M 688 244 H 699 L 697 288 H 687 Z M 703 244 H 714 L 715 288 H 705 Z" fill="#5a4030" />
+            <path d="M 675 190 L 678 186 L 681 190 V 226 H 675 Z M 669 226 H 687 V 229 H 669 Z" fill="#b9b4aa" />
+            <text x="701" y="297" fill="#d9c39b" font-size="8.5" text-anchor="middle">PaperdollWidget</text>
+            <text x="792" y="193" fill="#2d1d10" font-size="10.5">武器</text>
+            <rect x="818" y="178" width="140" height="21" rx="2" fill="#fff1d2" stroke="#997037" stroke-width="1" />
+            <text x="824" y="192" fill="#2d1d10" font-size="10">練習短劍（已裝備）</text>
+            <text x="950" y="192" fill="#543921" font-size="10" text-anchor="middle">▾</text>
+            <text x="792" y="218" fill="#2d1d10" font-size="10.5">盾牌</text>
+            <rect x="818" y="203" width="140" height="21" rx="2" fill="#fff1d2" stroke="#997037" stroke-width="1" />
+            <text x="824" y="217" fill="#2d1d10" font-size="10">未裝備</text>
+            <text x="950" y="217" fill="#543921" font-size="10" text-anchor="middle">▾</text>
+            <text x="792" y="243" fill="#2d1d10" font-size="10.5">頭部</text>
+            <rect x="818" y="228" width="140" height="21" rx="2" fill="#fff1d2" stroke="#997037" stroke-width="1" />
+            <text x="824" y="242" fill="#2d1d10" font-size="10">未裝備</text>
+            <text x="950" y="242" fill="#543921" font-size="10" text-anchor="middle">▾</text>
+            <text x="792" y="268" fill="#2d1d10" font-size="10.5">護甲</text>
+            <rect x="818" y="253" width="140" height="21" rx="2" fill="#fff1d2" stroke="#997037" stroke-width="1" />
+            <text x="824" y="267" fill="#2d1d10" font-size="10">未裝備</text>
+            <text x="950" y="267" fill="#543921" font-size="10" text-anchor="middle">▾</text>
+            <text x="792" y="293" fill="#2d1d10" font-size="10.5">飾品</text>
+            <rect x="818" y="278" width="140" height="21" rx="2" fill="#fff1d2" stroke="#997037" stroke-width="1" />
+            <text x="824" y="292" fill="#2d1d10" font-size="10">未裝備</text>
+            <text x="950" y="292" fill="#543921" font-size="10" text-anchor="middle">▾</text>
+            <text x="618" y="321" fill="#2d1d10" font-size="10.5">背包</text>
+            <rect x="644" y="306" width="256" height="21" rx="2" fill="#fff1d2" stroke="#997037" stroke-width="1" />
+            <text x="650" y="321" fill="#2d1d10" font-size="10">紅寶石治療藥水 ×3</text>
+            <text x="892" y="321" fill="#543921" font-size="10" text-anchor="middle">▾</text>
+            <rect x="906" y="306" width="52" height="21" rx="3" fill="#654324" stroke="#593719" stroke-width="1" />
+            <text x="932" y="321" fill="#fff4d8" font-size="10.5" text-anchor="middle">使用</text>
 
+            <g transform="translate(0 56)">
             <!-- Panel 2: CommandBarWidget -->
             <rect x="610" y="286" width="356" height="92" rx="4" fill="#2c2117" stroke="#b98b3e" stroke-width="2" />
             <g fill="#493522" stroke="#9d7434" stroke-width="1.2">
@@ -632,24 +679,25 @@
               <text x="924" y="349">日誌 0</text>
             </g>
             <text x="788" y="373" text-anchor="middle" fill="#e6c36c" font-size="10.5">[F] 戰鬥模式切換 · 模式：自由探索</text>
+            </g>
 
             <!-- Panel 3: ScrollLogWidget -->
-            <rect x="610" y="388" width="356" height="158" rx="4" fill="#f1e3c4" stroke="#997037" stroke-width="2" />
-            <text x="624" y="408" fill="#4f2d14" font-size="12" font-weight="bold">羊皮紙卷軸紀錄 &amp; 關鍵字對話區 (ScrollLogWidget)</text>
-            <line x1="620" y1="415" x2="956" y2="415" stroke="#b99864" stroke-width="1" />
-            <text x="624" y="434" fill="#2b1b0e" font-size="11">「歡迎來到望港村，羅溫！瑪塔姨媽病倒了…」</text>
-            <rect x="624" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
-            <text x="651" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">姓名</text>
-            <rect x="684" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
-            <text x="711" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">職業</text>
-            <rect x="744" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
-            <text x="771" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">麥酒</text>
-            <rect x="804" y="470" width="54" height="22" rx="3" fill="#d9c090" stroke="#7c5a2b" />
-            <text x="831" y="485" text-anchor="middle" fill="#2b1b0e" font-size="10.5">告辭</text>
-            <rect x="624" y="502" width="268" height="28" rx="3" fill="#fffaf0" stroke="#856130" />
-            <text x="634" y="520" fill="#8f7553" font-size="11">輸入關鍵字（中/英皆可）…</text>
-            <rect x="898" y="502" width="56" height="28" rx="3" fill="#4f361e" stroke="#b98a3b" />
-            <text x="926" y="520" text-anchor="middle" fill="#f7e2b2" font-size="11">詢問</text>
+            <rect x="610" y="444" width="356" height="102" rx="4" fill="#f1e3c4" stroke="#997037" stroke-width="2" />
+            <text x="620" y="460" fill="#4f2d14" font-size="11.5" font-weight="bold">羊皮紙卷軸紀錄 &amp; 關鍵字對話區 (ScrollLogWidget)</text>
+            <line x1="620" y1="466" x2="956" y2="466" stroke="#b99864" stroke-width="1" />
+            <text x="620" y="481" fill="#2b1b0e" font-size="11">「咳咳……羅溫，別為我擔心。旅店來了幾個黑袍怪客……」</text>
+            <rect x="620" y="489" width="54" height="20" rx="3" fill="#d9c090" stroke="#7c5a2b" stroke-width="1" />
+            <text x="647" y="503" fill="#2b1b0e" font-size="10.5" text-anchor="middle">姓名</text>
+            <rect x="680" y="489" width="54" height="20" rx="3" fill="#d9c090" stroke="#7c5a2b" stroke-width="1" />
+            <text x="707" y="503" fill="#2b1b0e" font-size="10.5" text-anchor="middle">靈藥</text>
+            <rect x="740" y="489" width="54" height="20" rx="3" fill="#d9c090" stroke="#7c5a2b" stroke-width="1" />
+            <text x="767" y="503" fill="#2b1b0e" font-size="10.5" text-anchor="middle">麥酒</text>
+            <rect x="800" y="489" width="54" height="20" rx="3" fill="#d9c090" stroke="#7c5a2b" stroke-width="1" />
+            <text x="827" y="503" fill="#2b1b0e" font-size="10.5" text-anchor="middle">告辭</text>
+            <rect x="620" y="515" width="272" height="24" rx="3" fill="#fffaf0" stroke="#856130" stroke-width="1" />
+            <text x="630" y="531" fill="#8f7553" font-size="11">輸入關鍵字（中/英皆可）…</text>
+            <rect x="898" y="515" width="58" height="24" rx="3" fill="#4f361e" stroke="#b98a3b" stroke-width="1" />
+            <text x="927" y="531" fill="#f7e2b2" font-size="11" text-anchor="middle">詢問</text>
           </svg>
           <div class="diagram-caption">圖 2：Ultima VI 經典分欄視窗佈局線框圖（1220×760）</div>
         </div>
@@ -697,6 +745,29 @@
           <li><strong>3/4 斜角投影</strong>：所有物件由立體模型以同一個斜投影算出頂面（亮）、南面（中）與東面（暗），並向東南方投射地面陰影。</li>
           <li><strong>視線遮蔽（LOS）與多光源</strong>：每步移動以 Bresenham 射線計算可見性並柔化邊緣過渡；營火、火把、熔岩、祭壇、點亮的月石雕像與七星柱、傳送陣，以及燭台與火盆都會投射對應色溫的動態光暈。光源只照亮玩家視線可及的地塊；圖塊拼接也不會透露未探索鄰格的類型。</li>
         </ul>
+
+        <h3>隊員立繪與裝備合成</h3>
+        <p>
+          <code>PaperdollWidget</code> 先畫隊員全身圖，再依身上的裝備疊上武器、頭部裝備、盾牌與戒指。
+          未持武器與盾牌且未穿護甲時使用待機姿勢，其餘情況使用戰鬥姿勢。
+        </p>
+        <table>
+          <thead>
+            <tr><th style="width:24%">圖檔</th><th style="width:30%">內容</th><th>合成方式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>party.png</code></td><td>四名隊員的待機姿勢（2×2 格）</td><td>雙手放鬆，可疊上頭部裝備與戒指。</td></tr>
+            <tr><td><code>battle-&lt;隊員&gt;.png</code></td><td>戰鬥姿勢：便服、皮甲、鎖子甲（橫向三格）</td><td>護甲直接畫在人物身上，不另外疊圖。</td></tr>
+            <tr><td><code>equipment.png</code></td><td>武器、盾牌、頭部裝備與戒指</td><td>依每名隊員各姿勢的定位點縮放與旋轉後疊上。</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li><strong>握劍</strong>：護手貼著虎口，劍柄由拳頭與手腕的輪廓遮住，劍首從小指下方露出。</li>
+          <li><strong>頭部裝備</strong>：寬度依頭部寬度計算，換姿勢時比例不變。</li>
+          <li><strong>戒指</strong>：只畫戒圈正面，寬度配合手指。持盾時左手被遮住，改戴在右手。</li>
+          <li><strong>縮圖</strong>：原圖先平滑縮小至顯示尺寸並快取，再畫到畫面上，避免鎖子甲與劍刃出現雜點。</li>
+          <li><strong>更換圖檔</strong>：定位點以原圖像素記錄在 <code>src/PaperdollWidget.cpp</code>。更換立繪後必須重新量測頭部與雙手的位置。</li>
+        </ul>
       </section>
 
       <!-- SECTION 4 -->
@@ -720,7 +791,7 @@
             <tr><td>觀察 (Look)</td><td><span class="kbd">4</span> 或 <span class="kbd">L</span> / 滑鼠右鍵</td><td>檢視任意地塊、告示牌、寶箱、NPC 或怪物的古典敘述與數值。</td></tr>
             <tr><td>拾取 (Get)</td><td><span class="kbd">5</span> 或 <span class="kbd">G</span></td><td>拾取腳下或鄰格物品（如旅店北牆旁的「龍焰麥酒」）。</td></tr>
             <tr><td>互動 (Use)</td><td><span class="kbd">6</span> 或 <span class="kbd">U</span> / <span class="kbd">E</span></td><td>開關門、拉下洞窟拉桿、點亮月石雕像／七星封印柱、開啟寶箱、睡床回血。</td></tr>
-            <tr><td>裝備 (Inventory)</td><td><span class="kbd">7</span> 或 <span class="kbd">I</span></td><td>切換右側面板至紙娃娃裝備欄與背包清單。</td></tr>
+            <tr><td>裝備 (Inventory)</td><td><span class="kbd">7</span> 或 <span class="kbd">I</span></td><td>切換右側面板至「隊伍與裝備」分頁。</td></tr>
             <tr><td>紮營 (Rest)</td><td><span class="kbd">8</span> 或 <span class="kbd">R</span></td><td>原地紮營休息並推進 4 小時，大幅回復隊伍 HP/MP。敵人在附近時無法紮營。</td></tr>
             <tr><td>存檔 (Save)</td><td><span class="kbd">9</span> 或 <span class="kbd">F5</span></td><td>寫入完整 JSON 存檔（包含地圖變更、機關、隊伍與任務進度）。讀檔使用頂部的「讀檔」按鈕。</td></tr>
             <tr><td>任務日誌 (Journal)</td><td><span class="kbd">0</span> 或 <span class="kbd">J</span></td><td>切換至任務追蹤清單與當前區域已探索小地圖。</td></tr>
@@ -743,7 +814,7 @@
             <ul>
               <li><strong>三層核心謎題</strong>：霧紗聖島「四月石雕像」→ 解除迷霧屏障；月井洞窟「雙鐵閘拉桿」→ 開啟蛇妖守衛密室；鎮魔高塔「三座七星封印柱」→ 降下內殿封鎖。</li>
               <li><strong>法術體系</strong>：包含單體劍氣（星落斬、疾風刃、銀光長鞭、聖輝審判）、控場（荊棘纏繞）、全體範圍（劍氣風暴、霜華新星、金羽劍雨、赤月風暴）與聖療（晨曦聖療、翠藤治癒）。</li>
-              <li><strong>紙娃娃裝備</strong>：頭盔、武器、護甲、盾牌、飾品五槽位，即時加總至 <code>totalAtk() / totalDef() / totalInt()</code>。</li>
+              <li><strong>裝備</strong>：武器、盾牌、頭部、護甲、飾品五個欄位，以下拉選單更換。卸下的裝備放回全隊共用的背包。數值即時加總至 <code>totalAtk() / totalDef() / totalInt()</code>。</li>
             </ul>
           </div>
         </div>
@@ -791,7 +862,7 @@
             <rect x="665" y="62" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
             <text x="797" y="85" text-anchor="middle" fill="#f4e2bc" font-size="11">MapViewportWidget（15×13 渲染 + 光影）</text>
             <rect x="665" y="108" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
-            <text x="797" y="131" text-anchor="middle" fill="#f4e2bc" font-size="11">StatusPanelWidget（隊伍 / 紙娃娃 / 法術 / 小地圖）</text>
+            <text x="797" y="131" text-anchor="middle" fill="#f4e2bc" font-size="11">StatusPanelWidget（隊伍與裝備 / 法術 / 任務）</text>
             <rect x="665" y="154" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
             <text x="797" y="177" text-anchor="middle" fill="#f4e2bc" font-size="11">CommandBarWidget（2×5 十動詞圖示列）</text>
             <rect x="665" y="200" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
@@ -827,15 +898,15 @@
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值，以及 JSON 存讀檔與舊存檔相容。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值，瑪塔治癒前後的位置，以及 JSON 存讀檔與舊存檔相容。</td>
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
-              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見，以及高物上半部可點選。</td>
+              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見、高物上半部可點選，以及臥床的瑪塔保留任務標記。</td>
             </tr>
             <tr>
               <td><code>tst_mainwindow.cpp</code></td>
-              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面，以及開場與結局 CG 的顯示時機。</td>
+              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、更換裝備時立繪隨之改變、握劍的前後遮擋、待機時頭部裝備與戒指的大小和位置，以及隊員按鈕的 HP/MP 條。</td>
             </tr>
           </tbody>
         </table>

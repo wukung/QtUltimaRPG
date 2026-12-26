@@ -260,7 +260,7 @@ MapZone createHarborwatch() {
     marta.id = QStringLiteral("marta");
     marta.name = QStringLiteral("瑪塔姨媽");
     marta.role = QStringLiteral("鹽燈旅店老闆娘");
-    marta.spriteId = QStringLiteral("innkeeper");
+    marta.spriteId = QStringLiteral("marta_in_bed");
     marta.portraitId = QStringLiteral("marta");
     marta.x = 6; marta.y = 3;
     marta.facing = Direction::South;
@@ -276,7 +276,7 @@ MapZone createHarborwatch() {
     addCommonAliases(marta);
     marta.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("靈藥"), QStringLiteral("麥酒"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
     marta.specialTrigger = QStringLiteral("marta");
-    marta.lookDescription = QStringLiteral("面色蒼白但仍強打精神的旅店老闆娘，額頭滲著冷汗。");
+    marta.lookDescription = QStringLiteral("瑪塔面色蒼白地躺在床上，裹著被子仍冷得發抖。");
     z.npcs.append(marta);
 
     // NPC: Suspicious Eclipse Cultist in Inn

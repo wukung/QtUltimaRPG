@@ -17,7 +17,7 @@ CommandBarWidget::CommandBarWidget(GameEngine* engine, TileAtlas* atlas, QWidget
     auto* btnLook = makeBtn(QStringLiteral("look"), QStringLiteral("觀察 4"), QStringLiteral("檢視地塊或物件 [4 / L / 右鍵]"));
     auto* btnGet = makeBtn(QStringLiteral("get"), QStringLiteral("拾取 5"), QStringLiteral("拾取物品或開箱 [5 / G]"));
     auto* btnUse = makeBtn(QStringLiteral("use"), QStringLiteral("互動 6"), QStringLiteral("開門/拉桿/雕像/封印柱 [6 / U / E]"));
-    auto* btnInv = makeBtn(QStringLiteral("inventory"), QStringLiteral("裝備 7"), QStringLiteral("開啟紙娃娃裝備與背包 [7 / I]"));
+    auto* btnInv = makeBtn(QStringLiteral("inventory"), QStringLiteral("裝備 7"), QStringLiteral("開啟隊伍、裝備與背包 [7 / I]"));
     auto* btnRest = makeBtn(QStringLiteral("rest"), QStringLiteral("紮營 8"), QStringLiteral("紮營休息回復 [8 / R]"));
     auto* btnSave = makeBtn(QStringLiteral("save"), QStringLiteral("存檔 9"), QStringLiteral("儲存遊戲 [9 / F5]"));
     auto* btnJournal = makeBtn(QStringLiteral("journal"), QStringLiteral("日誌 0"), QStringLiteral("任務清單與小地圖 [0 / J]"));

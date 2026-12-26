@@ -37,6 +37,13 @@ qt_add_resources(QtUltimaRPGCore "cinematics"
     FILES assets/cinematics/opening.jpg assets/cinematics/ending.jpg
 )
 
+qt_add_resources(QtUltimaRPGCore "party_art"
+    PREFIX "/"
+    FILES assets/portraits/party.png assets/portraits/equipment.png
+          assets/portraits/battle-rowan.png assets/portraits/battle-lyra.png
+          assets/portraits/battle-seraphina.png assets/portraits/battle-pippa.png
+)
+
 add_executable(tilegen EXCLUDE_FROM_ALL tools/tilegen.cpp)
 target_include_directories(tilegen PRIVATE include)
 target_link_libraries(tilegen PRIVATE Qt6::Gui)

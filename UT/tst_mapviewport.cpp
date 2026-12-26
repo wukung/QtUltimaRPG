@@ -23,6 +23,7 @@ private slots:
     void depthFollowsGroundContact();
     void followerStaysVisibleRoundCorner();
     void tallMechanismsAreClickableAboveTheirTile();
+    void bedriddenNpcKeepsQuestMarker();
 
 private:
     static constexpr int TILE = 48;
@@ -272,6 +273,20 @@ void TestMapViewport::tallMechanismsAreClickableAboveTheirTile() {
     m_engine->computeVisibility();
     sendMouse(QEvent::MouseButtonPress, 0, -2, 20, 42);
     QCOMPARE(m_engine->currentZone().tileAt(m_engine->playerX(), m_engine->playerY() - 1), TileType::DoorOpen);
+}
+
+void TestMapViewport::bedriddenNpcKeepsQuestMarker() {
+    NPC marta;
+    marta.id = QStringLiteral("marta");
+    marta.spriteId = QStringLiteral("marta_in_bed");
+    marta.x = m_engine->playerX() + 2;
+    marta.y = m_engine->playerY();
+    MapZone& zone = m_engine->currentZoneMutable();
+    zone.npcs.append(marta);
+    const QImage plain = render();
+    zone.npcs.last().specialTrigger = QStringLiteral("marta_quest");
+    const QRect bed(FRAME + 9 * TILE, FRAME + 6 * TILE, TILE, TILE);
+    QVERIFY(render().copy(bed) != plain.copy(bed));
 }
 
 QTEST_MAIN(TestMapViewport)

@@ -38,7 +38,7 @@ int main(int argc, char* argv[]) {
             win.engine()->addItem(QStringLiteral("steel_helm"), 1);
             win.engine()->equipItem(QStringLiteral("iron_shield"));
             win.engine()->equipItem(QStringLiteral("steel_helm"));
-            if (auto* sp = win.findChild<StatusPanelWidget*>()) sp->showTab(1);
+            if (auto* sp = win.findChild<StatusPanelWidget*>()) sp->showTab(StatusPanelWidget::Equipment);
         }
         QTimer::singleShot(250, &win, [&win, &app, outPath]() {
             win.grab().save(outPath);
