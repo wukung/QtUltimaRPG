@@ -182,7 +182,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     rightCol->setSpacing(6);
 
     m_statusPanel = new StatusPanelWidget(m_engine, m_atlas, central);
-    rightCol->addWidget(m_statusPanel, 3);
+    rightCol->addWidget(m_statusPanel, 5);
 
     auto* cmdFrame = new QWidget(central);
     cmdFrame->setObjectName(QStringLiteral("cmdFrame"));
@@ -200,7 +200,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     logLayout->setContentsMargins(2, 2, 2, 2);
     m_scrollLog = new ScrollLogWidget(m_engine, m_atlas, logFrame);
     logLayout->addWidget(m_scrollLog);
-    rightCol->addWidget(logFrame, 3);
+    rightCol->addWidget(logFrame, 2);
 
     bodyLayout->addLayout(rightCol, 38);
     mainLayout->addLayout(bodyLayout, 1);
@@ -220,9 +220,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             : QStringLiteral("目標：%1").arg(desc));
     });
 
-    connect(m_commandBar, &CommandBarWidget::openInventoryRequested, this, [this]() { m_statusPanel->showTab(1); });
-    connect(m_commandBar, &CommandBarWidget::openSpellsRequested, this, [this]() { m_statusPanel->showTab(2); });
-    connect(m_commandBar, &CommandBarWidget::openJournalRequested, this, [this]() { m_statusPanel->showTab(3); });
+    connect(m_commandBar, &CommandBarWidget::openInventoryRequested, this, [this]() { m_statusPanel->showTab(StatusPanelWidget::Equipment); });
+    connect(m_commandBar, &CommandBarWidget::openSpellsRequested, this, [this]() { m_statusPanel->showTab(StatusPanelWidget::Spells); });
+    connect(m_commandBar, &CommandBarWidget::openJournalRequested, this, [this]() { m_statusPanel->showTab(StatusPanelWidget::Quests); });
     connect(m_commandBar, &CommandBarWidget::saveRequested, this, &MainWindow::onSaveGame);
     connect(m_scrollLog, &ScrollLogWidget::escapeFromInput, this, [this]() { setFocus(); });
 
@@ -338,7 +338,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event) {
     case Qt::Key_2:
     case Qt::Key_C:
         m_engine->setCommandMode(CommandMode::CastTarget);
-        m_statusPanel->showTab(2);
+        m_statusPanel->showTab(StatusPanelWidget::Spells);
         break;
     case Qt::Key_3:
     case Qt::Key_T:
@@ -359,7 +359,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event) {
         break;
     case Qt::Key_7:
     case Qt::Key_I:
-        m_statusPanel->showTab(1);
+        m_statusPanel->showTab(StatusPanelWidget::Equipment);
         break;
     case Qt::Key_8:
     case Qt::Key_R:
@@ -371,7 +371,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event) {
         break;
     case Qt::Key_0:
     case Qt::Key_J:
-        m_statusPanel->showTab(3);
+        m_statusPanel->showTab(StatusPanelWidget::Quests);
         break;
     case Qt::Key_F:
         m_engine->toggleCombatMode();

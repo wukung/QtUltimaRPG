@@ -1,12 +1,12 @@
 #include "StatusPanelWidget.h"
-#include <QGridLayout>
-#include <QHBoxLayout>
-#include <QLinearGradient>
-#include <QPainter>
-#include <QPainterPath>
 #include <QProgressBar>
-#include <QRadialGradient>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QPainter>
 #include <QSignalBlocker>
+#include <QStyleOptionComboBox>
+#include <QWheelEvent>
+#include <algorithm>
 
 MinimapWidget::MinimapWidget(GameEngine* engine, QWidget* parent)
     : QWidget(parent), m_engine(engine) {
@@ -58,121 +58,6 @@ void MinimapWidget::paintEvent(QPaintEvent*) {
     p.drawText(QRect(width() - 22, 4, 16, 14), Qt::AlignCenter, QStringLiteral("N"));
 }
 
-PaperdollWidget::PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent)
-    : QWidget(parent), m_engine(engine), m_atlas(atlas) {
-    setFixedSize(112, 134);
-}
-
-void PaperdollWidget::paintEvent(QPaintEvent*) {
-    QPainter p(this);
-    p.setRenderHint(QPainter::Antialiasing, false);
-    p.setRenderHint(QPainter::SmoothPixmapTransform, false);
-
-    // Ultima VI arched stone alcove backdrop
-    QLinearGradient bg(0, 0, 0, height());
-    bg.setColorAt(0.0, QColor(52, 40, 28));
-    bg.setColorAt(1.0, QColor(28, 20, 14));
-    p.setBrush(bg);
-    p.setPen(QPen(QColor(186, 140, 58), 2.0));
-    p.drawRoundedRect(rect().adjusted(1, 1, -2, -2), 10, 10);
-
-    QPainterPath arch;
-    arch.moveTo(10, height() - 8);
-    arch.lineTo(10, 44);
-    arch.arcTo(QRectF(10, 10, width() - 20, 68), 180, -180);
-    arch.lineTo(width() - 10, height() - 8);
-    arch.closeSubpath();
-    QRadialGradient alcove(QPointF(width() / 2.0, 56), 62);
-    alcove.setColorAt(0.0, QColor(142, 112, 74));
-    alcove.setColorAt(1.0, QColor(54, 38, 24));
-    p.setBrush(alcove);
-    p.setPen(QPen(QColor(218, 174, 82), 1.4));
-    p.drawPath(arch);
-
-    if (!m_engine || m_engine->party().isEmpty()) return;
-    int idx = qBound(0, m_engine->activePartyIndex(), m_engine->party().size() - 1);
-    const Character& c = m_engine->party()[idx];
-
-    QColor tunic(46, 98, 168), cloak(28, 66, 118);
-    if (c.id == QStringLiteral("lyra")) { tunic = QColor(208, 226, 244); cloak = QColor(112, 186, 226); }
-    else if (c.id == QStringLiteral("seraphina")) { tunic = QColor(168, 36, 44); cloak = QColor(112, 22, 32); }
-    else if (c.id == QStringLiteral("pippa")) { tunic = QColor(52, 128, 68); cloak = QColor(34, 88, 46); }
-
-    const double cx = width() / 2.0;
-    // Contact shadow
-    p.setPen(Qt::NoPen);
-    p.setBrush(QColor(0, 0, 0, 95));
-    p.drawEllipse(QPointF(cx, 118), 26, 6);
-
-    // Cloak behind body
-    QPainterPath cl;
-    cl.moveTo(cx - 18, 48);
-    cl.lineTo(cx + 18, 48);
-    cl.lineTo(cx + 26, 110);
-    cl.lineTo(cx - 26, 110);
-    cl.closeSubpath();
-    p.setBrush(cloak);
-    p.setPen(QPen(cloak.darker(160), 1.0));
-    p.drawPath(cl);
-
-    // Legs & boots
-    p.setBrush(QColor(68, 52, 38));
-    p.setPen(QPen(QColor(32, 22, 14), 1.0));
-    p.drawRoundedRect(QRectF(cx - 14, 84, 11, 24), 3, 3);
-    p.drawRoundedRect(QRectF(cx + 3, 84, 11, 24), 3, 3);
-    p.setBrush(QColor(78, 48, 28));
-    p.drawRoundedRect(QRectF(cx - 16, 104, 14, 11), 3, 3);
-    p.drawRoundedRect(QRectF(cx + 2, 104, 14, 11), 3, 3);
-
-    // Torso (changes visibly to leather or steel color depending on equipped armor)
-    QColor bodyCol = tunic;
-    if (c.equipped.contains(EquipSlot::Armor)) {
-        const QString armorId = c.equipped.value(EquipSlot::Armor);
-        bodyCol = (armorId == QStringLiteral("leather_brigandine")) ? QColor(138, 96, 56) : QColor(148, 152, 166);
-    }
-    QLinearGradient bgBody(cx - 18, 48, cx + 18, 88);
-    bgBody.setColorAt(0.0, bodyCol.lighter(120));
-    bgBody.setColorAt(1.0, bodyCol.darker(125));
-    p.setBrush(bgBody);
-    p.setPen(QPen(bodyCol.darker(175), 1.2));
-    p.drawRoundedRect(QRectF(cx - 18, 48, 36, 38), 7, 7);
-    p.fillRect(QRectF(cx - 17, 74, 34, 5), QColor(112, 74, 32));
-    p.setBrush(QColor(246, 212, 98));
-    p.drawRect(QRectF(cx - 4, 73, 8, 7));
-
-    // Arms
-    p.setBrush(bodyCol.darker(108));
-    p.drawRoundedRect(QRectF(cx - 28, 50, 10, 28), 4, 4);
-    p.drawRoundedRect(QRectF(cx + 18, 50, 10, 28), 4, 4);
-    p.setBrush(QColor(238, 198, 160));
-    p.drawEllipse(QPointF(cx - 23, 81), 5, 5);
-    p.drawEllipse(QPointF(cx + 23, 81), 5, 5);
-
-    // Head portrait clipped cleanly into head oval
-    const int icx = static_cast<int>(cx);
-    p.save();
-    QPainterPath headClip;
-    headClip.addEllipse(QPointF(cx, 33), 15, 16);
-    p.setClipPath(headClip);
-    p.drawPixmap(QRect(icx - 18, 15, 36, 36), m_atlas->portraitPixmap(c.portraitId));
-    p.restore();
-    p.setBrush(Qt::NoBrush);
-    p.setPen(QPen(QColor(56, 36, 18), 1.2));
-    p.drawEllipse(QPointF(cx, 33), 15, 16);
-
-    // Visual overlays for equipped gear
-    auto drawSlotIcon = [&](EquipSlot slot, const QRect& target) {
-        if (!c.equipped.contains(slot)) return;
-        const QString itemId = c.equipped.value(slot);
-        if (!m_engine->itemDb().contains(itemId)) return;
-        p.drawPixmap(target, m_atlas->itemIcon(m_engine->itemDb().value(itemId).iconId));
-    };
-    drawSlotIcon(EquipSlot::Helm, QRect(icx - 11, 6, 22, 22));
-    drawSlotIcon(EquipSlot::Weapon, QRect(icx - 44, 56, 28, 28));
-    drawSlotIcon(EquipSlot::Shield, QRect(icx + 14, 56, 28, 28));
-    drawSlotIcon(EquipSlot::Accessory, QRect(icx - 9, 52, 18, 18));
-}
-
 StatusPanelWidget::StatusPanelWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent)
     : QWidget(parent), m_engine(engine), m_atlas(atlas) {
     auto* root = new QVBoxLayout(this);
@@ -180,8 +65,7 @@ StatusPanelWidget::StatusPanelWidget(GameEngine* engine, TileAtlas* atlas, QWidg
 
     m_tabs = new QTabWidget(this);
     m_tabs->setFocusPolicy(Qt::NoFocus);
-    m_tabs->addTab(buildPartyTab(), QStringLiteral("隊伍"));
-    m_tabs->addTab(buildEquipmentTab(), QStringLiteral("裝備"));
+    m_tabs->addTab(buildEquipmentTab(), QStringLiteral("隊伍與裝備"));
     m_tabs->addTab(buildSpellsTab(), QStringLiteral("法術"));
     m_tabs->addTab(buildQuestTab(), QStringLiteral("任務"));
     root->addWidget(m_tabs);
@@ -190,88 +74,164 @@ StatusPanelWidget::StatusPanelWidget(GameEngine* engine, TileAtlas* atlas, QWidg
     refresh();
 }
 
-void StatusPanelWidget::showTab(int index) {
-    if (m_tabs && index >= 0 && index < m_tabs->count()) {
-        m_tabs->setCurrentIndex(index);
-    }
+void StatusPanelWidget::showTab(Tab tab) {
+    m_tabs->setCurrentIndex(tab);
 }
 
-QWidget* StatusPanelWidget::buildPartyTab() {
-    auto* w = new QWidget();
-    auto* outer = new QVBoxLayout(w);
-    outer->setContentsMargins(6, 6, 6, 6);
-    m_partyLayout = new QVBoxLayout();
-    m_partyLayout->setSpacing(6);
-    outer->addLayout(m_partyLayout);
-    outer->addStretch(1);
-    return w;
+namespace {
+
+class ItemComboBox : public QComboBox {
+public:
+    explicit ItemComboBox(QWidget* parent) : QComboBox(parent) {
+        setFocusPolicy(Qt::NoFocus);
+        setStyleSheet(QStringLiteral(
+            "QComboBox { color:#2c1a0d; background:#fff2d6; border:1px solid #8b6438;"
+            " border-radius:3px; padding:3px 24px 3px 7px; font-size:13px; font-weight:600; }"
+            "QComboBox:hover, QComboBox:on { background:#fff9ec; border-color:#674220; }"
+            "QComboBox::drop-down { width:22px; border-left:1px solid #a47a47;"
+            " background:#e2c48e; }"
+            "QComboBox QAbstractItemView { color:#2c1a0d; background:#fff5de;"
+            " selection-color:#fff8e7; selection-background-color:#66401f; }"
+            "QComboBox QAbstractItemView::item:selected { color:#fff8e7; background:#66401f; }"
+        ));
+    }
+
+protected:
+    void paintEvent(QPaintEvent* event) override {
+        QComboBox::paintEvent(event);
+        QStyleOptionComboBox option;
+        initStyleOption(&option);
+        const auto arrow = style()->subControlRect(QStyle::CC_ComboBox, &option, QStyle::SC_ComboBoxArrow, this);
+        const QPointF center = arrow.center();
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(77, 49, 26));
+        p.drawPolygon(QPolygonF{center + QPointF(-4, -2), center + QPointF(4, -2), center + QPointF(0, 3)});
+    }
+
+    void wheelEvent(QWheelEvent* event) override { event->ignore(); }
+};
+
+struct ItemChoice {
+    QString id;
+    QString label;
+    QString description;
+};
+
+bool wearable(const Item& item) {
+    return item.type == ItemType::Weapon || item.type == ItemType::Shield ||
+           item.type == ItemType::Helm || item.type == ItemType::Armor || item.type == ItemType::Accessory;
 }
+
+void refreshChoices(QComboBox* combo, const QVector<ItemChoice>& choices, const QString& selected) {
+    const QSignalBlocker blocker(combo);
+    bool changed = combo->count() != choices.size();
+    for (int i = 0; !changed && i < choices.size(); ++i) {
+        changed = combo->itemData(i).toString() != choices[i].id || combo->itemText(i) != choices[i].label;
+    }
+    if (changed) {
+        combo->clear();
+        for (const ItemChoice& item : choices) {
+            combo->addItem(item.label, item.id);
+            combo->setItemData(combo->count() - 1, item.description, Qt::ToolTipRole);
+        }
+    }
+    combo->setCurrentIndex(combo->findData(selected));
+    combo->setToolTip(combo->currentData(Qt::ToolTipRole).toString());
+}
+
+} // namespace
 
 QWidget* StatusPanelWidget::buildEquipmentTab() {
-    auto* w = new QWidget();
-    auto* layout = new QVBoxLayout(w);
-    layout->setContentsMargins(6, 5, 6, 5);
-    layout->setSpacing(4);
+    auto* page = new QWidget();
+    page->setObjectName(QStringLiteral("partyEquipmentPage"));
+    page->setStyleSheet(QStringLiteral(
+        "QWidget#partyEquipmentPage QLabel { color:#35210f; font-size:13px; }"
+        "QWidget#partyEquipmentPage QPushButton#useBagItem { color:#fff4d8; background:#654324;"
+        " border:1px solid #593719; border-radius:3px; padding:4px 13px; font-weight:600; }"
+        "QWidget#partyEquipmentPage QPushButton#useBagItem:disabled { color:#543921; background:#d9c295; }"
+    ));
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 7, 8, 7);
+    layout->setSpacing(6);
 
-    m_equipCharLabel = new QLabel(QStringLiteral("—"));
-    m_equipCharLabel->setStyleSheet(QStringLiteral("font-weight:bold; color:#3d210f; font-size:12px;"));
+    m_partyLayout = new QHBoxLayout();
+    m_partyLayout->setSpacing(4);
+    layout->addLayout(m_partyLayout);
+
+    m_equipCharLabel = new QLabel();
+    m_equipCharLabel->setStyleSheet(QStringLiteral("font-weight:bold; color:#422613; font-size:14px;"));
     layout->addWidget(m_equipCharLabel);
-
-    auto* pdRow = new QHBoxLayout();
-    pdRow->setSpacing(6);
-    m_paperdoll = new PaperdollWidget(m_engine, m_atlas);
-    pdRow->addWidget(m_paperdoll);
-
-    auto* slotsCol = new QVBoxLayout();
-    slotsCol->setSpacing(3);
-    auto makeSlotBtn = [&](EquipSlot slot, const QString& label) {
-        auto* btn = new QPushButton(label);
-        btn->setFocusPolicy(Qt::NoFocus);
-        btn->setIconSize(QSize(18, 18));
-        btn->setFixedHeight(24);
-        btn->setStyleSheet(QStringLiteral(
-            "QPushButton { background:#dfcb9d; border:1px solid #7d5b2e; color:#2b1b0e; font-size:10.5px; border-radius:2px; padding:1px 5px; text-align:left; }"
-            "QPushButton:hover { background:#ebd9ae; }"
-        ));
-        connect(btn, &QPushButton::clicked, this, [this, slot]() { m_engine->unequipSlot(slot); });
-        m_slotButtons[slot] = btn;
-        return btn;
-    };
-    slotsCol->addWidget(makeSlotBtn(EquipSlot::Helm, QStringLiteral("頭：空")));
-    slotsCol->addWidget(makeSlotBtn(EquipSlot::Weapon, QStringLiteral("武：空")));
-    slotsCol->addWidget(makeSlotBtn(EquipSlot::Shield, QStringLiteral("盾：空")));
-    slotsCol->addWidget(makeSlotBtn(EquipSlot::Armor, QStringLiteral("甲：空")));
-    slotsCol->addWidget(makeSlotBtn(EquipSlot::Accessory, QStringLiteral("飾：空")));
-    pdRow->addLayout(slotsCol, 1);
-    layout->addLayout(pdRow);
-
     m_equipStatsLabel = new QLabel();
-    m_equipStatsLabel->setStyleSheet(QStringLiteral("color:#4f2e14; font-size:11px; font-weight:bold;"));
+    m_equipStatsLabel->setStyleSheet(QStringLiteral("color:#35210f; font-size:12px; font-weight:600;"));
     layout->addWidget(m_equipStatsLabel);
 
-    m_bagList = new QListWidget();
-    m_bagList->setFocusPolicy(Qt::NoFocus);
-    m_bagList->setIconSize(QSize(18, 18));
-    m_bagList->setMaximumHeight(92);
-    connect(m_bagList, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* item) {
-        if (item) m_engine->useInventoryItem(item->data(Qt::UserRole).toString());
-    });
-    layout->addWidget(m_bagList);
+    auto* body = new QHBoxLayout();
+    body->setSpacing(8);
+    m_paperdoll = new PaperdollWidget(m_engine, m_atlas);
+    body->addWidget(m_paperdoll, 1);
 
-    auto* useBtn = new QPushButton(QStringLiteral("使用 / 裝備選取物品"));
-    useBtn->setFocusPolicy(Qt::NoFocus);
-    useBtn->setFixedHeight(24);
-    useBtn->setStyleSheet(QStringLiteral(
-        "QPushButton { background:#4b331d; color:#f7e2b6; border:1px solid #a87e38; border-radius:3px; font-size:11px; }"
-        "QPushButton:hover { background:#614226; }"
-    ));
-    connect(useBtn, &QPushButton::clicked, this, [this]() {
-        if (auto* item = m_bagList->currentItem()) {
-            m_engine->useInventoryItem(item->data(Qt::UserRole).toString());
-        }
+    auto* wardrobe = new QWidget();
+    wardrobe->setMinimumWidth(152);
+    wardrobe->setMaximumWidth(215);
+    auto* equipment = new QFormLayout(wardrobe);
+    equipment->setContentsMargins(0, 3, 0, 0);
+    equipment->setHorizontalSpacing(5);
+    equipment->setVerticalSpacing(8);
+    equipment->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    const struct { EquipSlot slot; const char* name; const char* label; } slotSpecs[] = {
+        {EquipSlot::Weapon, "weaponChoice", "武器"},
+        {EquipSlot::Shield, "shieldChoice", "盾牌"},
+        {EquipSlot::Helm, "helmChoice", "頭部"},
+        {EquipSlot::Armor, "armorChoice", "護甲"},
+        {EquipSlot::Accessory, "accessoryChoice", "飾品"}
+    };
+    for (const auto& spec : slotSpecs) {
+        auto* choice = new ItemComboBox(wardrobe);
+        const QString label = QString::fromUtf8(spec.label);
+        choice->setObjectName(QString::fromLatin1(spec.name));
+        choice->setAccessibleName(label);
+        choice->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        choice->setMinimumContentsLength(5);
+        choice->setMinimumHeight(26);
+        equipment->addRow(label, choice);
+        connect(choice, &QComboBox::activated, this, [this, choice, slot = spec.slot](int index) {
+            const QString id = choice->itemData(index).toString();
+            const auto& party = m_engine->party();
+            if (party.isEmpty()) return;
+            if (id == party[m_engine->activePartyIndex()].equipped.value(slot)) return;
+            if (id.isEmpty()) m_engine->unequipSlot(slot);
+            else m_engine->equipItem(id);
+        });
+        m_slotChoices[spec.slot] = choice;
+    }
+    body->addWidget(wardrobe, 1, Qt::AlignTop);
+    layout->addLayout(body, 1);
+
+    auto* bag = new QHBoxLayout();
+    auto* bagLabel = new QLabel(QStringLiteral("背包"), page);
+    m_bagChoices = new ItemComboBox(page);
+    m_bagChoices->setObjectName(QStringLiteral("bagChoices"));
+    m_bagChoices->setAccessibleName(bagLabel->text());
+    m_bagChoices->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_bagChoices->setMinimumContentsLength(7);
+    m_useItem = new QPushButton(QStringLiteral("使用"), page);
+    m_useItem->setObjectName(QStringLiteral("useBagItem"));
+    m_useItem->setFocusPolicy(Qt::NoFocus);
+    connect(m_bagChoices, &QComboBox::currentIndexChanged, this, [this]() {
+        m_bagChoices->setToolTip(m_bagChoices->currentData(Qt::ToolTipRole).toString());
+        const ItemType type = m_engine->itemDb().value(m_bagChoices->currentData().toString()).type;
+        m_useItem->setEnabled(!m_bagChoices->currentData().toString().isEmpty() && type != ItemType::KeyItem);
     });
-    layout->addWidget(useBtn);
-    return w;
+    connect(m_useItem, &QPushButton::clicked, this, [this]() {
+        m_engine->useInventoryItem(m_bagChoices->currentData().toString());
+    });
+    bag->addWidget(bagLabel);
+    bag->addWidget(m_bagChoices, 1);
+    bag->addWidget(m_useItem);
+    layout->addLayout(bag);
+    return page;
 }
 
 QWidget* StatusPanelWidget::buildSpellsTab() {
@@ -351,111 +311,108 @@ void StatusPanelWidget::refresh() {
 }
 
 void StatusPanelWidget::refreshPartyTab() {
-    while (QLayoutItem* item = m_partyLayout->takeAt(0)) {
-        if (QWidget* w = item->widget()) w->deleteLater();
-        delete item;
-    }
-
     const auto& party = m_engine->party();
+    while (m_partyButtons.size() > party.size()) {
+        auto* button = m_partyButtons.takeLast();
+        m_partyLayout->removeWidget(button);
+        button->hide();
+        button->deleteLater();
+    }
+    while (m_partyButtons.size() < party.size()) {
+        const int index = m_partyButtons.size();
+        auto* button = new QPushButton();
+        button->setObjectName(QStringLiteral("partyMember%1").arg(index));
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setCheckable(true);
+        button->setMinimumHeight(42);
+        button->setIconSize(QSize(22, 22));
+        button->setCursor(Qt::PointingHandCursor);
+        button->setStyleSheet(QStringLiteral(
+            "QPushButton { background:#e3cda0; color:#392512; border:1px solid #967244; padding:2px 5px 12px 5px; }"
+            "QPushButton:checked { background:#654324; color:#fff1ca; border:1px solid #be924b; font-weight:bold; }"
+            "QPushButton:hover:!checked { background:#f2dfb3; }"));
+        connect(button, &QPushButton::clicked, this, [this, index]() { m_engine->setActivePartyIndex(index); });
+        auto* bars = new QVBoxLayout(button);
+        bars->setContentsMargins(6, 0, 6, 4);
+        bars->setSpacing(1);
+        bars->addStretch(1);
+        const struct { const char* name; const char* color; int height; } barSpecs[] = {
+            {"hpBar", "#c23434", 5}, {"mpBar", "#356fb8", 4}
+        };
+        for (const auto& spec : barSpecs) {
+            auto* bar = new QProgressBar(button);
+            bar->setObjectName(QString::fromLatin1(spec.name));
+            bar->setAttribute(Qt::WA_TransparentForMouseEvents);
+            bar->setTextVisible(false);
+            bar->setFixedHeight(spec.height);
+            bar->setStyleSheet(QStringLiteral(
+                "QProgressBar { background:#35241a; border:none; } QProgressBar::chunk { background:%1; }")
+                .arg(QString::fromLatin1(spec.color)));
+            bars->addWidget(bar);
+        }
+        m_partyLayout->addWidget(button, 1);
+        m_partyButtons.append(button);
+    }
     for (int i = 0; i < party.size(); ++i) {
-        const Character& c = party[i];
-        bool active = (i == m_engine->activePartyIndex());
-
-        auto* card = new QPushButton();
-        card->setFocusPolicy(Qt::NoFocus);
-        card->setCursor(Qt::PointingHandCursor);
-        card->setStyleSheet(active
-            ? QStringLiteral("QPushButton { background:#efe0b8; border:2px solid #b3791e; border-radius:4px; text-align:left; padding:4px; }")
-            : QStringLiteral("QPushButton { background:#e2cfa4; border:1px solid #8a683a; border-radius:4px; text-align:left; padding:4px; }"));
-        card->setMinimumHeight(62);
-
-        auto* row = new QHBoxLayout(card);
-        row->setContentsMargins(4, 3, 4, 3);
-        row->setSpacing(8);
-
-        auto* portrait = new QLabel();
-        portrait->setPixmap(m_atlas->portraitPixmap(c.portraitId).scaled(50, 50, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-        portrait->setFixedSize(50, 50);
-        row->addWidget(portrait);
-
-        auto* info = new QVBoxLayout();
-        info->setSpacing(2);
-        auto* nameLbl = new QLabel(QStringLiteral("%1  Lv.%2").arg(c.name).arg(c.level));
-        nameLbl->setStyleSheet(QStringLiteral("font-weight:bold; color:#2b1a0c; font-size:12px; background:transparent; border:none;"));
-        info->addWidget(nameLbl);
-
-        auto* statLbl = new QLabel(QStringLiteral("HP %1/%2  MP %3/%4  ATK %5 DEF %6")
-                                     .arg(c.hp).arg(c.maxHp).arg(c.mp).arg(c.maxMp)
-                                     .arg(c.totalAtk(m_engine->itemDb()))
-                                     .arg(c.totalDef(m_engine->itemDb())));
-        statLbl->setStyleSheet(QStringLiteral("color:#4e341c; font-size:10.5px; background:transparent; border:none;"));
-        info->addWidget(statLbl);
-
-        auto* hpBar = new QProgressBar();
-        hpBar->setRange(0, qMax(1, c.maxHp));
-        hpBar->setValue(c.hp);
-        hpBar->setTextVisible(false);
-        hpBar->setFixedHeight(6);
-        hpBar->setStyleSheet(QStringLiteral("QProgressBar { background:#4a1a1a; border:1px solid #2b1212; } QProgressBar::chunk { background:#c73838; }"));
-        info->addWidget(hpBar);
-
-        auto* mpBar = new QProgressBar();
-        mpBar->setRange(0, qMax(1, c.maxMp));
-        mpBar->setValue(c.mp);
-        mpBar->setTextVisible(false);
-        mpBar->setFixedHeight(5);
-        mpBar->setStyleSheet(QStringLiteral("QProgressBar { background:#182e4d; border:1px solid #0e1a2c; } QProgressBar::chunk { background:#3a79c4; }"));
-        info->addWidget(mpBar);
-
-        row->addLayout(info, 1);
-        connect(card, &QPushButton::clicked, this, [this, i]() { m_engine->setActivePartyIndex(i); });
-        m_partyLayout->addWidget(card);
+        const Character& member = party[i];
+        auto* button = m_partyButtons[i];
+        button->setText(member.name.section(QChar(0x00b7), 0, 0));
+        button->setIcon(m_atlas->portraitPixmap(member.portraitId));
+        const QString summary = QStringLiteral("%1　HP %2/%3　MP %4/%5").arg(member.name)
+            .arg(member.hp).arg(member.maxHp).arg(member.mp).arg(member.maxMp);
+        button->setToolTip(summary);
+        button->setAccessibleName(summary);
+        auto* hp = button->findChild<QProgressBar*>(QStringLiteral("hpBar"));
+        hp->setMaximum(qMax(1, member.maxHp));
+        hp->setValue(qBound(0, member.hp, hp->maximum()));
+        auto* mp = button->findChild<QProgressBar*>(QStringLiteral("mpBar"));
+        mp->setMaximum(qMax(1, member.maxMp));
+        mp->setValue(qBound(0, member.mp, mp->maximum()));
+        button->setChecked(i == m_engine->activePartyIndex());
     }
 }
 
 void StatusPanelWidget::refreshEquipmentTab() {
     if (m_engine->party().isEmpty()) return;
-    int idx = qBound(0, m_engine->activePartyIndex(), m_engine->party().size() - 1);
-    const Character& c = m_engine->party()[idx];
+    const Character& member = m_engine->party()[m_engine->activePartyIndex()];
+    const auto& db = m_engine->itemDb();
+    m_equipCharLabel->setText(QStringLiteral("%1　Lv.%2").arg(member.name).arg(member.level));
+    m_equipCharLabel->setToolTip(member.title);
+    m_equipStatsLabel->setText(QStringLiteral("HP %1/%2　 MP %3/%4　 攻 %5　 防 %6　 智 %7")
+        .arg(member.hp).arg(member.maxHp).arg(member.mp).arg(member.maxMp)
+        .arg(member.totalAtk(db)).arg(member.totalDef(db)).arg(member.totalInt(db)));
+    m_paperdoll->update();
 
-    m_equipCharLabel->setText(QStringLiteral("%1（%2）").arg(c.name, c.title));
-    m_equipStatsLabel->setText(QStringLiteral("ATK %1  ·  DEF %2  ·  INT %3   （點擊欄位可卸下）")
-                                   .arg(c.totalAtk(m_engine->itemDb()))
-                                   .arg(c.totalDef(m_engine->itemDb()))
-                                   .arg(c.totalInt(m_engine->itemDb())));
-
-    auto setSlot = [&](EquipSlot slot, const QString& prefix) {
-        if (c.equipped.contains(slot)) {
-            const Item& it = m_engine->itemDb().value(c.equipped.value(slot));
-            m_slotButtons[slot]->setIcon(QIcon(m_atlas->itemIcon(it.iconId)));
-            m_slotButtons[slot]->setText(prefix + QStringLiteral("：") + it.name);
-            m_slotButtons[slot]->setToolTip(it.description);
-        } else {
-            m_slotButtons[slot]->setIcon(QIcon());
-            m_slotButtons[slot]->setText(prefix + QStringLiteral("：空"));
-            m_slotButtons[slot]->setToolTip(QString());
+    const auto& inventory = m_engine->inventory();
+    QMap<EquipSlot, QVector<ItemChoice>> gear;
+    QVector<ItemChoice> bag;
+    for (auto it = inventory.constBegin(); it != inventory.constEnd(); ++it) {
+        const auto item = db.constFind(it.key());
+        if (item == db.constEnd() || it.value() <= 0) continue;
+        const ItemChoice choice{item->id, QStringLiteral("%1 ×%2").arg(item->name).arg(it.value()), item->description};
+        if (wearable(*item)) {
+            if (item->id != member.equipped.value(item->slot)) gear[item->slot].append(choice);
         }
-    };
-    setSlot(EquipSlot::Helm, QStringLiteral("頭"));
-    setSlot(EquipSlot::Weapon, QStringLiteral("武"));
-    setSlot(EquipSlot::Shield, QStringLiteral("盾"));
-    setSlot(EquipSlot::Armor, QStringLiteral("甲"));
-    setSlot(EquipSlot::Accessory, QStringLiteral("飾"));
-
-    if (m_paperdoll) m_paperdoll->update();
-
-    m_bagList->clear();
-    const auto& inv = m_engine->inventory();
-    for (auto it = inv.constBegin(); it != inv.constEnd(); ++it) {
-        if (!m_engine->itemDb().contains(it.key())) continue;
-        const Item& item = m_engine->itemDb().value(it.key());
-        auto* li = new QListWidgetItem(
-            QIcon(m_atlas->itemIcon(item.iconId)),
-            QStringLiteral("%1 ×%2").arg(item.name).arg(it.value()));
-        li->setData(Qt::UserRole, item.id);
-        li->setToolTip(item.description);
-        m_bagList->addItem(li);
+        else bag.append(choice);
     }
+    for (auto it = m_slotChoices.constBegin(); it != m_slotChoices.constEnd(); ++it) {
+        const QString equipped = member.equipped.value(it.key());
+        QVector<ItemChoice>& choices = gear[it.key()];
+        choices.prepend({{}, QStringLiteral("未裝備"), QStringLiteral("卸下後會放回隊伍共用裝備。")});
+        const auto item = db.constFind(equipped);
+        if (item != db.constEnd()) {
+            choices.prepend({equipped, item->name + QStringLiteral("（已裝備）"), item->description});
+        }
+        refreshChoices(it.value(), choices, equipped);
+    }
+
+    QString selected = m_bagChoices->currentData().toString();
+    if (std::none_of(bag.cbegin(), bag.cend(), [&](const ItemChoice& choice) { return choice.id == selected; })) {
+        selected = bag.isEmpty() ? QString() : bag.first().id;
+    }
+    if (bag.isEmpty()) bag.append({{}, QStringLiteral("背包是空的"), {}});
+    refreshChoices(m_bagChoices, bag, selected);
+    m_useItem->setEnabled(!selected.isEmpty() && db.value(selected).type != ItemType::KeyItem);
 }
 
 void StatusPanelWidget::refreshSpellsTab() {

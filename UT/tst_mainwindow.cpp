@@ -1,7 +1,12 @@
 #include <QtTest>
 #include <QDialog>
 #include <QMessageBox>
+#include <QProgressBar>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 #include <QTimer>
 #include "MainWindow.h"
 
@@ -26,8 +31,13 @@ private slots:
     void doubleClickCastsSpell();
     void sundialFitsInsideTopBar();
     void cinematicsFollowGameProgress();
+    void equipmentFollowsSelectedMemberAndChangesPortrait();
+    void equippedSwordKeepsFingersInFrontOfHilt();
+    void idleHeadgearAndRingFitTheBody();
+    void partyButtonsShowEveryMembersHealth();
 
 private:
+    static bool loadWholeParty(GameEngine* engine);
     static void clickSpell(QListWidget* list, int row, bool twice = false);
     static void defeatParty(GameEngine* engine);
     QTimer m_clicker;
@@ -155,7 +165,7 @@ void TestMainWindow::clickSpell(QListWidget* list, int row, bool twice) {
 void TestMainWindow::highlightedSpellIsTheOneCast() {
     MainWindow w;
     w.show();
-    w.findChild<StatusPanelWidget*>()->showTab(2);
+    w.findChild<StatusPanelWidget*>()->showTab(StatusPanelWidget::Spells);
     GameEngine* engine = w.engine();
     auto* list = w.findChild<QListWidget*>(QStringLiteral("spellList"));
     QVERIFY(list);
@@ -189,7 +199,7 @@ void TestMainWindow::highlightedSpellIsTheOneCast() {
 void TestMainWindow::doubleClickCastsSpell() {
     MainWindow w;
     w.show();
-    w.findChild<StatusPanelWidget*>()->showTab(2);
+    w.findChild<StatusPanelWidget*>()->showTab(StatusPanelWidget::Spells);
     GameEngine* engine = w.engine();
     auto* list = w.findChild<QListWidget*>(QStringLiteral("spellList"));
     int row = -1;
@@ -265,6 +275,198 @@ void TestMainWindow::cinematicsFollowGameProgress() {
     QVERIFY(!engine->isGameWon());
     QTRY_VERIFY(cinematic() && cinematic()->isVisible());
     QCOMPARE(cinematic()->windowTitle(), QStringLiteral("序章 · 望港村的晨霧"));
+}
+
+void TestMainWindow::equipmentFollowsSelectedMemberAndChangesPortrait() {
+    MainWindow w;
+    GameEngine* engine = w.engine();
+    QTemporaryFile save;
+    QVERIFY(save.open());
+    QJsonObject lyra{
+        {QStringLiteral("id"), QStringLiteral("lyra")},
+        {QStringLiteral("name"), QStringLiteral("萊拉")},
+        {QStringLiteral("portraitId"), QStringLiteral("lyra")}
+    };
+    QJsonObject rowan{
+        {QStringLiteral("id"), QStringLiteral("rowan")},
+        {QStringLiteral("name"), QStringLiteral("羅溫")},
+        {QStringLiteral("portraitId"), QStringLiteral("rowan")}
+    };
+    const QJsonObject root{{QStringLiteral("party"), QJsonArray{rowan, lyra}}};
+    QVERIFY(save.write(QJsonDocument(root).toJson()) > 0);
+    QVERIFY(save.flush());
+    QVERIFY(engine->loadFromFile(save.fileName()));
+    w.show();
+    auto* panel = w.findChild<StatusPanelWidget*>();
+    panel->showTab(StatusPanelWidget::Equipment);
+    auto* portrait = panel->findChild<PaperdollWidget*>();
+    QVERIFY(portrait && portrait->isVisible());
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/party.png")).isNull());
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/equipment.png")).isNull());
+    const QImage rowanArt = portrait->grab().toImage();
+    auto* second = panel->findChild<QPushButton*>(QStringLiteral("partyMember1"));
+    QVERIFY(second);
+    QTest::mouseClick(second, Qt::LeftButton);
+    QCOMPARE(engine->activePartyIndex(), 1);
+    QVERIFY(second->isChecked());
+    const QImage lyraArt = portrait->grab().toImage();
+    QVERIFY(lyraArt != rowanArt);
+    const struct { EquipSlot slot; const char* control; const char* id; } gear[] = {
+        {EquipSlot::Weapon, "weaponChoice", "wooden_sword"},
+        {EquipSlot::Weapon, "weaponChoice", "iron_blade"},
+        {EquipSlot::Weapon, "weaponChoice", "knight_longsword"},
+        {EquipSlot::Weapon, "weaponChoice", "astral_greatsword"},
+        {EquipSlot::Shield, "shieldChoice", "iron_shield"},
+        {EquipSlot::Shield, "shieldChoice", "kite_shield"},
+        {EquipSlot::Helm, "helmChoice", "steel_helm"},
+        {EquipSlot::Helm, "helmChoice", "moon_circlet"},
+        {EquipSlot::Helm, "helmChoice", "seraphic_circlet"},
+        {EquipSlot::Armor, "armorChoice", "leather_brigandine"},
+        {EquipSlot::Armor, "armorChoice", "chainmail_hauberk"},
+        {EquipSlot::Accessory, "accessoryChoice", "silver_ring"}
+    };
+    for (const auto& piece : gear) {
+        const QString id = QString::fromLatin1(piece.id);
+        engine->addItem(id, 1);
+        engine->setActivePartyIndex(1);
+        auto* choice = panel->findChild<QComboBox*>(QString::fromLatin1(piece.control));
+        QVERIFY(choice);
+        QCOMPARE(choice->focusPolicy(), Qt::NoFocus);
+        const int index = choice->findData(id);
+        QVERIFY(index >= 0);
+        QVERIFY(QMetaObject::invokeMethod(choice, "activated", Q_ARG(int, index)));
+        QCOMPARE(engine->party()[1].equipped.value(piece.slot), id);
+        QVERIFY(!engine->party()[0].equipped.contains(piece.slot));
+        QVERIFY(portrait->grab().toImage() != lyraArt);
+        const int empty = choice->findData(QString());
+        QVERIFY(empty >= 0);
+        QVERIFY(QMetaObject::invokeMethod(choice, "activated", Q_ARG(int, empty)));
+        QVERIFY(!engine->party()[1].equipped.contains(piece.slot));
+        QCOMPARE(portrait->grab().toImage(), lyraArt);
+    }
+}
+
+void TestMainWindow::equippedSwordKeepsFingersInFrontOfHilt() {
+    MainWindow w;
+    w.show();
+    auto* engine = w.engine();
+    auto* portrait = w.findChild<PaperdollWidget*>();
+    QVERIFY(portrait && portrait->isVisible());
+    for (const QString& id : { QStringLiteral("rowan"), QStringLiteral("lyra"),
+                               QStringLiteral("seraphina"), QStringLiteral("pippa") }) {
+        QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/battle-%1.png").arg(id)).isNull());
+    }
+
+    // Wearing a shield keeps Rowan in the same combat pose when he removes the sword.
+    engine->addItem(QStringLiteral("iron_shield"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("iron_shield")));
+    QVERIFY(engine->unequipSlot(EquipSlot::Weapon));
+    const QImage emptyHand = portrait->grab().toImage();
+    QVERIFY(engine->equipItem(QStringLiteral("wooden_sword")));
+    const QImage holdingSword = portrait->grab().toImage();
+    QVERIFY(emptyHand != holdingSword);
+
+    const double units = 981.0 / 565.0;
+    const double scale = qMin((portrait->width() - 10) / (441 * units),
+                              (portrait->height() - 4) / (630 * units));
+    const QPointF center(portrait->width() / 2.0, portrait->height() / 2.0);
+    const QPointF framingCenter(265, 996 - 282 * units);
+    const QPoint grip = ((center + (QPointF(160, 373) - framingCenter) * scale)
+                         * emptyHand.devicePixelRatio()).toPoint();
+    const QRect knuckles(grip - QPoint(2, 2), QSize(5, 5));
+    QCOMPARE(holdingSword.copy(knuckles), emptyHand.copy(knuckles));
+    // The hilt passes through the fist: crossguard right above it, pommel right below.
+    const double pixel = scale * emptyHand.devicePixelRatio();
+    for (const double dy : { -36.0, 38.0 }) {
+        const QPoint at = grip + QPointF(-1 * pixel, dy * pixel).toPoint();
+        QVERIFY(holdingSword.pixel(at) != emptyHand.pixel(at));
+    }
+}
+
+bool TestMainWindow::loadWholeParty(GameEngine* engine) {
+    QJsonArray party;
+    for (const char* id : { "rowan", "lyra", "seraphina", "pippa" }) {
+        party.append(QJsonObject{{QStringLiteral("id"), QString::fromLatin1(id)},
+                                 {QStringLiteral("name"), QString::fromLatin1(id)},
+                                 {QStringLiteral("portraitId"), QString::fromLatin1(id)}});
+    }
+    party[1] = QJsonObject{{QStringLiteral("id"), QStringLiteral("lyra")}, {QStringLiteral("name"), QStringLiteral("lyra")},
+                           {QStringLiteral("portraitId"), QStringLiteral("lyra")},
+                           {QStringLiteral("hp"), 5}, {QStringLiteral("maxHp"), 90},
+                           {QStringLiteral("mp"), 12}, {QStringLiteral("maxMp"), 60}};
+    QTemporaryFile save;
+    if (!save.open()) return false;
+    save.write(QJsonDocument(QJsonObject{{QStringLiteral("party"), party}}).toJson());
+    return save.flush() && engine->loadFromFile(save.fileName());
+}
+
+void TestMainWindow::idleHeadgearAndRingFitTheBody() {
+    MainWindow w;
+    auto* engine = w.engine();
+    QVERIFY(loadWholeParty(engine));
+    w.show();
+    auto* portrait = w.findChild<PaperdollWidget*>();
+    QVERIFY(portrait && portrait->isVisible());
+    // The idle figure is about 565 units tall; its head is about 60 wide and a finger about 7.
+    // Positions are measured from the middle of the portrait.
+    const struct { const char* id; double widest, tallest; QRectF centerWithin; } gear[] = {
+        {"moon_circlet", 64, 20, {-8, -270, 16, 40}},
+        {"seraphic_circlet", 64, 28, {-8, -275, 16, 45}},
+        {"steel_helm", 74, 90, {-8, -275, 16, 50}},
+        {"silver_ring", 9, 6, {76, 8, 24, 22}}
+    };
+    for (int member = 0; member < 4; ++member) {
+        engine->setActivePartyIndex(member);
+        const QImage bare = portrait->grab().toImage();
+        const double unit = qMin((portrait->width() - 10) / 441.0, (portrait->height() - 4) / 630.0)
+                            * bare.devicePixelRatio();
+        for (const auto& piece : gear) {
+            const QString id = QString::fromLatin1(piece.id);
+            engine->addItem(id, 1);
+            QVERIFY(engine->equipItem(id));
+            const QImage worn = portrait->grab().toImage();
+            QRect changed;
+            for (int y = 0; y < bare.height(); ++y) {
+                for (int x = 0; x < bare.width(); ++x) {
+                    if (bare.pixel(x, y) != worn.pixel(x, y)) changed |= QRect(x, y, 1, 1);
+                }
+            }
+            QVERIFY(!changed.isEmpty());
+            // Allow one partly covered pixel on each side.
+            QVERIFY2(changed.width() <= piece.widest * unit + 2,
+                     qPrintable(QStringLiteral("member %1, %2: %3 px wide, unit %4")
+                                    .arg(member).arg(id).arg(changed.width()).arg(unit)));
+            QVERIFY(changed.height() <= piece.tallest * unit + 2);
+            const QPointF center = (QRectF(changed).center() - QRectF(bare.rect()).center()) / unit;
+            QVERIFY2(piece.centerWithin.contains(center),
+                     qPrintable(QStringLiteral("member %1, %2 is at %3, %4")
+                                    .arg(member).arg(id).arg(center.x()).arg(center.y())));
+            QVERIFY(engine->unequipSlot(engine->itemDb().value(id).slot));
+        }
+    }
+}
+
+void TestMainWindow::partyButtonsShowEveryMembersHealth() {
+    MainWindow w;
+    auto* engine = w.engine();
+    QVERIFY(loadWholeParty(engine));
+    w.show();
+    QCOMPARE(engine->activePartyIndex(), 0);
+    auto* lyra = w.findChild<QPushButton*>(QStringLiteral("partyMember1"));
+    QVERIFY(lyra);
+    auto* hp = lyra->findChild<QProgressBar*>(QStringLiteral("hpBar"));
+    auto* mp = lyra->findChild<QProgressBar*>(QStringLiteral("mpBar"));
+    QVERIFY(hp && hp->isVisible() && mp && mp->isVisible());
+    QCOMPARE(hp->value(), 5);
+    QCOMPARE(hp->maximum(), 90);
+    QCOMPARE(mp->value(), 12);
+    QCOMPARE(mp->maximum(), 60);
+    QVERIFY(lyra->toolTip().contains(QStringLiteral("HP 5/90")));
+    // The bars must not hide the button from the mouse: it needs clicks, hover and tooltips.
+    QCOMPARE(w.childAt(hp->mapTo(&w, hp->rect().center())), lyra);
+    QCOMPARE(w.childAt(mp->mapTo(&w, mp->rect().center())), lyra);
+    QTest::mouseClick(w.windowHandle(), Qt::LeftButton, {}, hp->mapTo(&w, hp->rect().center()));
+    QCOMPARE(engine->activePartyIndex(), 1);
 }
 
 QTEST_MAIN(TestMainWindow)

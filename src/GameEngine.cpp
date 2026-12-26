@@ -1036,6 +1036,23 @@ NPC* GameEngine::findNpcByIdMutable(const QString& npcId) {
     return nullptr;
 }
 
+void GameEngine::standMartaBesideBed(MapZone& zone, NPC& marta) {
+    const QPoint bed(marta.x, marta.y);
+    const QPoint player(m_playerX, m_playerY);
+    const bool playerInZone = zone.id == m_currentZoneId;
+    for (const QPoint offset : { QPoint(1, 0), QPoint(0, -1), QPoint(0, 1) }) {
+        const QPoint at = bed + offset;
+        if ((playerInZone && at == player) || !isTileWalkable(zone.tileAt(at.x(), at.y()))) continue;
+        marta.x = at.x();
+        marta.y = at.y();
+        break;
+    }
+    marta.spriteId = QStringLiteral("innkeeper");
+    marta.facing = playerInZone ? directionTo(marta.x, marta.y, player.x(), player.y()) : Direction::South;
+    marta.greeting = QStringLiteral("「羅溫，你回來啦！多虧你帶回靈藥，我已經好多了。」");
+    marta.lookDescription = QStringLiteral("瑪塔已經康復，神采奕奕地站在床旁。");
+}
+
 void GameEngine::talkAtTile(int tx, int ty) {
     if (const NPC* npc = npcAt(tx, ty)) {
         if (manhattan(m_playerX, m_playerY, tx, ty) > 3) {
@@ -1124,6 +1141,7 @@ void GameEngine::submitDialogueKeyword(const QString& rawKeyword) {
         } else if (hasItem(QStringLiteral("dawnstar_elixir"))) {
             removeItem(QStringLiteral("dawnstar_elixir"), 1);
             setFlag(QStringLiteral("marta_cured"));
+            standMartaBesideBed(currentZoneMutable(), *npc);
             completeQuest(QStringLiteral("q_marta"));
             for (Character& c : m_party) { c.hp = c.maxHp; c.mp = c.maxMp; }
             spawnFloating(m_playerX, m_playerY, QStringLiteral("瑪塔康復!"), QColor(120, 246, 178));
@@ -1742,6 +1760,16 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         }
     }
 
+    // Saved games record the quest flag while NPC positions come from the map template.
+    if (hasFlag(QStringLiteral("marta_cured"))) {
+        MapZone& harbor = m_zones[QStringLiteral("harborwatch")];
+        for (NPC& npc : harbor.npcs) {
+            if (npc.id == QStringLiteral("marta")) {
+                standMartaBesideBed(harbor, npc);
+                break;
+            }
+        }
+    }
     movePlayerOutOfBasin();
     m_partyTrail = { QPoint(m_playerX, m_playerY) };
     computeVisibility();

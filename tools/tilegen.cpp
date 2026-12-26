@@ -692,6 +692,25 @@ void makeScenery() {
         render(id(TileType::Bed), 0, m, "bed");
     }
     {
+        // Overlay the existing bed: her head rests on the pillow and the quilt follows her body.
+        Model m;
+        m.shadow = false;
+        m.ell({24, 14, 18}, {7.2, 6, 4.1}, flat({112, 70, 48}));
+        m.ell({24, 16, 19}, {5.2, 4.7, 3.4}, [](V p, V) {
+            if (std::abs(std::abs(p.x - 24) - 2.2) < 1.15 && p.y > 16 && p.y < 17.3) return Col{92, 57, 48};
+            return Col{232, 188, 157};
+        });
+        const Tex quilt = [](V p, V) {
+            const double seam = qMin(std::abs(p.x - 24), std::abs(p.y - 32));
+            return mul({180, 61, 64}, seam < 0.65 ? 0.76 : 1.0);
+        };
+        m.box(8.5, 21, 13.7, 39.5, 43.5, 17.2, quilt);
+        m.ell({24, 28, 17}, {13.7, 9, 4.8}, quilt);
+        m.ell({24, 37, 17}, {13.7, 6.1, 3.4}, quilt);
+        m.rod({13, 21, 18}, {35, 21, 18}, 1.7, flat({244, 211, 166}));
+        render(TileIds::MartaInBed, 0, m, "marta_in_bed");
+    }
+    {
         Model m;
         m.box(22, 24, 0, 27, 29, 34, woodTex(WOOD_D, true));
         m.box(7, 29, 17, 42, 32, 33, [](V p, V n) {
