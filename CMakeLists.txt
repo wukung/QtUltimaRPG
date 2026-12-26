@@ -32,6 +32,11 @@ qt_add_resources(QtUltimaRPGCore "tileset"
     FILES assets/tileset.png assets/tileset.tsv
 )
 
+qt_add_resources(QtUltimaRPGCore "cinematics"
+    PREFIX "/"
+    FILES assets/cinematics/opening.jpg assets/cinematics/ending.jpg
+)
+
 add_executable(tilegen EXCLUDE_FROM_ALL tools/tilegen.cpp)
 target_include_directories(tilegen PRIVATE include)
 target_link_libraries(tilegen PRIVATE Qt6::Gui)

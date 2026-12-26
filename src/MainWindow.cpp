@@ -1,13 +1,40 @@
 #include "MainWindow.h"
+#include <QDialog>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QScreen>
 #include <QSplitter>
 #include <QVBoxLayout>
 #include <cmath>
+
+static void initCinematicResources() { Q_INIT_RESOURCE(cinematics); }
+
+namespace {
+
+class CinematicArt final : public QWidget {
+public:
+    CinematicArt(const QPixmap& art, QWidget* parent) : QWidget(parent), m_art(art) {
+        setAccessibleName(QStringLiteral("劇情插畫"));
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::SmoothPixmapTransform);
+        const QSize fitted = m_art.size().scaled(size(), Qt::KeepAspectRatio);
+        const QRect target(QPoint((width() - fitted.width()) / 2, (height() - fitted.height()) / 2), fitted);
+        painter.drawPixmap(target, m_art);
+    }
+
+private:
+    QPixmap m_art;
+};
+
+} // namespace
 
 CelestialSundialWidget::CelestialSundialWidget(GameEngine* engine, QWidget* parent)
     : QWidget(parent), m_engine(engine) {
@@ -210,21 +237,63 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_scrollLog->appendLog(QStringLiteral("<span style='color:#4c3e2a;'>提示：以 WASD / 方向鍵移動，滑鼠左鍵互動或點擊 NPC，右鍵直接觀察。</span>"));
 }
 
+void MainWindow::showCinematic(const QString& title, const QString& imagePath,
+                               const QString& caption, const QString& continueText) {
+    initCinematicResources();
+    auto* dialog = new QDialog(this);
+    dialog->setObjectName(QStringLiteral("cinematicDialog"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(title);
+    dialog->setStyleSheet(QStringLiteral(
+        "QDialog#cinematicDialog { background: #151210; }"
+        "QLabel { color: #f0dfc1; }"
+        "QPushButton { color: #fae5ba; background: #302115; border: 1px solid #b28b51;"
+        " border-radius: 3px; padding: 7px 22px; }"
+        "QPushButton:hover, QPushButton:focus { background: #503720; }"));
+
+    auto* layout = new QVBoxLayout(dialog);
+    layout->setContentsMargins(16, 14, 16, 16);
+    layout->setSpacing(10);
+    const QPixmap art(imagePath);
+    if (!art.isNull()) {
+        layout->addWidget(new CinematicArt(art, dialog), 1);
+    }
+    auto* heading = new QLabel(title, dialog);
+    heading->setAlignment(Qt::AlignCenter);
+    QFont headingFont = heading->font();
+    headingFont.setBold(true);
+    headingFont.setPointSize(headingFont.pointSize() + 4);
+    heading->setFont(headingFont);
+    layout->addWidget(heading);
+
+    auto* narration = new QLabel(caption, dialog);
+    narration->setTextFormat(Qt::PlainText);
+    narration->setWordWrap(true);
+    narration->setAlignment(Qt::AlignCenter);
+    layout->addWidget(narration);
+
+    auto* button = new QPushButton(continueText, dialog);
+    button->setDefault(true);
+    layout->addWidget(button, 0, Qt::AlignHCenter);
+    connect(button, &QPushButton::clicked, dialog, &QDialog::accept);
+    connect(dialog, &QDialog::finished, this, [this]() { setFocus(); });
+
+    const QSize available = screen()->availableGeometry().size();
+    const int width = qMin(1000, available.width() * 9 / 10);
+    dialog->resize(width, qMin(width * 9 / 16 + 125, available.height() * 9 / 10));
+    dialog->open();
+    button->setFocus();
+}
+
 void MainWindow::showWelcomeIfInteractive(bool showModal) {
     if (!showModal) return;
-    QMessageBox box(this);
-    box.setWindowTitle(QStringLiteral("《星劍奇譚：妖靈血脈》"));
-    box.setText(QStringLiteral(
-        "<h3>《星劍奇譚：妖靈血脈》</h3>"
-        "<p>以 <b>Ultima VI (1990)</b> 的 3/4 斜角像素視角與關鍵字對話為基礎，改編自<b>《仙劍奇俠傳》</b>的西方奇幻史詩。</p>"
-        "<p><b>開局提示：</b><br/>"
-        "• 瑪塔姨媽在鹽燈旅店（西北方屋內）突發寒疾。<br/>"
-        "• 旅店北牆角落藏有「龍焰麥酒」，可交給廣場的醉劍聖學習【星落斬】。<br/>"
-        "• 往南走到碼頭搭乘渡輪前往「霧紗聖島」尋求晨星靈藥！</p>"
-    ));
-    box.addButton(QStringLiteral("踏上旅程"), QMessageBox::AcceptRole);
-    box.exec();
-    setFocus();
+    showCinematic(
+        QStringLiteral("序章 · 望港村的晨霧"),
+        QStringLiteral(":/assets/cinematics/opening.jpg"),
+        QStringLiteral(
+            "瑪塔姨媽一夜之間染上寒疾。羅溫守在鹽燈旅店的床邊，望見遠處的霧紗聖島。"
+            "據說島上的晨星靈藥能救她，而往南走到碼頭，就能搭上前往聖島的渡輪。"),
+        QStringLiteral("踏上旅程"));
 }
 
 void MainWindow::refreshHeader() {
@@ -327,7 +396,7 @@ void MainWindow::onNewGame() {
     if (res == QMessageBox::Yes) {
         m_scrollLog->clearLog();
         m_engine->newGame();
-        setFocus();
+        showWelcomeIfInteractive(true);
     }
 }
 
@@ -370,13 +439,13 @@ void MainWindow::onShowHelp() {
 }
 
 void MainWindow::onVictory() {
-    QMessageBox::information(this, QStringLiteral("雙月重輝 — 終局尾聲"),
+    showCinematic(
+        QStringLiteral("尾聲 · 雙月重輝"),
+        QStringLiteral(":/assets/cinematics/ending.jpg"),
         QStringLiteral(
-            "<h3>★ 恭喜通關《星劍奇譚：妖靈血脈》 ★</h3>"
-            "<p>大審判官馬拉科爾的蝕月陰謀破滅，深淵海獸再度沉入萬丈黑海。<br/>"
-            "羅溫、萊拉、瑟拉菲娜與皮帕並肩望向古神殿上方重新綻放光芒的雙月——<br/>"
-            "艾瑟蘭大陸迎來了長久期盼的黎明。</p>"
-        ));
+            "大審判官馬拉科爾的蝕月陰謀破滅，深淵海獸沉回黑海。"
+            "羅溫、萊拉、瑟拉菲娜與皮帕並肩望向重現的雙月，艾瑟蘭迎來了久候的黎明。"),
+        QStringLiteral("返回遊戲"));
 }
 
 void MainWindow::onPartyDefeated() {

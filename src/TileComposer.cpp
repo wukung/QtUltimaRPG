@@ -84,15 +84,14 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
     if (!z.inBounds(x, y)) return out;
     const TileType t = z.tileAt(x, y);
     // 加入一個圖塊；高物依 stackOf 由下往上逐節疊起。
-    auto add = [&](int id, TileLayer layer, int frame = -1, int lift = 0, double lean = TileIds::LeanWall) {
-        const TileIds::Stack st = TileIds::stackOf(id);
-        for (int i = 0; i < st.lifts.size(); ++i) {
+    auto add = [&](int id, TileLayer layer, int frame = -1, int lift = 0) {
+        const QVector<int> lifts = TileIds::stackOf(id);
+        for (int i = 0; i < lifts.size(); ++i) {
             TilePlacement p;
             p.id = id + i * TileIds::LevelStep;
             p.layer = layer;
             p.frame = frame;
-            p.lift = lift + st.lifts[i];
-            p.lean = i ? st.lean : lean;
+            p.lift = lift + lifts[i];
             out.append(p);
         }
     };
@@ -159,9 +158,9 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
         // 柱座、兩節相同的柱身、柱頂
         const int lit = t == TileType::SevenStarPillarOn;
         add(id, TileLayer::Standing);
-        add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 8, TileIds::LeanUpright);
-        add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 32, TileIds::LeanUpright);
-        add(TileIds::PillarCapital + lit, TileLayer::Standing, -1, 56, TileIds::LeanUpright);
+        add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 8);
+        add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 32);
+        add(TileIds::PillarCapital + lit, TileLayer::Standing, -1, 56);
     } else if (t == TileType::Counter || t == TileType::Fence) {
         const int mask = maskOf(z, x, y, [t](TileType n) { return n == t; }) & 15;
         add((t == TileType::Counter ? TileIds::Counter : TileIds::Fence) + mask, TileLayer::Standing, 0);

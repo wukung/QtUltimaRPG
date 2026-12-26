@@ -42,6 +42,9 @@ private slots:
     void onPartyDefeated();
 
 private:
+    void showCinematic(const QString& title, const QString& imagePath, const QString& caption,
+                       const QString& continueText);
+
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
 

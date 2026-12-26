@@ -21,14 +21,13 @@ struct TilePlacement {
     TileLayer layer = TileLayer::Ground;
     int frame = -1;  // -1 表示跟著動畫時鐘
     int lift = 0;    // 離地高度：堆疊的上層，或放在桌面上的物件
-    double lean = 0; // 每單位高度向西的偏移，與該圖塊的投影一致
     bool front = false;  // 比站在同一格的人物更靠近鏡頭
     bool onTable = false; // 影子落在桌面上，不投到地面
     QRect clip;      // 只畫地塊內的這個範圍（以 48px 計），空的代表不裁切
     QPoint source;   // clip 有值時，這塊地面取自哪一格；明暗跟著那一格
 
     // 相對於地塊左上角的螢幕位移
-    QPointF offset() const { return QPointF(-qRound(lean * lift), -lift); }
+    QPointF offset() const { return TileIds::heightOffset(lift); }
     QPointF shadowOffset() const { return QPointF(TileIds::ShadowX * lift, TileIds::ShadowY * lift); }
 };
 

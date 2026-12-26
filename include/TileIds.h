@@ -2,6 +2,7 @@
 #define TILEIDS_H
 
 #include "GameTypes.h"
+#include <QPointF>
 #include <QStringList>
 #include <QVector>
 
@@ -63,32 +64,29 @@ inline int actorId(const QString& name, Direction facing) {
     return ActorBase + i * 4 + static_cast<int>(facing);
 }
 
-// 斜投影：離地 z 的東西在螢幕上往上 z、往西 z * lean。
-// 每節高度乘上偏移率都是整數，上下節才能逐像素對齊。
-constexpr double LeanWall = 0.375;  // 牆、門、桌等建築與家具
-constexpr double LeanUpright = 0.125; // 樹、柱、旗等獨立高物
-constexpr double ShadowX = 0.375;   // 離地 z 的東西，影子往東南移動
+// Oblique projection from the southeast. Ground coordinates map directly to the square grid.
+constexpr double HeightX = 0.25;
+constexpr double HeightY = 0.75;
+constexpr double ShadowX = 0.375;
 constexpr double ShadowY = 0.75;
 
-struct Stack {
-    QVector<int> lifts; // 每一節的離地高度
-    double lean;
-};
+inline QPointF heightOffset(double height) {
+    return {-HeightX * height, -HeightY * height};
+}
 
-// 高物由哪幾節組成。產圖工具與地圖組合器共用這張表。
-inline Stack stackOf(int id) {
+// Segment elevations shared by the atlas generator and the map composer.
+inline QVector<int> stackOf(int id) {
     const auto type = static_cast<TileType>(id >= SideVariant && id < ObjectBase ? id - SideVariant : id);
-    if (id >= RoofRed && id < CarpetRed) return {{0, 24, 48}, LeanWall};
-    if (id >= StoneWall && id < LowWall) return {{0, 24}, LeanWall};
-    if (id >= GateFront && id < GateFront + 4) return {{0, 24}, LeanWall};
-    if (id == ObjectBase + 6) return {{0, 24}, LeanWall};                         // 書架
-    if (id == ObjectBase + 7 || id == ObjectBase + 8) return {{0, 24}, LeanUpright}; // 旗幟
+    if (id >= RoofRed && id < CarpetRed) return {0, 24, 48};
+    if (id >= StoneWall && id < LowWall) return {0, 24};
+    if (id >= GateFront && id < GateFront + 4) return {0, 24};
+    if (id >= ObjectBase + 6 && id <= ObjectBase + 8) return {0, 24};
     switch (type) {
     case TileType::DoorClosed: case TileType::DoorOpen:
-    case TileType::PortcullisClosed: case TileType::PortcullisOpen: return {{0, 24}, LeanWall};
-    case TileType::Tree: case TileType::PineTree: return {{0, 24}, LeanUpright};
-    case TileType::Boat: return {{0, 16}, LeanUpright};
-    default: return {{0}, LeanWall};
+    case TileType::PortcullisClosed: case TileType::PortcullisOpen:
+    case TileType::Tree: case TileType::PineTree: return {0, 24};
+    case TileType::Boat: return {0, 16};
+    default: return {0};
     }
 }
 

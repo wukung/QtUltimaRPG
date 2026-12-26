@@ -3,7 +3,7 @@
 // 用法：tilegen <輸出資料夾>
 //
 // 座標：x 向東、y 向南、z 向上，一格為 48x48。
-// 投影：sx = x - k*z，sy = q*y - z。因此看得到頂面、南面與東面。
+// Projection: ground (x, y) plus the shared height offset.
 #include "TileIds.h"
 #include <QFile>
 #include <QGuiApplication>
@@ -16,8 +16,6 @@
 namespace {
 
 constexpr int T = 48;
-constexpr double K = TileIds::LeanWall;
-constexpr double UP = TileIds::LeanUpright;     // 獨立高物（樹、柱、旗）用較小的偏移，才不會像要倒下
 constexpr double WALL_H = 48;  // 牆高：兩節，高過人物
 constexpr double PI = 3.14159265358979;
 
@@ -61,23 +59,31 @@ Tex woodTex(Col c, bool vertical = false) {
         const double u = n.z > 0.5 ? p.y : (vertical ? (std::abs(n.x) > 0.5 ? p.y : p.x) : p.z);
         const double v = n.z > 0.5 ? p.x : (vertical ? p.z : p.x + p.y);
         const int plank = fl(u / 6);
-        if (wrap(fl(u), 6) == 0) return mul(c, 0.72);
-        return mul(c, 0.93 + 0.14 * hash(plank, fl(v / 7), 3) / 255.0);
+        const double seam = u - plank * 6;
+        if (seam < 0.35) return mul(c, 0.64);
+        const double grain = std::sin(u * 7 + 1.3 * std::sin(v * 0.23 + plank));
+        const double variation = hash(plank, 2, 3) / 255.0;
+        return mul(c, 0.89 + 0.17 * variation + 0.05 * grain + (seam < 1 ? 0.11 : 0.0));
     };
 }
 
-// 切石牆：頂面是壓頂石，立面是錯縫的石塊。
+// Dress the stone with recessed joints, lit bevels, and mineral variation.
 Tex blockTex(Col c, double cw = 14, double ch = 8) {
     return [=](V p, V n) {
-        if (n.z > 0.5) {
-            Col t = mul(c, 1.12);
-            return mul(t, 0.95 + 0.1 * hash(fl(p.x / 5), fl(p.y / 5), 9) / 255.0);
-        }
-        const double u = std::abs(n.x) > std::abs(n.y) ? p.y : p.x;
-        const int row = fl(p.z / ch);
-        const double uu = u + (row & 1 ? cw / 2 : 0);
-        if (wrap(fl(p.z), int(ch)) == 0 || wrap(fl(uu), int(cw)) == 0) return mul(c, 0.58);
-        return mul(c, 0.86 + 0.24 * hash(fl(uu / cw), row, 21) / 255.0);
+        const bool top = n.z > 0.5;
+        const double u = top || std::abs(n.y) > 0.5 ? p.x : p.y;
+        const double v = top ? p.y : p.z;
+        const int row = fl(v / ch);
+        const double staggered = u + (row & 1 ? cw / 2 : 0);
+        const int column = fl(staggered / cw);
+        const double x = staggered - column * cw;
+        const double y = v - row * ch;
+        const double edge = qMin(qMin(x, cw - x), qMin(y, ch - y));
+        if (edge < 0.34) return mul(c, 0.57);
+        const double stone = hash(column, row, 21) / 255.0;
+        const double grain = hash(fl(u * 1.5), fl(v * 1.5), 9) / 255.0;
+        const double bevel = x < 1.05 || y > ch - 1.05 ? 0.16 : edge < 1 ? -0.12 : 0.0;
+        return mul(c, 0.84 + 0.19 * stone + 0.08 * grain + bevel + (top ? 0.1 : 0.0));
     };
 }
 
@@ -90,7 +96,6 @@ struct Prim {
 
 struct Model {
     QVector<Prim> prims;
-    double k = K, q = 1.0;
     bool clip = false; // 只保留落在本格內的部分，讓相鄰圖塊無縫銜接
     bool shadow = true;
     bool segment = false; // 可重複堆疊的一節：上下都會接其他節
@@ -167,27 +172,32 @@ Hit trace(const Model& m, V o, V d, double tMin, double tMax) {
     return best;
 }
 
-struct Entry { int id, frame; QImage img; int ox, oy; QString name; };
+struct Entry { int id, frame; QImage img; int ox, oy; QString name; int density; };
 QVector<Entry> g_out;
 
-void emitImage(int id, int frame, const QImage& img, int ox, int oy, const QString& name) {
+void emitImage(int id, int frame, const QImage& img, int ox, int oy, const QString& name, int density = 1) {
     int x0 = img.width(), y0 = img.height(), x1 = -1, y1 = -1;
     for (int y = 0; y < img.height(); ++y)
         for (int x = 0; x < img.width(); ++x)
             if (qAlpha(img.pixel(x, y))) { x0 = qMin(x0, x); x1 = qMax(x1, x); y0 = qMin(y0, y); y1 = qMax(y1, y); }
     if (x1 < 0) return;
-    g_out.append({id, frame, img.copy(x0, y0, x1 - x0 + 1, y1 - y0 + 1), ox + x0, oy + y0, name});
+    // Crop on logical pixel boundaries so the anchor stays integral at either density.
+    x0 -= x0 % density;
+    y0 -= y0 % density;
+    const int width = (x1 - x0 + density) / density * density;
+    const int height = (y1 - y0 + density) / density * density;
+    g_out.append({id, frame, img.copy(x0, y0, width, height),
+                  ox + x0 / density, oy + y0 / density, name, density});
 }
 
 void renderLevel(int id, int frame, const Model& full, const QString& name, bool pit, int level, double lo, double hi);
 
 // 依 TileIds::stackOf 把高物切成數節，每節各自成為一張圖。
 void render(int id, int frame, const Model& m, const QString& name, bool pit = false) {
-    const TileIds::Stack st = TileIds::stackOf(id);
-    if (st.lifts.size() > 1 && m.k != st.lean) qFatal("%s 的偏移率與 stackOf 不一致", qPrintable(name));
-    for (int i = 0; i < st.lifts.size(); ++i) {
-        const double hi = m.segment ? 24 : i + 1 < st.lifts.size() ? st.lifts[i + 1] : 1e6;
-        renderLevel(id + i * TileIds::LevelStep, frame, m, name, pit, i, st.lifts[i], hi);
+    const QVector<int> lifts = TileIds::stackOf(id);
+    for (int i = 0; i < lifts.size(); ++i) {
+        const double hi = m.segment ? 24 : i + 1 < lifts.size() ? lifts[i + 1] : 1e6;
+        renderLevel(id + i * TileIds::LevelStep, frame, m, name, pit, i, lifts[i], hi);
     }
 }
 
@@ -204,14 +214,18 @@ void renderLevel(int id, int frame, const Model& full, const QString& name, bool
         m.prims.append(pr);
     }
     const double floorZ = m.segment ? -40 : -0.001;
-    constexpr int W = 176, H = 200, OX = -72, OY = -130;
+    constexpr int density = 2;
+    constexpr int OX = -72, OY = -130, width = 176, height = 200;
+    constexpr int W = width * density, H = height * density;
+    const V view{TileIds::HeightX, TileIds::HeightY, 1};
     QVector<Hit> hits(W * H);
     for (int y = 0; y < H; ++y) {
         for (int x = 0; x < W; ++x) {
-            const double sx = 24 + (x + OX + 0.5 - 24) / m.scale, sy = 36 + (y + OY + 0.5 - 36) / m.scale;
-            const V o{sx, sy / m.q, 0};
+            const double sx = 24 + ((x + 0.5) / density + OX - 24) / m.scale;
+            const double sy = 36 + ((y + 0.5) / density + OY - 36) / m.scale;
+            const V o{sx, sy, 0};
             if (pit && (o.x < 4 || o.x > 44 || o.y < 4 || o.y > 44)) continue;
-            hits[y * W + x] = trace(m, o, {m.k, 1 / m.q, 1}, pit ? -200 : floorZ, pit ? 0 : 400);
+            hits[y * W + x] = trace(m, o, view, pit ? -200 : floorZ, pit ? 0 : 400);
         }
     }
     const V light = unit({-0.45, 0.4, 1.0});
@@ -226,9 +240,9 @@ void renderLevel(int id, int frame, const Model& full, const QString& name, bool
             Col c = m.prims[h.prim].tex(h.p, h.n);
             if (c.a == 0) continue;
             if (!c.glow) {
-                double f = 0.60 + 0.52 * dot(h.n, light);
-                f = std::round(f * 9) / 9; // 分階著色，保留像素畫的硬邊
-                c = mul(c, f);
+                const double diffuse = qMax(0.0, dot(h.n, light));
+                c = mix(mul(c, 0.58), mul(c, 1.22), diffuse);
+                if (h.p.z >= 0 && !pit) c = mul(c, 0.77 + 0.23 * qMin(1.0, h.p.z / 6));
                 bool rim = false, crease = false;
                 const int nx[4] = {1, -1, 0, 0}, ny[4] = {0, 0, 1, -1};
                 for (int i = 0; i < 4; ++i) {
@@ -237,16 +251,17 @@ void renderLevel(int id, int frame, const Model& full, const QString& name, bool
                     const Hit& o = hits[yy * W + xx];
                     if (o.prim < 0) rim = true;
                     else if (o.z > h.z + 5) crease = true;
-                    else if (i == 2 && dot(o.n, h.n) < 0.3 && o.z <= h.z + 0.5) crease = false;
+
                 }
-                if (rim && !pit) c = mix(mul(c, 0.35), INK, 0.45);
-                else if (crease) c = mul(c, 0.6);
+                if (rim && !pit) c = mix(mul(c, 0.62), INK, 0.28);
+                else if (crease) c = mul(c, 0.76);
                 if (pit) c = mul(c, qBound(0.25, 1.0 + h.p.z / 50, 1.0));
             }
             img.setPixel(x, y, qRgba(c.r, c.g, c.b, c.a));
         }
     }
-    emitImage(id, frame, img, OX + int(m.k * lo), OY + int(lo), name);
+    const QPoint levelOffset = TileIds::heightOffset(lo).toPoint();
+    emitImage(id, frame, img, OX - levelOffset.x(), OY - levelOffset.y(), name, density);
 
     if (!m.shadow || frame != 0 || pit) return;
     // 延伸到鄰格的部分不投影，由鄰格自己負責
@@ -256,10 +271,10 @@ void renderLevel(int id, int frame, const Model& full, const QString& name, bool
         if (m.clip) pr.planes += QVector<Plane>{{{1, 0, 0}, T}, {{-1, 0, 0}, 0}, {{0, 1, 0}, T}, {{0, -1, 0}, 0}};
         if (lo > 0) pr.planes.append({{0, 0, -1}, -lo});
     }
-    QImage sh(W, H, QImage::Format_ARGB32);
+    QImage sh(width, height, QImage::Format_ARGB32);
     sh.fill(0);
-    for (int y = 0; y < H; ++y)
-        for (int x = 0; x < W; ++x)
+    for (int y = 0; y < height; ++y)
+        for (int x = 0; x < width; ++x)
             if (trace(caster, {x + OX + 0.5, y + OY + 0.5, 0}, {-TileIds::ShadowX, -TileIds::ShadowY, 1}, -0.001, 400).prim >= 0)
                 sh.setPixel(x, y, qRgba(0, 0, 0, 255));
     emitImage(id | TileIds::ShadowFlag, 0, sh, OX - int(TileIds::ShadowX * lo), OY - int(TileIds::ShadowY * lo), name + "_shadow");
@@ -469,11 +484,18 @@ void makeWalls() {
         wall(DungeonWall, blockTex({96, 92, 112}, 16, 12), WALL_H, "dungeon_wall");
         wall(LowWall, blockTex({172, 166, 154}, 12, 7), 13, "low_wall");
         // 木骨灰泥牆
-        const Tex timber = [](V p, V n) {
+        const Tex timber = [oak = woodTex(WOOD_D, true)](V p, V n) {
             if (n.z > 0.5) return mul(WOOD, wrap(fl(p.x + p.y), 8) == 0 ? 0.85 : 1.05);
             const double u = std::abs(n.x) > 0.5 ? p.y : p.x;
-            if (p.z > 43 || p.z < 5 || std::abs(p.z - 24) < 2 || std::abs(u - 24) < 2.5 || u < 2 || u > 46) return mul(WOOD_D, 0.95);
-            return mul({214, 196, 160}, 0.94 + 0.1 * hash(fl(u / 3), fl(p.z / 3), 8) / 255.0);
+            const double brace = std::abs(std::abs(u - 24) + 0.78 * (p.z - 26) - 17);
+            const double beam = qMin(std::abs(u - 24), qMin(u, 48 - u));
+            if (std::abs(beam - 1.55) < 0.55 && std::abs(p.z - 25) < 1.1) return IRON_D;
+            if (p.z > 43 || p.z < 5 || std::abs(p.z - 24) < 2 ||
+                beam < 2.35 || (p.z > 26 && p.z < 43 && brace < 1.7)) {
+                return oak(p, n);
+            }
+            const double grain = hash(fl(u * 2), fl(p.z * 2), 8) / 255.0;
+            return mul({223, 205, 173}, 0.87 + 0.15 * qMin(1.0, beam / 9) + 0.08 * grain);
         };
         wall(WoodWall, timber, WALL_H, "wood_wall");
     }
@@ -483,7 +505,7 @@ void makeWalls() {
         arms(c, mask, 10, 38, 17, 20, woodTex(WOOD_L));
         render(Counter + mask, 0, c, "counter");
 
-        Model f; f.clip = true; f.k = UP;
+        Model f; f.clip = true;
         const int fm = mask ? mask : (E | W);
         for (double z : {8.0, 17.0}) arms(f, fm, 22.5, 25.5, z, z + 4, woodTex(WOOD));
         f.box(20, 20, 0, 28, 28, 25, woodTex(WOOD_L, true));
@@ -495,10 +517,15 @@ void makeWalls() {
             const Col rc = blue ? Col{66, 94, 152} : Col{172, 66, 48};
             const Tex shingle = [rc](V p, V n) {
                 if (std::abs(n.x) > 0.5) return mul(WOOD, wrap(fl(p.y), 6) == 0 ? 0.7 : 1.0);
-                const int row = fl(p.z / 4), u = fl(p.x + (row & 1 ? 4 : 0) + 480);
-                if (wrap(fl(p.z), 4) == 0) return mul(rc, 0.55);
-                if (u % 8 == 0) return mul(rc, 0.7);
-                return mul(rc, 0.92 + 0.26 * hash((u / 8) % 6, row, 14) / 255.0);
+                const int row = fl(p.z / 4);
+                const double u = p.x + (row & 1 ? 4 : 0);
+                const int col = fl(u / 8);
+                const double x = u - col * 8, y = p.z - row * 4;
+                const double lip = 0.65 + 0.45 * std::pow((x - 4) / 4, 2);
+                if (x < 0.3 || y < lip * 0.55) return mul(rc, 0.58);
+                const double variation = hash(wrap(col, 6), row, 14) / 255.0;
+                const double flecks = hash(fl(p.x * 2), fl(p.z * 2), 68) / 255.0;
+                return mul(rc, 0.79 + 0.31 * variation + 0.08 * flecks + (y < lip + 0.45 ? 0.17 : 0.0));
             };
             const Tex plaster = [](V p, V) {
                 return (p.z < 5 || std::abs(p.z - 24) < 2 || std::abs(p.x - 24) < 2.5) ? mul(WOOD_D, 0.95) : Col{206, 188, 152};
@@ -511,6 +538,8 @@ void makeWalls() {
             const double ridge = 72;
             r.convex({{{1, 0, 0}, rx1}, {{-1, 0, 0}, -rx0}, {{0, 0, -1}, -WALL_H},
                       {ns, dot(ns, {0, 24, ridge})}, {nn, dot(nn, {0, 24, ridge})}}, shingle);
+            // The ridge cap overlaps the upper course of shingles.
+            r.box(rx0, 22.8, ridge - 1.5, rx1, 25.2, ridge + 0.8, speckle(mul(rc, 0.86), 19));
             render((blue ? RoofBlue : RoofRed) + mask, 0, r, blue ? "roof_blue" : "roof_red");
         }
     }
@@ -532,7 +561,6 @@ void makeScenery() {
     // 樹
     {
         Model m;
-        m.k = UP;
         m.prism({24, 28, 0}, 6, 5, 36, 0.6, speckle({112, 78, 48}, 2, 0.25), 8);
         for (int i = 0; i < 4; ++i) m.ell({24 + 6 * std::cos(i * 1.6 + 0.6), 28 + 5 * std::sin(i * 1.6 + 0.6), 1}, {4, 3, 3}, flat({104, 72, 44}));
         const Tex leaf = [](V p, V) {
@@ -545,7 +573,6 @@ void makeScenery() {
     }
     {
         Model m;
-        m.k = UP;
         m.prism({24, 28, 0}, 4, 4, 16, 0.9, speckle({96, 66, 44}, 2, 0.25), 8);
         for (int i = 0; i < 5; ++i) {
             const double r = 20 - i * 3.4;
@@ -567,7 +594,6 @@ void makeScenery() {
     }
     {
         Model m;
-        m.k = UP;
         auto peak = [&](double x, double y, double r, double h, int seed) {
             m.prism({x, y, 0}, r, r * 0.75, h, 0.05, [=](V p, V) {
                 if (p.z > h * 0.72 + 3 * std::sin(p.x)) return Col{236, 240, 246};
@@ -648,7 +674,7 @@ void makeScenery() {
         render(id(open ? TileType::ChestOpen : TileType::ChestClosed), 0, m, open ? "chest_open" : "chest_closed");
     }
     for (int f = 0; f < 4; ++f) {
-        Model m; m.k = UP;
+        Model m;
         for (int i = 0; i < 9; ++i) m.ell({24 + 14 * std::cos(i * 0.7), 27 + 11 * std::sin(i * 0.7), 2}, {4, 3.4, 3.4}, flat(mul(STONE, 0.8 + 0.05 * (i % 4))));
         m.rod({14, 30, 3}, {34, 24, 5}, 2.2, flat(WOOD_D));
         m.rod({15, 23, 3}, {33, 32, 5}, 2.2, flat(WOOD));
@@ -667,7 +693,6 @@ void makeScenery() {
     }
     {
         Model m;
-        m.k = UP;
         m.box(22, 24, 0, 27, 29, 34, woodTex(WOOD_D, true));
         m.box(7, 29, 17, 42, 32, 33, [](V p, V n) {
             if (n.y > .5 && p.x > 11 && p.x < 38 && wrap(fl(p.z), 5) == 0 && p.z > 19 && p.z < 31) return WOOD_D;
@@ -677,7 +702,6 @@ void makeScenery() {
     }
     for (int f = 0; f < 4; ++f) {
         Model m; m.shadow = false;
-        m.k = UP;
         const double b = std::sin(f * PI / 2);
         m.prism({24, 26, 0}, 15, 25, 10 + b, 1.18, woodTex(WOOD), 14);
         m.prism({24, 26, 9.5 + b}, 14, 24, 1.2, 1.0, flat({78, 50, 30}), 14);
@@ -699,7 +723,6 @@ void makeScenery() {
     for (int lit = 0; lit < 2; ++lit) for (int f = 0; f < (lit ? 4 : 1); ++f) {
         const double pulse = 0.88 + 0.12 * std::sin(f * PI / 2);
         Model m;
-        m.k = UP;
         m.box(9, 16, 0, 39, 42, 6, blockTex(STONE, 15, 6));
         m.prism({24, 29, 6}, 9, 8, 22, 0.75, speckle({176, 176, 186}, 5), 8);
         const Tex moon = [=](V p, V) {
@@ -711,7 +734,6 @@ void makeScenery() {
         render(id(lit ? TileType::MoonStatueOn : TileType::MoonStatueOff), f, m, lit ? "moon_on" : "moon_off");
 
         Model p;
-        p.k = UP;
         p.box(9, 15, 0, 39, 43, 6, blockTex(STONE, 15, 6));
         p.box(12, 18, 6, 36, 40, 8, flat(STONE));
         render(id(lit ? TileType::SevenStarPillarOn : TileType::SevenStarPillarOff), f, p, lit ? "star_pillar_on" : "star_pillar_off");
@@ -723,10 +745,10 @@ void makeScenery() {
             }
             return mul({146, 144, 160}, 0.94 + 0.12 * hash(fl(v.x / 4), wrap(fl(v.z / 6), 4), 6) / 255.0);
         };
-        Model shaft; shaft.k = UP; shaft.segment = true; // 三顆星；疊兩節加柱頂共七顆
+        Model shaft; shaft.segment = true; // 三顆星；疊兩節加柱頂共七顆
         shaft.prism({24, 29, -48}, 10, 9, 120, 1, rune, 8);
         render(TileIds::PillarShaft + lit, f, shaft, "pillar_shaft");
-        Model cap; cap.k = UP;
+        Model cap;
         cap.box(11, 17, 0, 37, 41, 8, [=](V v, V n) {
             if (n.y > 0.8 && std::abs(v.x - 24) + std::abs(v.z - 4) < 2.6) {
                 if (!lit) return Col{70, 70, 84};
@@ -745,7 +767,6 @@ void makeScenery() {
         }
         render(id(TileType::MistBarrier), f, m, "mist");
         Model p; p.shadow = false;
-        p.k = UP;
         p.box(4, 22, 0, 44, 32, 4, blockTex(STONE_D, 10, 4));
         for (int i = 0; i <= 28; ++i) {
             const double a = PI * (-0.18 + 1.36 * i / 28);
@@ -774,12 +795,22 @@ void makeObjects() {
     const QStringList& names = TileIds::objectNames();
     for (const QString& n : names) for (int f = 0; f < ((n == "candelabra" || n == "brazier") ? 4 : 1); ++f) {
         Model m;
-        if (n != "crate" && n != "bookshelf" && n != "anvil" && n != "table_scrolls") m.k = UP;
         if (n == "barrel") {
             const Tex t = [](V p, V nn) {
-                if (nn.z > .5) return mul(WOOD_L, wrap(fl(p.x), 5) == 0 ? 0.75 : 1.0);
-                if ((p.z > 5 && p.z < 8) || (p.z > 18 && p.z < 21)) return IRON_D;
-                return mul(WOOD, wrap(fl(p.x), 5) == 0 ? 0.72 : 1.0);
+                const double dx = p.x - 24, dy = p.y - 28;
+                const double a = (std::atan2(dy / 9.5, dx / 11) + PI) / (2 * PI) * 16;
+                const int stave = fl(a);
+                if (nn.z > 0.5) {
+                    if (std::hypot(dx / 11, dy / 9.5) > 0.86) return WOOD_D;
+                    return mul(WOOD_L, wrap(fl(p.x * 2), 11) == 0 ? 0.65 : 1.0);
+                }
+                if ((p.z > 5 && p.z < 8) || (p.z > 18 && p.z < 21)) {
+                    if (stave % 4 == 0 && std::abs(a - stave - 0.5) < 0.17 &&
+                        std::abs(std::fmod(p.z - 5, 13) - 1.5) < 0.5) return IRON;
+                    return std::fmod(p.z - 5, 13) > 2.4 ? IRON : IRON_D;
+                }
+                const double join = a - stave;
+                return mul(WOOD, join < 0.12 ? 0.67 : 0.85 + 0.25 * hash(stave, 0, 3) / 255.0);
             };
             m.prism({24, 28, 0}, 11, 9.5, 13, 1.15, t, 16);
             m.prism({24, 28, 13}, 12.6, 10.9, 13, 0.87, t, 16);
@@ -814,14 +845,26 @@ void makeObjects() {
             m.prism({32, 34, 0}, 3, 3, 4, 0.8, flat({44, 48, 78}), 8);
             m.rod({32, 34, 4}, {36, 34, 14}, 0.9, flat({244, 244, 240}));
         } else if (n == "bookshelf") {
-            m.box(4, 20, 0, 44, 32, 42, [](V p, V nn) {
-                if (nn.y < .5 || p.x < 7 || p.x > 41) return WOOD;
-                const int s = wrap(fl(p.z), 13), b = fl(p.x / 4);
-                if (s < 3) return WOOD_L;
-                const Col cs[5] = {{168, 52, 52}, {60, 96, 160}, {66, 132, 82}, {206, 164, 66}, {126, 76, 150}};
-                if (s > 9 + hash(b, fl(p.z / 13), 2) % 3) return Col{48, 32, 24};
-                return mul(cs[hash(b, fl(p.z / 13), 5) % 5], wrap(fl(p.x), 4) == 0 ? 0.55 : 1.0);
-            });
+            const Tex oak = woodTex(WOOD, true), trim = woodTex(WOOD_L);
+            m.box(5, 20, 0, 43, 23, 41, oak);
+            for (double x : {4.0, 41.0}) m.box(x, 20, 0, x + 3, 33, 42, oak);
+            m.box(3, 19, 40, 45, 34, 43, trim);
+            const Col bindings[] = {{137, 47, 43}, {58, 82, 128}, {57, 109, 82}, {167, 118, 52}, {105, 58, 104}};
+            for (int shelf = 0; shelf < 3; ++shelf) {
+                const double z = 1 + shelf * 13;
+                m.box(6, 21, z, 42, 33, z + 2, trim);
+                for (int book = 0; book < 8; ++book) {
+                    const double x = 8 + book * 4, h = 6 + hash(book, shelf, 82) % 5;
+                    const double front = 28.5 + hash(book, shelf, 9) % 4;
+                    const Col leather = bindings[hash(book, shelf, 5) % 5];
+                    m.box(x, 23, z + 2, x + 3.65, front, z + 2 + h, [=](V p, V normal) {
+                        if (normal.z > 0.5 && p.y < front - 0.55) return PAPER;
+                        const double spine = p.z - z - 2;
+                        if (normal.y > 0.5 && (std::abs(spine - 1.2) < 0.3 || std::abs(spine - h + 1.1) < 0.3)) return GOLD;
+                        return leather;
+                    });
+                }
+            }
         } else if (n == "banner_red" || n == "banner_blue") {
             const Col c = n == "banner_red" ? Col{180, 44, 48} : Col{52, 92, 172};
             m.prism({24, 28, 0}, 7, 6, 4, 0.8, flat(STONE_D), 8);
@@ -914,8 +957,9 @@ struct Look {
 };
 
 void face(Model& m, Direction d) {
-    m.k = 0; m.q = 0.55; m.shadow = false; m.scale = 0.88; // 約 40px 高，能通過 44px 的門
-    const double cx = 24, cy = 36 / 0.55;
+    m.shadow = false;
+    m.scale = 0.88;
+    const double cx = 24, cy = 36;
     m.xf = [=](V p) -> V {
         switch (d) {
         case Direction::South: return {cx + p.x, cy + p.y, p.z};
@@ -928,7 +972,7 @@ void face(Model& m, Direction d) {
 
 // 材質需要角色自身座標，才能把五官與圍裙畫在正面。
 std::function<V(V)> localOf(Direction d) {
-    const double cx = 24, cy = 36 / 0.55;
+    const double cx = 24, cy = 36;
     return [=](V p) -> V {
         const double x = p.x - cx, y = p.y - cy;
         switch (d) {
@@ -958,10 +1002,23 @@ void humanoid(Model& m, const Look& k, Direction dir, int f) {
         if (p.z - b < 17) return p.z - b < 14.5 ? k.tunic : (l.y > 2 && std::abs(l.x) < 1.5 ? GOLD : WOOD_D);
         if (k.apron && l.y > 1 && std::abs(l.x) < 4.5) return Col{238, 230, 208};
         if (l.y > 1 && std::abs(l.x) < 1) return k.trim;
-        return k.tunic;
+        const double fold = std::sin(1.2 * l.x + 0.28 * p.z);
+        if (k.helm && l.y > 1 && std::fmod(p.z + 0.5 * fold, 2.5) < 0.48) return IRON_D;
+        return mul(k.tunic, 0.93 + 0.08 * fold);
     }, 14);
     if (k.apron) m.box(-5, 5, 5, 5, 6.5, 17 + b, flat({238, 230, 208}));
-    m.ell({0, 0, 27.5 + b}, {8.6, 5.4, 3.2}, flat(k.helm ? IRON : k.tunic));
+    const Col mantle = k.cape.a ? k.cape : k.tunic;
+    m.ell({0, 0, 27.5 + b}, {8.6, 5.4, 3.2}, [=](V p, V normal) {
+        const V l = loc(p);
+        if (k.helm) {
+            const double plate = std::fmod(std::abs(l.x), 2.5);
+            return plate < 0.45 ? IRON_D : mul(IRON, 0.93 + 0.18 * normal.z);
+        }
+        if (l.y > 2.5 && std::abs(l.x) < 2.2) return k.trim;
+        const double fold = std::sin(l.x * 1.7 + l.y * 0.6);
+        return mul(mantle, 0.92 + 0.08 * fold);
+    });
+    if (k.cape.a) m.ell({-3.3, 4, 27 + b}, {1.1, 0.9, 1.15}, flat(GOLD));
     for (int s : {-1, 1}) {
         const double fwd = -s * sw * 4.5 + (k.weapon && s < 0 ? 3 : 0);
         m.rod({s * 9.0, 0, 26 + b}, {s * 10.0, fwd, 17 + b}, 2.5, flat(s > 0 ? k.tunic : mul(k.tunic, 0.96)));
@@ -1014,7 +1071,10 @@ void humanoid(Model& m, const Look& k, Direction dir, int f) {
         for (int i = 0; i < 7; ++i) m.ell({0, 5.0 - i * 2, hz + 9.4 - i * i * 0.12}, {1.5, 1.8, 2.6}, flat(k.trim));
         return;
     }
-    m.ell({0, -1.9, hz + 1.9}, {7.7, 6.7, 7.0}, flat(k.hair));
+    m.ell({0, -1.9, hz + 1.9}, {7.7, 6.7, 7.0}, [=](V p, V) {
+        const V l = loc(p);
+        return mul(k.hair, 0.91 + 0.16 * std::sin(l.x * 2 + 0.12 * l.y * l.y));
+    });
     m.ell({2.6, 3.2, hz + 5}, {4.6, 3, 2.6}, flat(mul(k.hair, 1.12)));
     if (k.longHair) for (int i = 0; i < 7; ++i) m.ell({0, -5.0 - i * 0.25, hz - 1 - i * 2.4}, {6.8 - i * 0.55, 2.8, 3.2}, flat(mul(k.hair, i % 2 ? 0.94 : 1.0)));
     if (k.crown) m.prism({0, 0, hz + 4}, 7.9, 7.2, 2.4, 1.02, flat(GOLD), 16);
@@ -1157,7 +1217,7 @@ int main(int argc, char** argv) {
     QVector<int> order(g_out.size());
     for (int i = 0; i < order.size(); ++i) order[i] = i;
     std::stable_sort(order.begin(), order.end(), [](int a, int b) { return g_out[a].img.height() > g_out[b].img.height(); });
-    constexpr int W = 2048;
+    constexpr int W = 4096;
     QVector<QPoint> pos(g_out.size());
     int x = 0, y = 0, rowH = 0;
     for (int i : order) {
@@ -1170,14 +1230,14 @@ int main(int argc, char** argv) {
     QFile tsv(QString::fromLocal8Bit(argv[1]) + "/tileset.tsv");
     if (!tsv.open(QIODevice::WriteOnly | QIODevice::Truncate)) { qCritical("無法寫入索引檔"); return 1; }
     QTextStream ts(&tsv);
-    ts << "#id\tframe\tx\ty\tw\th\tox\toy\tname\n";
+    ts << "#id\tframe\tx\ty\tw\th\tox\toy\tname\tpixels_per_unit\n";
     QPainter p(&sheet);
     p.setCompositionMode(QPainter::CompositionMode_Source);
     for (int i = 0; i < g_out.size(); ++i) {
         const Entry& e = g_out[i];
         p.drawImage(pos[i], e.img);
         ts << e.id << '\t' << e.frame << '\t' << pos[i].x() << '\t' << pos[i].y() << '\t' << e.img.width() << '\t'
-           << e.img.height() << '\t' << e.ox << '\t' << e.oy << '\t' << e.name << '\n';
+           << e.img.height() << '\t' << e.ox << '\t' << e.oy << '\t' << e.name << '\t' << e.density << '\n';
     }
     p.end();
     if (!sheet.save(QString::fromLocal8Bit(argv[1]) + "/tileset.png")) { qCritical("無法寫入圖塊檔"); return 1; }

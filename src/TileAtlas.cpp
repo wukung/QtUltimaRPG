@@ -278,6 +278,7 @@ void TileAtlas::loadTileset() {
         if (frames.size() <= frame) frames.resize(frame + 1);
         frames[frame].src = QRect(f[2].toInt(), f[3].toInt(), f[4].toInt(), f[5].toInt());
         frames[frame].origin = QPoint(f[6].toInt(), f[7].toInt());
+        if (f.size() > 9) frames[frame].pixelsPerUnit = qMax(1, f[9].toInt());
     }
 }
 
@@ -292,13 +293,7 @@ void TileAtlas::draw(QPainter& p, int id, int frame, const QPointF& at, double s
     if (!t) return;
     const QPixmap& sheet = dim ? m_dimSheet : m_sheet;
     const QPointF pos = at + QPointF(t->origin) * scale;
-    if (scale == 1.0) p.drawPixmap(pos, sheet, t->src);
-    else {
-        // 邊界取整，縮小時相鄰地塊之間才不會有縫
-        const QPoint a(qFloor(pos.x()), qFloor(pos.y()));
-        const QPoint b(qCeil(pos.x() + t->src.width() * scale), qCeil(pos.y() + t->src.height() * scale));
-        p.drawPixmap(QRect(a, QSize(b.x() - a.x(), b.y() - a.y())), sheet, t->src);
-    }
+    p.drawPixmap(QRectF(pos, t->logicalSize() * scale), sheet, QRectF(t->src));
 }
 
 QImage TileAtlas::tileImage(int id, int frame) const {

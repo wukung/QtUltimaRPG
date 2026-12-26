@@ -26,6 +26,9 @@ public:
     struct Tile {
         QRect src;
         QPoint origin;
+        int pixelsPerUnit = 1;
+
+        QSizeF logicalSize() const { return QSizeF(src.size()) / pixelsPerUnit; }
     };
 
     // 依編號（見 TileIds.h）取圖；編號不存在時回傳 nullptr。

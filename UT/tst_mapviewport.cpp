@@ -166,7 +166,8 @@ void TestMapViewport::playerSpriteFollowsFacing() {
 void TestMapViewport::depthFollowsGroundContact() {
     m_engine->currentZoneMutable().objects.clear();
     const QRect feet(FRAME + 7 * TILE + 16, FRAME + 6 * TILE + 26, 16, 8);
-    const QRect face(FRAME + 7 * TILE + 21, FRAME + 6 * TILE + 2, 6, 6);
+    // Probe the opaque centre of Rowan's head, above the foreground wall.
+    const QRect face(FRAME + 7 * TILE + 15, FRAME + 6 * TILE + 7, 4, 4);
     const QImage open = render();
 
     // 牆在北側：人物站在牆前，全身不受影響。

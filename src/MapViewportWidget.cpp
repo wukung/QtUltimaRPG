@@ -113,7 +113,7 @@ void MapViewportWidget::drawCarvedStoneFrame(QPainter& p, const QRect& mapRect) 
 
 void MapViewportWidget::paintEvent(QPaintEvent*) {
     QPainter p(this);
-    p.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
     p.setRenderHint(QPainter::Antialiasing, false);
     p.fillRect(rect(), QColor(24, 16, 8));
 
@@ -267,7 +267,7 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
         if (t.lift == 0 || t.onTable) return false;
         const TileAtlas::Tile* img = m_atlas->tile(t.id, 0);
         if (!img) return false;
-        const QRect area = QRectF(at + QPointF(img->origin) * scale, QSizeF(img->src.size()) * scale).toRect();
+        const QRect area = QRectF(at + QPointF(img->origin) * scale, img->logicalSize() * scale).toRect();
         for (const Subject& s : subjects) {
             if (s.order > order || (s.order == order && !t.front)) continue;
             const QRect hit = area & s.rect;
@@ -319,7 +319,8 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
             if (mi.picked || mi.x != tx || mi.y != ty || !m_engine->itemDb().contains(mi.itemId)) continue;
             const QPixmap icon = m_atlas->itemIcon(m_engine->itemDb().value(mi.itemId).iconId);
             const int lift = TileComposer::liftAt(zone, tx, ty);
-            const QRectF dest(r.left() + (12 - lift * TileIds::LeanWall) * scale, r.top() + (16 - lift) * scale, icon.width() * scale, icon.height() * scale);
+            const QPointF at = r.topLeft() + (QPointF(12, 16) + TileIds::heightOffset(lift)) * scale;
+            const QRectF dest(at, QSizeF(icon.size()) * scale);
             p.setPen(Qt::NoPen);
             p.setBrush(QColor(0, 0, 0, 80));
             p.drawEllipse(QRectF(dest.left() + 3 * scale, dest.bottom() - 5 * scale, dest.width() - 4 * scale, 7 * scale));

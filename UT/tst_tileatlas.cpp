@@ -53,12 +53,13 @@ void TestTileAtlas::wallsShowTopAndFace() {
     TileAtlas atlas;
     const TileAtlas::Tile* wall = atlas.tile(TileIds::StoneWall + TileIds::E + TileIds::W);
     QVERIFY(wall);
+    QCOMPARE(wall->pixelsPerUnit, 2);
     const TileAtlas::Tile* upper = atlas.tile(TileIds::StoneWall + TileIds::E + TileIds::W + TileIds::LevelStep);
     QVERIFY(upper);
     QVERIFY(wall->origin.y() < 0);
     const QImage img = atlas.tileImage(TileIds::StoneWall + TileIds::E + TileIds::W).convertToFormat(QImage::Format_ARGB32);
     const int mid = img.width() / 2;
-    QVERIFY(img.pixelColor(mid, 6).lightness() > img.pixelColor(mid, img.height() - 14).lightness());
+    QVERIFY(img.pixelColor(mid, 6 * wall->pixelsPerUnit).lightness() > img.pixelColor(mid, img.height() - 14 * wall->pixelsPerUnit).lightness());
 }
 
 void TestTileAtlas::wallsJoinNeighbours() {
@@ -84,7 +85,7 @@ void TestTileAtlas::stackedSegmentsAlign() {
     z.width = z.height = 3;
     z.tiles.fill(TileType::Grass, 9);
     z.groundTiles.fill(TileType::Grass, 9);
-    const int person = atlas.tile(TileIds::actorId(QStringLiteral("rowan"), Direction::South))->src.height();
+    const double person = atlas.tile(TileIds::actorId(QStringLiteral("rowan"), Direction::South))->logicalSize().height();
     for (TileType t : {TileType::StoneWall, TileType::DoorClosed, TileType::Tree, TileType::SevenStarPillarOff, TileType::RoofRed}) {
         z.setTile(1, 1, t);
         QVector<TilePlacement> parts;
@@ -95,8 +96,7 @@ void TestTileAtlas::stackedSegmentsAlign() {
         for (int i = 0; i < parts.size(); ++i) {
             const TileAtlas::Tile* img = atlas.tile(parts[i].id);
             QVERIFY2(img, name);
-            QCOMPARE(parts[i].lean * parts[i].lift, double(qRound(parts[i].lean * parts[i].lift)));
-            const double y0 = parts[i].offset().y() + img->origin.y(), y1 = y0 + img->src.height();
+            const double y0 = parts[i].offset().y() + img->origin.y(), y1 = y0 + img->logicalSize().height();
             if (i > 0) {
                 QVERIFY2(parts[i].lift > parts[i - 1].lift, name);
                 QVERIFY2(y1 >= top, name);      // 沒有縫隙

@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <QDialog>
 #include <QMessageBox>
 #include <QStandardPaths>
 #include <QTimer>
@@ -24,6 +25,7 @@ private slots:
     void highlightedSpellIsTheOneCast();
     void doubleClickCastsSpell();
     void sundialFitsInsideTopBar();
+    void cinematicsFollowGameProgress();
 
 private:
     static void clickSpell(QListWidget* list, int row, bool twice = false);
@@ -213,6 +215,56 @@ void TestMainWindow::sundialFitsInsideTopBar() {
     const QRect inside = bar->rect().adjusted(border, border, -border, -border);
     QVERIFY2(inside.contains(sundial->geometry()),
              qPrintable(QStringLiteral("sundial bottom %1, bar inside bottom %2").arg(sundial->geometry().bottom()).arg(inside.bottom())));
+}
+
+void TestMainWindow::cinematicsFollowGameProgress() {
+    MainWindow w;
+    w.show();
+    auto cinematic = [&]() { return w.findChild<QDialog*>(QStringLiteral("cinematicDialog")); };
+
+    w.showWelcomeIfInteractive(false);
+    QVERIFY(!cinematic());
+    w.showWelcomeIfInteractive(true);
+    QTRY_VERIFY(cinematic() && cinematic()->isVisible());
+    QCOMPARE(cinematic()->windowTitle(), QStringLiteral("序章 · 望港村的晨霧"));
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/cinematics/opening.jpg")).isNull());
+    QTest::keyClick(cinematic()->findChild<QPushButton*>(), Qt::Key_Return);
+    QTRY_VERIFY(!cinematic());
+
+    GameEngine* engine = w.engine();
+    MapZone& zone = engine->currentZoneMutable();
+    zone.monsters.clear();
+    const int x = engine->playerX(), y = engine->playerY() + 1;
+    zone.setTile(x, y, TileType::Cobble);
+
+    Monster boss;
+    boss.x = x;
+    boss.y = y;
+    boss.hp = boss.maxHp = 1;
+    boss.def = 0;
+    for (const QString& tag : {QStringLiteral("malakor"), QStringLiteral("leviathan")}) {
+        boss.id = boss.name = boss.bossTag = tag;
+        zone.monsters.append(boss);
+        engine->attackAtTile(x, y);
+        if (tag == QStringLiteral("malakor")) QVERIFY(!cinematic());
+    }
+
+    QVERIFY(engine->isGameWon());
+    QTRY_VERIFY(cinematic() && cinematic()->isVisible());
+    QCOMPARE(cinematic()->windowTitle(), QStringLiteral("尾聲 · 雙月重輝"));
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/cinematics/ending.jpg")).isNull());
+    QTest::keyClick(cinematic(), Qt::Key_Escape);
+    QTRY_VERIFY(!cinematic());
+
+    QTimer::singleShot(0, &w, []() {
+        auto* confirmation = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        QVERIFY(confirmation);
+        confirmation->button(QMessageBox::Yes)->click();
+    });
+    QVERIFY(QMetaObject::invokeMethod(&w, "onNewGame"));
+    QVERIFY(!engine->isGameWon());
+    QTRY_VERIFY(cinematic() && cinematic()->isVisible());
+    QCOMPARE(cinematic()->windowTitle(), QStringLiteral("序章 · 望港村的晨霧"));
 }
 
 QTEST_MAIN(TestMainWindow)
