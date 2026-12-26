@@ -4,6 +4,7 @@
 #include "GameEngine.h"
 #include "TileAtlas.h"
 #include <QComboBox>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
@@ -35,6 +36,7 @@ private:
     TileAtlas* m_atlas = nullptr;
     QPixmap m_partyArt;
     QPixmap m_equipmentArt;
+    QHash<QString, QPixmap> m_battleArt;
 };
 
 class StatusPanelWidget : public QWidget {

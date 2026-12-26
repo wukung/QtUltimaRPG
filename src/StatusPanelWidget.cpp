@@ -1,4 +1,5 @@
 #include "StatusPanelWidget.h"
+#include <QProgressBar>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QPainter>
@@ -323,14 +324,32 @@ void StatusPanelWidget::refreshPartyTab() {
         button->setObjectName(QStringLiteral("partyMember%1").arg(index));
         button->setFocusPolicy(Qt::NoFocus);
         button->setCheckable(true);
-        button->setMinimumHeight(31);
+        button->setMinimumHeight(42);
         button->setIconSize(QSize(22, 22));
         button->setCursor(Qt::PointingHandCursor);
         button->setStyleSheet(QStringLiteral(
-            "QPushButton { background:#e3cda0; color:#392512; border:1px solid #967244; padding:2px 5px; }"
+            "QPushButton { background:#e3cda0; color:#392512; border:1px solid #967244; padding:2px 5px 12px 5px; }"
             "QPushButton:checked { background:#654324; color:#fff1ca; border:1px solid #be924b; font-weight:bold; }"
             "QPushButton:hover:!checked { background:#f2dfb3; }"));
         connect(button, &QPushButton::clicked, this, [this, index]() { m_engine->setActivePartyIndex(index); });
+        auto* bars = new QVBoxLayout(button);
+        bars->setContentsMargins(6, 0, 6, 4);
+        bars->setSpacing(1);
+        bars->addStretch(1);
+        const struct { const char* name; const char* color; int height; } barSpecs[] = {
+            {"hpBar", "#c23434", 5}, {"mpBar", "#356fb8", 4}
+        };
+        for (const auto& spec : barSpecs) {
+            auto* bar = new QProgressBar(button);
+            bar->setObjectName(QString::fromLatin1(spec.name));
+            bar->setAttribute(Qt::WA_TransparentForMouseEvents);
+            bar->setTextVisible(false);
+            bar->setFixedHeight(spec.height);
+            bar->setStyleSheet(QStringLiteral(
+                "QProgressBar { background:#35241a; border:none; } QProgressBar::chunk { background:%1; }")
+                .arg(QString::fromLatin1(spec.color)));
+            bars->addWidget(bar);
+        }
         m_partyLayout->addWidget(button, 1);
         m_partyButtons.append(button);
     }
@@ -339,8 +358,16 @@ void StatusPanelWidget::refreshPartyTab() {
         auto* button = m_partyButtons[i];
         button->setText(member.name.section(QChar(0x00b7), 0, 0));
         button->setIcon(m_atlas->portraitPixmap(member.portraitId));
-        button->setToolTip(member.name);
-        button->setAccessibleName(member.name);
+        const QString summary = QStringLiteral("%1　HP %2/%3　MP %4/%5").arg(member.name)
+            .arg(member.hp).arg(member.maxHp).arg(member.mp).arg(member.maxMp);
+        button->setToolTip(summary);
+        button->setAccessibleName(summary);
+        auto* hp = button->findChild<QProgressBar*>(QStringLiteral("hpBar"));
+        hp->setMaximum(qMax(1, member.maxHp));
+        hp->setValue(qBound(0, member.hp, hp->maximum()));
+        auto* mp = button->findChild<QProgressBar*>(QStringLiteral("mpBar"));
+        mp->setMaximum(qMax(1, member.maxMp));
+        mp->setValue(qBound(0, member.mp, mp->maximum()));
         button->setChecked(i == m_engine->activePartyIndex());
     }
 }

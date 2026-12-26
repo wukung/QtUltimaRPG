@@ -4,6 +4,15 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
+## [Unreleased]
+
+### 新增（Added）
+- 隊員全身立繪：穿上武器、盾牌、頭部裝備、護甲與戒指時，立繪同步改變。持武器、持盾或穿護甲時改用戰鬥姿勢。
+- 瑪塔姨媽治癒前臥床休息，治癒後站在床邊；讀檔時還原對應狀態。
+
+### 變更（Changed）
+- 隊伍與裝備合併為同一分頁，以下拉選單更換裝備。隊員按鈕顯示 HP/MP 條，滑鼠停留時顯示數值。
+
 ## [v1.0.2] - 2026-12-26 ([`e060676`](https://github.com/wukung/QtUltimaRPG/commit/e060676))
 
 本版包含 [PR #6](https://github.com/wukung/QtUltimaRPG/pull/6)（多層地圖物件）與 [PR #7](https://github.com/wukung/QtUltimaRPG/pull/7)（3/4 斜角視角與圖塊拼接）。
