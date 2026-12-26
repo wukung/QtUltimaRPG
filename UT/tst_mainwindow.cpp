@@ -1,7 +1,11 @@
 #include <QtTest>
 #include <QDialog>
 #include <QMessageBox>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 #include <QTimer>
 #include "MainWindow.h"
 
@@ -26,6 +30,7 @@ private slots:
     void doubleClickCastsSpell();
     void sundialFitsInsideTopBar();
     void cinematicsFollowGameProgress();
+    void equipmentFollowsSelectedMemberAndChangesPortrait();
 
 private:
     static void clickSpell(QListWidget* list, int row, bool twice = false);
@@ -155,7 +160,7 @@ void TestMainWindow::clickSpell(QListWidget* list, int row, bool twice) {
 void TestMainWindow::highlightedSpellIsTheOneCast() {
     MainWindow w;
     w.show();
-    w.findChild<StatusPanelWidget*>()->showTab(2);
+    w.findChild<StatusPanelWidget*>()->showTab(StatusPanelWidget::Spells);
     GameEngine* engine = w.engine();
     auto* list = w.findChild<QListWidget*>(QStringLiteral("spellList"));
     QVERIFY(list);
@@ -189,7 +194,7 @@ void TestMainWindow::highlightedSpellIsTheOneCast() {
 void TestMainWindow::doubleClickCastsSpell() {
     MainWindow w;
     w.show();
-    w.findChild<StatusPanelWidget*>()->showTab(2);
+    w.findChild<StatusPanelWidget*>()->showTab(StatusPanelWidget::Spells);
     GameEngine* engine = w.engine();
     auto* list = w.findChild<QListWidget*>(QStringLiteral("spellList"));
     int row = -1;
@@ -265,6 +270,75 @@ void TestMainWindow::cinematicsFollowGameProgress() {
     QVERIFY(!engine->isGameWon());
     QTRY_VERIFY(cinematic() && cinematic()->isVisible());
     QCOMPARE(cinematic()->windowTitle(), QStringLiteral("序章 · 望港村的晨霧"));
+}
+
+void TestMainWindow::equipmentFollowsSelectedMemberAndChangesPortrait() {
+    MainWindow w;
+    GameEngine* engine = w.engine();
+    QTemporaryFile save;
+    QVERIFY(save.open());
+    QJsonObject lyra{
+        {QStringLiteral("id"), QStringLiteral("lyra")},
+        {QStringLiteral("name"), QStringLiteral("萊拉")},
+        {QStringLiteral("portraitId"), QStringLiteral("lyra")}
+    };
+    QJsonObject rowan{
+        {QStringLiteral("id"), QStringLiteral("rowan")},
+        {QStringLiteral("name"), QStringLiteral("羅溫")},
+        {QStringLiteral("portraitId"), QStringLiteral("rowan")}
+    };
+    const QJsonObject root{{QStringLiteral("party"), QJsonArray{rowan, lyra}}};
+    QVERIFY(save.write(QJsonDocument(root).toJson()) > 0);
+    QVERIFY(save.flush());
+    QVERIFY(engine->loadFromFile(save.fileName()));
+    w.show();
+    auto* panel = w.findChild<StatusPanelWidget*>();
+    panel->showTab(StatusPanelWidget::Equipment);
+    auto* portrait = panel->findChild<PaperdollWidget*>();
+    QVERIFY(portrait && portrait->isVisible());
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/party.png")).isNull());
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/equipment.png")).isNull());
+    const QImage rowanArt = portrait->grab().toImage();
+    auto* second = panel->findChild<QPushButton*>(QStringLiteral("partyMember1"));
+    QVERIFY(second);
+    QTest::mouseClick(second, Qt::LeftButton);
+    QCOMPARE(engine->activePartyIndex(), 1);
+    QVERIFY(second->isChecked());
+    const QImage lyraArt = portrait->grab().toImage();
+    QVERIFY(lyraArt != rowanArt);
+    const struct { EquipSlot slot; const char* control; const char* id; } gear[] = {
+        {EquipSlot::Weapon, "weaponChoice", "wooden_sword"},
+        {EquipSlot::Weapon, "weaponChoice", "iron_blade"},
+        {EquipSlot::Weapon, "weaponChoice", "knight_longsword"},
+        {EquipSlot::Weapon, "weaponChoice", "astral_greatsword"},
+        {EquipSlot::Shield, "shieldChoice", "iron_shield"},
+        {EquipSlot::Shield, "shieldChoice", "kite_shield"},
+        {EquipSlot::Helm, "helmChoice", "steel_helm"},
+        {EquipSlot::Helm, "helmChoice", "moon_circlet"},
+        {EquipSlot::Helm, "helmChoice", "seraphic_circlet"},
+        {EquipSlot::Armor, "armorChoice", "leather_brigandine"},
+        {EquipSlot::Armor, "armorChoice", "chainmail_hauberk"},
+        {EquipSlot::Accessory, "accessoryChoice", "silver_ring"}
+    };
+    for (const auto& piece : gear) {
+        const QString id = QString::fromLatin1(piece.id);
+        engine->addItem(id, 1);
+        engine->setActivePartyIndex(1);
+        auto* choice = panel->findChild<QComboBox*>(QString::fromLatin1(piece.control));
+        QVERIFY(choice);
+        QCOMPARE(choice->focusPolicy(), Qt::NoFocus);
+        const int index = choice->findData(id);
+        QVERIFY(index >= 0);
+        QVERIFY(QMetaObject::invokeMethod(choice, "activated", Q_ARG(int, index)));
+        QCOMPARE(engine->party()[1].equipped.value(piece.slot), id);
+        QVERIFY(!engine->party()[0].equipped.contains(piece.slot));
+        QVERIFY(portrait->grab().toImage() != lyraArt);
+        const int empty = choice->findData(QString());
+        QVERIFY(empty >= 0);
+        QVERIFY(QMetaObject::invokeMethod(choice, "activated", Q_ARG(int, empty)));
+        QVERIFY(!engine->party()[1].equipped.contains(piece.slot));
+        QCOMPARE(portrait->grab().toImage(), lyraArt);
+    }
 }
 
 QTEST_MAIN(TestMainWindow)

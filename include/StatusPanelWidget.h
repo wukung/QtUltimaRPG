@@ -3,6 +3,8 @@
 
 #include "GameEngine.h"
 #include "TileAtlas.h"
+#include <QComboBox>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
@@ -25,12 +27,14 @@ class PaperdollWidget : public QWidget {
     Q_OBJECT
 public:
     explicit PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent = nullptr);
-    QSize sizeHint() const override { return QSize(112, 134); }
+    QSize sizeHint() const override { return QSize(210, 274); }
 protected:
     void paintEvent(QPaintEvent* event) override;
 private:
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
+    QPixmap m_partyArt;
+    QPixmap m_equipmentArt;
 };
 
 class StatusPanelWidget : public QWidget {
@@ -38,11 +42,11 @@ class StatusPanelWidget : public QWidget {
 public:
     explicit StatusPanelWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent = nullptr);
 
-    void showTab(int index);
+    enum Tab { Equipment, Spells, Quests };
+    void showTab(Tab tab);
     void refresh();
 
 private:
-    QWidget* buildPartyTab();
     QWidget* buildEquipmentTab();
     QWidget* buildSpellsTab();
     QWidget* buildQuestTab();
@@ -57,12 +61,14 @@ private:
     TileAtlas* m_atlas = nullptr;
 
     QTabWidget* m_tabs = nullptr;
-    QVBoxLayout* m_partyLayout = nullptr;
+    QHBoxLayout* m_partyLayout = nullptr;
+    QVector<QPushButton*> m_partyButtons;
     QLabel* m_equipCharLabel = nullptr;
     QLabel* m_equipStatsLabel = nullptr;
     PaperdollWidget* m_paperdoll = nullptr;
-    QMap<EquipSlot, QPushButton*> m_slotButtons;
-    QListWidget* m_bagList = nullptr;
+    QMap<EquipSlot, QComboBox*> m_slotChoices;
+    QComboBox* m_bagChoices = nullptr;
+    QPushButton* m_useItem = nullptr;
     QListWidget* m_spellList = nullptr;
     QVector<SpellId> m_shownSpells;
     QLabel* m_spellDescLabel = nullptr;

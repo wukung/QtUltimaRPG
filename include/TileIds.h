@@ -20,6 +20,7 @@ constexpr int ShoreEdge = 204;    // +0..3：北、東、南、西側的水岸
 constexpr int PillarShaft = 208;  // +1 為點亮；柱身，可重複往上疊
 constexpr int PillarCapital = 210; // +1 為點亮；柱頂
 constexpr int GateFront = 212;    // +0..3：南北向門、閘門靠鏡頭一側的門柱，畫在人物之後
+constexpr int MartaInBed = 216;
 constexpr int StoneWall = 256;    // 以下每段 256 個編號，+ 相鄰遮罩
 constexpr int WoodWall = 512;
 constexpr int DungeonWall = 768;
@@ -59,6 +60,7 @@ inline int objectId(const QString& name) {
 }
 
 inline int actorId(const QString& name, Direction facing) {
+    if (name == QStringLiteral("marta_in_bed")) return MartaInBed;
     int i = actorNames().indexOf(name);
     if (i < 0) i = actorNames().indexOf(QStringLiteral("villager"));
     return ActorBase + i * 4 + static_cast<int>(facing);

@@ -365,6 +365,10 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
 
         for (const NPC& npc : zone.npcs) {
             if (!npc.visible || npc.x != tx || npc.y != ty) continue;
+            if (npc.spriteId == QStringLiteral("marta_in_bed")) {
+                m_atlas->draw(p, TileIds::MartaInBed, 0, r.topLeft(), scale);
+                continue;
+            }
             const QRect body = drawActor(r, npc.spriteId, npc.facing, 0);
             if (!npc.shopItemIds.isEmpty()) {
                 p.fillRect(QRect(body.right() - 4, body.top() + 2, 4, 4), QColor(248, 206, 82));

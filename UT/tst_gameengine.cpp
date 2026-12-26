@@ -26,6 +26,7 @@ private slots:
     void leversOpenCavernGate();
     void oldSavesGetMapFixes();
     void oldSavesCloseTheHarborPool();
+    void martaMovesBesideHerBedAfterTreatment();
     void newGameAndLoadEndDialogue();
     void duelStartsOnSeraphinasOwnTile();
     void lateRecruitsHaveStatsForTheirLevel();
@@ -350,6 +351,41 @@ void TestGameEngine::oldSavesCloseTheHarborPool() {
             QCOMPARE(loaded.partyTrail().first(), at);
         }
     }
+}
+
+void TestGameEngine::martaMovesBesideHerBedAfterTreatment() {
+    GameEngine engine;
+    const QPoint bed(6, 3);
+    const QString harbor = QStringLiteral("harborwatch");
+    teleport(engine, harbor, 7, 3);
+    const NPC* sick = engine.npcAt(bed.x(), bed.y());
+    QVERIFY(sick);
+    QCOMPARE(sick->spriteId, QStringLiteral("marta_in_bed"));
+    engine.talkAtTile(bed.x(), bed.y());
+    QCOMPARE(engine.activeNpcId(), QStringLiteral("marta"));
+    engine.submitDialogueKeyword(QStringLiteral("靈藥"));
+    QVERIFY(!engine.hasFlag(QStringLiteral("marta_cured")));
+
+    engine.addItem(QStringLiteral("dawnstar_elixir"), 1);
+    engine.submitDialogueKeyword(QStringLiteral("靈藥"));
+    QVERIFY(engine.hasFlag(QStringLiteral("marta_cured")));
+    QVERIFY(!engine.npcAt(bed.x(), bed.y()));
+    QCOMPARE(engine.currentZone().tileAt(bed.x(), bed.y()), TileType::Bed);
+    const NPC* healed = engine.npcAt(6, 2);
+    QVERIFY(healed);
+    QCOMPARE(healed->spriteId, QStringLiteral("innkeeper"));
+
+    QTemporaryDir saveDir;
+    const QString path = saveDir.filePath(QStringLiteral("save.json"));
+    QVERIFY(engine.saveToFile(path));
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    QVERIFY(!loaded.npcAt(bed.x(), bed.y()));
+    QVERIFY(loaded.npcAt(6, 2));
+    QCOMPARE(loaded.npcAt(6, 2)->id, QStringLiteral("marta"));
+    loaded.newGame();
+    QVERIFY(loaded.npcAt(bed.x(), bed.y()));
+    QCOMPARE(loaded.npcAt(bed.x(), bed.y())->spriteId, QStringLiteral("marta_in_bed"));
 }
 
 void TestGameEngine::newGameAndLoadEndDialogue() {
