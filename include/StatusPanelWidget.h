@@ -36,7 +36,9 @@ private:
     TileAtlas* m_atlas = nullptr;
     QPixmap m_partyArt;
     QPixmap m_equipmentArt;
+    QPixmap m_equipmentExtArt;
     QHash<QString, QPixmap> m_battleArt;
+    QHash<QString, QPixmap> m_battleExtArt;
 };
 
 class StatusPanelWidget : public QWidget {

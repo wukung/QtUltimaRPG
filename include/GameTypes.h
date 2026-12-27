@@ -78,6 +78,20 @@ enum class TileType {
     StairsDown,
     StairsUp,
     LowStoneWall,
+    BanyanTree,
+    RoofDark,
+    BambooFence,
+    MoonGrass,
+    MossFloor,
+    ObsidianFloor,
+    SunkenFloor,
+    FlagstonePath,
+    CoastalPalm,
+    MoonWillow,
+    CypressTree,
+    BambooClump,
+    MarbleWall,
+    EasternWall,
     Count
 };
 
@@ -139,8 +153,14 @@ inline bool isOverlayTile(TileType t) {
     case TileType::Altar:
     case TileType::Tree:
     case TileType::PineTree:
+    case TileType::BanyanTree:
+    case TileType::CoastalPalm:
+    case TileType::MoonWillow:
+    case TileType::CypressTree:
+    case TileType::BambooClump:
     case TileType::Bush:
     case TileType::Fence:
+    case TileType::BambooFence:
     case TileType::Table:
     case TileType::Counter:
     case TileType::DoorClosed:
@@ -179,6 +199,11 @@ inline bool isTileWalkable(TileType t) {
     case TileType::WoodFloor:
     case TileType::StoneFloor:
     case TileType::DarkFloor:
+    case TileType::MoonGrass:
+    case TileType::MossFloor:
+    case TileType::ObsidianFloor:
+    case TileType::SunkenFloor:
+    case TileType::FlagstonePath:
     case TileType::Sand:
     case TileType::Bridge:
     case TileType::Pier:
@@ -204,16 +229,50 @@ inline bool isTileOpaque(TileType t) {
     case TileType::StoneWall:
     case TileType::WoodWall:
     case TileType::DungeonWall:
+    case TileType::MarbleWall:
+    case TileType::EasternWall:
     case TileType::RoofRed:
     case TileType::RoofBlue:
+    case TileType::RoofDark:
     case TileType::Mountain:
     case TileType::DoorClosed:
     case TileType::Tree:
     case TileType::PineTree:
+    case TileType::BanyanTree:
+    case TileType::CoastalPalm:
+    case TileType::MoonWillow:
+    case TileType::CypressTree:
+    case TileType::BambooClump:
         return true;
     default:
         return false;
     }
+}
+
+inline bool isFoliage(TileType t) {
+    switch (t) {
+    case TileType::Tree:
+    case TileType::PineTree:
+    case TileType::Bush:
+    case TileType::BanyanTree:
+    case TileType::CoastalPalm:
+    case TileType::MoonWillow:
+    case TileType::CypressTree:
+    case TileType::BambooClump:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Ground that plants grow on, as opposed to paths and paving.
+inline bool isNaturalGround(TileType t) {
+    return t == TileType::Grass || t == TileType::MossFloor || t == TileType::MoonGrass || t == TileType::Sand;
+}
+
+// Never changes during play, so a loaded game takes it from the current map instead of the save.
+inline bool isStaticFixture(TileType t) {
+    return t == TileType::LowStoneWall || t == TileType::Portal || t == TileType::Signpost;
 }
 
 inline bool isTileLightSource(TileType t) {
@@ -259,10 +318,18 @@ inline bool castsShadow(TileType t) {
     case TileType::StoneWall:
     case TileType::WoodWall:
     case TileType::DungeonWall:
+    case TileType::MarbleWall:
+    case TileType::EasternWall:
     case TileType::RoofRed:
     case TileType::RoofBlue:
+    case TileType::RoofDark:
     case TileType::Tree:
     case TileType::PineTree:
+    case TileType::BanyanTree:
+    case TileType::CoastalPalm:
+    case TileType::MoonWillow:
+    case TileType::CypressTree:
+    case TileType::BambooClump:
     case TileType::Mountain:
     case TileType::MoonStatueOff:
     case TileType::MoonStatueOn:
@@ -326,6 +393,20 @@ inline QString tileDisplayName(TileType t) {
     case TileType::StairsDown: return QStringLiteral("向下的石階");
     case TileType::LowStoneWall: return QStringLiteral("石砌池緣");
     case TileType::StairsUp: return QStringLiteral("向上的石階");
+    case TileType::BanyanTree: return QStringLiteral("百年老榕樹");
+    case TileType::RoofDark: return QStringLiteral("青瓦飛簷");
+    case TileType::BambooFence: return QStringLiteral("竹籬笆");
+    case TileType::MoonGrass: return QStringLiteral("月露草地");
+    case TileType::MossFloor: return QStringLiteral("幽林苔地");
+    case TileType::ObsidianFloor: return QStringLiteral("黑曜星紋地");
+    case TileType::SunkenFloor: return QStringLiteral("海蝕古殿石");
+    case TileType::FlagstonePath: return QStringLiteral("青石古街");
+    case TileType::CoastalPalm: return QStringLiteral("海濱棕櫚樹");
+    case TileType::MoonWillow: return QStringLiteral("月輝銀柳");
+    case TileType::CypressTree: return QStringLiteral("儀仗柏樹");
+    case TileType::BambooClump: return QStringLiteral("翠竹叢");
+    case TileType::MarbleWall: return QStringLiteral("白玉聖殿壁");
+    case TileType::EasternWall: return QStringLiteral("白牆朱柱");
     case TileType::Count: return QStringLiteral("未知");
     }
     return QStringLiteral("未知");
@@ -383,6 +464,20 @@ inline QString tileTypeToName(TileType t) {
     case TileType::StairsDown: return QStringLiteral("StairsDown");
     case TileType::StairsUp: return QStringLiteral("StairsUp");
     case TileType::LowStoneWall: return QStringLiteral("LowStoneWall");
+    case TileType::BanyanTree: return QStringLiteral("BanyanTree");
+    case TileType::RoofDark: return QStringLiteral("RoofDark");
+    case TileType::BambooFence: return QStringLiteral("BambooFence");
+    case TileType::MoonGrass: return QStringLiteral("MoonGrass");
+    case TileType::MossFloor: return QStringLiteral("MossFloor");
+    case TileType::ObsidianFloor: return QStringLiteral("ObsidianFloor");
+    case TileType::SunkenFloor: return QStringLiteral("SunkenFloor");
+    case TileType::FlagstonePath: return QStringLiteral("FlagstonePath");
+    case TileType::CoastalPalm: return QStringLiteral("CoastalPalm");
+    case TileType::MoonWillow: return QStringLiteral("MoonWillow");
+    case TileType::CypressTree: return QStringLiteral("CypressTree");
+    case TileType::BambooClump: return QStringLiteral("BambooClump");
+    case TileType::MarbleWall: return QStringLiteral("MarbleWall");
+    case TileType::EasternWall: return QStringLiteral("EasternWall");
     case TileType::Count: return QStringLiteral("Count");
     }
     return QStringLiteral("Count");
@@ -440,6 +535,20 @@ inline bool tileTypeFromName(const QString& name, TileType* out) {
         {QStringLiteral("StairsDown"), TileType::StairsDown},
         {QStringLiteral("StairsUp"), TileType::StairsUp},
         {QStringLiteral("LowStoneWall"), TileType::LowStoneWall},
+        {QStringLiteral("BanyanTree"), TileType::BanyanTree},
+        {QStringLiteral("RoofDark"), TileType::RoofDark},
+        {QStringLiteral("BambooFence"), TileType::BambooFence},
+        {QStringLiteral("MoonGrass"), TileType::MoonGrass},
+        {QStringLiteral("MossFloor"), TileType::MossFloor},
+        {QStringLiteral("ObsidianFloor"), TileType::ObsidianFloor},
+        {QStringLiteral("SunkenFloor"), TileType::SunkenFloor},
+        {QStringLiteral("FlagstonePath"), TileType::FlagstonePath},
+        {QStringLiteral("CoastalPalm"), TileType::CoastalPalm},
+        {QStringLiteral("MoonWillow"), TileType::MoonWillow},
+        {QStringLiteral("CypressTree"), TileType::CypressTree},
+        {QStringLiteral("BambooClump"), TileType::BambooClump},
+        {QStringLiteral("MarbleWall"), TileType::MarbleWall},
+        {QStringLiteral("EasternWall"), TileType::EasternWall},
     };
     auto it = map.constFind(name);
     if (it == map.constEnd()) return false;
@@ -536,6 +645,8 @@ struct Item {
     int healHp = 0;
     int healMp = 0;
     bool curesParty = false;
+    bool twoHanded = false;
+    bool isStaff = false;
     QString description;
 };
 
@@ -568,6 +679,7 @@ struct Character {
     int baseAtk = 14;
     int baseDef = 8;
     int baseInt = 10;
+    bool isCaster = false;
     QVector<SpellId> spells;
     QMap<EquipSlot, QString> equipped; // slot -> item id
 
@@ -614,6 +726,26 @@ struct Character {
         return leveled;
     }
 };
+
+// Why a character cannot use a slot or an item right now.
+enum class EquipBlock {
+    None,
+    CasterShield,
+    TwoHandedWeapon,
+    WrongWeapon
+};
+
+inline EquipBlock slotBlock(const Character& ch, EquipSlot slot, const QMap<QString, Item>& itemDb) {
+    if (slot != EquipSlot::Shield) return EquipBlock::None;
+    if (ch.isCaster) return EquipBlock::CasterShield;
+    if (itemDb.value(ch.equipped.value(EquipSlot::Weapon)).twoHanded) return EquipBlock::TwoHandedWeapon;
+    return EquipBlock::None;
+}
+
+inline EquipBlock equipBlock(const Character& ch, const Item& item, const QMap<QString, Item>& itemDb) {
+    if (item.slot == EquipSlot::Weapon && ch.isCaster != item.isStaff) return EquipBlock::WrongWeapon;
+    return slotBlock(ch, item.slot, itemDb);
+}
 
 struct NpcStateText {
     QString greeting;

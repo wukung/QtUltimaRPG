@@ -5,11 +5,15 @@
     "ironcrest": { "name": "Ironcrest City", "subtitle": "Capital of Tourneys & Forges" },
     "whispering_woods": { "name": "Whispering Woods", "subtitle": "Forest Path & Moonwell Cavern" },
     "spire_of_seals": { "name": "Spire of Seals", "subtitle": "Tower of the Seven-Star Seal" },
-    "sunken_temple": { "name": "Sunken Temple", "subtitle": "Altar of the Eclipse" }
+    "sunken_temple": { "name": "Sunken Temple", "subtitle": "Altar of the Eclipse" },
+    "snow_town": { "name": "Snow Town", "subtitle": "Eastern Mountain Town beyond Old Zhongyang Pass (ES2 Extension)" }
   },
   "signs": {
     "hw_sign_east": "East to Ironcrest City; south pier for the ferry to Mistveil Isle.",
-    "ic_sign_arena": "House Vance Arena ahead; west to Harborwatch, east to the Whispering Woods."
+    "ic_sign_arena": "House Vance Arena ahead; west to Harborwatch, east to Whispering Woods, north to Snow Town.",
+    "ic_sign_north": "North through Old Zhongyang Pass lies Snow Town, a classic valley settlement from Eastern Stories 2.",
+    "snow_sign_square": "Snow Town Square: west to Ironcrest City, north to the Shrine & Mountain Road, east across the cedar bridge to the Ruined Manor, south to Yu's Bazar & Old Pine Grove.",
+    "snow_sign_south": "South beyond the shed lies Old Pine Grove. Bandits of the Old Pine Stronghold roam here—beware!"
   },
   "portals": {
     "hw_to_mistveil": { "description": "Take the ferry to Mistveil Isle." },
@@ -36,7 +40,10 @@
       "lockedMessage": "The Eclipse Archon still commands this portal. Defeat him first!"
     },
     "st_to_sp_1": { "description": "Return to the Spire of Seals." },
-    "st_to_sp_2": { "description": "Return to the Spire of Seals." }
+    "st_to_sp_2": { "description": "Return to the Spire of Seals." },
+    "ic_to_snow_1": { "description": "Travel north along Old Zhongyang Pass to Snow Town." },
+    "ic_to_snow_2": { "description": "Travel north along Old Zhongyang Pass to Snow Town." },
+    "snow_to_ic": { "description": "Exit west from Snow Town back to Ironcrest City." }
   },
   "chests": {
     "hw_chest_smith": "An old wooden chest the smith kept for Rowan.",
@@ -47,7 +54,9 @@
     "sp_chest_west": "A relic chest sealed by the Astral Order.",
     "sp_chest_east": "A luminous coffer left by a moonborn priestess.",
     "st_chest_west": "A druid's healing supply cache.",
-    "st_chest_east": "A starlit mana supply chest."
+    "st_chest_east": "A starlit mana supply chest.",
+    "snow_chest_fireplace": "A soot-dusted chest tucked beside the Wind-Drinker Inn hearth.",
+    "snow_chest_ruin": "A weathered wooden chest left inside the collapsed manor hall."
   },
   "objects": {
     "hw_feast": "Freshly baked bread and mugs of ale set on the table.",
@@ -91,22 +100,87 @@
     "st_brazier3": "A sentinel brazier lighting the long bridge.",
     "st_brazier4": "A sentinel brazier lighting the long bridge.",
     "st_rune1": "A faintly pulsing eclipse sigil.",
-    "st_rune2": "A faintly pulsing eclipse sigil."
+    "st_rune2": "A faintly pulsing eclipse sigil.",
+    "snow_shelf_school": "Bookshelves inside Wang Huaizhi's school lined with classics and herb lore.",
+    "snow_scrolls_school": "Chen Weisha's bamboo scrolls cataloging wild herbs and minerals.",
+    "snow_brazier_temple": "A calm brass incense brazier burning before the Earth Deity altar.",
+    "snow_incense_temple": "A three-legged brass incense burner wafting calm smoke before the Earth Deity altar.",
+    "snow_pot_square": "A wide stoneware water jar filled with cool spring water and a wooden ladle.",
+    "snow_bench_square": "A weathered stone bench beneath the ancient banyan for weary travelers.",
+    "snow_lantern_inn_l": "A glowing red paper lantern swaying before Wind-Drinker Inn.",
+    "snow_lantern_inn_r": "A glowing red paper lantern swaying before Wind-Drinker Inn.",
+    "snow_lantern_square": "A bright crimson paper lantern illuminating Snow Town Square.",
+    "snow_flower_1": "Wildflowers blooming beside Snow Town Square.",
+    "snow_flower_2": "Wildflowers blooming beside Snow Town Square.",
+    "snow_inn_feast": "A gleaming porcelain platter of fragrant golden roast chicken.",
+    "snow_inn_candle": "A brass candelabra illuminating the inn's worn wooden tables.",
+    "snow_inn_barrel": "Red-sealed clay jars of aged liquor cherished by the innkeeper.",
+    "snow_herb_shelf": "A tall mahogany apothecary cabinet lined with brass-ringed herb drawers.",
+    "snow_herb_scrolls": "Prescription ledgers and a brass balance scale.",
+    "snow_yu_wagon": "A spoked wooden trade wagon loaded with bundled goods outside Yu's Bazar.",
+    "snow_yu_crate": "Crates of cloth and sundries stocked by Yu's Bazar.",
+    "snow_yu_sack": "Plump sacks of trade goods in Yu's Bazar.",
+    "snow_smith_anvil": "The heavy iron anvil beaten daily by Snow Town's smith.",
+    "snow_smith_rack": "A weapon rack displaying broadswords, daggers, and iron shields.",
+    "snow_ruin_rune": "Strange sword scorches etched among the charred beams.",
+    "snow_ruin_bones": "Bleached bones hidden in the overgrown manor weeds.",
+    "snow_bandit_crate": "Looted supply crates piled by the Old Pine Bandits.",
+    "snow_bandit_barrel": "A bandit cask reeking of harsh spirits.",
+    "hw_salt_lamp1": "Harborwatch's signature amber salt-crystal street lamp.",
+    "hw_salt_lamp2": "A warm salt lamp guiding ferrymen to the pier.",
+    "hw_salt_lamp3": "A warm salt lamp guiding ferrymen to the pier.",
+    "hw_anchor": "A rope-bound mooring bollard beside a heavy forged anchor.",
+    "hw_fish_rack": "A timber coastal rack hung with drying silver fish.",
+    "mv_lotus1": "A luminous crystal lotus radiating pale moonlight.",
+    "mv_lotus2": "A luminous crystal lotus radiating pale moonlight.",
+    "ic_statue_l": "A stone knight statue honoring House Vance.",
+    "ic_statue_r": "A stone knight statue honoring House Vance.",
+    "ic_dummy_l": "A straw-filled wooden training dummy for tourney practice.",
+    "ic_dummy_r": "A straw-filled wooden training dummy for tourney practice.",
+    "ic_forge": "A roaring stone forge hearth fueling Ironcrest's smiths.",
+    "ww_shroom1": "A cluster of bioluminescent emerald forest mushrooms.",
+    "ww_shroom2": "Glowing fungi lighting the damp cavern threshold.",
+    "ww_stalag1": "Sharp limestone stalagmites rising from the cavern floor.",
+    "ww_stalag2": "Sharp limestone stalagmites rising from the cavern floor.",
+    "sp_orrery_l": "A turning golden astral orrery tracking the Seven-Star Seal.",
+    "sp_orrery_r": "A turning golden astral orrery tracking the Seven-Star Seal.",
+    "st_coral1": "Crimson deep-sea coral tipped with bioluminescent cyan.",
+    "st_coral2": "Crimson deep-sea coral tipped with bioluminescent cyan.",
+    "st_obelisk_l": "A dark basalt obelisk pulsing with eclipse runes.",
+    "st_obelisk_r": "A dark basalt obelisk pulsing with eclipse runes.",
+    "snow_inn_banner": "A fluttering crimson-and-gold pennant of Wind-Drinker Inn.",
+    "snow_lion_temple_l": "A carved stone guardian lion flanking the Earth Deity Shrine.",
+    "snow_lion_temple_r": "A carved stone guardian lion flanking the Earth Deity Shrine.",
+    "snow_lion_ruin_l": "A weathered stone lion left standing before the ruined manor.",
+    "snow_lion_ruin_r": "A weathered stone lion left standing before the ruined manor.",
+    "snow_plaque_inn": "A lacquered gold-lettered plaque reading 'Wind-Drinker Inn'.",
+    "snow_plaque_school": "A wooden schoolhouse plaque praising virtue and study.",
+    "snow_plaque_herb": "An apothecary signboard reading 'Healing Springs'."
   },
   "monsters": {
     "mv_sprite1": { "name": "Bramble Sprite", "lookDescription": "A thorny island spirit woven from mist and briars." },
     "mv_sprite2": { "name": "Bramble Sprite", "lookDescription": "A prickly blossom sprite guarding the moonstone statues." },
     "ww_wolf1": { "name": "Dire Wolf", "lookDescription": "A hulking forest wolf with crimson eyes." },
-    "ww_cult1": { "name": "Eclipse Scout", "lookDescription": "An Eclipse cultist laying ambush among the pines." },
+    "ww_cult1": { "name": "Forest Giant Spider", "lookDescription": "A venomous emerald-backed spider prowling the mossy Whispering Woods." },
+    "ww_slime1": { "name": "Moonwell Slime", "lookDescription": "A bioluminescent teal gelatinous monster oozing through the cavern." },
     "ww_warden": { "name": "Serpent Warden", "lookDescription": "A towering serpent-kin guardian coiled in Moonwell Cavern, holding the Spire Key." },
     "sp_wraith1": { "name": "Crypt Wraith", "lookDescription": "A frostbound spirit drifting through the sealed tower." },
     "sp_gargoyle1": { "name": "Obsidian Gargoyle", "lookDescription": "A stone sentinel etched with obsidian runes." },
+    "sp_sentinel1": { "name": "Astral Sentinel", "lookDescription": "An armored tower warden standing watch over the Seven-Star Pillars." },
     "sp_archon": { "name": "Eclipse Archon", "lookDescription": "Malakor's chief inquisitor clad in blood-stained vestments." },
-    "st_elite1": { "name": "Eclipse Knight", "lookDescription": "A zealous knight sworn to guard the temple bridge." },
+    "st_elite1": { "name": "Eclipse Knight", "lookDescription": "A crimson-armored zealot sworn to guard the sunken temple bridge." },
+    "st_crab1": { "name": "Abyssal Crab", "lookDescription": "A colossal scarlet crustacean that crept in from the black sea." },
     "st_malakor": { "name": "Grand Inquisitor Malakor", "lookDescription": "Master of the Eclipse Cult seeking to overturn the Twin Moons." },
     "st_leviathan": { "name": "Abyssal Leviathan", "lookDescription": "An ancient oceanic catastrophe awakened amidst roaring tides." },
     "duel_seraphina": { "name": "Seraphina (Duel)", "lookDescription": "Lady Vance wielding her silver whip and blade in a friendly match!" },
-    "mv_ambush": { "name": "Eclipse Ambusher", "lookDescription": "A cultist lying in wait to seize the Dawnstar Elixir and Lyra!" }
+    "mv_ambush": { "name": "Eclipse Ambusher", "lookDescription": "A cultist lying in wait to seize the Dawnstar Elixir and Lyra!" },
+    "mv_wisp1": { "name": "Mist Wisp", "lookDescription": "A luminous spirit coalesced from the moonlit fog of Mistveil Isle." },
+    "snow_oldman": { "name": "Old Man in Black", "lookDescription": "A rosy-cheeked elder with piercing eyes lurking near the ruined manor courtyard." },
+    "snow_bandit_north": { "name": "Old Pine Lookout", "lookDescription": "A bandit scout watching the garrison along the north mountain road." },
+    "snow_bandit_south": { "name": "Old Pine Bandit", "lookDescription": "A brigand from Old Pine Grove preying on merchants south of Snow Town." },
+    "snow_bandit_chief": { "name": "Old Pine Bandit Chief", "lookDescription": "Ringleader of the Old Pine bandits. Defeating him clears the road for Alchemist Chen." },
+    "snow_wild_boar": { "name": "Wild Boar", "lookDescription": "A tusked mountain boar rooting along the northern ridge." },
+    "snow_tiger": { "name": "Old Pine Tiger", "lookDescription": "A fierce striped tiger stalking the deep pines southeast of Snow Town." }
   },
   "quests": {
     "q_ale": {
@@ -132,6 +206,18 @@
     "q_eclipse": {
       "title": "Dawn of the Twin Moons",
       "description": "Meet Pippa in the Sunken Temple and defeat Grand Inquisitor Malakor and the Abyssal Leviathan!"
+    },
+    "q_snow_arbao": {
+      "title": "Roast Chicken by the Banyan",
+      "description": "Buy a Roast Chicken from Wind-Drinker Inn and give it to hungry Arbao beneath Snow Town's ancient banyan tree."
+    },
+    "q_snow_ruins": {
+      "title": "Hairpin of the Ruined Manor",
+      "description": "Cross the cedar bridge east of Snow Town, pick up the Bronze Hairpin in the manor weeds, and return it to the Girl in White."
+    },
+    "q_snow_alchemist": {
+      "title": "Bandits of Old Pine Grove",
+      "description": "Defeat the Old Pine Bandit Chief southeast of Snow Town, then report back to Chen Weisha at the school for his Silver Sword."
     }
   },
   "characters": {
@@ -159,7 +245,31 @@
     "steel_helm": { "name": "Knight's Helm", "description": "Steel helmet guarding the head. DEF +5" },
     "moon_circlet": { "name": "Moonstone Circlet", "description": "A sacred circlet glowing with calm moonlight. DEF +3, INT +6" },
     "seraphic_circlet": { "name": "Seraphic Crown", "description": "Ancient treasure of the high priestesses. ATK +2, DEF +6, INT +12" },
-    "silver_ring": { "name": "Moonborn Silver Ring", "description": "An antique ring amplifying arcane flow. ATK +2, DEF +2, INT +5" }
+    "silver_ring": { "name": "Moonborn Silver Ring", "description": "An antique ring amplifying arcane flow. ATK +2, DEF +2, INT +5" },
+    "roast_chicken": { "name": "Roast Chicken", "description": "Signature dish of Wind-Drinker Inn. Restores 45 HP—Arbao's favorite." },
+    "snow_ginseng_pill": { "name": "Wild Ginseng Pill", "description": "Potent herbal pill refined in Snow Town. Restores 90 HP and 40 MP." },
+    "bronze_hairpin": { "name": "Bronze Hairpin", "description": "A tarnished bronze hairpin found in the ruined manor weeds." },
+    "hero_invitation": { "name": "Hero's Invitation", "description": "An invitation issued by Martial Alliance Leader Yulan Jianyi, traded for the hairpin." },
+    "snow_fur_hat": { "name": "Fur Cap", "description": "A warm fur hat sold at Yu's Bazar. DEF +6, INT +2" },
+    "snow_broadsword": { "name": "Snow Town Broadsword", "description": "A heavy blade forged by the Snow Town smith. ATK +17, DEF +2" },
+    "syndicator_dagger": { "name": "Syndicator", "description": "A finely carved miniature dagger gifted by Arbao. ATK +20, INT +4" },
+    "silver_sword": { "name": "Silver-Washed Sword", "description": "Alchemist Chen Weisha's prized silver blade. ATK +22, DEF +2, INT +5" },
+    "slasher_sword": { "name": "Flexible Silver Blade", "description": "A supple masterwork sword hidden inside the ruined manor. ATK +24, INT +6" },
+    "snow_buckler": { "name": "Bronze-Rimmed Buckler", "description": "A nimble round shield forged in Snow Town. DEF +7, ATK +1" },
+    "brass_helmet": { "name": "Brass Garrison Helm", "description": "Standard brass helmet of the Northern Army. DEF +8" },
+    "snow_leather_armor": { "name": "Hardened Leather Armor", "description": "Sturdy layered hide favored by valley caravans. DEF +9, ATK +1" },
+    "white_silk_robe": { "name": "White Silk Feather Robe", "description": "Fine white silk vestments weaving grace with arcane ward. DEF +10, INT +6" },
+    "ancient_coin": { "name": "Ancient Snow Coin", "description": "A square-holed bronze talisman humming with quiet fortune. ATK +1, DEF +3, INT +4" },
+    "moonlight_staff": { "name": "Moonlight Crescent Staff", "description": "A two-handed silver staff cradling a glowing crescent moon. ATK +7, INT +10 (2H Caster)" },
+    "verdant_staff": { "name": "Verdant Blossom Staff", "description": "A living-vine druid staff crowned with an emerald lotus. ATK +10, INT +13 (2H Caster)" },
+    "astral_scepter": { "name": "Astral Astrolabe Scepter", "description": "An ornate winged golden staff orbiting a starlit core. ATK +14, DEF +2, INT +18 (2H Caster)" },
+    "vance_rapier": { "name": "Vance Gilded Rapier", "description": "Seraphina's sweeping filigree basket-hilt dueling rapier. ATK +16, DEF +2" },
+    "vance_buckler": { "name": "Vance Heraldic Buckler", "description": "A crimson-and-gold noble buckler bearing the Vance crown. DEF +7, ATK +1" },
+    "moonborn_vestments": { "name": "Moonborn Vestments", "description": "Star-trimmed indigo and silver robes of the Lotus Shrine. DEF +5, INT +5" },
+    "crimson_duelist_coat": { "name": "Crimson Duelist Coat", "description": "House Vance's gold-braided crimson dueling attire. DEF +9, ATK +2" },
+    "druid_mantle": { "name": "Wildwood Leaf Mantle", "description": "Layered emerald druid robes trimmed with golden vines. DEF +8, INT +6" },
+    "lunar_jade_ring": { "name": "Lunar Dew Ring", "description": "A silver ring set with a glowing moonlit sapphire. DEF +1, INT +4" },
+    "amber_leaf_ring": { "name": "Amber Leaf Ring", "description": "A golden ring holding a drop of forest amber. DEF +2, INT +6" }
   },
   "spells": {
     "AstralSlash": { "name": "Astral Slash", "description": "Aldous's secret art, cleaving a single foe with starlight." },
@@ -220,6 +330,11 @@
     "dialogue_start_log": "Speaking with <b>%1</b> (%2):",
     "dialogue_ask_log": "You ask [%1] → <b>%2</b>: %3",
     "dialogue_bye_log": "<b>%1</b>: %2",
-    "enter_sunken_temple_pippa": "A druid maiden in emerald robes waves at you from the entrance!"
+    "enter_sunken_temple_pippa": "A druid maiden in emerald robes waves at you from the entrance!",
+    "snow_arbao_floating": "Got: Syndicator!",
+    "snow_invitation_floating": "Got: Hero's Invitation!",
+    "snow_silversword_floating": "Got: Silver Sword!",
+    "boss_oldpine_chief_defeated": "The Old Pine Bandit Chief is defeated! Report back to Chen Weisha at the school.",
+    "enter_snow_town": "Passing Old Zhongyang Pass, you arrive in Snow Town—home to the ancient banyan, Wind-Drinker Inn, and the ruined manor across the bridge."
   }
 }

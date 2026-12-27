@@ -113,6 +113,79 @@
           "replyKey": "join_party"
         }
       ]
+    },
+    {
+      "trigger": "snow_arbao",
+      "topic": "chicken",
+      "branches": [
+        {
+          "requireFlag": "snow_arbao_fed",
+          "replyKey": "already_fed"
+        },
+        {
+          "requireItem": "roast_chicken",
+          "actions": [
+            { "type": "removeItem", "targetId": "roast_chicken", "qty": 1 },
+            { "type": "setFlag", "targetId": "snow_arbao_fed" },
+            { "type": "completeQuest", "targetId": "q_snow_arbao" },
+            { "type": "addItem", "targetId": "syndicator_dagger", "qty": 1 },
+            { "type": "floating", "textKey": "snow_arbao_floating", "color": "#ffd65c" }
+          ],
+          "replyKey": "fed_thanks"
+        }
+      ]
+    },
+    {
+      "trigger": "snow_girl",
+      "topic": "hairpin",
+      "branches": [
+        {
+          "requireFlag": "snow_got_invitation",
+          "replyKey": "already_given"
+        },
+        {
+          "requireItem": "bronze_hairpin",
+          "actions": [
+            { "type": "removeItem", "targetId": "bronze_hairpin", "qty": 1 },
+            { "type": "setFlag", "targetId": "snow_got_invitation" },
+            { "type": "completeQuest", "targetId": "q_snow_ruins" },
+            { "type": "addItem", "targetId": "hero_invitation", "qty": 1 },
+            { "type": "floating", "textKey": "snow_invitation_floating", "color": "#96f0ff" }
+          ],
+          "replyKey": "give_invitation"
+        }
+      ]
+    },
+    {
+      "trigger": "snow_girl",
+      "topic": "invitation",
+      "branches": [
+        {
+          "requireFlag": "snow_got_invitation",
+          "replyKey": "already_given"
+        }
+      ]
+    },
+    {
+      "trigger": "snow_alchemist",
+      "topic": "bandits",
+      "branches": [
+        {
+          "requireFlag": "snow_alchemist_rewarded",
+          "replyKey": "already_rewarded"
+        },
+        {
+          "requireFlag": "oldpine_chief_defeated",
+          "actions": [
+            { "type": "setFlag", "targetId": "snow_alchemist_rewarded" },
+            { "type": "completeQuest", "targetId": "q_snow_alchemist" },
+            { "type": "addItem", "targetId": "silver_sword", "qty": 1 },
+            { "type": "fullHealParty" },
+            { "type": "floating", "textKey": "snow_silversword_floating", "color": "#7ee0ff" }
+          ],
+          "replyKey": "reward_silver_sword"
+        }
+      ]
     }
   ],
   "bossDefeatEvents": [
@@ -151,6 +224,13 @@
       "actions": [
         { "type": "setFlag", "targetId": "leviathan_defeated" },
         { "type": "log", "textKey": "boss_leviathan_defeated", "color": "#25537a" }
+      ]
+    },
+    {
+      "bossTag": "oldpine_chief",
+      "actions": [
+        { "type": "setFlag", "targetId": "oldpine_chief_defeated" },
+        { "type": "log", "textKey": "boss_oldpine_chief_defeated", "color": "#2f6b48" }
       ]
     }
   ],
@@ -193,7 +273,7 @@
       "offTile": "SevenStarPillarOff",
       "onTile": "SevenStarPillarOn",
       "replaceTile": "MistBarrier",
-      "withTile": "DarkFloor",
+      "withTile": "ObsidianFloor",
       "setFlag": "spire_barrier_down",
       "logDoneKey": "puzzle_pillar_done",
       "logDoneColor": "#2f6b48",
@@ -228,6 +308,14 @@
       "forbidFlag": "pippa_joined",
       "actions": [
         { "type": "log", "textKey": "enter_sunken_temple_pippa", "color": "#2f6b48" }
+      ]
+    },
+    {
+      "zoneId": "snow_town",
+      "forbidFlag": "snow_town_entered",
+      "actions": [
+        { "type": "setFlag", "targetId": "snow_town_entered" },
+        { "type": "log", "textKey": "enter_snow_town", "color": "#25537a" }
       ]
     }
   ]

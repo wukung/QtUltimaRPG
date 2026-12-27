@@ -29,6 +29,8 @@ private slots:
     void spireBarrierGuardsArchon();
     void everyZoneIsConnectedByPortals();
     void carpetsLieOnIndoorFloors();
+    void treesShareTheGroundAroundThem();
+    void decorationsStandOnFreeTiles();
     void externalDataFilesLoadAndValidate();
     void externalDataRootOverrideWorks();
     void brokenOverrideFallsBackToEmbeddedData();
@@ -48,7 +50,8 @@ void TestWorldData::mapsExistAndHaveValidBounds() {
         QStringLiteral("ironcrest"),
         QStringLiteral("whispering_woods"),
         QStringLiteral("spire_of_seals"),
-        QStringLiteral("sunken_temple")
+        QStringLiteral("sunken_temple"),
+        QStringLiteral("snow_town")
     };
     for (const QString& id : expected) {
         QVERIFY2(maps.contains(id), qPrintable(QStringLiteral("Missing map: ") + id));
@@ -87,6 +90,18 @@ void TestWorldData::entityReferencesValid() {
     for (const Character& c : party) {
         for (SpellId sp : c.spells) QVERIFY(spells.contains(sp));
         for (const QString& eq : c.equipped) QVERIFY(items.contains(eq));
+    }
+
+    const StoryData story = WorldData::loadStoryData();
+    for (const QString& rid : { QStringLiteral("lyra"), QStringLiteral("seraphina"), QStringLiteral("pippa") }) {
+        QVERIFY2(story.recruits.contains(rid), qPrintable(rid));
+        const Character& rc = story.recruits.value(rid).templateChar;
+        QVERIFY2(rc.equipped.contains(EquipSlot::Weapon), qPrintable(rid + QStringLiteral(" missing starting weapon")));
+        QVERIFY2(rc.equipped.size() >= 3, qPrintable(rid + QStringLiteral(" needs full starting gear")));
+        for (const QString& eq : rc.equipped) {
+            QVERIFY2(items.contains(eq), qPrintable(eq));
+            QVERIFY2(equipBlock(rc, items.value(eq), items) == EquipBlock::None, qPrintable(rid + QStringLiteral(" cannot equip ") + eq));
+        }
     }
 
     for (auto it = maps.constBegin(); it != maps.constEnd(); ++it) {
@@ -233,6 +248,18 @@ void TestWorldData::everyZoneIsConnectedByPortals() {
         QVERIFY(!p.lockedMessage.isEmpty());
     }
     QVERIFY(found);
+
+    // Ironcrest connects north to the ES2 Snow Town extension, and Snow Town connects back.
+    bool icToSnow = false;
+    for (const Portal& p : maps.value(QStringLiteral("ironcrest")).portals) {
+        if (p.targetZoneId == QStringLiteral("snow_town")) icToSnow = true;
+    }
+    bool snowToIc = false;
+    for (const Portal& p : maps.value(QStringLiteral("snow_town")).portals) {
+        if (p.targetZoneId == QStringLiteral("ironcrest")) snowToIc = true;
+    }
+    QVERIFY(icToSnow);
+    QVERIFY(snowToIc);
 }
 
 void TestWorldData::carpetsLieOnIndoorFloors() {
@@ -243,13 +270,69 @@ void TestWorldData::carpetsLieOnIndoorFloors() {
                 const TileType t = z.tileAt(x, y);
                 if (t != TileType::CarpetRed && t != TileType::CarpetBlue && t != TileType::Altar) continue;
                 const TileType g = z.groundAt(x, y);
-                QVERIFY2(g == TileType::StoneFloor || g == TileType::DarkFloor || g == TileType::WoodFloor,
+                QVERIFY2(g == TileType::StoneFloor || g == TileType::DarkFloor || g == TileType::WoodFloor ||
+                         g == TileType::ObsidianFloor || g == TileType::SunkenFloor,
                          qPrintable(QStringLiteral("%1 (%2,%3) lies on %4").arg(z.id).arg(x).arg(y).arg(tileDisplayName(g))));
             }
         }
     }
     // The chest in the shrine shares its floor.
     QCOMPARE(maps.value(QStringLiteral("mistveil")).groundAt(11, 2), TileType::StoneFloor);
+}
+
+void TestWorldData::treesShareTheGroundAroundThem() {
+    const auto maps = WorldData::createWorldMaps();
+    const QMap<QString, TileType> expected = {
+        { QStringLiteral("whispering_woods"), TileType::MossFloor },
+        { QStringLiteral("mistveil"), TileType::MoonGrass },
+    };
+    for (auto it = expected.constBegin(); it != expected.constEnd(); ++it) {
+        const MapZone& z = maps[it.key()];
+        int plants = 0;
+        for (int y = 0; y < z.height; ++y) {
+            for (int x = 0; x < z.width; ++x) {
+                const TileType t = z.tileAt(x, y);
+                if (!isFoliage(t)) continue;
+                ++plants;
+                QVERIFY2(z.groundAt(x, y) == it.value(),
+                         qPrintable(QStringLiteral("%1 (%2,%3)").arg(z.id).arg(x).arg(y)));
+            }
+        }
+        QVERIFY(plants > 0);
+    }
+
+    // Anywhere else, a plant beside natural ground stands on natural ground too.
+    for (const MapZone& z : maps) {
+        for (int y = 0; y < z.height; ++y) {
+            for (int x = 0; x < z.width; ++x) {
+                if (!isFoliage(z.tileAt(x, y))) continue;
+                bool beside = false;
+                for (const QPoint& d : { QPoint(1, 0), QPoint(-1, 0), QPoint(0, 1), QPoint(0, -1) }) {
+                    beside |= z.inBounds(x + d.x(), y + d.y()) && isNaturalGround(z.tileAt(x + d.x(), y + d.y()));
+                }
+                QVERIFY2(!beside || isNaturalGround(z.groundAt(x, y)),
+                         qPrintable(QStringLiteral("%1 (%2,%3)").arg(z.id).arg(x).arg(y)));
+            }
+        }
+    }
+    // A palm between beach and path, and the banyan in the paved square.
+    QCOMPARE(maps[QStringLiteral("harborwatch")].groundAt(6, 15), TileType::Sand);
+    QCOMPARE(maps[QStringLiteral("snow_town")].groundAt(12, 10), TileType::FlagstonePath);
+}
+
+void TestWorldData::decorationsStandOnFreeTiles() {
+    // Banners hang on walls; everything else needs a floor or a piece of furniture.
+    const auto maps = WorldData::createWorldMaps();
+    QStringList misplaced;
+    for (const MapZone& z : maps) {
+        for (const MapObject& o : z.objects) {
+            const TileType t = z.tileAt(o.x, o.y);
+            if (isTileWalkable(t) || t == TileType::Table || t == TileType::Counter) continue;
+            if (o.objectId.contains(QStringLiteral("banner")) && isTileOpaque(t)) continue;
+            misplaced.append(QStringLiteral("%1/%2 on %3").arg(z.id, o.id, tileDisplayName(t)));
+        }
+    }
+    QVERIFY2(misplaced.isEmpty(), qPrintable(misplaced.join(QStringLiteral("; "))));
 }
 
 void TestWorldData::tileTypeValuesMatchSavedGames() {

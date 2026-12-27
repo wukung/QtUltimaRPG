@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <algorithm>
 #include "TileAtlas.h"
 #include "TileComposer.h"
 #include "WorldData.h"
@@ -8,6 +9,7 @@ class TestTileAtlas : public QObject {
 private slots:
     void everyPlacementHasATile();
     void everyTileTypeComposes();
+    void sideVariantsHaveTheirOwnTiles();
     void wallsShowTopAndFace();
     void wallsJoinNeighbours();
     void unknownNeighboursDoNotLeak();
@@ -46,6 +48,26 @@ void TestTileAtlas::everyTileTypeComposes() {
         QVERIFY(!tiles.isEmpty());
         for (const TilePlacement& t : tiles) QVERIFY2(atlas.tile(t.id), qPrintable(tileDisplayName(static_cast<TileType>(i))));
         z.setTile(1, 1, TileType::Grass);
+    }
+}
+
+void TestTileAtlas::sideVariantsHaveTheirOwnTiles() {
+    // Doors and torches on north-south walls use a second number per tile type.
+    TileAtlas atlas;
+    for (TileType t : { TileType::DoorClosed, TileType::DoorOpen, TileType::PortcullisClosed,
+                        TileType::PortcullisOpen, TileType::TorchWall }) {
+        MapZone z;
+        z.width = z.height = 3;
+        z.tiles.fill(TileType::StoneFloor, 9);
+        z.groundTiles.fill(TileType::StoneFloor, 9);
+        z.setTile(1, 0, TileType::StoneWall);
+        z.setTile(1, 1, t);
+        z.setTile(1, 2, TileType::StoneWall);
+        const int side = TileIds::SideVariant + static_cast<int>(t);
+        const auto parts = TileComposer::compose(z, 1, 1);
+        QVERIFY2(std::any_of(parts.begin(), parts.end(), [&](const TilePlacement& p) { return p.id == side; }),
+                 qPrintable(tileDisplayName(t)));
+        QVERIFY(atlas.tile(side));
     }
 }
 
@@ -121,7 +143,10 @@ void TestTileAtlas::stackedSegmentsAlign() {
     z.tiles.fill(TileType::Grass, 9);
     z.groundTiles.fill(TileType::Grass, 9);
     const double person = atlas.tile(TileIds::actorId(QStringLiteral("rowan"), Direction::South))->logicalSize().height();
-    for (TileType t : {TileType::StoneWall, TileType::DoorClosed, TileType::Tree, TileType::SevenStarPillarOff, TileType::RoofRed}) {
+    for (TileType t : {TileType::StoneWall, TileType::MarbleWall, TileType::EasternWall, TileType::DoorClosed,
+                       TileType::Tree, TileType::BanyanTree, TileType::CoastalPalm,
+                       TileType::MoonWillow, TileType::CypressTree, TileType::BambooClump,
+                       TileType::SevenStarPillarOff, TileType::RoofRed, TileType::RoofDark}) {
         z.setTile(1, 1, t);
         QVector<TilePlacement> parts;
         for (const TilePlacement& p : TileComposer::compose(z, 1, 1)) if (p.layer == TileLayer::Standing) parts.append(p);
@@ -178,7 +203,16 @@ void TestTileAtlas::commandAndItemIconsValid() {
         QStringLiteral("sword"), QStringLiteral("shield"),
         QStringLiteral("helm"), QStringLiteral("armor"),
         QStringLiteral("ring"), QStringLiteral("key"),
-        QStringLiteral("torch")
+        QStringLiteral("torch"),
+        QStringLiteral("roast_chicken"), QStringLiteral("ginseng_pill"), QStringLiteral("hairpin"),
+        QStringLiteral("invitation"), QStringLiteral("broadsword"), QStringLiteral("dagger"),
+        QStringLiteral("silver_sword"), QStringLiteral("fur_hat"), QStringLiteral("brass_helm"),
+        QStringLiteral("buckler"), QStringLiteral("leather_armor"), QStringLiteral("silk_robe"),
+        QStringLiteral("ancient_coin"),
+        QStringLiteral("staff_moon"), QStringLiteral("staff_verdant"), QStringLiteral("staff_astral"),
+        QStringLiteral("rapier_vance"), QStringLiteral("buckler_vance"),
+        QStringLiteral("robe_moon"), QStringLiteral("armor_crimson"), QStringLiteral("robe_druid"),
+        QStringLiteral("ring_moon"), QStringLiteral("ring_amber")
     };
     for (const QString& id : itemIcons) {
         QPixmap pm = atlas.itemIcon(id);

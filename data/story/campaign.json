@@ -62,8 +62,13 @@
         "baseAtk": 12,
         "baseDef": 8,
         "baseInt": 19,
+        "isCaster": true,
         "spells": ["AegisHeal", "FrostNova", "SeraphicWrath"],
-        "equipped": {}
+        "equipped": {
+          "Weapon": "moonlight_staff",
+          "Armor": "moonborn_vestments",
+          "Accessory": "lunar_jade_ring"
+        }
       }
     },
     {
@@ -90,7 +95,9 @@
         "baseInt": 12,
         "spells": ["SilverLash", "GildedBarrage"],
         "equipped": {
-          "Weapon": "knight_longsword"
+          "Weapon": "vance_rapier",
+          "Shield": "vance_buckler",
+          "Armor": "crimson_duelist_coat"
         }
       }
     },
@@ -118,8 +125,13 @@
         "baseAtk": 15,
         "baseDef": 10,
         "baseInt": 22,
+        "isCaster": true,
         "spells": ["VerdantMend", "ThornSnare", "CrimsonTempest"],
-        "equipped": {}
+        "equipped": {
+          "Weapon": "verdant_staff",
+          "Armor": "druid_mantle",
+          "Accessory": "amber_leaf_ring"
+        }
       }
     }
   ],
@@ -129,7 +141,10 @@
     "q_ironcrest",
     "q_woods",
     "q_spire",
-    "q_eclipse"
+    "q_eclipse",
+    "q_snow_arbao",
+    "q_snow_ruins",
+    "q_snow_alchemist"
   ],
   "cinematics": [
     {

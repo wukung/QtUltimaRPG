@@ -332,7 +332,9 @@ void TileAtlas::buildPortraits() {
         QStringLiteral("pippa"), QStringLiteral("aldous"), QStringLiteral("marta"),
         QStringLiteral("evelyn"), QStringLiteral("malakor"), QStringLiteral("ferryman"),
         QStringLiteral("merchant"), QStringLiteral("guard"), QStringLiteral("villager"),
-        QStringLiteral("cultist"), QStringLiteral("soul")
+        QStringLiteral("cultist"), QStringLiteral("soul"),
+        QStringLiteral("chen_weisha"), QStringLiteral("scholar"), QStringLiteral("arbao"),
+        QStringLiteral("blind_gammer"), QStringLiteral("white_maiden"), QStringLiteral("snow_guard")
     };
     for (const QString& id : ids) {
         m_portraits[id] = makePortrait(id);
@@ -367,6 +369,18 @@ QPixmap TileAtlas::makePortrait(const QString& id) {
         drawPortrait(c, rgb(48, 16, 40), rgb(208, 196, 196), Pal::HairBk, rgb(220, 64, 84), rgb(64, 24, 56), Pal::ClothR, false, false, false, true, false);
     } else if (id == QStringLiteral("soul")) {
         drawPortrait(c, rgb(16, 48, 72), rgb(156, 220, 240), rgb(112, 196, 228), rgb(244, 252, 255), rgb(64, 148, 188), Pal::Magic, true, false, false, false, true);
+    } else if (id == QStringLiteral("chen_weisha")) {
+        drawPortrait(c, rgb(28, 60, 68), Pal::Skin, Pal::HairGy, rgb(44, 88, 100), rgb(48, 116, 132), Pal::Gold, false, true, true, false, false);
+    } else if (id == QStringLiteral("scholar")) {
+        drawPortrait(c, rgb(40, 52, 80), Pal::SkinL, Pal::HairBk, rgb(48, 64, 96), rgb(88, 112, 154), Pal::Parchment, false, false, false, false, false);
+    } else if (id == QStringLiteral("arbao")) {
+        drawPortrait(c, rgb(28, 68, 92), Pal::SkinL, Pal::HairBk, rgb(36, 92, 128), rgb(66, 148, 192), Pal::Parchment, true, false, false, false, false);
+    } else if (id == QStringLiteral("blind_gammer")) {
+        drawPortrait(c, rgb(64, 56, 48), Pal::SkinD, Pal::HairGy, Pal::HairGy, rgb(118, 104, 88), Pal::Parchment, true, false, false, false, false);
+    } else if (id == QStringLiteral("white_maiden")) {
+        drawPortrait(c, rgb(44, 60, 72), Pal::SkinL, Pal::HairBk, rgb(76, 132, 132), Pal::ClothW, rgb(118, 186, 178), true, false, true, false, false);
+    } else if (id == QStringLiteral("snow_guard")) {
+        drawPortrait(c, rgb(60, 48, 36), Pal::Skin, Pal::IronD, rgb(64, 48, 36), rgb(116, 96, 76), Pal::ClothR, false, true, false, false, false);
     } else {
         drawPortrait(c, rgb(48, 60, 40), Pal::Skin, Pal::HairBr, Pal::HairBr, rgb(80, 108, 64), Pal::GoldD, false, false, false, false, false);
     }
@@ -446,7 +460,16 @@ void TileAtlas::buildItemIcons() {
         QStringLiteral("sword"), QStringLiteral("shield"),
         QStringLiteral("helm"), QStringLiteral("armor"),
         QStringLiteral("ring"), QStringLiteral("key"),
-        QStringLiteral("torch")
+        QStringLiteral("torch"),
+        QStringLiteral("roast_chicken"), QStringLiteral("ginseng_pill"), QStringLiteral("hairpin"),
+        QStringLiteral("invitation"), QStringLiteral("broadsword"), QStringLiteral("dagger"),
+        QStringLiteral("silver_sword"), QStringLiteral("fur_hat"), QStringLiteral("brass_helm"),
+        QStringLiteral("buckler"), QStringLiteral("leather_armor"), QStringLiteral("silk_robe"),
+        QStringLiteral("ancient_coin"),
+        QStringLiteral("staff_moon"), QStringLiteral("staff_verdant"), QStringLiteral("staff_astral"),
+        QStringLiteral("rapier_vance"), QStringLiteral("buckler_vance"),
+        QStringLiteral("robe_moon"), QStringLiteral("armor_crimson"), QStringLiteral("robe_druid"),
+        QStringLiteral("ring_moon"), QStringLiteral("ring_amber")
     };
     for (const QString& id : ids) {
         m_itemIcons[id] = makeItemIcon(id);
@@ -495,6 +518,119 @@ QPixmap TileAtlas::makeItemIcon(const QString& id) {
     } else if (id == QStringLiteral("torch")) {
         c.rect(10, 10, 4, 12, Pal::Wood2);
         drawFlamePixels(c, 12, 8, 0);
+    } else if (id == QStringLiteral("roast_chicken")) {
+        c.ellipse(12, 15, 9, 4, Pal::ClothW);
+        c.ellipse(11, 12, 6, 4, rgb(196, 108, 42));
+        c.set(9, 10, rgb(236, 176, 92));
+        c.rect(16, 12, 4, 2, Pal::Parchment);
+    } else if (id == QStringLiteral("ginseng_pill")) {
+        c.rect(9, 3, 6, 3, Pal::Gold);
+        c.ellipse(12, 13, 6, 7, rgb(156, 48, 40));
+        c.box(7, 8, 10, 10, Pal::GoldD);
+        c.set(10, 11, rgb(252, 212, 128));
+    } else if (id == QStringLiteral("hairpin")) {
+        for (int i = 0; i < 14; ++i) c.set(5 + i, 18 - i, rgb(156, 132, 82));
+        c.ellipse(18, 6, 3, 3, rgb(92, 178, 148));
+        c.set(18, 6, rgb(216, 248, 228));
+    } else if (id == QStringLiteral("invitation")) {
+        c.rect(4, 6, 16, 12, Pal::Blood);
+        c.box(4, 6, 16, 12, Pal::Gold);
+        c.hline(7, 16, 10, Pal::Parchment);
+        c.hline(7, 14, 14, Pal::Parchment);
+        c.rect(16, 13, 2, 2, Pal::Gold);
+    } else if (id == QStringLiteral("broadsword")) {
+        c.rect(5, 16, 4, 5, Pal::Wood1);
+        c.hline(3, 12, 15, Pal::GoldD);
+        for (int i = 0; i < 11; ++i) {
+            c.set(9 + i, 14 - i, Pal::Iron);
+            c.set(10 + i, 14 - i, Pal::Stone4);
+        }
+    } else if (id == QStringLiteral("dagger")) {
+        c.rect(6, 15, 3, 4, Pal::Wood0);
+        c.hline(5, 11, 14, Pal::Blood);
+        for (int i = 0; i < 7; ++i) c.set(10 + i, 13 - i, rgb(236, 240, 248));
+        c.set(11, 11, Pal::Blood);
+    } else if (id == QStringLiteral("silver_sword")) {
+        c.rect(5, 17, 4, 4, Pal::ClothB);
+        c.hline(3, 12, 15, Pal::Magic);
+        for (int i = 0; i < 11; ++i) {
+            c.set(9 + i, 14 - i, rgb(228, 240, 252));
+            c.set(10 + i, 14 - i, Pal::Magic);
+        }
+    } else if (id == QStringLiteral("fur_hat")) {
+        c.ellipse(12, 12, 8, 5, rgb(124, 84, 52));
+        c.rect(4, 13, 16, 4, rgb(168, 126, 86));
+        c.hline(5, 18, 16, Pal::Wood0);
+    } else if (id == QStringLiteral("brass_helm")) {
+        c.rect(6, 7, 12, 10, Pal::Gold);
+        c.hline(6, 17, 7, rgb(252, 228, 128));
+        c.rect(10, 11, 4, 3, Pal::Ink);
+        c.rect(10, 3, 4, 4, Pal::Blood);
+    } else if (id == QStringLiteral("buckler")) {
+        c.ellipse(12, 12, 8, 8, Pal::Wood2);
+        c.ellipse(12, 12, 3, 3, Pal::Gold);
+        c.box(6, 6, 12, 12, Pal::GoldD);
+    } else if (id == QStringLiteral("leather_armor")) {
+        c.rect(7, 5, 10, 15, rgb(138, 84, 44));
+        c.rect(4, 6, 3, 6, rgb(118, 70, 36));
+        c.rect(17, 6, 3, 6, rgb(118, 70, 36));
+        c.hline(8, 15, 12, Pal::GoldD);
+    } else if (id == QStringLiteral("silk_robe")) {
+        c.rect(7, 4, 10, 16, Pal::ClothW);
+        c.rect(4, 6, 3, 9, Pal::ClothW);
+        c.rect(17, 6, 3, 9, Pal::ClothW);
+        c.vline(12, 5, 19, rgb(92, 176, 188));
+        c.hline(8, 15, 12, Pal::Gold);
+    } else if (id == QStringLiteral("ancient_coin")) {
+        c.ellipse(12, 12, 8, 8, Pal::GoldD);
+        c.ellipse(12, 12, 6, 6, Pal::Gold);
+        c.rect(10, 10, 4, 4, rgb(48, 36, 20));
+    } else if (id == QStringLiteral("staff_moon")) {
+        for (int i = 0; i < 14; ++i) c.set(6 + i / 2, 21 - i, Pal::ClothW);
+        c.ellipse(14, 6, 5, 5, Pal::ClothW);
+        c.ellipse(16, 5, 4, 4, Pal::Clear);
+        c.ellipse(15, 7, 2, 2, Pal::Magic);
+    } else if (id == QStringLiteral("staff_verdant")) {
+        for (int i = 0; i < 14; ++i) c.set(6 + i / 2, 21 - i, Pal::Wood2);
+        c.ellipse(14, 7, 5, 4, Pal::ClothG);
+        c.ellipse(14, 6, 3, 2, Pal::Gold);
+    } else if (id == QStringLiteral("staff_astral")) {
+        for (int i = 0; i < 14; ++i) c.set(6 + i / 2, 21 - i, Pal::Gold);
+        c.ellipse(14, 6, 5, 5, Pal::Magic);
+        c.box(10, 2, 9, 9, Pal::Gold);
+        c.set(14, 6, rgb(255, 240, 180));
+    } else if (id == QStringLiteral("rapier_vance")) {
+        c.rect(5, 17, 4, 4, Pal::ClothR);
+        c.ellipse(9, 15, 3, 3, Pal::Gold);
+        for (int i = 0; i < 12; ++i) c.set(10 + i, 14 - i, rgb(232, 238, 248));
+    } else if (id == QStringLiteral("buckler_vance")) {
+        c.ellipse(12, 12, 8, 8, Pal::ClothR);
+        c.box(7, 7, 10, 10, Pal::Gold);
+        c.ellipse(12, 12, 3, 3, Pal::Gold);
+    } else if (id == QStringLiteral("robe_moon")) {
+        c.rect(7, 4, 10, 16, rgb(44, 58, 118));
+        c.rect(4, 6, 3, 9, rgb(44, 58, 118));
+        c.rect(17, 6, 3, 9, rgb(44, 58, 118));
+        c.vline(12, 5, 19, Pal::ClothW);
+        c.hline(8, 15, 12, Pal::Magic);
+    } else if (id == QStringLiteral("armor_crimson")) {
+        c.rect(7, 4, 10, 16, Pal::ClothR);
+        c.rect(4, 6, 3, 7, Pal::ClothR);
+        c.rect(17, 6, 3, 7, Pal::ClothR);
+        c.hline(7, 16, 12, Pal::Gold);
+        c.vline(12, 5, 19, Pal::Gold);
+    } else if (id == QStringLiteral("robe_druid")) {
+        c.rect(7, 4, 10, 16, Pal::ClothG);
+        c.rect(4, 6, 3, 9, Pal::ClothG);
+        c.rect(17, 6, 3, 9, Pal::ClothG);
+        c.vline(12, 5, 19, Pal::Gold);
+        c.hline(8, 15, 12, Pal::GoldD);
+    } else if (id == QStringLiteral("ring_moon")) {
+        c.box(6, 8, 12, 10, Pal::ClothW);
+        c.rect(10, 5, 4, 4, Pal::Magic);
+    } else if (id == QStringLiteral("ring_amber")) {
+        c.box(6, 8, 12, 10, Pal::Gold);
+        c.rect(10, 5, 4, 4, rgb(244, 168, 48));
     }
     return finishItem(c);
 }

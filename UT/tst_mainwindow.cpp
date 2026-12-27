@@ -36,6 +36,9 @@ private slots:
     void idleHeadgearAndRingFitTheBody();
     void partyButtonsShowEveryMembersHealth();
     void languageSelectorSwitchesLocaleAndCinematics();
+    void snowTownEquipmentUpdatesPaperdoll();
+    void casterPaperdollShowsTwoHandedStaffAndDisablesShield();
+    void unusableGearIsListedButDisabled();
 
 private:
     static bool loadWholeParty(GameEngine* engine);
@@ -117,6 +120,8 @@ void TestMainWindow::shopOffersEveryItem_data() {
     QTest::addColumn<QString>("npcId");
     QTest::newRow("blacksmith") << QStringLiteral("harborwatch") << QStringLiteral("hw_merchant");
     QTest::newRow("quartermaster") << QStringLiteral("ironcrest") << QStringLiteral("ic_merchant");
+    QTest::newRow("snow_smith") << QStringLiteral("snow_town") << QStringLiteral("snow_smith");
+    QTest::newRow("snow_yu") << QStringLiteral("snow_town") << QStringLiteral("snow_yu");
 }
 
 void TestMainWindow::shopOffersEveryItem() {
@@ -283,17 +288,17 @@ void TestMainWindow::equipmentFollowsSelectedMemberAndChangesPortrait() {
     GameEngine* engine = w.engine();
     QTemporaryFile save;
     QVERIFY(save.open());
-    QJsonObject lyra{
-        {QStringLiteral("id"), QStringLiteral("lyra")},
-        {QStringLiteral("name"), QStringLiteral("萊拉")},
-        {QStringLiteral("portraitId"), QStringLiteral("lyra")}
+    QJsonObject seraphina{
+        {QStringLiteral("id"), QStringLiteral("seraphina")},
+        {QStringLiteral("name"), QStringLiteral("瑟拉菲娜")},
+        {QStringLiteral("portraitId"), QStringLiteral("seraphina")}
     };
     QJsonObject rowan{
         {QStringLiteral("id"), QStringLiteral("rowan")},
         {QStringLiteral("name"), QStringLiteral("羅溫")},
         {QStringLiteral("portraitId"), QStringLiteral("rowan")}
     };
-    const QJsonObject root{{QStringLiteral("party"), QJsonArray{rowan, lyra}}};
+    const QJsonObject root{{QStringLiteral("party"), QJsonArray{rowan, seraphina}}};
     QVERIFY(save.write(QJsonDocument(root).toJson()) > 0);
     QVERIFY(save.flush());
     QVERIFY(engine->loadFromFile(save.fileName()));
@@ -389,10 +394,12 @@ bool TestMainWindow::loadWholeParty(GameEngine* engine) {
     for (const char* id : { "rowan", "lyra", "seraphina", "pippa" }) {
         party.append(QJsonObject{{QStringLiteral("id"), QString::fromLatin1(id)},
                                  {QStringLiteral("name"), QString::fromLatin1(id)},
-                                 {QStringLiteral("portraitId"), QString::fromLatin1(id)}});
+                                 {QStringLiteral("portraitId"), QString::fromLatin1(id)},
+                                 {QStringLiteral("isCaster"), QLatin1String(id) == QLatin1String("pippa")}});
     }
     party[1] = QJsonObject{{QStringLiteral("id"), QStringLiteral("lyra")}, {QStringLiteral("name"), QStringLiteral("lyra")},
                            {QStringLiteral("portraitId"), QStringLiteral("lyra")},
+                           {QStringLiteral("isCaster"), true},
                            {QStringLiteral("hp"), 5}, {QStringLiteral("maxHp"), 90},
                            {QStringLiteral("mp"), 12}, {QStringLiteral("maxMp"), 60}};
     QTemporaryFile save;
@@ -527,6 +534,135 @@ void TestMainWindow::languageSelectorSwitchesLocaleAndCinematics() {
     QCOMPARE(askBtn->text(), QStringLiteral("詢問"));
     QCOMPARE(endDlgBtn->text(), QStringLiteral("結束對話"));
     QVERIFY(spellList->count() > 0 && spellList->item(0)->text().contains(QStringLiteral("疾風刃")));
+}
+
+void TestMainWindow::snowTownEquipmentUpdatesPaperdoll() {
+    MainWindow w;
+    w.show();
+    auto* engine = w.engine();
+    auto* portrait = w.findChild<PaperdollWidget*>();
+    QVERIFY(portrait && portrait->isVisible());
+    QVERIFY(engine->unequipSlot(EquipSlot::Weapon));
+    const QImage bare = portrait->grab().toImage();
+
+    QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/equipment-ext.png")).isNull());
+    for (const QString& id : { QStringLiteral("rowan"), QStringLiteral("lyra"),
+                               QStringLiteral("seraphina"), QStringLiteral("pippa") }) {
+        QVERIFY(!QPixmap(QStringLiteral(":/assets/portraits/battle-ext-%1.png").arg(id)).isNull());
+    }
+
+    const QStringList gear = {
+        QStringLiteral("snow_broadsword"), QStringLiteral("syndicator_dagger"),
+        QStringLiteral("silver_sword"), QStringLiteral("slasher_sword"),
+        QStringLiteral("vance_rapier"), QStringLiteral("vance_buckler"),
+        QStringLiteral("snow_buckler"), QStringLiteral("snow_fur_hat"),
+        QStringLiteral("brass_helmet"), QStringLiteral("snow_leather_armor"),
+        QStringLiteral("white_silk_robe"), QStringLiteral("moonborn_vestments"),
+        QStringLiteral("crimson_duelist_coat"), QStringLiteral("druid_mantle"),
+        QStringLiteral("ancient_coin"), QStringLiteral("lunar_jade_ring"),
+        QStringLiteral("amber_leaf_ring")
+    };
+    QImage whiteSilkImg, moonbornImg, druidImg, chainmailImg, furHatImg, steelHelmImg, slasherImg, astralImg, silverImg, knightImg, brassImg;
+    for (const QString& id : gear) {
+        engine->addItem(id, 1);
+        QVERIFY2(engine->equipItem(id), qPrintable(id));
+        const QImage worn = portrait->grab().toImage();
+        QVERIFY2(worn != bare, qPrintable(QStringLiteral("Paperdoll unchanged for ") + id));
+        if (id == QStringLiteral("white_silk_robe")) whiteSilkImg = worn;
+        if (id == QStringLiteral("moonborn_vestments")) moonbornImg = worn;
+        if (id == QStringLiteral("druid_mantle")) druidImg = worn;
+        if (id == QStringLiteral("snow_fur_hat")) furHatImg = worn;
+        if (id == QStringLiteral("slasher_sword")) slasherImg = worn;
+        if (id == QStringLiteral("silver_sword")) silverImg = worn;
+        if (id == QStringLiteral("brass_helmet")) brassImg = worn;
+        QVERIFY(engine->unequipSlot(engine->itemDb().value(id).slot));
+    }
+    engine->addItem(QStringLiteral("chainmail_hauberk"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("chainmail_hauberk")));
+    chainmailImg = portrait->grab().toImage();
+    QVERIFY(engine->unequipSlot(EquipSlot::Armor));
+    QVERIFY2(whiteSilkImg != chainmailImg, "white_silk_robe must look distinct from chainmail_hauberk");
+    QVERIFY2(moonbornImg != chainmailImg && moonbornImg != whiteSilkImg, "moonborn_vestments must be distinct");
+    QVERIFY2(druidImg != chainmailImg && druidImg != whiteSilkImg && druidImg != moonbornImg, "druid_mantle must be distinct");
+
+    engine->addItem(QStringLiteral("steel_helm"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("steel_helm")));
+    steelHelmImg = portrait->grab().toImage();
+    QVERIFY(engine->unequipSlot(EquipSlot::Helm));
+    QVERIFY2(furHatImg != steelHelmImg, "snow_fur_hat must look distinct from steel_helm");
+    QVERIFY2(brassImg != steelHelmImg, "brass_helmet must look distinct from steel_helm");
+
+    engine->addItem(QStringLiteral("astral_greatsword"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("astral_greatsword")));
+    astralImg = portrait->grab().toImage();
+    QVERIFY(engine->unequipSlot(EquipSlot::Weapon));
+    QVERIFY2(slasherImg != astralImg, "slasher_sword must look distinct from astral_greatsword");
+
+    engine->addItem(QStringLiteral("knight_longsword"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("knight_longsword")));
+    knightImg = portrait->grab().toImage();
+    QVERIFY(engine->unequipSlot(EquipSlot::Weapon));
+    QVERIFY2(silverImg != knightImg, "silver_sword must look distinct from knight_longsword");
+}
+
+void TestMainWindow::casterPaperdollShowsTwoHandedStaffAndDisablesShield() {
+    MainWindow w;
+    auto* engine = w.engine();
+    QVERIFY(loadWholeParty(engine));
+    w.show();
+    auto* panel = w.findChild<StatusPanelWidget*>();
+    panel->showTab(StatusPanelWidget::Equipment);
+    auto* portrait = panel->findChild<PaperdollWidget*>();
+    auto* shieldCombo = panel->findChild<QComboBox*>(QStringLiteral("shieldChoice"));
+    auto* accessoryCombo = panel->findChild<QComboBox*>(QStringLiteral("accessoryChoice"));
+    QVERIFY(portrait && shieldCombo && accessoryCombo);
+
+    // Lyra is a spellcaster: shield disabled, rings enabled
+    engine->setActivePartyIndex(1);
+    QCoreApplication::processEvents();
+    QVERIFY(!shieldCombo->isEnabled());
+    QVERIFY(accessoryCombo->isEnabled());
+    const QImage bare = portrait->grab().toImage();
+
+    engine->addItem(QStringLiteral("moonlight_staff"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("moonlight_staff")));
+    const QImage moon = portrait->grab().toImage();
+    QVERIFY(moon != bare);
+
+    engine->addItem(QStringLiteral("verdant_staff"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("verdant_staff")));
+    const QImage verdant = portrait->grab().toImage();
+    QVERIFY(verdant != moon);
+
+    engine->addItem(QStringLiteral("astral_scepter"), 1);
+    QVERIFY(engine->equipItem(QStringLiteral("astral_scepter")));
+    const QImage astral = portrait->grab().toImage();
+    QVERIFY(astral != verdant);
+    QVERIFY(astral != moon);
+}
+
+void TestMainWindow::unusableGearIsListedButDisabled() {
+    MainWindow w;
+    auto* engine = w.engine();
+    QVERIFY(loadWholeParty(engine));
+    auto* combo = w.findChild<QComboBox*>(QStringLiteral("weaponChoice"));
+    QVERIFY(combo);
+    const QString scepter = QStringLiteral("astral_scepter");
+    engine->setActivePartyIndex(1);
+    engine->addItem(scepter, 1);
+    engine->addItem(QStringLiteral("iron_blade"), 1);
+    engine->setActivePartyIndex(0);
+    auto enabled = [combo](const QString& id) {
+        return bool(combo->model()->flags(combo->model()->index(combo->findData(id), 0)) & Qt::ItemIsEnabled);
+    };
+    // Rowan sees the staff he cannot use, and Lyra can choose it.
+    QVERIFY(combo->findData(scepter) >= 0);
+    QVERIFY(!enabled(scepter));
+    QVERIFY(enabled(QStringLiteral("iron_blade")));
+    QVERIFY(!combo->itemData(combo->findData(scepter), Qt::ToolTipRole).toString().isEmpty());
+    engine->setActivePartyIndex(1);
+    QVERIFY(enabled(scepter));
+    QVERIFY(!enabled(QStringLiteral("iron_blade")));
 }
 
 QTEST_MAIN(TestMainWindow)

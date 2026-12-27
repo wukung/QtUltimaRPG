@@ -40,7 +40,7 @@ cmake --build build --target tileset
 
 ### 外部資料目錄（`data/`）
 
-- `data/maps/`：`index.json` 與六張地圖 JSON（ASCII `rows`、`tileOverrides`、寶箱、物品、傳送門、NPC、怪物、裝飾物件）。
+- `data/maps/`：`index.json` 與七張地圖 JSON（六章主線＋ES2《雪亭鎮》延伸區；ASCII `rows`、`tileOverrides`、寶箱、物品、傳送門、NPC、怪物、裝飾物件）。
 - `data/story/`：`catalog.json`（法術與物品數值）、`campaign.json`（開局設定、初始隊伍、招募模板、過場圖片、動態怪物）、`events.json`（對話事件分支、Boss 擊敗事件、謎題規則、勝利條件、NPC 狀態 hook 與進場事件）。
 - `data/locales/`：`index.json` 與各語系資料夾（目前含 `zh-Hant`、`en`），每個語系各有 `dialogues.json`（NPC 對話、話題標籤、別名、事件回覆與狀態文字）、`story.json`（地圖／道具／法術／任務／怪物／過場／劇情訊息文字）與 `ui.json`（視窗 UI 標籤、按鈕、指令列、系統提示訊息與全部 `TileType` 顯示名稱）。新增語系時只需新增資料夾並登記到 `locales/index.json`。
 
@@ -58,9 +58,9 @@ cmake --build build --target tileset
 
 ### 編號與存檔相容性
 
-- 存檔以整數記錄 `TileType`，圖塊檔也以它為編號：新項目只能加在 `Count` 之前，不可重排。`TileIds.h` 的編號同樣不可更動，新的 object 與 actor 名稱加在清單尾端。`SpellId` 也以整數存檔。
+- 存檔以整數記錄 `TileType`，圖塊檔也以它為編號：新項目只能加在 `Count` 之前，不可重排。`TileIds.h` 的編號不進存檔，但必須與圖塊檔一致：平時不要更動，新的 object 與 actor 名稱加在清單尾端；確實需要搬動區段時，同一個 commit 要重新產生圖塊檔。`SpellId` 也以整數存檔。
 - 寶箱、地上物品與 NPC 的狀態依陣列索引存檔，因此 `WorldData` 中的既有項目不可重排，新項目加在尾端。
-- 讀檔時先重建目前版本的地圖，再套用存檔內容；從未探索過的區域保留新地圖。修改地圖後要考慮已探索區域的舊存檔，作法可參考 `loadFromFile` 對 `LowStoneWall` 的處理與 `oldSaves*` 測試。
+- 讀檔時先重建目前版本的地圖，再套用存檔內容；從未探索過的區域保留新地圖。修改地圖後要考慮已探索區域的舊存檔，遊戲中不會改變的地塊加進 `isStaticFixture`，讀檔時會保留新地圖的版本；測試可參考 `oldSaves*`。
 
 ## 文件與版號
 

@@ -165,7 +165,7 @@
       "topics": {
         "name": { "text": "\"Watchman Marcus.\"" },
         "job": { "text": "\"Guarding the east gate against beasts and heretics.\"" },
-        "rumor": { "text": "\"They say two levers inside Moonwell Cavern must both be pulled to raise the iron portcullis.\"" },
+        "rumor": { "text": "\"They say two levers inside Moonwell Cavern must both be pulled to raise the iron portcullis. Oh, and the north road through Old Zhongyang Pass has reopened, leading to Snow Town.\"" },
         "bye": { "text": "\"Watch your step.\"" }
       }
     },
@@ -198,6 +198,167 @@
       },
       "eventReplies": {
         "join_party": "\"Awesome! My verdant magic has healed everyone right up! Malakor and the Leviathan wait beyond the north bridge—let's go!\""
+      }
+    },
+    "snow_alchemist": {
+      "name": "Chen Weisha",
+      "role": "Hermit of Yasha / Wandering Alchemist",
+      "greeting": "\"I meant to gather herbs on Wild Goat Mountain, yet the Old Pine bandits plague the roads—keeping me stuck at Master Wang's school lecturing on longevity.\"",
+      "lookDescription": "A dignified alchemist in his fifties wearing a gleaming silver-washed sword at his hip.",
+      "suggestedTopics": ["name", "bandits", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"My given name is Chen Du. My students call me Weisha—the Chivalrous Hermit of Yasha.\"" },
+        "job": { "text": "\"Alchemy, herbalism, and seeking rare ores—and I cannot stand bandits preying on honest folk.\"" },
+        "bandits": { "label": "Bandits", "aliases": ["bandits", "bandit", "盜匪", "老松寨"], "text": "\"The Old Pine bandits camp in the southeast grove! Defeat their chief, and my prized Silver-Washed Sword is yours.\"" },
+        "rumor": { "text": "\"Across the eastern cedar bridge stands a ruined manor haunted by a girl in white and a dangerous old man in black.\"" },
+        "bye": { "text": "\"Farewell, brave traveler. Bring good news if you can.\"" }
+      },
+      "eventReplies": {
+        "already_rewarded": "\"The Silver-Washed Sword is already in your hands—wield it for justice!\"",
+        "reward_silver_sword": "\"Splendid! The Old Pine Bandit Chief has fallen! Take my Silver-Washed Sword and let me restore your strength!\""
+      }
+    },
+    "snow_teacher": {
+      "name": "Wang Huaizhi",
+      "role": "Schoolmaster",
+      "greeting": "\"People at birth are naturally good... Oh! A traveler from afar? Would you like to listen to the Three Character Classic?\"",
+      "lookDescription": "Master Wang's only son, running a small village school during his period of mourning.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Wang Huaizhi, at your service—merely a failed imperial examinee teaching the local children.\"" },
+        "job": { "text": "\"Reciting the classics each day: without teaching, nature deteriorates; the way of teaching prizes devotion.\"" },
+        "rumor": { "text": "\"Master Chen is chivalrous indeed, though I confess I detained him here to ask about longevity arts.\"" },
+        "bye": { "text": "\"Honor teachers and friends; safe travels.\"" }
+      }
+    },
+    "snow_innkeeper": {
+      "name": "Innkeeper",
+      "role": "Master of Wind-Drinker Inn",
+      "greeting": "\"Welcome, welcome! Have a seat! Even if your purse is empty, you're welcome at Wind-Drinker Inn to chat and drink the breeze!\"",
+      "lookDescription": "A genial, portly innkeeper standing before clay jars sealed with bright red paper.",
+      "suggestedTopics": ["name", "wine", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Just the humble innkeeper of Wind-Drinker Inn.\"" },
+        "job": { "text": "\"Greeting weary travelers and guarding our prized jars of aged vintage.\"" },
+        "wine": { "label": "Wine", "aliases": ["wine", "ale", "老酒", "陳年老酒"], "text": "\"We hold Yande sorghum, capital Tongue-Puller liquor sealed in wax, and aged casks from the West Drum Tower!\"" },
+        "rumor": { "text": "\"There's a soot-stained chest beside the kitchen hearth holding a wooden sword and snacks. See the waiter for roast chicken!\"" },
+        "bye": { "text": "\"Drop by again for tea and stories!\"" }
+      }
+    },
+    "snow_waiter": {
+      "name": "Waiter",
+      "role": "Inn Attendant",
+      "greeting": "\"Good day, traveler! Care for steamed buns or our sizzling roast chicken? Just trade with me!\"",
+      "lookDescription": "A brisk young server bustling between tables with trays of steaming food.",
+      "suggestedTopics": ["name", "chicken", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Just the waiter of Wind-Drinker Inn.\"" },
+        "job": { "text": "\"Serving meals and supplies—roast chicken, potions, and resin torches ready at hand!\"" },
+        "chicken": { "label": "Chicken", "aliases": ["chicken", "roast", "紅燒雞"], "text": "\"Whenever we cook roast chicken, little Arbao by the big banyan tree gets hungry just from the smell!\"" },
+        "rumor": { "text": "\"I hope Storyteller Li feels better soon. This hall feels quiet without his tales.\"" },
+        "bye": { "text": "\"Safe roads to you!\"" }
+      }
+    },
+    "snow_arbao": {
+      "name": "Arbao",
+      "role": "Girl Beneath the Banyan",
+      "greeting": "\"Hey... I'm starving! Do you have anything to eat—like a hot roast chicken from Wind-Drinker Inn?\"",
+      "lookDescription": "A quick-witted teen girl with bright, darting eyes and surprisingly light footwork.",
+      "suggestedTopics": ["name", "chicken", "gammer", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Everyone calls me Arbao! I love climbing the giant banyan tree in the square.\"" },
+        "chicken": { "label": "Chicken", "aliases": ["chicken", "food", "紅燒雞"], "text": "\"Wind-Drinker Inn's roast chicken is the best! Bring me one and I'll trade you my treasured dagger, Syndicator!\"" },
+        "gammer": { "label": "Granny", "aliases": ["gammer", "grandma", "婆婆", "瞎眼老太婆"], "text": "\"The blind granny is always kind to me. Nobody had better dare bully her!\"" },
+        "rumor": { "text": "\"Something metallic glints in the weeds outside the ruined manor east of the bridge, though I'm afraid of the lady inside.\"" },
+        "bye": { "text": "\"Don't forget my roast chicken!\"" }
+      },
+      "eventReplies": {
+        "already_fed": "\"Heehee, that roast chicken was delicious! Take good care of Syndicator!\"",
+        "fed_thanks": "\"Ooh, a real roast chicken! Yummy... A promise is a promise—take this carved dagger, Syndicator!\""
+      }
+    },
+    "snow_gammer": {
+      "name": "Blind Gammer",
+      "role": "Square Elder",
+      "greeting": "\"Arbao? Is that you?... Oh, just a passing young traveler.\"",
+      "lookDescription": "A gentle, wrinkled blind woman carrying a faint, serene aura beneath her humble clothes.",
+      "suggestedTopics": ["name", "arbao", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Merely a blind old woman waiting for Arbao to return.\"" },
+        "arbao": { "label": "Arbao", "aliases": ["arbao", "child", "阿寶"], "text": "\"That mischievous girl is always craving roast chicken. Watch over her if you see her, dear.\"" },
+        "rumor": { "text": "\"Quiet as Snow Town seems, hidden masters dwell here... even past the eastern bridge.\"" },
+        "bye": { "text": "\"Tread carefully, youngster.\"" }
+      }
+    },
+    "snow_herbalist": {
+      "name": "Herbalist",
+      "role": "Apothecary Owner",
+      "greeting": "\"Welcome to the apothecary! We carry Wild Ginseng Pills and soothing remedies—browse freely.\"",
+      "lookDescription": "A rosy-cheeked, energetic middle-aged herbalist wearing a warm fur cap.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Folks just call me the Herbalist.\"" },
+        "job": { "text": "\"Compounding restorative pills and trading mountain herbs.\"" },
+        "rumor": { "text": "\"The little Earth Deity Shrine up north is peaceful—old tales say even lost spirits find revival there.\"" },
+        "bye": { "text": "\"May your vitality stay strong!\"" }
+      }
+    },
+    "snow_smith": {
+      "name": "Snow Town Smith",
+      "role": "Village Blacksmith",
+      "greeting": "\"Stand back, mind the sparks! Looking for a Snow Town Broadsword or a sturdy iron shield?\"",
+      "lookDescription": "A brawny smith quenching glowing steel in a hissing wooden trough.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Only one smithy in Snow Town, and you're standing in it.\"" },
+        "job": { "text": "\"Forging broadswords, iron shields, and helms—good gear to have with Old Pine bandits around.\"" },
+        "rumor": { "text": "\"Brigands block the southeast trail through Old Pine Grove. Clearing them out would save the town.\"" },
+        "bye": { "text": "\"Watch the coals on your way out!\"" }
+      }
+    },
+    "snow_yu": {
+      "name": "Yu Tian",
+      "role": "Owner of Yu's Bazar",
+      "greeting": "\"Ha! Pick up a warm fur cap or a silver ring! Yu's Bazar is fair, safe, and honest!\"",
+      "lookDescription": "A booming, sharp-eyed merchant leaning over his counter tallying interest on an abacus.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Yu Tian—raised by the Yu clan, happier counting silver than swinging swords.\"" },
+        "job": { "text": "\"General goods and savings bank—collected 280 taels in interest last month alone!\"" },
+        "rumor": { "text": "\"Garrison troops guard the north road, yet merchants still detour around Old Pine Grove to the south.\"" },
+        "bye": { "text": "\"Good fortune follow you!\"" }
+      }
+    },
+    "snow_garrison": {
+      "name": "Town Garrison",
+      "role": "North Road Sentry",
+      "greeting": "\"Halt! The pass north to Wild Goat Mountain is sealed due to bandit scouts. Please remain inside the valley.\"",
+      "lookDescription": "A stern garrison soldier stationed along the northern mountain trail.",
+      "suggestedTopics": ["name", "bandits", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Northern Army garrison assigned to Snow Town.\"" },
+        "job": { "text": "\"Watching the mountain road against scouts from Wild Goat Mountain and Old Pine Grove.\"" },
+        "bandits": { "label": "Bandits", "aliases": ["bandits", "bandit", "盜匪", "老松寨"], "text": "\"The Old Pine bandits to the southeast are the boldest of the lot—even Master Chen frets over them.\"" },
+        "rumor": { "text": "\"The western highway follows Old Zhongyang Pass all the way back to Ironcrest City.\"" },
+        "bye": { "text": "\"Stay clear of the northern cliffside!\"" }
+      }
+    },
+    "snow_girl": {
+      "name": "Girl in White",
+      "role": "Recluse of the Ruined Manor",
+      "greeting": "\"Who are you? Leave this ruined manor at once—unless you bring what I lost!\"",
+      "lookDescription": "A young woman in white robes with a calm, formidable bearing.",
+      "suggestedTopics": ["name", "hairpin", "invitation", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"No need for my name. I am merely sheltering inside this collapsed hall.\"" },
+        "hairpin": { "label": "Hairpin", "aliases": ["hairpin", "pin", "髮簪", "古銅髮簪"], "text": "\"I dropped a tarnished bronze hairpin in the front courtyard weeds. Return it, and I'll grant you one request!\"" },
+        "invitation": { "label": "Invitation", "aliases": ["invitation", "英雄帖"], "text": "\"Hmph—you want Leader Yulan Jianyi's Hero's Invitation? Find my bronze hairpin first!\"" },
+        "rumor": { "text": "\"Fire destroyed this estate long ago. Mind the old man in black prowling the courtyard.\"" },
+        "bye": { "text": "\"Leave me in peace.\"" }
+      },
+      "eventReplies": {
+        "already_given": "\"You already have the Hero's Invitation. Leave me be!\"",
+        "give_invitation": "\"That... that is truly my bronze hairpin! Hmph—very well, take this Hero's Invitation and be gone!\""
       }
     }
   }

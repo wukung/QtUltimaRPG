@@ -1,0 +1,323 @@
+{
+  "id": "snow_town",
+  "isDungeon": false,
+  "baseLightRadius": 9,
+  "rows": [
+    "#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#",
+    "#...ZZZZ...ggggg...ggg~~.,.....#",
+    "#..KKKKKK..ggggg...ggg~~..#####.",
+    "#..EwwwwE..ggggg...ggg~~..#sss#.",
+    "#..EwwwwE..ggggg..#####~..#sss#.",
+    "#..EwwwwE..ggggg..#sss#~..#sCs#.",
+    "#..EEE+EE..ggggg..#sAs#~..##s##.",
+    "#..zggggz..ggggg..#sss#~..,,,,,.",
+    "#..gggggg..ggggg..##+##~..,,,,,.",
+    "#..gggggg.gggggg.ggggg~~..,,,,Z.",
+    "#..gggggg!ggYggg.ggggg~~.,ggggZ.",
+    "Ogggggggg.gggggg.ggggbbbgggggg,.",
+    "#gggggggg.gggggg.ggggbbbgg,,ggZ.",
+    "#..KKKKKK.gggggg.ggggg~~,,,,,,,,",
+    "#..EwwwwE..gggg.KKKKK~~~~~~~~~~#",
+    "#..Ew=wwE..gggg.EwwwE~~~~~~~~~~#",
+    "#..E*wwCE..gggg.EwwwE...PP...PP#",
+    "#..EEE+EE..gggg.EE+EE...P..::..#",
+    "#...ggg....gggg..ggg...::::..PP#",
+    "#..KKKKKK..gggg.KKKKK..:::.*...#",
+    "#..EwwwwE..gggg.EwwwE..:::..PP.#",
+    "#..EEE+EE..gggg.EE+EE..:::.....#",
+    "#..z!z.....gggg..z::...PP..P...#",
+    "################################"
+  ],
+  "tileOverrides": [
+    { "x": 0, "y": 11, "tile": "Portal" },
+    { "x": 1, "y": 11, "tile": "FlagstonePath" },
+    { "x": 2, "y": 11, "tile": "FlagstonePath" },
+    { "x": 23, "y": 4, "tile": "ShallowWater" },
+    { "x": 23, "y": 5, "tile": "ShallowWater" },
+    { "x": 23, "y": 6, "tile": "ShallowWater" },
+    { "x": 23, "y": 7, "tile": "ShallowWater" },
+    { "x": 23, "y": 8, "tile": "ShallowWater" },
+    { "x": 31, "y": 2, "tile": "StoneWall" },
+    { "x": 31, "y": 3, "tile": "StoneWall" },
+    { "x": 31, "y": 4, "tile": "StoneWall" },
+    { "x": 31, "y": 5, "tile": "StoneWall" },
+    { "x": 31, "y": 6, "tile": "StoneWall" },
+    { "x": 31, "y": 7, "tile": "StoneWall" },
+    { "x": 31, "y": 8, "tile": "StoneWall" },
+    { "x": 31, "y": 9, "tile": "StoneWall" },
+    { "x": 31, "y": 10, "tile": "StoneWall" },
+    { "x": 31, "y": 11, "tile": "StoneWall" },
+    { "x": 31, "y": 12, "tile": "StoneWall" },
+    { "x": 31, "y": 13, "tile": "StoneWall" }
+  ],
+  "items": [
+    { "id": "snow_item_hairpin", "itemId": "bronze_hairpin", "x": 26, "y": 8, "quantity": 1 }
+  ],
+  "chests": [
+    {
+      "id": "snow_chest_fireplace",
+      "x": 7,
+      "y": 16,
+      "itemIds": ["wooden_sword", "roast_chicken"],
+      "gold": 35
+    },
+    {
+      "id": "snow_chest_ruin",
+      "x": 28,
+      "y": 5,
+      "itemIds": ["slasher_sword", "snow_ginseng_pill", "mana_potion"],
+      "gold": 120
+    }
+  ],
+  "signs": [
+    { "id": "snow_sign_square", "x": 9, "y": 10 },
+    { "id": "snow_sign_south", "x": 4, "y": 22 }
+  ],
+  "portals": [
+    {
+      "id": "snow_to_ic",
+      "x": 0,
+      "y": 11,
+      "targetZoneId": "ironcrest",
+      "targetX": 13,
+      "targetY": 2
+    }
+  ],
+  "npcs": [
+    {
+      "id": "snow_teacher",
+      "spriteId": "scholar",
+      "portraitId": "scholar",
+      "x": 5,
+      "y": 4,
+      "facing": "South"
+    },
+    {
+      "id": "snow_alchemist",
+      "spriteId": "chen_weisha",
+      "portraitId": "chen_weisha",
+      "x": 7,
+      "y": 4,
+      "facing": "South",
+      "specialTrigger": "snow_alchemist"
+    },
+    {
+      "id": "snow_garrison",
+      "spriteId": "snow_guard",
+      "portraitId": "snow_guard",
+      "x": 12,
+      "y": 5,
+      "facing": "North"
+    },
+    {
+      "id": "snow_arbao",
+      "spriteId": "arbao",
+      "portraitId": "arbao",
+      "x": 11,
+      "y": 10,
+      "facing": "South",
+      "specialTrigger": "snow_arbao"
+    },
+    {
+      "id": "snow_gammer",
+      "spriteId": "blind_gammer",
+      "portraitId": "blind_gammer",
+      "x": 14,
+      "y": 12,
+      "facing": "West"
+    },
+    {
+      "id": "snow_innkeeper",
+      "spriteId": "innkeeper",
+      "portraitId": "merchant",
+      "x": 5,
+      "y": 14,
+      "facing": "South"
+    },
+    {
+      "id": "snow_waiter",
+      "spriteId": "villager",
+      "portraitId": "villager",
+      "x": 7,
+      "y": 15,
+      "facing": "West",
+      "shopItemIds": [
+        "roast_chicken",
+        "healing_potion",
+        "mana_potion",
+        "torch"
+      ]
+    },
+    {
+      "id": "snow_herbalist",
+      "spriteId": "merchant",
+      "portraitId": "merchant",
+      "x": 18,
+      "y": 15,
+      "facing": "South",
+      "shopItemIds": [
+        "healing_potion",
+        "mana_potion",
+        "snow_ginseng_pill",
+        "torch",
+        "astral_scepter"
+      ]
+    },
+    {
+      "id": "snow_yu",
+      "spriteId": "merchant",
+      "portraitId": "merchant",
+      "x": 4,
+      "y": 20,
+      "facing": "South",
+      "shopItemIds": [
+        "snow_fur_hat",
+        "snow_leather_armor",
+        "white_silk_robe",
+        "ancient_coin",
+        "healing_potion",
+        "mana_potion",
+        "torch"
+      ]
+    },
+    {
+      "id": "snow_smith",
+      "spriteId": "merchant",
+      "portraitId": "merchant",
+      "x": 18,
+      "y": 20,
+      "facing": "South",
+      "shopItemIds": [
+        "snow_broadsword",
+        "snow_buckler",
+        "brass_helmet",
+        "iron_blade",
+        "kite_shield"
+      ]
+    },
+    {
+      "id": "snow_girl",
+      "spriteId": "white_maiden",
+      "portraitId": "white_maiden",
+      "x": 27,
+      "y": 4,
+      "facing": "South",
+      "specialTrigger": "snow_girl"
+    }
+  ],
+  "monsters": [
+    {
+      "id": "snow_oldman",
+      "spriteId": "oldman_black",
+      "x": 29,
+      "y": 9,
+      "hp": 68,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 60,
+      "goldReward": 45,
+      "aggroRange": 4,
+      "dropItemId": "torch"
+    },
+    {
+      "id": "snow_bandit_north",
+      "spriteId": "oldpine_bandit",
+      "x": 19,
+      "y": 1,
+      "hp": 64,
+      "atk": 14,
+      "def": 5,
+      "xpReward": 55,
+      "goldReward": 40,
+      "aggroRange": 4,
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "snow_bandit_south",
+      "spriteId": "oldpine_bandit",
+      "x": 25,
+      "y": 19,
+      "hp": 72,
+      "atk": 16,
+      "def": 6,
+      "xpReward": 65,
+      "goldReward": 50,
+      "aggroRange": 5,
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "snow_bandit_chief",
+      "spriteId": "oldpine_chief",
+      "x": 28,
+      "y": 19,
+      "hp": 115,
+      "atk": 20,
+      "def": 7,
+      "xpReward": 130,
+      "goldReward": 120,
+      "aggroRange": 5,
+      "bossTag": "oldpine_chief",
+      "dropItemId": "snow_ginseng_pill"
+    },
+    {
+      "id": "snow_wild_boar",
+      "spriteId": "wild_boar",
+      "x": 16,
+      "y": 1,
+      "hp": 58,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 48,
+      "goldReward": 25,
+      "aggroRange": 4,
+      "dropItemId": "roast_chicken"
+    },
+    {
+      "id": "snow_tiger",
+      "spriteId": "mountain_tiger",
+      "x": 23,
+      "y": 21,
+      "hp": 96,
+      "atk": 19,
+      "def": 6,
+      "xpReward": 95,
+      "goldReward": 75,
+      "aggroRange": 4,
+      "dropItemId": "snow_ginseng_pill"
+    }
+  ],
+  "objects": [
+    { "id": "snow_shelf_school", "objectId": "bookshelf", "x": 4, "y": 3, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_scrolls_school", "objectId": "table_scrolls", "x": 7, "y": 3, "zOrder": 2, "offsetY": -6 },
+    { "id": "snow_incense_temple", "objectId": "incense_burner", "x": 19, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb86c" },
+    { "id": "snow_pot_square", "objectId": "water_jar", "x": 11, "y": 12, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_bench_square", "objectId": "stone_bench", "x": 13, "y": 10, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_lantern_inn_l", "objectId": "paper_lantern", "x": 4, "y": 18, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ff8c4a" },
+    { "id": "snow_lantern_inn_r", "objectId": "paper_lantern", "x": 8, "y": 18, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ff8c4a" },
+    { "id": "snow_lantern_square", "objectId": "paper_lantern", "x": 15, "y": 9, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ff8c4a" },
+    { "id": "snow_flower_1", "objectId": "flower_bed", "x": 10, "y": 9, "zOrder": 0, "offsetY": 0 },
+    { "id": "snow_flower_2", "objectId": "flower_bed", "x": 15, "y": 13, "zOrder": 0, "offsetY": 0 },
+    { "id": "snow_inn_feast", "objectId": "roast_feast", "x": 6, "y": 14, "zOrder": 2, "offsetY": -7 },
+    { "id": "snow_inn_candle", "objectId": "candelabra", "x": 4, "y": 14, "zOrder": 2, "offsetY": -6, "emitsLight": true, "lightColor": "#ffc660" },
+    { "id": "snow_inn_barrel", "objectId": "wine_jar", "x": 7, "y": 14, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_herb_shelf", "objectId": "herb_cabinet", "x": 17, "y": 15, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_herb_scrolls", "objectId": "table_scrolls", "x": 19, "y": 15, "zOrder": 2, "offsetY": -6 },
+    { "id": "snow_yu_wagon", "objectId": "wagon", "x": 2, "y": 21, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_yu_crate", "objectId": "crate", "x": 6, "y": 20, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_yu_sack", "objectId": "sack", "x": 7, "y": 20, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_smith_anvil", "objectId": "anvil", "x": 17, "y": 20, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_smith_rack", "objectId": "weapon_rack", "x": 19, "y": 20, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_ruin_rune", "objectId": "cracked_rune", "x": 29, "y": 3, "zOrder": 0, "offsetY": 0 },
+    { "id": "snow_ruin_bones", "objectId": "bones", "x": 28, "y": 7, "zOrder": 0, "offsetY": 0 },
+    { "id": "snow_bandit_crate", "objectId": "crate", "x": 26, "y": 20, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_bandit_barrel", "objectId": "barrel", "x": 27, "y": 20, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_inn_banner", "objectId": "inn_banner", "x": 9, "y": 17, "zOrder": 2, "offsetY": 0 },
+    { "id": "snow_lion_temple_l", "objectId": "stone_lion", "x": 19, "y": 9, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_lion_temple_r", "objectId": "stone_lion", "x": 21, "y": 9, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_lion_ruin_l", "objectId": "stone_lion", "x": 27, "y": 7, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_lion_ruin_r", "objectId": "stone_lion", "x": 29, "y": 7, "zOrder": 1, "offsetY": 0 },
+    { "id": "snow_plaque_inn", "objectId": "shop_plaque", "x": 5, "y": 18, "zOrder": 2, "offsetY": 0 },
+    { "id": "snow_plaque_school", "objectId": "shop_plaque", "x": 5, "y": 7, "zOrder": 2, "offsetY": 0 },
+    { "id": "snow_plaque_herb", "objectId": "shop_plaque", "x": 17, "y": 18, "zOrder": 2, "offsetY": 0 }
+  ]
+}

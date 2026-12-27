@@ -5,11 +5,15 @@
     "ironcrest": { "name": "鐵冠城", "subtitle": "Ironcrest City — 騎士比武與鍛造之都" },
     "whispering_woods": { "name": "低語之森與月井洞窟", "subtitle": "Whispering Woods & Moonwell Cavern" },
     "spire_of_seals": { "name": "鎮魔高塔", "subtitle": "Spire of Seals — 七星封印之塔" },
-    "sunken_temple": { "name": "蝕月古神殿", "subtitle": "Sunken Temple of the Eclipse — 終局祭壇" }
+    "sunken_temple": { "name": "蝕月古神殿", "subtitle": "Sunken Temple of the Eclipse — 終局祭壇" },
+    "snow_town": { "name": "雪亭鎮", "subtitle": "Snow Town — 古中陽棧道盡頭的東方山鎮（ES2 故事延伸）" }
   },
   "signs": {
     "hw_sign_east": "東行往「鐵冠城」；南下碼頭可乘渡輪前往「霧紗聖島」。",
-    "ic_sign_arena": "中央為范斯家族比武擂台；西往望港村，東入「低語之森」。"
+    "ic_sign_arena": "中央為范斯家族比武擂台；西往望港村，東入「低語之森」，北上古棧道可達「雪亭鎮」。",
+    "ic_sign_north": "北行穿過古中陽棧道，通往東方山谷中的「雪亭鎮」（《東方故事 2》經典區域）。",
+    "snow_sign_square": "雪亭鎮中央廣場：西往古中陽棧道返「鐵冠城」，北上山路與土地公廟，東過木橋往破舊大宅，南行魚記小鋪與老松林。",
+    "snow_sign_south": "南出草棚通往「老松林」，近來老松寨土匪猖獗，旅人請務必結伴小心！"
   },
   "portals": {
     "hw_to_mistveil": { "description": "乘渡輪前往「霧紗聖島」。" },
@@ -36,7 +40,10 @@
       "lockedMessage": "傳送陣仍在蝕月大執事的控制中，先擊敗他吧！"
     },
     "st_to_sp_1": { "description": "返回「鎮魔高塔」。" },
-    "st_to_sp_2": { "description": "返回「鎮魔高塔」。" }
+    "st_to_sp_2": { "description": "返回「鎮魔高塔」。" },
+    "ic_to_snow_1": { "description": "北行沿古中陽棧道前往「雪亭鎮」。" },
+    "ic_to_snow_2": { "description": "北行沿古中陽棧道前往「雪亭鎮」。" },
+    "snow_to_ic": { "description": "西出雪亭鎮返抵「鐵冠城」。" }
   },
   "chests": {
     "hw_chest_smith": "鐵匠留給羅溫防身的舊木箱。",
@@ -47,7 +54,9 @@
     "sp_chest_west": "古代星劍修會封存的聖劍匣。",
     "sp_chest_east": "月裔大祭司留下的聖輝匣。",
     "st_chest_west": "德魯伊留存的聖療補給箱。",
-    "st_chest_east": "泛著星光的魔力補給箱。"
+    "st_chest_east": "泛著星光的魔力補給箱。" ,
+    "snow_chest_fireplace": "飲風客棧大灶旁堆著舊柴灰與練習木劍的儲物箱。",
+    "snow_chest_ruin": "破舊大宅殘破正廳裡遺留的斑駁木箱。"
   },
   "objects": {
     "hw_feast": "木桌上擺著剛出爐的麵包與麥酒杯。",
@@ -91,22 +100,87 @@
     "st_brazier3": "指引長橋方向的守殿火盆。",
     "st_brazier4": "指引長橋方向的守殿火盆。",
     "st_rune1": "散發微光的蝕月符陣。",
-    "st_rune2": "散發微光的蝕月符陣。"
+    "st_rune2": "散發微光的蝕月符陣。",
+    "snow_shelf_school": "王懷芝私塾內整齊排著《三字經》與醫卜典籍的書架。",
+    "snow_scrolls_school": "陳維俠記錄野羊山藥草與礦物的竹簡帳冊。",
+    "snow_brazier_temple": "土地公廟神龕前散發安詳清煙的黃銅香爐。",
+    "snow_incense_temple": "土地公廟前青煙嫋嫋的三足黃銅香爐，三柱線香散發安詳氛圍。",
+    "snow_pot_square": "百年老榕樹下盛滿清泉、附木勺的大水缸。",
+    "snow_bench_square": "老榕樹下供旅人歇腳聊天的青石長凳。",
+    "snow_lantern_inn_l": "飲風客棧門口高掛隨風搖曳的紅紙燈籠。",
+    "snow_lantern_inn_r": "飲風客棧門口高掛隨風搖曳的紅紙燈籠。",
+    "snow_lantern_square": "照亮雪亭鎮中央廣場的朱紅燈籠。",
+    "snow_flower_1": "雪亭廣場邊盛開的野花。",
+    "snow_flower_2": "雪亭廣場邊盛開的野花。",
+    "snow_inn_feast": "白瓷盤上剛出爐、皮脆肉嫩的招牌紅燒雞。",
+    "snow_inn_candle": "映照著客棧老舊桌椅的黃銅燭台。",
+    "snow_inn_barrel": "貼著紅紙封印的陳年老酒酒缸。",
+    "snow_herb_shelf": "刻滿抽屜與黃銅拉環的小藥鋪百子藥櫃。",
+    "snow_herb_scrolls": "小藥鋪的藥方帳冊與秤砣。",
+    "snow_yu_wagon": "魚記小鋪門外停放、滿載布匹貨物的雙輪運貨木車。",
+    "snow_yu_crate": "魚記小鋪存放布匹與雜貨的木箱。",
+    "snow_yu_sack": "魚記小鋪裡鼓鼓囊囊的貨袋。",
+    "snow_smith_anvil": "雪亭鐵匠日夜敲打生鐵的重型鐵砧。",
+    "snow_smith_rack": "擺滿闊劍、匕首與鐵盾的武器架。",
+    "snow_ruin_rune": "焦黑樑柱間隱約留存的奇異劍痕。",
+    "snow_ruin_bones": "破舊大宅雜草叢中的陳年白骨。",
+    "snow_bandit_crate": "老松寨土匪掠奪來的補給木箱。",
+    "snow_bandit_barrel": "散著烈酒味的匪營木桶。",
+    "hw_salt_lamp1": "望港村標誌性的琥珀鹽晶燈柱，照亮夜歸漁船。",
+    "hw_salt_lamp2": "碼頭口搖曳暖光的鹽晶港燈。",
+    "hw_salt_lamp3": "碼頭口搖曳暖光的鹽晶港燈。",
+    "hw_anchor": "繫著麻繩的鑄鐵船錨與木質泊船柱。",
+    "hw_fish_rack": "望港漁夫用來風乾銀魚的木製曬魚架。",
+    "mv_lotus1": "散發銀藍月華的水晶月蓮。",
+    "mv_lotus2": "散發銀藍月華的水晶月蓮。",
+    "ic_statue_l": "鐵冠范斯家族的持劍石雕騎士像。",
+    "ic_statue_r": "鐵冠范斯家族的持劍石雕騎士像。",
+    "ic_dummy_l": "供騎士團演練槍術與劍擊的草靶木人樁。",
+    "ic_dummy_r": "供騎士團演練槍術與劍擊的草靶木人樁。",
+    "ic_forge": "日夜熾熱燃燒的鐵冠軍用鍛爐。",
+    "ww_shroom1": "散發翠青微光的幽林螢光菇。",
+    "ww_shroom2": "月井洞窟入口處的發光菌叢。",
+    "ww_stalag1": "洞窟地面隆起的尖銳鐘乳石筍。",
+    "ww_stalag2": "洞窟地面隆起的尖銳鐘乳石筍。",
+    "sp_orrery_l": "緩緩旋轉的黃金星象儀，映照七星封印軌跡。",
+    "sp_orrery_r": "緩緩旋轉的黃金星象儀，映照七星封印軌跡。",
+    "st_coral1": "在海蝕石殿中生長的深海發光紅珊瑚。",
+    "st_coral2": "在海蝕石殿中生長的深海發光紅珊瑚。",
+    "st_obelisk_l": "刻滿紫紅蝕月符文的玄武岩方尖碑。",
+    "st_obelisk_r": "刻滿紫紅蝕月符文的玄武岩方尖碑。",
+    "snow_inn_banner": "隨風飄揚的朱紅金邊「飲風客棧」酒旗招幌。",
+    "snow_lion_temple_l": "守護土地公廟門前的青石雕刻石獅。",
+    "snow_lion_temple_r": "守護土地公廟門前的青石雕刻石獅。",
+    "snow_lion_ruin_l": "破舊大宅門前歷經風霜與火災的石獅子。",
+    "snow_lion_ruin_r": "破舊大宅門前歷經風霜與火災的石獅子。",
+    "snow_plaque_inn": "懸掛於飲風客棧前的黑底金字「飲風客棧」匾額。",
+    "snow_plaque_school": "王懷芝私塾門前題著「敦品勵學」的木匾。",
+    "snow_plaque_herb": "小藥鋪前題著「濟世回春」的金字匾額。"
   },
   "monsters": {
     "mv_sprite1": { "name": "荊棘妖精", "lookDescription": "由霧氣與尖刺凝成的島嶼小精怪。" },
     "mv_sprite2": { "name": "荊棘妖精", "lookDescription": "守衛月石雕像的狂躁花精。" },
     "ww_wolf1": { "name": "荒原惡狼", "lookDescription": "雙眼赤紅的巨型森林灰狼。" },
-    "ww_cult1": { "name": "蝕月斥候", "lookDescription": "在林間佈設伏兵的蝕月教徒。" },
+    "ww_cult1": { "name": "幽林巨蛛", "lookDescription": "潛伏在低語之森苔地上的翠背劇毒巨蛛。" },
+    "ww_slime1": { "name": "月井黏怪", "lookDescription": "在陰暗洞窟中聚合成形的青綠色發光黏液魔。" },
     "ww_warden": { "name": "蛇妖守衛", "lookDescription": "盤踞月井洞窟的半人巨蛇守衛，身上攜帶著「鎮魔塔鑰」。" },
     "sp_wraith1": { "name": "地宮怨靈", "lookDescription": "飄蕩在封印高塔中的寒霜怨靈。" },
     "sp_gargoyle1": { "name": "石像魔", "lookDescription": "覆滿黑曜石紋路的魔塔守衛。" },
+    "sp_sentinel1": { "name": "星紋傀儡守衛", "lookDescription": "披著星藍重甲守護七星封印柱的古代塔衛。" },
     "sp_archon": { "name": "蝕月大執事", "lookDescription": "馬拉科爾麾下的首席審判官，身披染血聖袍。" },
-    "st_elite1": { "name": "蝕月護教騎士", "lookDescription": "誓死守衛古神殿長橋的狂熱騎士。" },
+    "st_elite1": { "name": "蝕月護教騎士", "lookDescription": "身著血紅重甲誓死守衛古神殿長橋的狂熱騎士。" },
+    "st_crab1": { "name": "深淵巨螯蟹", "lookDescription": "伴隨海水滲入古神殿的巨大猩紅甲殼海蟹。" },
     "st_malakor": { "name": "大審判官·馬拉科爾", "lookDescription": "企圖顛覆雙月秩序、擁抱虛無真理的蝕月教主。" },
     "st_leviathan": { "name": "深淵海獸", "lookDescription": "沉睡千年的上古水系災厄巨獸，伴隨巨浪怒吼。" },
     "duel_seraphina": { "name": "瑟拉菲娜（比武）", "lookDescription": "手執銀鞭與長劍的鐵冠女爵，這是一場點到為止的切磋！" },
-    "mv_ambush": { "name": "蝕月埋伏者", "lookDescription": "企圖攔截晨星靈藥與萊拉的蝕月教徒！" }
+    "mv_ambush": { "name": "蝕月埋伏者", "lookDescription": "企圖攔截晨星靈藥與萊拉的蝕月教徒！" },
+    "mv_wisp1": { "name": "月霧幽螢", "lookDescription": "由霧紗聖島月露凝結而成的漂浮靈體。" },
+    "snow_oldman": { "name": "黑衣老人", "lookDescription": "臉色紅潤、雙目炯炯有神的神秘老者，卻在破宅庭院間伺機偷襲旅人。" },
+    "snow_bandit_north": { "name": "老松寨哨探", "lookDescription": "潛伏在北山路坡邊打探雪亭官兵動靜的盜匪斥候。" },
+    "snow_bandit_south": { "name": "老松寨土匪", "lookDescription": "盤踞在雪亭南郊老松林裡劫掠商旅的悍匪。" },
+    "snow_bandit_chief": { "name": "老松寨匪首", "lookDescription": "統率老松寨盜匪盤踞東南林地的惡徒，若將其擊敗便能為方士陳維俠解除後顧之憂。" },
+    "snow_wild_boar": { "name": "山野豬", "lookDescription": "在北山路坡間橫衝直撞的獠牙野豬，擊敗後常能取得新鮮食材。" },
+    "snow_tiger": { "name": "老松斑斕虎", "lookDescription": "盤踞於東南老松林深處的猛虎，爪牙銳利、威風凜凜。" }
   },
   "quests": {
     "q_ale": {
@@ -132,6 +206,18 @@
     "q_eclipse": {
       "title": "終戰：雙月重輝",
       "description": "在「蝕月古神殿」與皮帕會合，擊敗大審判官馬拉科爾與深淵海獸！"
+    },
+    "q_snow_arbao": {
+      "title": "老榕樹下的紅燒雞",
+      "description": "在雪亭鎮飲風客棧買一隻「紅燒雞」交給廣場大榕樹旁的阿寶。"
+    },
+    "q_snow_ruins": {
+      "title": "破舊大宅的古銅髮簪",
+      "description": "過木橋前往雪亭東側「破舊大宅」，拾取雜草間的「古銅髮簪」交給正廳的白衣女子。"
+    },
+    "q_snow_alchemist": {
+      "title": "老松寨匪患",
+      "description": "清除雪亭鎮東南老松林口的老松寨匪首，再回私塾向方士陳維俠回報領取「洗銀劍」。"
     }
   },
   "characters": {
@@ -159,7 +245,31 @@
     "steel_helm": { "name": "騎士鋼盔", "description": "護住頭部要害的鋼盔。DEF +5" },
     "moon_circlet": { "name": "月石頭環", "description": "散發寧靜月輝的聖環。DEF +3, INT +6" },
     "seraphic_circlet": { "name": "聖輝冠冕", "description": "上古大祭司佩戴的至寶。ATK +2, DEF +6, INT +12" },
-    "silver_ring": { "name": "月裔古銀戒", "description": "增強魔力流動的古銀戒指。ATK +2, DEF +2, INT +5" }
+    "silver_ring": { "name": "月裔古銀戒", "description": "增強魔力流動的古銀戒指。ATK +2, DEF +2, INT +5" },
+    "roast_chicken": { "name": "紅燒雞", "description": "飲風客棧的招牌名菜，香氣撲鼻，回復 45 HP，阿寶最愛這味。" },
+    "snow_ginseng_pill": { "name": "野山人參丹", "description": "雪亭鎮小藥鋪精煉的強效丹藥，回復 90 HP 與 40 MP。" },
+    "bronze_hairpin": { "name": "古銅髮簪", "description": "在破舊大宅雜草中拾獲、生滿銅綠的老舊髮簪，似乎屬於白衣女子。" },
+    "hero_invitation": { "name": "英雄帖", "description": "武林盟主於蘭兼毅所發的請帖，白衣女子以古銅髮簪換與你的信物。" },
+    "snow_fur_hat": { "name": "皮帽", "description": "魚記小鋪販售的保暖厚實皮帽。DEF +6, INT +2" },
+    "snow_broadsword": { "name": "雪亭闊劍", "description": "雪亭鐵匠親手鍛造的厚背重劍。ATK +17, DEF +2" },
+    "syndicator_dagger": { "name": "「尺娘」", "description": "刃身鏤空雕刻女子容顏的奇門利刃，阿寶贈予的謝禮。ATK +20, INT +4" },
+    "silver_sword": { "name": "洗銀劍", "description": "牙山居士陳維俠隨身佩劍，鑄造極為精美的銀質寶劍。ATK +22, DEF +2, INT +5" },
+    "slasher_sword": { "name": "繞指柔劍", "description": "破舊大宅秘藏的柔韌名劍，劍光如秋水映寒。ATK +24, INT +6" },
+    "snow_buckler": { "name": "雪亭鐵圓盾", "description": "雪亭鐵匠鍛製的包銅圓盾，輕巧且格擋穩固。DEF +7, ATK +1" },
+    "brass_helmet": { "name": "北軍銅盔", "description": "北軍府制式黃銅頭盔，護額堅固。DEF +8" },
+    "snow_leather_armor": { "name": "硬皮甲冑", "description": "雪亭商隊愛用的鞣製厚皮護甲。DEF +9, ATK +1" },
+    "white_silk_robe": { "name": "白綢羽衫", "description": "如雪似羽的精織白綢長衫，兼顧防禦與靈力。DEF +10, INT +6" },
+    "ancient_coin": { "name": "雪亭古錢", "description": "刻有古篆的開運銅錢，隱約散發護身微光。ATK +1, DEF +3, INT +4" },
+    "moonlight_staff": { "name": "月輝星杖", "description": "霧紗聖島傳承的雙手新月法杖，凝聚皎潔月華。ATK +7, INT +10（雙手／施法者專用）" },
+    "verdant_staff": { "name": "翠藤花杖", "description": "纏繞靈藤與翡翠光花的德魯伊雙手法杖。ATK +10, INT +13（雙手／施法者專用）" },
+    "astral_scepter": { "name": "星穹神杖", "description": "鑲嵌雙月星輪的華麗高階雙手法杖，魔力湧動不息。ATK +14, DEF +2, INT +18（雙手／施法者專用）" },
+    "vance_rapier": { "name": "范斯赤金刺劍", "description": "瑟拉菲娜的佩劍，護手雕滿赤金藤紋的華麗決鬥刺劍。ATK +16, DEF +2" },
+    "vance_buckler": { "name": "范斯紋章圓盾", "description": "鑲刻范斯皇冠紋章的貴族圓盾，輕巧且華貴。DEF +7, ATK +1" },
+    "moonborn_vestments": { "name": "月裔聖袍", "description": "綴滿銀星與新月紋章的霧紗聖女祭袍。DEF +5, INT +5" },
+    "crimson_duelist_coat": { "name": "赤金劍爵裝", "description": "鐵冠城劍爵千金著用的金邊深紅決鬥禮裝。DEF +9, ATK +2" },
+    "druid_mantle": { "name": "林野翠羽袍", "description": "低語之森德魯伊披掛的翠綠葉紋斗篷長袍。DEF +8, INT +6" },
+    "lunar_jade_ring": { "name": "月露靈戒", "description": "鑲嵌藍白月石的銀戒，微幅增幅療癒與寒霜術。DEF +1, INT +4" },
+    "amber_leaf_ring": { "name": "琥珀葉戒", "description": "封存森林靈露的琥珀金戒。DEF +2, INT +6" }
   },
   "spells": {
     "AstralSlash": { "name": "星落斬", "description": "醉劍聖親授絕技，凝星芒斬擊單體敵人。" },
@@ -220,6 +330,11 @@
     "dialogue_start_log": "與 <b>%1</b>（%2）交談：",
     "dialogue_ask_log": "你詢問【%1】 → <b>%2</b>：%3",
     "dialogue_bye_log": "<b>%1</b>：%2",
-    "enter_sunken_temple_pippa": "一名翠袍德魯伊少女正在入口處向你揮手！"
+    "enter_sunken_temple_pippa": "一名翠袍德魯伊少女正在入口處向你揮手！",
+    "snow_arbao_floating": "獲得:「尺娘」!",
+    "snow_invitation_floating": "獲得:英雄帖!",
+    "snow_silversword_floating": "獲得:洗銀劍!",
+    "boss_oldpine_chief_defeated": "老松寨匪首伏誅！快回私塾將捷報告訴方士陳維俠吧。",
+    "enter_snow_town": "穿越古中陽棧道後，你來到東方山谷中的「雪亭鎮」——百年老榕樹、飲風客棧與東邊的破舊大宅盡收眼底。"
   }
 }
