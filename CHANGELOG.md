@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [v1.0.5] - 2026-12-27 ([`2399e77`](https://github.com/wukung/QtUltimaRPG/commit/2399e77))
+
+本版包含 [PR #10](https://github.com/wukung/QtUltimaRPG/pull/10)（《雪亭鎮》延伸區域、施法者裝備規則與各區域美術差異化）。
+
 ### 變更（Changed）
 - **全面重製延伸裝備與護甲立繪為寫實厚塗 PNG 圖集**：
   - 移除 `PaperdollWidget.cpp` 中原本以 `QPainter` 平面向量覆蓋繪製之護甲、武器、法杖、盾牌、頭盔與戒指函式。
