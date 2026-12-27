@@ -40,8 +40,11 @@ qt_add_resources(QtUltimaRPGCore "cinematics"
 qt_add_resources(QtUltimaRPGCore "party_art"
     PREFIX "/"
     FILES assets/portraits/party.png assets/portraits/equipment.png
+          assets/portraits/equipment-ext.png
           assets/portraits/battle-rowan.png assets/portraits/battle-lyra.png
           assets/portraits/battle-seraphina.png assets/portraits/battle-pippa.png
+          assets/portraits/battle-ext-rowan.png assets/portraits/battle-ext-lyra.png
+          assets/portraits/battle-ext-seraphina.png assets/portraits/battle-ext-pippa.png
 )
 
 file(GLOB_RECURSE GAME_DATA_FILES CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "data/*.json")

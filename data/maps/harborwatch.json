@@ -18,7 +18,7 @@
     "T..:F::F:cccccccc::::::f::.T",
     "T..::::::..::::::..TTTTT...T",
     "T..:a:a::..::p:::..T...T...T",
-    "Taa:aaa:aaa::p::aaaa...aaaaT",
+    "TJa:aaJ:aaa::p::aaJa...aJaaT",
     "~~~::::~~~~::p::~~~~~~~~~~~~",
     "~~~~~~~~~~~::p::~~~~~~~~~~~~",
     "WWWWWWWWWWW::V::WWWWWWWWWWWW",
@@ -146,6 +146,11 @@
     { "id": "hw_banner_r", "objectId": "banner_blue", "x": 14, "y": 7, "zOrder": 1, "offsetY": 0 },
     { "id": "hw_flower1", "objectId": "flower_bed", "x": 9, "y": 13, "zOrder": 0, "offsetY": 0 },
     { "id": "hw_flower2", "objectId": "flower_bed", "x": 17, "y": 13, "zOrder": 0, "offsetY": 0 },
-    { "id": "hw_plant1", "objectId": "potted_plant", "x": 19, "y": 13, "zOrder": 1, "offsetY": 0 }
+    { "id": "hw_plant1", "objectId": "potted_plant", "x": 18, "y": 13, "zOrder": 1, "offsetY": 0 },
+    { "id": "hw_salt_lamp1", "objectId": "salt_lamp", "x": 9, "y": 7, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffd178" },
+    { "id": "hw_salt_lamp2", "objectId": "salt_lamp", "x": 11, "y": 14, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffd178" },
+    { "id": "hw_salt_lamp3", "objectId": "salt_lamp", "x": 15, "y": 14, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffd178" },
+    { "id": "hw_anchor", "objectId": "anchor_post", "x": 11, "y": 15, "zOrder": 1, "offsetY": 0 },
+    { "id": "hw_fish_rack", "objectId": "fish_rack", "x": 20, "y": 15, "zOrder": 1, "offsetY": 0 }
   ]
 }

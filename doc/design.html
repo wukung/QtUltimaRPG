@@ -760,7 +760,9 @@
           <tbody>
             <tr><td><code>party.png</code></td><td>四名隊員的待機姿勢（2×2 格）</td><td>雙手放鬆，可疊上頭部裝備與戒指。</td></tr>
             <tr><td><code>battle-&lt;隊員&gt;.png</code></td><td>戰鬥姿勢：便服、皮甲、鎖子甲（橫向三格）</td><td>護甲直接畫在人物身上，不另外疊圖。</td></tr>
-            <tr><td><code>equipment.png</code></td><td>武器、盾牌、頭部裝備與戒指</td><td>依每名隊員各姿勢的定位點縮放與旋轉後疊上。</td></tr>
+            <tr><td><code>battle-ext-&lt;隊員&gt;.png</code></td><td>延伸戰鬥姿勢：白綢羽衫、月裔聖袍、赤金劍爵裝、林野翠羽袍（橫向四格，2048×1024）</td><td>全部 4 名隊員皆以寫實奇幻厚塗風格原生繪製完整人物與衣袍皺褶（羅溫、萊拉由 Nano Banana 生成，瑟拉菲娜、皮帕由 headless Codex 生成），不再以扁平向量形狀覆蓋。</td></tr>
+            <tr><td><code>equipment.png</code></td><td>基礎武器、盾牌、頭部裝備與戒指</td><td>依每名隊員各姿勢的定位點縮放與旋轉後疊上。</td></tr>
+            <tr><td><code>equipment-ext.png</code></td><td>延伸奇幻裝備（5 把武器、3 把雙手法杖、2 面圓盾、毛皮帽、北軍銅盔與 3 枚戒指，1405×1888）</td><td>與 <code>equipment.png</code> 統一寫實厚塗材質與去背透明邊緣；法杖沿雙手連線斜持並遮擋於雙拳之後。</td></tr>
           </tbody>
         </table>
         <ul>
@@ -903,7 +905,7 @@
             <tr>
               <td><code>data/maps/</code></td>
               <td>地圖結構</td>
-              <td><code>index.json</code> 與六張地圖 JSON（ASCII <code>rows</code>、<code>tileOverrides</code>、寶箱、物品、傳送門、NPC、怪物、裝飾物件）。新增地圖後登記於 <code>index.json</code>。</td>
+              <td><code>index.json</code> 與七張地圖 JSON（六章主線與 ES2《雪亭鎮》延伸區；ASCII <code>rows</code>、<code>tileOverrides</code>、寶箱、物品、傳送門、NPC、怪物、裝飾物件）。新增地圖後登記於 <code>index.json</code>。</td>
             </tr>
             <tr>
               <td><code>data/story/</code></td>
@@ -913,7 +915,7 @@
             <tr>
               <td><code>data/locales/&lt;lang&gt;/dialogues.json</code></td>
               <td>NPC 對話文本</td>
-              <td><code>commonTopics</code>、12 名 NPC 的問候、觀察描述、話題標籤與別名、事件回覆與狀態文字（目前含 <code>zh-Hant</code> 與 <code>en</code>）。</td>
+              <td><code>commonTopics</code>、23 名 NPC 的問候、觀察描述、話題標籤與別名、事件回覆與狀態文字（目前含 <code>zh-Hant</code> 與 <code>en</code>）。</td>
             </tr>
             <tr>
               <td><code>data/locales/&lt;lang&gt;/story.json</code></td>
@@ -943,11 +945,11 @@
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>
-              <td>驗證地塊存檔數值不變、六張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
+              <td>驗證地塊存檔數值不變、七張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通（含鐵冠城北門與雪亭鎮雙向通路）、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板、樹木底下與周圍地面一致、裝飾物不嵌在牆或樹上，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，Boss 擊敗事件新增怪物與隊員、跨語言讀檔、缺少存檔地圖時的起點，以及 JSON 存讀檔與舊存檔相容。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件、雪亭鎮通路與三段 ES2 支線任務（含中英雙語與存讀檔）、Boss 擊敗事件新增怪物與隊員、跨語言讀檔、缺少存檔地圖時的起點，以及 JSON 存讀檔與舊存檔相容（含鐵冠城北門與施法者裝備）。</td>
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
@@ -955,7 +957,7 @@
             </tr>
             <tr>
               <td><code>tst_mainwindow.cpp</code></td>
-              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、頂部語言切換即時翻譯全介面（視窗標題、按鈕、分頁、裝備欄、法術清單、指令列、對話框）、更換裝備時立繪隨之改變、握劍的前後遮擋、待機時頭部裝備與戒指的大小和位置，以及隊員按鈕的 HP/MP 條。</td>
+              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、頂部語言切換即時翻譯全介面（視窗標題、按鈕、分頁、裝備欄、法術清單、指令列、對話框）、更換裝備時立繪隨之改變、握劍的前後遮擋、待機時頭部裝備與戒指的大小和位置、無法使用的裝備仍列出但不可選，以及隊員按鈕的 HP/MP 條。</td>
             </tr>
           </tbody>
         </table>
@@ -971,6 +973,59 @@ open build/QtUltimaRPG.app --args --data-dir "$PWD/data" --lang en
 
 # 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv
 cmake --build build --target tileset</pre>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="sec-es2-extension">
+        <h2><span class="sec-num">06</span>故事延伸：ES2《雪亭鎮》（Snow Town）單機移植</h2>
+        <p>
+          透過 <code>revivalworld.org/mud/downloads</code> 頁面列出的經典繁中開源 Mudlib <strong>ES2 Mudlib v1.3b（《東方故事 2》，MIT 授權）</strong>
+          （該站直接下載連結回傳 HTTP 403，故取用原作者 <code>taedlar/es2_mudlib</code> 官方 MIT 映像），
+          以純資料驅動方式將經典新手鎮<strong>「雪亭鎮（<code>d/snow</code>）」</strong>移植為本遊戲的單機延伸區域，<strong>未改動任何 C++ 核心引擎程式碼</strong>。
+        </p>
+        <ul>
+          <li><strong>地圖連線</strong>：於「鐵冠城（<code>ironcrest</code>）」北方大道開啟古中陽棧道傳送口（<code>x=13..14, y=0</code>）與告示牌，通往 32×24 新地圖 <code>snow_town</code>（西門 <code>x=0, y=11</code> 可返抵鐵冠城）。</li>
+          <li><strong>專屬地圖組件與 3D 圖塊（<code>tilegen.cpp</code>）</strong>：
+            <ul>
+              <li>新增 3 種 <code>TileType</code>：<code>BanyanTree</code>（百年老榕樹與垂落鬚根）、<code>RoofDark</code>（青瓦飛簷屋頂）、<code>BambooFence</code>（竹籬笆）。</li>
+              <li>新增 8 種立體疊加物件：<code>paper_lantern</code>（4 幀動態紙燈籠）、<code>water_jar</code>（大水缸與木勺）、<code>wine_jar</code>（紅紙封印酒缸）、<code>incense_burner</code>（4 幀青煙銅香爐）、<code>herb_cabinet</code>（百子藥櫃）、<code>roast_feast</code>（白瓷盤紅燒雞）、<code>stone_bench</code>（青石長凳）、<code>wagon</code>（運貨木車）。</li>
+            </ul>
+          </li>
+          <li><strong>專屬角色、怪物與頭像</strong>：新增 11 組四向 3D 角色（<code>chen_weisha</code>、<code>scholar</code>、<code>arbao</code>、<code>blind_gammer</code>、<code>white_maiden</code>、<code>snow_guard</code>、<code>oldman_black</code>、<code>oldpine_bandit</code>、<code>oldpine_chief</code>、<code>wild_boar</code> 山野豬、<code>mountain_tiger</code> 老松斑斕虎）與 6 張專屬 64×64 頭像。</li>
+          <li><strong>完整五欄位裝備、圖示與厚塗立繪紙娃娃</strong>：新增 23 張專屬道具圖示與 24 項物品／裝備，並以寫實厚塗 PNG 圖集（<code>assets/portraits/battle-ext-*.png</code> 與 <code>assets/portraits/equipment-ext.png</code>）取代舊有向量貼圖，涵蓋白綢羽衫、月裔聖袍、赤金劍爵裝、林野翠羽袍、繞指柔劍、洗銀劍、尺娘、雪亭闊劍、范斯赤金刺劍、月輝星杖、翠藤花杖、星穹神杖、雪亭鐵圓盾、范斯紋章圓盾、毛皮帽、北軍銅盔與三枚戒指。</li>
+          <li><strong>施法者雙手法杖與招募起始裝備</strong>：萊拉與皮帕標記為 <code>isCaster: true</code>，武器欄僅可裝備雙手法杖（<code>moonlight_staff</code> 月輝星杖、<code>verdant_staff</code> 翠藤花杖、<code>astral_scepter</code> 星穹神杖，於立繪中雙手斜持），可配戴戒指與護甲但不可裝備盾牌（下拉選單停用）。三名後期入隊夥伴皆具備專屬起始武器、護甲與飾品／盾牌。</li>
+          <li><strong>新增 11 名 NPC 與雙語對話</strong>：陳維俠（牙山居士）、王懷芝（誦《三字經》）、飲風客棧掌櫃、店小二、阿寶、瞎眼老太婆、藥鋪掌櫃、雪亭鐵匠、魚天、雪亭官兵、白衣女子，全部支援繁體中文與英文即時切換。</li>
+          <li><strong>新增 3 項延伸任務與 8 種道具</strong>：
+            <ul>
+              <li><code>q_snow_arbao</code>：向店小二購買「紅燒雞」交給阿寶 → 獲贈奇門短匕<strong>「尺娘」</strong>（ATK +20, INT +4）。</li>
+              <li><code>q_snow_ruins</code>：於破舊大宅前院拾取「古銅髮簪」還給白衣女子 → 獲贈<strong>「英雄帖」</strong>。</li>
+              <li><code>q_snow_alchemist</code>：擊敗東南老松林口的「老松寨匪首」後向陳維俠回報 → 獲贈<strong>「洗銀劍」</strong>（ATK +22, DEF +2, INT +5）並全隊恢復。</li>
+            </ul>
+          </li>
+          <li><strong>授權註記</strong>：雪亭鎮原始設定、人物與對白取自 ES2 Mudlib v1.3b（MIT License, Annihilator / <code>taedlar/es2_mudlib</code>）。</li>
+        </ul>
+
+        <h3>七大區域獨立地貌、植物、建築與怪物對照表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>區域</th>
+              <th>地貌 / 地板</th>
+              <th>特色植物</th>
+              <th>建築 / 裝飾物件</th>
+              <th>代表怪物</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>—（起始安全港）</td></tr>
+            <tr><td>霧紗聖島</td><td>月露草地 (<code>MoonGrass</code>)</td><td>月輝銀柳 (<code>MoonWillow</code>)</td><td>白玉聖殿壁 (<code>MarbleWall</code>)、發光月蓮</td><td>荊棘妖精、月霧幽螢 (<code>mist_wisp</code>)</td></tr>
+            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）</td></tr>
+            <tr><td>低語之森與月井洞窟</td><td>幽林苔地 (<code>MossFloor</code>)、暗石地</td><td>松樹、橡樹</td><td>螢光菇叢、鐘乳石筍、火盆</td><td>荒原惡狼、幽林巨蛛、月井黏怪、蛇妖守衛</td></tr>
+            <tr><td>鎮魔高塔</td><td>黑曜星紋地 (<code>ObsidianFloor</code>)</td><td>—</td><td>黃金星象儀 (<code>astral_orrery</code>)、七星柱</td><td>地宮怨靈、石像魔、星紋傀儡守衛、蝕月大執事</td></tr>
+            <tr><td>蝕月古神殿</td><td>海蝕古殿石 (<code>SunkenFloor</code>)</td><td>深海紅珊瑚</td><td>蝕月方尖碑 (<code>abyssal_obelisk</code>)、古祭壇</td><td>蝕月護教騎士、深淵巨螯蟹、馬拉科爾、深淵海獸</td></tr>
+            <tr><td>雪亭鎮 (ES2)</td><td>青石古街 (<code>FlagstonePath</code>)</td><td>百年老榕樹 (<code>BanyanTree</code>)、翠竹叢</td><td>白牆朱柱 (<code>EasternWall</code>)、青瓦飛簷、竹籬笆、酒旗招幌、店匾、石獅子、紙燈籠、水缸、酒缸、藥櫃、香爐、運貨木車</td><td>黑衣老人、老松寨土匪／匪首、山野豬、老松斑斕虎</td></tr>
+          </tbody>
+        </table>
       </section>
     </main>
 

@@ -4,6 +4,7 @@
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QSignalBlocker>
+#include <QStandardItemModel>
 #include <QStyleOptionComboBox>
 #include <QWheelEvent>
 #include <algorithm>
@@ -33,13 +34,27 @@ void MinimapWidget::paintEvent(QPaintEvent*) {
             QColor c(88, 132, 66);
             if (t == TileType::DeepWater || t == TileType::ShallowWater) c = QColor(42, 98, 158);
             else if (t == TileType::StoneWall || t == TileType::DungeonWall || t == TileType::WoodWall) c = QColor(132, 118, 98);
+            else if (t == TileType::MarbleWall) c = QColor(222, 224, 218);
+            else if (t == TileType::EasternWall) c = QColor(218, 206, 194);
             else if (t == TileType::RoofRed) c = QColor(156, 58, 44);
             else if (t == TileType::RoofBlue) c = QColor(58, 92, 152);
+            else if (t == TileType::RoofDark) c = QColor(72, 82, 92);
+            else if (t == TileType::BambooFence) c = QColor(138, 152, 86);
+            else if (t == TileType::MoonGrass) c = QColor(86, 134, 146);
+            else if (t == TileType::MossFloor) c = QColor(54, 92, 54);
+            else if (t == TileType::ObsidianFloor) c = QColor(56, 48, 82);
+            else if (t == TileType::SunkenFloor) c = QColor(58, 96, 102);
+            else if (t == TileType::FlagstonePath) c = QColor(148, 156, 162);
             else if (t == TileType::Path || t == TileType::Cobble || t == TileType::Pier || t == TileType::Bridge) c = QColor(178, 148, 102);
             else if (t == TileType::DarkFloor || t == TileType::StoneFloor || t == TileType::WoodFloor) c = QColor(88, 80, 72);
             else if (t == TileType::Portal || t == TileType::StairsDown || t == TileType::StairsUp) c = QColor(118, 222, 255);
             else if (t == TileType::Lava) c = QColor(238, 96, 32);
             else if (t == TileType::Tree || t == TileType::PineTree) c = QColor(36, 82, 38);
+            else if (t == TileType::BanyanTree) c = QColor(28, 92, 42);
+            else if (t == TileType::CoastalPalm) c = QColor(62, 132, 62);
+            else if (t == TileType::MoonWillow) c = QColor(126, 186, 198);
+            else if (t == TileType::CypressTree) c = QColor(34, 72, 46);
+            else if (t == TileType::BambooClump) c = QColor(78, 148, 72);
             p.fillRect(ox + x * cell, oy + y * cell, cell, cell, c);
         }
     }
@@ -118,6 +133,7 @@ struct ItemChoice {
     QString id;
     QString label;
     QString description;
+    bool usable = true;
 };
 
 bool wearable(const Item& item) {
@@ -136,6 +152,10 @@ void refreshChoices(QComboBox* combo, const QVector<ItemChoice>& choices, const 
         for (const ItemChoice& item : choices) {
             combo->addItem(item.label, item.id);
             combo->setItemData(combo->count() - 1, item.description, Qt::ToolTipRole);
+            // Unusable choices also have their own label, so a change of state refills the list.
+            if (auto* model = qobject_cast<QStandardItemModel*>(combo->model())) {
+                model->item(combo->count() - 1)->setEnabled(item.usable);
+            }
         }
     }
     combo->setCurrentIndex(combo->findData(selected));
@@ -414,17 +434,35 @@ void StatusPanelWidget::refreshEquipmentTab() {
 
     const auto& inventory = m_engine->inventory();
     QMap<EquipSlot, QVector<ItemChoice>> gear;
+    QMap<EquipSlot, QVector<ItemChoice>> unusable;
     QVector<ItemChoice> bag;
     for (auto it = inventory.constBegin(); it != inventory.constEnd(); ++it) {
         const auto item = db.constFind(it.key());
         if (item == db.constEnd() || it.value() <= 0) continue;
         const ItemChoice choice{item->id, QStringLiteral("%1 ×%2").arg(item->name).arg(it.value()), item->description};
         if (wearable(*item)) {
-            if (item->id != member.equipped.value(item->slot)) gear[item->slot].append(choice);
+            if (item->id == member.equipped.value(item->slot)) continue;
+            if (m_engine->canEquipItem(member, item->id)) {
+                gear[item->slot].append(choice);
+            } else {
+                // Keep it visible, or a purchase for somebody else would seem lost.
+                unusable[item->slot].append({item->id,
+                    m_engine->uiText(QStringLiteral("equip_unusable_fmt")).arg(choice.label),
+                    m_engine->uiText(QStringLiteral("equip_unusable_tip")), false});
+            }
         }
         else bag.append(choice);
     }
+    const bool wieldingTwoHanded = member.equipped.contains(EquipSlot::Weapon) &&
+                                   db.value(member.equipped.value(EquipSlot::Weapon)).twoHanded;
     for (auto it = m_slotChoices.constBegin(); it != m_slotChoices.constEnd(); ++it) {
+        if (it.key() == EquipSlot::Shield && (member.isCaster || wieldingTwoHanded)) {
+            const QString blocked = m_engine->uiText(QStringLiteral("equip_shield_blocked"));
+            refreshChoices(it.value(), {{QString(), blocked, blocked}}, QString());
+            it.value()->setEnabled(false);
+            continue;
+        }
+        it.value()->setEnabled(true);
         const QString equipped = member.equipped.value(it.key());
         QVector<ItemChoice>& choices = gear[it.key()];
         choices.prepend({{}, m_engine->uiText(QStringLiteral("equip_none")),
@@ -435,6 +473,7 @@ void StatusPanelWidget::refreshEquipmentTab() {
                              m_engine->uiText(QStringLiteral("equip_equipped_fmt")).arg(item->name),
                              item->description});
         }
+        choices += unusable.value(it.key());
         refreshChoices(it.value(), choices, equipped);
     }
 

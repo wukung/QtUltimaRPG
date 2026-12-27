@@ -121,7 +121,10 @@ void TestTileAtlas::stackedSegmentsAlign() {
     z.tiles.fill(TileType::Grass, 9);
     z.groundTiles.fill(TileType::Grass, 9);
     const double person = atlas.tile(TileIds::actorId(QStringLiteral("rowan"), Direction::South))->logicalSize().height();
-    for (TileType t : {TileType::StoneWall, TileType::DoorClosed, TileType::Tree, TileType::SevenStarPillarOff, TileType::RoofRed}) {
+    for (TileType t : {TileType::StoneWall, TileType::MarbleWall, TileType::EasternWall, TileType::DoorClosed,
+                       TileType::Tree, TileType::BanyanTree, TileType::CoastalPalm,
+                       TileType::MoonWillow, TileType::CypressTree, TileType::BambooClump,
+                       TileType::SevenStarPillarOff, TileType::RoofRed, TileType::RoofDark}) {
         z.setTile(1, 1, t);
         QVector<TilePlacement> parts;
         for (const TilePlacement& p : TileComposer::compose(z, 1, 1)) if (p.layer == TileLayer::Standing) parts.append(p);
@@ -178,7 +181,16 @@ void TestTileAtlas::commandAndItemIconsValid() {
         QStringLiteral("sword"), QStringLiteral("shield"),
         QStringLiteral("helm"), QStringLiteral("armor"),
         QStringLiteral("ring"), QStringLiteral("key"),
-        QStringLiteral("torch")
+        QStringLiteral("torch"),
+        QStringLiteral("roast_chicken"), QStringLiteral("ginseng_pill"), QStringLiteral("hairpin"),
+        QStringLiteral("invitation"), QStringLiteral("broadsword"), QStringLiteral("dagger"),
+        QStringLiteral("silver_sword"), QStringLiteral("fur_hat"), QStringLiteral("brass_helm"),
+        QStringLiteral("buckler"), QStringLiteral("leather_armor"), QStringLiteral("silk_robe"),
+        QStringLiteral("ancient_coin"),
+        QStringLiteral("staff_moon"), QStringLiteral("staff_verdant"), QStringLiteral("staff_astral"),
+        QStringLiteral("rapier_vance"), QStringLiteral("buckler_vance"),
+        QStringLiteral("robe_moon"), QStringLiteral("armor_crimson"), QStringLiteral("robe_druid"),
+        QStringLiteral("ring_moon"), QStringLiteral("ring_amber")
     };
     for (const QString& id : itemIcons) {
         QPixmap pm = atlas.itemIcon(id);

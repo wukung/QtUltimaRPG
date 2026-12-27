@@ -5,23 +5,23 @@
   "rows": [
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
     "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
-    "DDdddddddddddOddddddddddddDD",
-    "DDddDDDDdddddOddddddDDDDddDD",
-    "DDddDddDdddXXOXXddddDddDddDD",
-    "DDddDddDdddXXXXXddddDddDddDD",
-    "DDddDddDdddsssssddddDddDddDD",
-    "DDddDddDddds***sddddDddDddDD",
-    "DDiDDDDDdddsssssddddDDDDDiDD",
-    "DDddddddddddddddddddddddddDD",
-    "DDdd7dddddddd7dddddddd7dddDD",
-    "DDddddddddddddddddddddddddDD",
-    "DDddDDDDDdddddddddddDDDDddDD",
-    "DDddDdddDdddddddddddDddDddDD",
-    "DDiDDDDDDdddddddddddDDDDDiDD",
-    "DDddddddddddd*ddddddddddddDD",
-    "DDddddddddddddddddddddddddDD",
-    "DDddCddddddddddddddddddCddDD",
-    "DDdddddddddd<O<dddddddddddDD",
+    "DDoooooooooooOooooooooooooDD",
+    "DDooDDDDoooooOooooooDDDDooDD",
+    "DDooDooDoooXXOXXooooDooDooDD",
+    "DDooDooDoooXXXXXooooDooDooDD",
+    "DDooDooDoooossssooooDooDooDD",
+    "DDooDooDooos***sooooDooDooDD",
+    "DDiDDDDDoooossssooooDDDDDiDD",
+    "DDooooooooooooooooooooooooDD",
+    "DDoo7oooooooo7oooooooo7oooDD",
+    "DDooooooooooooooooooooooooDD",
+    "DDooDDDDDoooooooooooDDDDooDD",
+    "DDooDoooDoooooooooooDooDooDD",
+    "DDiDDDDDDoooooooooooDDDDDiDD",
+    "DDooooooooooo*ooooooooooooDD",
+    "DDooooooooooooooooooooooooDD",
+    "DDooCooooooooooooooooooCooDD",
+    "DDoooooooooo<O<oooooooooooDD",
     "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
     "DDDDDDDDDDDDDDDDDDDDDDDDDDDD"
@@ -31,14 +31,14 @@
     { "x": 13, "y": 10, "tile": "SevenStarPillarOff" },
     { "x": 22, "y": 10, "tile": "SevenStarPillarOff" },
     { "x1": 8, "y1": 4, "x2": 19, "y2": 4, "tile": "MistBarrier" },
-    { "x1": 8, "y1": 5, "x2": 19, "y2": 5, "tile": "DarkFloor" },
+    { "x1": 8, "y1": 5, "x2": 19, "y2": 5, "tile": "ObsidianFloor" },
     { "x": 13, "y": 1, "tile": "Portal" },
-    { "x": 13, "y": 2, "tile": "DarkFloor" },
-    { "x": 13, "y": 3, "tile": "DarkFloor" },
+    { "x": 13, "y": 2, "tile": "ObsidianFloor" },
+    { "x": 13, "y": 3, "tile": "ObsidianFloor" },
     { "x": 13, "y": 4, "tile": "MistBarrier" },
     { "x": 13, "y": 18, "tile": "Portal" },
     { "x": 14, "y": 18, "tile": "StairsUp" },
-    { "x": 12, "y": 18, "tile": "DarkFloor" }
+    { "x": 12, "y": 18, "tile": "ObsidianFloor" }
   ],
   "items": [],
   "chests": [
@@ -127,6 +127,19 @@
       "aggroRange": 5,
       "bossTag": "inquisitor_archon",
       "dropItemId": "eclipse_crest"
+    },
+    {
+      "id": "sp_sentinel1",
+      "spriteId": "astral_sentinel",
+      "x": 13,
+      "y": 12,
+      "hp": 84,
+      "atk": 20,
+      "def": 9,
+      "xpReward": 78,
+      "goldReward": 60,
+      "aggroRange": 5,
+      "dropItemId": "mana_potion"
     }
   ],
   "objects": [
@@ -135,6 +148,8 @@
     { "id": "sp_rune3", "objectId": "cracked_rune", "x": 22, "y": 11, "zOrder": 0, "offsetY": 0 },
     { "id": "sp_brazier_l", "objectId": "brazier", "x": 11, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
     { "id": "sp_brazier_r", "objectId": "brazier", "x": 15, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
-    { "id": "sp_bones", "objectId": "bones", "x": 9, "y": 13, "zOrder": 0, "offsetY": 0 }
+    { "id": "sp_bones", "objectId": "bones", "x": 9, "y": 13, "zOrder": 0, "offsetY": 0 },
+    { "id": "sp_orrery_l", "objectId": "astral_orrery", "x": 8, "y": 7, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffe078" },
+    { "id": "sp_orrery_r", "objectId": "astral_orrery", "x": 18, "y": 7, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffe078" }
   ]
 }

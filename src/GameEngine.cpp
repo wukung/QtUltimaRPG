@@ -1247,6 +1247,12 @@ void GameEngine::recruitCharacter(const QString& recruitId) {
     if (!spec.floatingKey.isEmpty()) spawnFloating(m_playerX, m_playerY, m_story.message(spec.floatingKey), spec.floatingColor);
 }
 
+bool GameEngine::canEquipItem(const Character& ch, const QString& itemId) const {
+    auto it = m_itemDb.constFind(itemId);
+    if (it == m_itemDb.constEnd()) return false;
+    return canCharacterEquip(ch, *it);
+}
+
 bool GameEngine::equipItem(const QString& itemId) {
     if (!hasItem(itemId) || !m_itemDb.contains(itemId) || m_party.isEmpty()) return false;
     const Item& item = m_itemDb[itemId];
@@ -1256,6 +1262,24 @@ bool GameEngine::equipItem(const QString& itemId) {
     }
 
     Character& ch = m_party[clampInt(m_activePartyIndex, 0, m_party.size() - 1)];
+    if (!canCharacterEquip(ch, item)) {
+        const QString key = (item.slot == EquipSlot::Shield && ch.isCaster)
+            ? QStringLiteral("equip_no_shield_caster")
+            : QStringLiteral("equip_incompatible");
+        logStyled(key == QStringLiteral("equip_no_shield_caster")
+                      ? sysText(key).arg(ch.name)
+                      : sysText(key).arg(ch.name, item.name),
+                  QStringLiteral("#8f2626"));
+        return false;
+    }
+    if (item.slot == EquipSlot::Shield && ch.equipped.contains(EquipSlot::Weapon) &&
+        m_itemDb.value(ch.equipped.value(EquipSlot::Weapon)).twoHanded) {
+        logStyled(sysText(QStringLiteral("equip_shield_twohanded")).arg(ch.name), QStringLiteral("#8f2626"));
+        return false;
+    }
+    if (item.twoHanded && ch.equipped.contains(EquipSlot::Shield)) {
+        addItem(ch.equipped.take(EquipSlot::Shield), 1);
+    }
     if (ch.equipped.contains(item.slot)) {
         addItem(ch.equipped.value(item.slot), 1);
     }
@@ -1488,6 +1512,7 @@ bool GameEngine::saveToFile(const QString& filePath) const {
         co[QStringLiteral("baseAtk")] = c.baseAtk;
         co[QStringLiteral("baseDef")] = c.baseDef;
         co[QStringLiteral("baseInt")] = c.baseInt;
+        co[QStringLiteral("isCaster")] = c.isCaster;
         QJsonArray spArr;
         for (SpellId sp : c.spells) spArr.append(static_cast<int>(sp));
         co[QStringLiteral("spells")] = spArr;
@@ -1558,10 +1583,12 @@ bool GameEngine::saveToFile(const QString& filePath) const {
     return file.commit();
 }
 
-// 舊存檔的玩家可能站在如今已封閉的水池內，移到最近的空地。
-void GameEngine::movePlayerOutOfBasin() {
+// Older saves may have the player in the pool that is now closed, or where a signpost now stands.
+// Move them to the nearest free tile.
+void GameEngine::movePlayerOffBlockedTile() {
     const MapZone& z = currentZone();
-    if (!z.isBasin(m_playerX, m_playerY) && z.tileAt(m_playerX, m_playerY) != TileType::LowStoneWall) return;
+    const TileType standing = z.tileAt(m_playerX, m_playerY);
+    if (!z.isBasin(m_playerX, m_playerY) && standing != TileType::LowStoneWall && standing != TileType::Signpost) return;
     QPoint best(-1, -1);
     int bestDist = z.width + z.height;
     for (int y = 0; y < z.height; ++y) {
@@ -1580,6 +1607,23 @@ void GameEngine::movePlayerOutOfBasin() {
     if (best.x() < 0) return;
     m_playerX = best.x();
     m_playerY = best.y();
+}
+
+// Saves made before the caster rules may have casters holding swords or shields. Those go back to the
+// shared bag, and the caster gets the staff that new recruits start with, as few others are sold.
+void GameEngine::returnUnusableGear(Character& ch, bool beforeCasterRules) {
+    bool needsStaff = beforeCasterRules && ch.isCaster;
+    for (const EquipSlot slot : ch.equipped.keys()) {
+        const auto item = m_itemDb.constFind(ch.equipped.value(slot));
+        if (item == m_itemDb.constEnd() || canCharacterEquip(ch, *item)) continue;
+        m_inventory[ch.equipped.take(slot)] += 1;
+        if (slot == EquipSlot::Weapon && ch.isCaster) needsStaff = true;
+    }
+    if (!needsStaff || ch.equipped.contains(EquipSlot::Weapon)) return;
+    const QString staff = m_story.recruits.value(ch.id).templateChar.equipped.value(EquipSlot::Weapon);
+    if (m_itemDb.contains(staff) && canCharacterEquip(ch, m_itemDb.value(staff))) {
+        ch.equipped[EquipSlot::Weapon] = staff;
+    }
 }
 
 bool GameEngine::loadFromFile(const QString& filePath) {
@@ -1650,6 +1694,13 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         c.baseAtk = co[QStringLiteral("baseAtk")].toInt(12);
         c.baseDef = co[QStringLiteral("baseDef")].toInt(8);
         c.baseInt = co[QStringLiteral("baseInt")].toInt(10);
+        if (co.contains(QStringLiteral("isCaster"))) {
+            c.isCaster = co[QStringLiteral("isCaster")].toBool(false);
+        } else if (m_story.recruits.contains(c.id)) {
+            c.isCaster = m_story.recruits.value(c.id).templateChar.isCaster;
+        } else {
+            c.isCaster = (c.id == QStringLiteral("lyra") || c.id == QStringLiteral("pippa"));
+        }
         for (const QJsonValue& sv : co[QStringLiteral("spells")].toArray()) {
             c.spells.append(static_cast<SpellId>(sv.toInt()));
         }
@@ -1657,6 +1708,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         for (auto it = eqObj.constBegin(); it != eqObj.constEnd(); ++it) {
             c.equipped[stringToSlot(it.key())] = it.value().toString();
         }
+        returnUnusableGear(c, !co.contains(QStringLiteral("isCaster")));
         m_party.append(c);
     }
     if (m_party.isEmpty()) m_party = WorldData::createInitialParty(m_locale);
@@ -1677,8 +1729,10 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         if (tileArr.size() == z.tiles.size() && expStr.contains(QLatin1Char('1'))) {
             const bool hasGround = (groundArr.size() == z.groundTiles.size());
             for (int i = 0; i < tileArr.size(); ++i) {
-                // 池緣不會在遊戲中改變。舊存檔在這裡是可通行的石板路，保留目前地圖的池緣。
-                if (z.tiles[i] == TileType::LowStoneWall) continue;
+                // These never change during play, so keep the current map's tile. Older saves have
+                // walkable cobble at the pool rim, and a wall where a new passage was opened.
+                if (z.tiles[i] == TileType::LowStoneWall || z.tiles[i] == TileType::Portal ||
+                    z.tiles[i] == TileType::Signpost) continue;
                 const TileType t = static_cast<TileType>(tileArr[i].toInt());
                 z.tiles[i] = t;
                 if (hasGround) {
@@ -1730,7 +1784,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
 
     // Saved games record quest flags while NPC positions come from the map template.
     applyStateHooks(true);
-    movePlayerOutOfBasin();
+    movePlayerOffBlockedTile();
     m_partyTrail = { QPoint(m_playerX, m_playerY) };
     computeVisibility();
     emit zoneChanged(currentZone().name, currentZone().subtitle);

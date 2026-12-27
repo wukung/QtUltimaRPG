@@ -6,9 +6,10 @@ namespace {
 constexpr int HALF = 24;
 
 bool isWall(TileType t) {
-    return t == TileType::StoneWall || t == TileType::WoodWall || t == TileType::DungeonWall;
+    return t == TileType::StoneWall || t == TileType::WoodWall || t == TileType::DungeonWall ||
+           t == TileType::MarbleWall || t == TileType::EasternWall;
 }
-bool isRoof(TileType t) { return t == TileType::RoofRed || t == TileType::RoofBlue; }
+bool isRoof(TileType t) { return t == TileType::RoofRed || t == TileType::RoofBlue || t == TileType::RoofDark; }
 bool isGate(TileType t) {
     return t == TileType::DoorClosed || t == TileType::DoorOpen || t == TileType::PortcullisClosed ||
            t == TileType::PortcullisOpen;
@@ -26,6 +27,8 @@ int wallBase(TileType t) {
     switch (t) {
     case TileType::WoodWall: return TileIds::WoodWall;
     case TileType::DungeonWall: return TileIds::DungeonWall;
+    case TileType::MarbleWall: return TileIds::MarbleWall;
+    case TileType::EasternWall: return TileIds::EasternWall;
     default: return TileIds::StoneWall;
     }
 }
@@ -138,7 +141,10 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
         add(TileIds::LowWall + maskOf(z, x, y, known, [](TileType n) { return n == TileType::LowStoneWall; }), TileLayer::Standing, 0);
     } else if (isRoof(t)) {
         const int mask = maskOf(z, x, y, known, isWallLike) & (TileIds::E | TileIds::S | TileIds::W);
-        add((t == TileType::RoofBlue ? TileIds::RoofBlue : TileIds::RoofRed) + mask, TileLayer::Standing, 0);
+        const int base = (t == TileType::RoofBlue) ? TileIds::RoofBlue
+                       : (t == TileType::RoofDark) ? TileIds::RoofDark
+                                                   : TileIds::RoofRed;
+        add(base + mask, TileLayer::Standing, 0);
     } else if (isGate(t)) {
         // 南北都接牆、東西沒有時，門開在南北向的牆上
         const int mask = maskOf(z, x, y, known, isWallLike);
@@ -158,9 +164,12 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
         add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 8);
         add(TileIds::PillarShaft + lit, TileLayer::Standing, -1, 32);
         add(TileIds::PillarCapital + lit, TileLayer::Standing, -1, 56);
-    } else if (t == TileType::Counter || t == TileType::Fence) {
+    } else if (t == TileType::Counter || t == TileType::Fence || t == TileType::BambooFence) {
         const int mask = maskOf(z, x, y, known, [t](TileType n) { return n == t; }) & 15;
-        add((t == TileType::Counter ? TileIds::Counter : TileIds::Fence) + mask, TileLayer::Standing, 0);
+        const int base = (t == TileType::Counter)     ? TileIds::Counter
+                       : (t == TileType::BambooFence) ? TileIds::BambooFence
+                                                      : TileIds::Fence;
+        add(base + mask, TileLayer::Standing, 0);
     } else if (isCarpet(t)) {
         const int mask = maskOf(z, x, y, known, [t](TileType n) { return n == t; }) & 15;
         add((t == TileType::CarpetRed ? TileIds::CarpetRed : TileIds::CarpetBlue) + mask, TileLayer::Flat, 0);

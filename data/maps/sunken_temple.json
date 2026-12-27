@@ -5,23 +5,23 @@
   "rows": [
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWLDDDDDDDDDDDDDDDDDDDDLWWW",
-    "WWWDddddddddAAAAddddddddDWWW",
-    "WWWDddddddddAAAAddddddddDWWW",
-    "WWWDddidddddrrrrdddddiDDDWwW",
-    "WWWDddddddddrrrrddddddddDWWW",
-    "WWWDddddddddrrrrddddddddDWWW",
+    "WWWDkkkkkkkkAAAAkkkkkkkkDWWW",
+    "WWWDkkkkkkkkAAAAkkkkkkkkDWWW",
+    "WWWDkkikkkkkrrrrkkkkkiDDDWwW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
     "WWLWWWWW~~~~bbbb~~~~WWWWWLWW",
     "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
     "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
-    "WWWDddddddddrrrrddddddddDWWW",
-    "WWWDddidddddrrrrdddddiDDDWwW",
-    "WWWDddddddddrrrrddddddddDWWW",
-    "WWWDddddddddddddddddddddDWWW",
-    "WWWDddCddddd*ss*dddddCddDWWW",
-    "WWWDddddddddssssddddddddDWWW",
-    "WWWDddddddddssssddddddddDWWW",
-    "WWWDddddddddssssddddddddDWWW",
-    "WWWDddddddddsOOsddddddddDWWW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
+    "WWWDkkikkkkkrrrrkkkkkiDDDWwW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
+    "WWWDkkkkkkkkkkkkkkkkkkkkDWWW",
+    "WWWDkkCkkkkk*ss*kkkkkCkkDWWW",
+    "WWWDkkkkkkkksssskkkkkkkkDWWW",
+    "WWWDkkkkkkkksssskkkkkkkkDWWW",
+    "WWWDkkkkkkkksssskkkkkkkkDWWW",
+    "WWWDkkkkkkkksOOskkkkkkkkDWWW",
     "WWWDDDDDDDDDDDDDDDDDDDDDDWWW",
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
@@ -84,7 +84,7 @@
   "monsters": [
     {
       "id": "st_elite1",
-      "spriteId": "cult_acolyte",
+      "spriteId": "eclipse_knight",
       "x": 12,
       "y": 11,
       "hp": 78,
@@ -92,6 +92,19 @@
       "def": 7,
       "xpReward": 72,
       "goldReward": 55,
+      "aggroRange": 5,
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "st_crab1",
+      "spriteId": "abyssal_crab",
+      "x": 16,
+      "y": 11,
+      "hp": 88,
+      "atk": 21,
+      "def": 9,
+      "xpReward": 82,
+      "goldReward": 65,
       "aggroRange": 5,
       "dropItemId": "healing_potion"
     },
@@ -128,6 +141,10 @@
     { "id": "st_brazier3", "objectId": "brazier", "x": 11, "y": 10, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
     { "id": "st_brazier4", "objectId": "brazier", "x": 16, "y": 10, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
     { "id": "st_rune1", "objectId": "cracked_rune", "x": 13, "y": 5, "zOrder": 0, "offsetY": 0 },
-    { "id": "st_rune2", "objectId": "cracked_rune", "x": 14, "y": 5, "zOrder": 0, "offsetY": 0 }
+    { "id": "st_rune2", "objectId": "cracked_rune", "x": 14, "y": 5, "zOrder": 0, "offsetY": 0 },
+    { "id": "st_coral1", "objectId": "coral_cluster", "x": 6, "y": 12, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ff7088" },
+    { "id": "st_coral2", "objectId": "coral_cluster", "x": 21, "y": 12, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ff7088" },
+    { "id": "st_obelisk_l", "objectId": "abyssal_obelisk", "x": 7, "y": 3, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#d654ff" },
+    { "id": "st_obelisk_r", "objectId": "abyssal_obelisk", "x": 20, "y": 3, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#d654ff" }
   ]
 }

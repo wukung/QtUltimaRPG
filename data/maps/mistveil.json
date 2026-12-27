@@ -5,21 +5,21 @@
   "rows": [
     "WWWWWWWWWWWWWWWWWWWWWWWWWW",
     "WWWWWWWW~~UUUUUU~~WWWWWWWW",
-    "WWWWWW~~..HCuuuH..~~WWWWWW",
-    "WWWW~~..T.HuuuuH.T..~~WWWW",
-    "WWW~~.M...HuuuuH...M.~~WWW",
-    "WW~~..,...HHH+HH..,...~~WW",
-    "WW~.T.....::XX::.....T.~WW",
-    "WW~....f..::XX::..f....~WW",
-    "WW~.T.:::::ssss:::::.T.~WW",
-    "WW~...:::::ssss:::::...~WW",
-    "WW~..M.::..:**:..::.M..~WW",
-    "WW~....::..::::..::....~WW",
-    "WW~.T..::,......,::..T.~WW",
-    "WW~....,::::::::::,....~WW",
-    "WWW~......::::::......~WWW",
-    "WWW~~..aa.::pp::.aa..~~WWW",
-    "WWWW~~~...::pp::...~~~WWWW",
+    "WWWWWW~~mmQCuuuQmm~~WWWWWW",
+    "WWWW~~mmImQuuuuQmImm~~WWWW",
+    "WWW~~mMmmmQuuuuQmmmMm~~WWW",
+    "WW~~mm,mmmQQQ+QQmmm,mm~~WW",
+    "WW~mImmmmm::XX::mmmmmIm~WW",
+    "WW~mmmmfmm::XX::mmfmmmm~WW",
+    "WW~mIm:::::ssss:::::mIm~WW",
+    "WW~mmm:::::ssss:::::mmm~WW",
+    "WW~mmMm::mm:**:mm::mMmm~WW",
+    "WW~mmmm::mm::::mm::mmmm~WW",
+    "WW~mImm::,mmmmmm,::mmIm~WW",
+    "WW~mmmm,::::::::::,mmmm~WW",
+    "WWW~mmmmmm::::::mmmmmm~WWW",
+    "WWW~~mmaam::pp::maamm~~WWW",
+    "WWWW~~~mmm::pp::mmm~~~WWWW",
     "WWWWWWWW~~::VV::~~WWWWWWWW",
     "WWWWWWWWWW~~OO~~WWWWWWWWWW",
     "WWWWWWWWWWWWWWWWWWWWWWWWWW"
@@ -35,6 +35,9 @@
     { "x": 19, "y": 4, "tile": "MoonStatueOff" },
     { "x": 5, "y": 10, "tile": "MoonStatueOff" },
     { "x": 20, "y": 10, "tile": "MoonStatueOff" }
+  ],
+  "groundOverrides": [
+    { "x": 11, "y": 2, "tile": "StoneFloor" }
   ],
   "items": [],
   "chests": [
@@ -110,6 +113,18 @@
       "xpReward": 28,
       "goldReward": 18,
       "aggroRange": 4
+    },
+    {
+      "id": "mv_wisp1",
+      "spriteId": "mist_wisp",
+      "x": 12,
+      "y": 11,
+      "hp": 34,
+      "atk": 10,
+      "def": 2,
+      "xpReward": 32,
+      "goldReward": 20,
+      "aggroRange": 4
     }
   ],
   "objects": [
@@ -119,6 +134,8 @@
     { "id": "mv_banner_l", "objectId": "banner_blue", "x": 11, "y": 5, "zOrder": 1, "offsetY": 0 },
     { "id": "mv_banner_r", "objectId": "banner_blue", "x": 14, "y": 5, "zOrder": 1, "offsetY": 0 },
     { "id": "mv_flower1", "objectId": "flower_bed", "x": 9, "y": 9, "zOrder": 0, "offsetY": 0 },
-    { "id": "mv_flower2", "objectId": "flower_bed", "x": 16, "y": 9, "zOrder": 0, "offsetY": 0 }
+    { "id": "mv_flower2", "objectId": "flower_bed", "x": 16, "y": 9, "zOrder": 0, "offsetY": 0 },
+    { "id": "mv_lotus1", "objectId": "moon_lotus", "x": 8, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#86e8ff" },
+    { "id": "mv_lotus2", "objectId": "moon_lotus", "x": 17, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#86e8ff" }
   ]
 }

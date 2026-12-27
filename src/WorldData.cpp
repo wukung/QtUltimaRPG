@@ -213,6 +213,7 @@ Character parseCharacterTemplate(const QJsonObject& co) {
     c.baseAtk = co.value(QStringLiteral("baseAtk")).toInt(10);
     c.baseDef = co.value(QStringLiteral("baseDef")).toInt(8);
     c.baseInt = co.value(QStringLiteral("baseInt")).toInt(10);
+    c.isCaster = co.value(QStringLiteral("isCaster")).toBool(false);
     for (const QJsonValue& sv : co.value(QStringLiteral("spells")).toArray()) {
         SpellId sid = SpellId::GaleStep;
         if (spellIdFromName(sv.toString(), &sid)) c.spells.append(sid);
@@ -271,11 +272,25 @@ TileType charToTile(QChar ch) {
     case 'D': return TileType::DungeonWall;
     case 'R': return TileType::RoofRed;
     case 'U': return TileType::RoofBlue;
+    case 'K': return TileType::RoofDark;
     case 'T': return TileType::Tree;
     case 'P': return TileType::PineTree;
+    case 'Y': return TileType::BanyanTree;
     case 'f': return TileType::Bush;
     case '^': return TileType::Mountain;
     case 'F': return TileType::Fence;
+    case 'z': return TileType::BambooFence;
+    case 'm': return TileType::MoonGrass;
+    case 'v': return TileType::MossFloor;
+    case 'o': return TileType::ObsidianFloor;
+    case 'k': return TileType::SunkenFloor;
+    case 'g': return TileType::FlagstonePath;
+    case 'J': return TileType::CoastalPalm;
+    case 'I': return TileType::MoonWillow;
+    case 'y': return TileType::CypressTree;
+    case 'Z': return TileType::BambooClump;
+    case 'Q': return TileType::MarbleWall;
+    case 'E': return TileType::EasternWall;
     case 't': return TileType::Table;
     case '=': return TileType::Counter;
     case '+': return TileType::DoorClosed;
@@ -338,6 +353,15 @@ void inferGroundTiles(MapZone& z) {
         return best;
     };
 
+    // Trees stand on whichever natural ground covers most of the zone.
+    const TileType woodland = [&] {
+        TileType best = TileType::Grass;
+        for (const TileType t : { TileType::MossFloor, TileType::MoonGrass }) {
+            if (z.tiles.count(t) > z.tiles.count(best)) best = t;
+        }
+        return best;
+    }();
+
     if (z.groundTiles.size() != z.width * z.height) z.groundTiles = z.tiles;
 
     QVector<bool> carpetDone(z.width * z.height, false);
@@ -384,7 +408,7 @@ void inferGroundTiles(MapZone& z) {
             } else if (t == TileType::TorchWall) {
                 z.setGround(x, y, z.isDungeon ? TileType::DungeonWall : TileType::StoneWall);
             } else if (t == TileType::Tree || t == TileType::PineTree || t == TileType::Bush) {
-                z.setGround(x, y, TileType::Grass);
+                z.setGround(x, y, woodland);
             } else {
                 z.setGround(x, y, pickNeighborFloor(x, y));
             }
@@ -887,6 +911,8 @@ QMap<QString, Item> createItems(const QString& locale) {
         item.healHp = o.value(QStringLiteral("healHp")).toInt(0);
         item.healMp = o.value(QStringLiteral("healMp")).toInt(0);
         item.curesParty = o.value(QStringLiteral("curesParty")).toBool(false);
+        item.twoHanded = o.value(QStringLiteral("twoHanded")).toBool(false);
+        item.isStaff = o.value(QStringLiteral("isStaff")).toBool(false);
         applyItemLocale(item, bundle);
         db[item.id] = item;
     }
@@ -1151,8 +1177,16 @@ QStringList validateAllData() {
             errors.append(QStringLiteral("Unknown spell targetType for %1").arg(id));
     }
     for (const QJsonValue& v : campaign.value(QStringLiteral("quests")).toArray()) questIds.insert(v.toString());
-    for (const QJsonValue& v : campaign.value(QStringLiteral("recruits")).toArray())
-        recruitIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+    for (const QJsonValue& v : campaign.value(QStringLiteral("recruits")).toArray()) {
+        const QJsonObject ro = v.toObject();
+        const QString rid = ro.value(QStringLiteral("id")).toString();
+        recruitIds.insert(rid);
+        const QJsonObject eq = ro.value(QStringLiteral("character")).toObject().value(QStringLiteral("equipped")).toObject();
+        for (auto it = eq.constBegin(); it != eq.constEnd(); ++it) {
+            if (!itemIds.contains(it.value().toString()))
+                errors.append(QStringLiteral("Recruit %1 unknown equipped item: %2").arg(rid, it.value().toString()));
+        }
+    }
     for (const QJsonValue& v : campaign.value(QStringLiteral("spawnedMonsters")).toArray())
         spawnedIds.insert(v.toObject().value(QStringLiteral("id")).toString());
 

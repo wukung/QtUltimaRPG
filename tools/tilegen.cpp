@@ -371,6 +371,49 @@ Col groundAt(TileType t, int x, int y, int f) {
         if (e < 3.2) return {244, 136, 36};
         return mix({120, 34, 20}, {168, 52, 24}, hash(v.id, 2, 5) / 255.0);
     }
+    case TileType::MoonGrass: {
+        const double n = vnoise(x / 10.0, y / 10.0, 8, 92);
+        Col c = mix({62, 118, 128}, {96, 162, 174}, std::round(n * 4) / 4);
+        const int h = hash(wrap(x, 96), wrap(y, 96), 94);
+        if (h > 250) return {220, 246, 255};
+        if (h > 236) return mul(c, 1.24);
+        if (h < 18) return mul(c, 0.78);
+        return c;
+    }
+    case TileType::MossFloor: {
+        const double n = vnoise(x / 9.0, y / 9.0, 10, 101);
+        Col c = mix({42, 74, 42}, {74, 108, 58}, std::round(n * 4) / 4);
+        const int h = hash(wrap(x, 96), wrap(y, 96), 103);
+        if (h > 240) return {108, 86, 56}; // fallen pine needle
+        if (h < 22) return mul(c, 0.72);
+        return c;
+    }
+    case TileType::ObsidianFloor: {
+        const int off = (y / 24) % 2 ? 12 : 0, u = wrap(x + off, 96), lx = u % 24, ly = y % 24;
+        Col c = mul({42, 34, 62}, 0.9 + 0.2 * hash(u / 24, y / 24, 107) / 255.0);
+        if (lx == 0 || ly == 0) return {112, 92, 54}; // faint gilded star-grid seam
+        if (lx == 1 || ly == 1) return mul(c, 1.25);
+        if ((lx == 12 && ly == 12) && hash(u / 24, y / 24, 109) > 150) return {198, 168, 92};
+        return c;
+    }
+    case TileType::SunkenFloor: {
+        const int off = (y / 24) % 2 ? 12 : 0, u = wrap(x + off, 96), lx = u % 24, ly = y % 24;
+        Col c = mul({58, 92, 98}, 0.88 + 0.2 * hash(u / 24, y / 24, 113) / 255.0);
+        if (lx == 0 || ly == 0) return {30, 52, 58};
+        if (lx == 1 || ly == 1) return mul(c, 1.2);
+        const int h = hash(x / 3, y / 3, 115);
+        if (h > 228) return {54, 128, 104}; // sea algae patina
+        return c;
+    }
+    case TileType::FlagstonePath: {
+        const int row = y / 16;
+        const int off = (row & 1) ? 12 : 0;
+        const int u = wrap(x + off, 96), lx = u % 24, ly = y % 16;
+        Col c = mul({136, 144, 152}, 0.9 + 0.16 * hash(u / 24, row, 121) / 255.0);
+        if (lx == 0 || ly == 0) return {78, 82, 88};
+        if (lx == 1 || ly == 1) return mul(c, 1.15);
+        return mul(c, 0.96 + 0.08 * hash(x / 2, y / 2, 123) / 255.0);
+    }
     default: return CLEAR;
     }
 }
@@ -383,7 +426,10 @@ void makeGround() {
         {TileType::Grass, "grass"}, {TileType::TallGrass, "tall_grass"}, {TileType::Path, "path"},
         {TileType::Cobble, "cobble"}, {TileType::WoodFloor, "wood_floor"}, {TileType::StoneFloor, "stone_floor"},
         {TileType::DarkFloor, "dark_floor"}, {TileType::Sand, "sand"}, {TileType::ShallowWater, "shallow_water"},
-        {TileType::DeepWater, "deep_water"}, {TileType::Lava, "lava"}};
+        {TileType::DeepWater, "deep_water"}, {TileType::Lava, "lava"},
+        {TileType::MoonGrass, "moon_grass"}, {TileType::MossFloor, "moss_floor"},
+        {TileType::ObsidianFloor, "obsidian_floor"}, {TileType::SunkenFloor, "sunken_floor"},
+        {TileType::FlagstonePath, "flagstone_path"}};
     for (const auto& kind : kinds) {
         const bool anim = kind.first == TileType::ShallowWater || kind.first == TileType::DeepWater || kind.first == TileType::Lava;
         for (int f = 0; f < 4; ++f) { // 靜態地面：96x96 的四個象限；水與熔岩：四格動畫
@@ -483,6 +529,15 @@ void makeWalls() {
         wall(StoneWall, blockTex({156, 150, 140}), WALL_H, "stone_wall");
         wall(DungeonWall, blockTex({96, 92, 112}, 16, 12), WALL_H, "dungeon_wall");
         wall(LowWall, blockTex({172, 166, 154}, 12, 7), 13, "low_wall");
+        // 白玉聖殿壁：淡象牙白大理石與淺金紋脈
+        const Tex marble = [ash = blockTex({226, 228, 222}, 16, 10)](V p, V n) {
+            Col c = ash(p, n);
+            const double vein = std::sin(p.x * 0.42 + p.z * 0.35 + std::sin(p.y * 0.25));
+            if (vein > 0.92 && n.z < 0.5) return mix(c, {204, 192, 156}, 0.55);
+            if (n.z > 0.5) return mix(c, {244, 246, 242}, 0.3);
+            return c;
+        };
+        wall(MarbleWall, marble, WALL_H, "marble_wall");
         // 木骨灰泥牆
         const Tex timber = [oak = woodTex(WOOD_D, true)](V p, V n) {
             if (n.z > 0.5) return mul(WOOD, wrap(fl(p.x + p.y), 8) == 0 ? 0.85 : 1.05);
@@ -498,6 +553,27 @@ void makeWalls() {
             return mul({223, 205, 173}, 0.87 + 0.15 * qMin(1.0, beam / 9) + 0.08 * grain);
         };
         wall(WoodWall, timber, WALL_H, "wood_wall");
+        // 東方式白牆朱柱：青磚基座、白灰粉牆、朱紅柱樑與暖光木格花窗
+        const Tex eastern = [brick = blockTex({92, 98, 108}, 10, 6)](V p, V n) {
+            const Col lacquer{154, 44, 40};
+            if (n.z > 0.5) return Col{116, 120, 126};
+            if (p.z < 12.5) return brick(p, n);
+            const double u = std::abs(n.x) > 0.5 ? p.y : p.x;
+            const double edge = qMin(u, 48.0 - u);
+            if (p.z > 43.0 || (p.z > 12.0 && p.z < 15.0) || edge < 3.4) return lacquer;
+            // 木格花窗
+            const double du = std::abs(u - 24.0);
+            if (du < 10.5 && p.z > 20.5 && p.z < 37.5) {
+                const bool frame = du > 8.6 || p.z < 22.3 || p.z > 35.7;
+                const bool mullion = std::abs(u - 24.0) < 0.9 || std::abs(p.z - 29.0) < 0.9 ||
+                                     std::abs(std::abs(u - 24.0) - 4.6) < 0.7;
+                if (frame || mullion) return Col{96, 54, 34};
+                return Col{238, 214, 152};
+            }
+            const double grain = hash(fl(u * 1.5), fl(p.z * 1.5), 49) / 255.0;
+            return mul({236, 232, 222}, 0.93 + 0.08 * grain);
+        };
+        wall(EasternWall, eastern, WALL_H, "eastern_wall");
     }
     for (int mask = 0; mask < 16; ++mask) {
         Model c; c.clip = true;
@@ -511,11 +587,27 @@ void makeWalls() {
         f.box(20, 20, 0, 28, 28, 25, woodTex(WOOD_L, true));
         render(Fence + mask, 0, f, "fence");
 
+        // 竹籬笆：青黃竹竿與深色竹節
+        Model bf; bf.clip = true;
+        const Tex bamboo = [](V p, V n) {
+            const double axis = (n.z > 0.5) ? p.x : p.z;
+            if (wrap(fl(axis), 7) == 0) return Col{96, 102, 54};
+            const double grain = hash(fl(p.x * 2), fl(p.y * 2), 91) / 255.0;
+            return mul({156, 172, 92}, 0.88 + 0.2 * grain);
+        };
+        for (double z : {7.0, 16.0}) arms(bf, fm, 22.5, 25.5, z, z + 3.2, bamboo);
+        for (double x : {10.0, 24.0, 38.0}) {
+            bf.prism({x, 24, 0}, 2.3, 2.3, 26, 0.96, bamboo, 8);
+        }
+        render(BambooFence + mask, 0, bf, "bamboo_fence");
+
         if (mask & N) continue;
-        for (int blue = 0; blue < 2; ++blue) {
+        for (int style = 0; style < 3; ++style) {
             Model r; r.clip = false;
-            const Col rc = blue ? Col{66, 94, 152} : Col{172, 66, 48};
-            const Tex shingle = [rc](V p, V n) {
+            const Col rc = style == 1 ? Col{66, 94, 152}
+                         : style == 2 ? Col{68, 76, 88}
+                                      : Col{172, 66, 48};
+            const Tex shingle = [rc, style](V p, V n) {
                 if (std::abs(n.x) > 0.5) return mul(WOOD, wrap(fl(p.y), 6) == 0 ? 0.7 : 1.0);
                 const int row = fl(p.z / 4);
                 const double u = p.x + (row & 1 ? 4 : 0);
@@ -523,11 +615,25 @@ void makeWalls() {
                 const double x = u - col * 8, y = p.z - row * 4;
                 const double lip = 0.65 + 0.45 * std::pow((x - 4) / 4, 2);
                 if (x < 0.3 || y < lip * 0.55) return mul(rc, 0.58);
-                const double variation = hash(wrap(col, 6), row, 14) / 255.0;
+                const double variation = hash(wrap(col, 6), row, style == 2 ? 41 : 14) / 255.0;
                 const double flecks = hash(fl(p.x * 2), fl(p.z * 2), 68) / 255.0;
                 return mul(rc, 0.79 + 0.31 * variation + 0.08 * flecks + (y < lip + 0.45 ? 0.17 : 0.0));
             };
-            const Tex plaster = [](V p, V) {
+            const Tex plaster = [style](V p, V n) {
+                if (style == 2) {
+                    if (p.z < 12.5) return mul({92, 98, 108}, (wrap(fl(p.x), 10) == 0 || wrap(fl(p.z), 6) == 0) ? 0.65 : 1.0);
+                    if (p.z > 43.0 || (p.z > 12.0 && p.z < 15.0) || p.x < 10.5 || p.x > 37.5 || std::abs(p.x - 24) < 2.2) {
+                        return Col{154, 44, 40};
+                    }
+                    const double du = std::abs(p.x - 24);
+                    if (n.y > 0.5 && du < 10 && p.z > 20 && p.z < 37) {
+                        if (du > 8.2 || p.z < 22 || p.z > 35 || std::abs(p.z - 28.5) < 0.9 || std::abs(du - 4.5) < 0.7) {
+                            return Col{96, 54, 34};
+                        }
+                        return Col{238, 214, 152};
+                    }
+                    return Col{236, 232, 222};
+                }
                 return (p.z < 5 || std::abs(p.z - 24) < 2 || std::abs(p.x - 24) < 2.5) ? mul(WOOD_D, 0.95) : Col{206, 188, 152};
             };
             const double x0 = (mask & W) ? 0 : 8, x1 = (mask & E) ? T : 40;
@@ -538,9 +644,17 @@ void makeWalls() {
             const double ridge = 72;
             r.convex({{{1, 0, 0}, rx1}, {{-1, 0, 0}, -rx0}, {{0, 0, -1}, -WALL_H},
                       {ns, dot(ns, {0, 24, ridge})}, {nn, dot(nn, {0, 24, ridge})}}, shingle);
-            // The ridge cap overlaps the upper course of shingles.
-            r.box(rx0, 22.8, ridge - 1.5, rx1, 25.2, ridge + 0.8, speckle(mul(rc, 0.86), 19));
-            render((blue ? RoofBlue : RoofRed) + mask, 0, r, blue ? "roof_blue" : "roof_red");
+            const Col capCol = style == 2 ? Col{176, 178, 186} : mul(rc, 0.86);
+            r.box(rx0, 22.8, ridge - 1.5, rx1, 25.2, ridge + 0.8, speckle(capCol, 19));
+            if (style == 2) {
+                // 朱紅屋簷楣板與微翹正脊脊飾
+                r.box(rx0, 0.5, WALL_H - 2.0, rx1, 47.5, WALL_H + 0.6, flat({154, 44, 40}));
+                if (!(mask & W)) r.box(rx0 - 1.0, 22.0, ridge - 0.5, rx0 + 3.0, 26.0, ridge + 5.0, flat({182, 184, 192}));
+                if (!(mask & E)) r.box(rx1 - 3.0, 22.0, ridge - 0.5, rx1 + 1.0, 26.0, ridge + 5.0, flat({182, 184, 192}));
+            }
+            const int rBase = style == 1 ? RoofBlue : style == 2 ? RoofDark : RoofRed;
+            const QString rName = style == 1 ? "roof_blue" : style == 2 ? "roof_dark" : "roof_red";
+            render(rBase + mask, 0, r, rName);
         }
     }
 }
@@ -582,6 +696,107 @@ void makeScenery() {
             }, 11);
         }
         render(id(TileType::PineTree), 0, m, "pine");
+    }
+    {
+        // 百年老榕樹：粗大盤根、垂落鬚根與寬闊深綠樹冠
+        Model m;
+        const Tex bark = speckle({96, 72, 50}, 7, 0.28);
+        m.prism({24, 28, 0}, 8.5, 7, 34, 0.72, bark, 10);
+        for (int i = 0; i < 6; ++i) {
+            const double a = i * 1.047 + 0.3;
+            m.rod({24 + 5 * std::cos(a), 28 + 4 * std::sin(a), 10},
+                  {24 + 13 * std::cos(a), 28 + 10 * std::sin(a), 1}, 2.4, flat({92, 68, 46}));
+        }
+        for (int i = 0; i < 8; ++i) {
+            const double a = i * 0.785 + 0.2;
+            const double rx = 14 + (i % 2) * 3;
+            m.rod({24 + rx * std::cos(a), 28 + rx * 0.7 * std::sin(a), 36},
+                  {24 + (rx + 1) * std::cos(a), 28 + (rx + 1) * 0.7 * std::sin(a), 9.0 + (i % 3) * 4},
+                  0.85, flat({108, 82, 56}));
+        }
+        const Tex bLeaf = [](V p, V) {
+            const int h = hash(fl(p.x / 2.4), fl((p.y - p.z) / 2.4), 77);
+            return mul({54, 128, 62}, h > 205 ? 1.28 : h < 60 ? 0.76 : 1.0);
+        };
+        const double b[][4] = {
+            {24, 28, 46, 19}, {8, 28, 42, 12}, {40, 28, 42, 12},
+            {15, 21, 52, 12}, {33, 22, 52, 12}, {24, 37, 41, 13},
+            {24, 29, 58, 12}, {12, 36, 46, 9}, {36, 36, 46, 9}
+        };
+        for (auto& v : b) m.ell({v[0], v[1], v[2]}, {v[3], v[3] * 0.82, v[3] * 0.68}, bLeaf);
+        render(id(TileType::BanyanTree), 0, m, "banyan_tree");
+    }
+    {
+        // 海濱棕櫚樹：微彎環紋樹幹與放射狀椰葉
+        Model m;
+        const Tex trunk = [](V p, V) {
+            return mul({148, 112, 74}, wrap(fl(p.z), 5) == 0 ? 0.72 : 1.0);
+        };
+        for (int i = 0; i < 8; ++i) {
+            const double t = i / 7.0;
+            m.ell({24 + 4 * std::sin(t * 1.4), 28 - 2 * t, 3 + i * 6.4}, {4.2 - t * 1.2, 3.8 - t, 4.0}, trunk);
+        }
+        const V top{28, 26, 51};
+        for (int i = 0; i < 3; ++i) {
+            const double a = i * 2.094 + 0.4;
+            m.ell(top + V{3.2 * std::cos(a), 3.0 * std::sin(a), -2.5}, {2.6, 2.4, 2.6}, flat({108, 72, 38}));
+        }
+        for (int i = 0; i < 7; ++i) {
+            const double a = i * (2 * PI / 7) + 0.25;
+            for (int j = 1; j <= 6; ++j) {
+                const double s = j / 6.0;
+                const V p = top + V{20 * s * std::cos(a), 17 * s * std::sin(a), 9 * s - 16 * s * s};
+                m.ell(p, {4.4 - s * 1.6, 3.8 - s * 1.3, 1.9}, flat(mul({66, 152, 66}, j % 2 ? 1.15 : 0.9)));
+            }
+        }
+        render(id(TileType::CoastalPalm), 0, m, "coastal_palm");
+    }
+    {
+        // 月輝銀柳：銀白樹幹與垂落發光的青銀柳絲
+        Model m;
+        m.prism({24, 28, 0}, 5.5, 5, 36, 0.7, speckle({184, 188, 198}, 8, 0.16), 9);
+        const Tex willow = [](V p, V) {
+            if (p.z < 24 && hash(fl(p.x), fl(p.z), 31) > 220) return glow(192, 242, 255);
+            return mul({132, 194, 206}, 0.85 + 0.25 * (hash(fl(p.x / 2), fl(p.z / 2), 37) / 255.0));
+        };
+        const double b[][4] = {{24, 28, 48, 16}, {12, 29, 44, 10}, {36, 29, 44, 10}, {24, 20, 54, 11}, {24, 36, 46, 10}};
+        for (auto& v : b) m.ell({v[0], v[1], v[2]}, {v[3], v[3] * 0.82, v[3] * 0.68}, willow);
+        for (int i = 0; i < 10; ++i) {
+            const double a = i * (2 * PI / 10);
+            const double rx = 14 + (i % 2) * 3;
+            m.rod({24 + rx * std::cos(a), 28 + rx * 0.78 * std::sin(a), 42},
+                  {24 + (rx + 1.5) * std::cos(a), 28 + (rx + 1.5) * 0.78 * std::sin(a), 14 + (i % 3) * 4.0},
+                  1.15, willow);
+        }
+        render(id(TileType::MoonWillow), 0, m, "moon_willow");
+    }
+    {
+        // 儀仗柏樹：修剪整齊的鐵冠城高聳尖柏
+        Model m;
+        m.box(14, 19, 0, 34, 37, 6, blockTex(STONE, 10, 6));
+        m.prism({24, 28, 6}, 3.6, 3.6, 10, 0.9, flat(WOOD_D), 8);
+        const Tex cypr = [](V p, V) {
+            const int h = hash(fl(p.x / 2), fl(p.z / 2), 63);
+            return mul({38, 86, 54}, h > 200 ? 1.28 : h < 60 ? 0.78 : 1.0);
+        };
+        m.prism({24, 28, 12}, 11.5, 10.5, 24, 0.82, cypr, 12);
+        m.prism({24, 28, 34}, 9.6, 8.6, 26, 0.14, cypr, 12);
+        render(id(TileType::CypressTree), 0, m, "cypress_tree");
+    }
+    {
+        // 翠竹叢：五桿高聳竹節翠竹與頂端竹葉
+        Model m;
+        const Tex stalk = [](V p, V) {
+            if (wrap(fl(p.z), 8) == 0) return Col{66, 108, 52};
+            return mul({112, 174, 86}, 0.9 + 0.16 * (hash(fl(p.x), fl(p.y), 73) / 255.0));
+        };
+        const double pts[][3] = {{16, 24, 54}, {24, 20, 60}, {32, 25, 52}, {20, 34, 48}, {30, 33, 56}};
+        for (auto& pt : pts) {
+            m.prism({pt[0], pt[1], 0}, 2.4, 2.2, pt[2], 0.75, stalk, 8);
+            m.ell({pt[0], pt[1], pt[2] - 2}, {7.5, 6.2, 4.4}, flat({78, 152, 68}));
+            m.ell({pt[0] + 3, pt[1] + 2, pt[2] - 9}, {5.4, 4.2, 3.0}, flat({92, 166, 76}));
+        }
+        render(id(TileType::BambooClump), 0, m, "bamboo_clump");
     }
     {
         Model m;
@@ -812,7 +1027,9 @@ void makeScenery() {
 
 void makeObjects() {
     const QStringList& names = TileIds::objectNames();
-    for (const QString& n : names) for (int f = 0; f < ((n == "candelabra" || n == "brazier") ? 4 : 1); ++f) {
+    for (const QString& n : names) for (int f = 0; f < ((n == "candelabra" || n == "brazier" || n == "paper_lantern" || n == "incense_burner" ||
+                                                           n == "salt_lamp" || n == "moon_lotus" || n == "forge_hearth" || n == "astral_orrery" ||
+                                                           n == "abyssal_obelisk" || n == "inn_banner") ? 4 : 1); ++f) {
         Model m;
         if (n == "barrel") {
             const Tex t = [](V p, V nn) {
@@ -958,6 +1175,210 @@ void makeObjects() {
             m.prism({24, 28, 20}, 11.6, 10, 2, 1, flat({176, 132, 62}), 12);
             m.prism({24, 28, 21.5}, 9.5, 8, 1, 1, flat(glow(214, 80, 28)), 12);
             flame(m, {24, 28, 22}, 3.8, f); flame(m, {19, 29, 22}, 2.2, f + 1); flame(m, {29, 29, 22}, 2.2, f + 3);
+        } else if (n == "paper_lantern") {
+            const double sway = std::sin(f * PI / 2) * 0.9;
+            const double pulse = 0.92 + 0.08 * std::cos(f * PI / 2);
+            m.prism({24, 28, 0}, 5.5, 5, 4, 0.8, flat(STONE_D), 8);
+            m.rod({24, 28, 3}, {24, 28, 52}, 1.7, flat(WOOD_D));
+            m.rod({24, 28, 49}, {33, 28, 49}, 1.3, flat(WOOD_D));
+            m.rod({33, 28, 49}, {33 + sway, 28, 43}, 0.6, flat(GOLD));
+            m.ell({33 + sway, 28, 37}, {6.4, 6.0, 6.8}, [pulse](V p, V) {
+                if (std::abs(p.z - 42.5) < 1.2 || std::abs(p.z - 31.5) < 1.2) return GOLD;
+                return glow(int(232 * pulse), int(92 * pulse), int(48 * pulse));
+            });
+            m.ell({33 + sway, 31, 37}, {3.0, 2.2, 4.0}, flat(glow(255, 212, 120)));
+            m.rod({33 + sway, 28, 30.5}, {33 + sway * 1.4, 28, 25}, 0.9, flat({204, 48, 44}));
+        } else if (n == "water_jar") {
+            const Tex ceramic = [](V p, V nn) {
+                if (nn.z > 0.5) return Col{58, 128, 184};
+                return mul({132, 102, 74}, (p.z > 15 && p.z < 18) ? 0.78 : 1.0);
+            };
+            m.prism({24, 28, 0}, 12.5, 11, 13, 1.15, ceramic, 14);
+            m.prism({24, 28, 13}, 14.3, 12.6, 6, 0.9, ceramic, 14);
+            m.prism({24, 28, 18}, 11.4, 10, 1.4, 1.0, flat({78, 168, 216}), 14);
+            m.rod({19, 28, 20}, {33, 25, 24}, 1.0, flat(WOOD_L));
+            m.ell({19, 28, 20}, {2.8, 2.4, 2.0}, flat(WOOD));
+        } else if (n == "wine_jar") {
+            const Tex clay = [](V p, V nn) {
+                if (nn.y > 0.5 && std::abs(p.x - 24) < 3.6 && p.z > 7 && p.z < 17) return Col{196, 44, 44};
+                if (nn.z > 0.5) return Col{192, 62, 52};
+                return mul({144, 82, 52}, wrap(fl(p.z), 6) == 0 ? 0.82 : 1.0);
+            };
+            m.prism({24, 28, 0}, 10, 9, 12, 1.18, clay, 14);
+            m.prism({24, 28, 12}, 11.8, 10.6, 7, 0.72, clay, 14);
+            m.prism({24, 28, 19}, 8.6, 7.6, 3.2, 0.95, flat({204, 48, 44}), 14);
+            m.prism({24, 28, 18.5}, 9.0, 8.0, 1.2, 1.0, flat({212, 188, 128}), 14);
+        } else if (n == "incense_burner") {
+            for (int i = 0; i < 3; ++i) {
+                const double a = i * 2.094 + 0.5;
+                m.rod({24 + 8 * std::cos(a), 28 + 7 * std::sin(a), 0},
+                      {24 + 6 * std::cos(a), 28 + 5 * std::sin(a), 10}, 1.6, flat(mul(GOLD, 0.72)));
+            }
+            m.prism({24, 28, 8}, 9.5, 8.2, 8, 1.12, speckle({176, 134, 62}, 11, 0.14), 12);
+            m.prism({24, 28, 15.5}, 8.4, 7.2, 1.6, 1.0, flat({190, 186, 178}), 12);
+            for (int i = -1; i <= 1; ++i) {
+                m.rod({24.0 + i * 2.6, 28, 16}, {24.0 + i * 3.0, 28, 25}, 0.55, flat({138, 92, 52}));
+                m.ell({24.0 + i * 3.0, 28, 25.4}, {0.9, 0.9, 0.9}, flat(glow(255, 118, 48)));
+            }
+            const double sway = std::sin(f * PI / 2) * 2.2;
+            m.ell({24 + sway * 0.5, 28, 29}, {2.4, 1.8, 2.2}, flat({226, 224, 218, 150}));
+            m.ell({24 - sway, 28, 34}, {3.2, 2.2, 2.6}, flat({226, 224, 218, 110}));
+        } else if (n == "herb_cabinet") {
+            const Tex woodBody = woodTex({96, 56, 34}, true);
+            m.box(5, 18, 0, 43, 33, 42, woodBody);
+            m.box(4, 17, 40, 44, 34, 43, woodTex(WOOD_L));
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 4; ++c) {
+                    const double x = 7 + c * 8.6, z = 3 + r * 7.2;
+                    m.box(x, 32.8, z, x + 7.6, 34.0, z + 6.0, flat({134, 82, 48}));
+                    m.ell({x + 3.8, 34.4, z + 3.0}, {1.1, 0.8, 1.1}, flat(GOLD));
+                }
+            }
+        } else if (n == "roast_feast") {
+            m.shadow = false;
+            m.prism({22, 24, 0}, 12, 9.5, 1.6, 1.12, flat({238, 236, 228}), 14);
+            m.ell({21, 24, 4.5}, {7.8, 5.4, 4.4}, speckle({196, 108, 42}, 15, 0.22));
+            m.ell({15, 26, 3.2}, {3.2, 2.2, 2.2}, flat({176, 86, 34}));
+            m.ell({28, 22, 3.2}, {2.8, 2.0, 2.0}, flat({176, 86, 34}));
+            m.prism({36, 29, 0}, 3.6, 3.4, 4.6, 0.9, flat({228, 228, 220}), 10);
+            m.rod({30, 32, 1.2}, {41, 34, 1.2}, 0.6, flat(WOOD_D));
+        } else if (n == "stone_bench") {
+            m.box(8, 22, 0, 14, 34, 9, blockTex(STONE_D, 6, 9));
+            m.box(34, 22, 0, 40, 34, 9, blockTex(STONE_D, 6, 9));
+            m.box(4, 20, 9, 44, 36, 14, blockTex({168, 164, 156}, 10, 5));
+        } else if (n == "wagon") {
+            m.box(8, 16, 8, 40, 36, 12, woodTex(WOOD));
+            for (double y : {16.0, 34.0}) m.box(8, y, 12, 40, y + 2, 22, woodTex(WOOD_L));
+            m.box(8, 16, 12, 10, 36, 22, woodTex(WOOD_L));
+            m.rod({40, 20, 11}, {47, 20, 11}, 1.4, flat(WOOD_D));
+            m.rod({40, 32, 11}, {47, 32, 11}, 1.4, flat(WOOD_D));
+            m.box(12, 20, 12, 26, 32, 21, speckle({198, 174, 128}, 4));
+            m.box(26, 21, 12, 37, 31, 19, flat({112, 134, 168}));
+            for (double y : {14.5, 36.5}) {
+                m.ell({24, y, 9}, {9, 1.8, 9}, flat(WOOD_D));
+                m.ell({24, y + (y > 25 ? 0.5 : -0.5), 9}, {3.2, 1.6, 3.2}, flat(IRON_D));
+            }
+        } else if (n == "salt_lamp") {
+            const double pulse = 0.9 + 0.1 * std::sin(f * PI / 2);
+            m.prism({24, 28, 0}, 6, 5.2, 5, 0.85, flat(STONE_D), 8);
+            m.rod({24, 28, 4}, {24, 28, 44}, 2.0, flat(WOOD_D));
+            m.box(18, 22, 42, 30, 34, 44, flat(IRON_D));
+            m.ell({24, 28, 49}, {4.8, 4.5, 5.4}, flat(glow(int(255 * pulse), int(214 * pulse), int(124 * pulse))));
+            m.box(18, 22, 53, 30, 34, 55, flat(IRON_D));
+        } else if (n == "anchor_post") {
+            m.prism({20, 28, 0}, 6, 5.5, 22, 0.92, woodTex(WOOD_D, true), 10);
+            m.prism({20, 28, 13}, 6.8, 6.2, 3, 1.0, flat({188, 162, 112}), 10);
+            m.rod({30, 30, 4}, {30, 26, 22}, 1.5, flat(IRON_D));
+            m.rod({25, 26, 19}, {35, 26, 19}, 1.2, flat(IRON));
+            m.ell({30, 30, 5}, {7.2, 2.2, 3.0}, flat(IRON_D));
+        } else if (n == "fish_rack") {
+            m.rod({10, 28, 0}, {10, 28, 26}, 1.6, flat(WOOD));
+            m.rod({38, 28, 0}, {38, 28, 26}, 1.6, flat(WOOD));
+            m.rod({8, 28, 24}, {40, 28, 24}, 1.4, flat(WOOD_L));
+            for (double x : {16.0, 24.0, 32.0}) {
+                m.rod({x, 28, 24}, {x, 28, 18}, 0.5, flat(PAPER));
+                m.ell({x, 28, 13}, {2.6, 1.2, 5.8}, flat({176, 196, 212}));
+            }
+        } else if (n == "moon_lotus") {
+            const double pulse = 0.85 + 0.15 * std::sin(f * PI / 2);
+            m.ell({24, 28, 2}, {15, 12, 1.6}, flat({56, 118, 108}));
+            for (int i = 0; i < 6; ++i) {
+                const double a = i * (2 * PI / 6) + f * 0.08;
+                m.ell({24 + 8 * std::cos(a), 28 + 6.5 * std::sin(a), 6}, {5.2, 3.6, 4.0},
+                      flat(glow(int(176 * pulse), int(224 * pulse), int(252 * pulse))));
+            }
+            m.ell({24, 28, 9}, {4.2, 3.8, 3.4}, flat(glow(244, 250, 255)));
+        } else if (n == "knight_statue") {
+            m.box(10, 16, 0, 38, 40, 10, blockTex(STONE_D, 14, 5));
+            m.prism({24, 28, 10}, 7.8, 6.4, 26, 0.86, speckle(STONE, 12), 10);
+            m.ell({24, 28, 41}, {5.8, 5.4, 6.2}, speckle(STONE, 14));
+            m.prism({24, 28, 46}, 6.2, 5.6, 4, 0.4, flat(STONE_D), 8);
+            m.rod({24, 34, 10}, {24, 34, 34}, 1.3, flat({188, 190, 196}));
+            m.rod({19, 34, 29}, {29, 34, 29}, 1.2, flat(GOLD));
+        } else if (n == "joust_dummy") {
+            m.prism({24, 28, 0}, 5.5, 5, 4, 0.8, flat(WOOD_D), 8);
+            m.rod({24, 28, 3}, {24, 28, 34}, 2.0, flat(WOOD));
+            m.rod({10, 28, 25}, {38, 28, 25}, 1.6, flat(WOOD));
+            m.prism({24, 28, 14}, 7.4, 6.2, 16, 0.9, speckle({214, 186, 124}, 9), 10);
+            m.ell({13, 30, 24}, {4.8, 1.5, 5.2}, flat({168, 48, 48}));
+            m.ell({24, 28, 34}, {4.6, 4.4, 4.6}, flat({224, 198, 142}));
+        } else if (n == "forge_hearth") {
+            m.box(6, 14, 0, 42, 38, 18, blockTex(STONE_D, 12, 6));
+            m.box(10, 18, 17, 38, 34, 20, flat(glow(214, 72, 24)));
+            m.box(8, 12, 18, 18, 22, 36, blockTex(STONE_D, 10, 6));
+            flame(m, {26, 26, 20}, 3.6, f);
+            flame(m, {20, 27, 20}, 2.4, f + 1);
+            flame(m, {32, 27, 20}, 2.2, f + 2);
+        } else if (n == "glow_mushroom") {
+            m.shadow = false;
+            const double sh[][4] = {{17, 26, 13, 7}, {28, 22, 18, 9}, {30, 34, 11, 6}, {18, 34, 9, 5}};
+            for (auto& s : sh) {
+                m.rod({s[0], s[1], 0}, {s[0], s[1], s[2]}, 1.8, flat({188, 204, 188}));
+                m.ell({s[0], s[1], s[2] + 1}, {s[3], s[3] * 0.85, s[3] * 0.56}, flat(glow(78, 232, 168)));
+            }
+        } else if (n == "stalagmite") {
+            const double sp[][4] = {{18, 26, 28, 7}, {28, 24, 34, 8}, {24, 34, 18, 6}};
+            for (auto& s : sp) {
+                m.prism({s[0], s[1], 0}, s[3], s[3] * 0.85, s[2], 0.12, speckle({118, 116, 128}, 16, 0.2), 7);
+            }
+        } else if (n == "astral_orrery") {
+            const double ang = f * PI / 4;
+            m.prism({24, 28, 0}, 9, 7.6, 5, 0.8, flat(mul(GOLD, 0.72)), 10);
+            m.rod({24, 28, 5}, {24, 28, 20}, 1.8, flat(GOLD));
+            for (int i = 0; i < 16; ++i) {
+                const double a = i * (2 * PI / 16) + ang;
+                m.ell({24 + 12 * std::cos(a), 28 + 10 * std::sin(a), 26}, {1.6, 1.6, 1.6}, flat(GOLD));
+                m.ell({24 + 9 * std::cos(a), 28 + 3 * std::sin(a), 26 + 9 * std::sin(a)}, {1.3, 1.3, 1.3}, flat(GOLD));
+            }
+            m.ell({24, 28, 26}, {4.6, 4.6, 4.6}, flat(glow(120, 214, 255)));
+        } else if (n == "coral_cluster") {
+            const Col cr{222, 86, 108}, tip{255, 168, 178};
+            for (int i = 0; i < 6; ++i) {
+                const double a = i * 1.047 + 0.3, h = 14 + (i % 3) * 6;
+                m.rod({24, 28, 0}, {24 + 10 * std::cos(a), 28 + 8 * std::sin(a), h}, 2.4, flat(cr));
+                m.ell({24 + 10 * std::cos(a), 28 + 8 * std::sin(a), h + 1}, {2.8, 2.5, 2.5}, flat(i % 2 ? glow(106, 232, 224) : tip));
+            }
+        } else if (n == "abyssal_obelisk") {
+            const double pulse = 0.8 + 0.2 * std::sin(f * PI / 2);
+            const Tex obs = [pulse](V p, V nn) {
+                if (nn.y > 0.5 && std::abs(p.x - 24) < 2.2 && wrap(fl(p.z), 9) < 3 && p.z > 8 && p.z < 42) {
+                    return glow(int(214 * pulse), int(84 * pulse), int(255 * pulse));
+                }
+                return mul({46, 40, 56}, 0.9 + 0.16 * hash(fl(p.x / 2), fl(p.z / 2), 88) / 255.0);
+            };
+            m.box(13, 18, 0, 35, 38, 7, flat({58, 52, 68}));
+            m.prism({24, 28, 7}, 8.6, 7.6, 38, 0.55, obs, 6);
+            m.prism({24, 28, 45}, 4.8, 4.2, 9, 0.05, obs, 6);
+        } else if (n == "inn_banner") {
+            const double wave = std::sin(f * PI / 2) * 1.6;
+            m.prism({20, 28, 0}, 5.4, 5.0, 5, 0.82, flat(STONE_D), 8);
+            m.rod({20, 28, 4}, {20, 28, 56}, 1.8, flat({122, 68, 38}));
+            m.rod({20, 28, 53}, {38, 28, 53}, 1.3, flat({122, 68, 38}));
+            m.box(22, 27 + wave * 0.2, 26, 37, 29 + wave * 0.5, 52, [](V p, V) {
+                if (p.z < 29 || p.z > 49.5 || p.x < 24 || p.x > 35) return GOLD;
+                const double d = std::hypot(p.x - 29.5, p.z - 39.5);
+                if (d < 4.2 && d > 2.4) return GOLD;
+                return Col{182, 42, 38};
+            });
+            m.ell({20, 28, 57}, {2.4, 2.4, 2.4}, flat(GOLD));
+        } else if (n == "shop_plaque") {
+            m.rod({11, 28, 0}, {11, 28, 28}, 1.8, flat({154, 44, 40}));
+            m.rod({37, 28, 0}, {37, 28, 28}, 1.8, flat({154, 44, 40}));
+            m.box(6, 26, 20, 42, 31, 34, [](V p, V nn) {
+                if (nn.y > 0.5) {
+                    if (p.x < 8.5 || p.x > 39.5 || p.z < 22 || p.z > 32) return GOLD;
+                    if (std::abs(p.z - 27) < 1.2 && (wrap(fl(p.x), 8) > 1 && wrap(fl(p.x), 8) < 6) && p.x > 11 && p.x < 37) return GOLD;
+                }
+                return Col{38, 28, 24};
+            });
+        } else if (n == "stone_lion") {
+            m.box(12, 16, 0, 36, 40, 8, blockTex({164, 160, 152}, 12, 4));
+            m.ell({24, 26, 15}, {8.2, 9.2, 8.2}, speckle({192, 188, 178}, 27, 0.14));
+            m.ell({24, 30, 25}, {7.8, 7.2, 7.6}, speckle({206, 202, 192}, 29, 0.16));
+            m.ell({24, 35.5, 24}, {4.4, 3.2, 3.4}, flat({178, 174, 164}));
+            m.ell({20, 36.2, 27}, {1.3, 1.0, 1.3}, flat({68, 60, 56}));
+            m.ell({28, 36.2, 27}, {1.3, 1.0, 1.3}, flat({68, 60, 56}));
+            for (double x : {18.5, 29.5}) m.ell({x, 34, 11}, {3.0, 3.6, 3.4}, flat({198, 194, 184}));
         }
         render(TileIds::objectId(n), f, m, n);
     }
@@ -1126,6 +1547,83 @@ void creature(Model& m, const QString& n, Direction dir, int f) {
         m.ell({0, 26.6, 23.6}, {1.5, 1.4, 1.3}, flat(INK));
         for (int a : {-1, 1}) m.prism({a * 3.4, 13.5, 28}, 2.2, 1.8, 6.5, 0.1, flat(dark), 6);
         m.rod({0, -12, 19}, {s * 2, -23, 14}, 2.9, flat(dark));
+    } else if (n == "wild_boar") {
+        const Col hide{94, 68, 52}, dark{60, 42, 34};
+        for (int a : {-1, 1}) for (int c : {-1, 1}) {
+            const double sg = a * c * sw * 4;
+            m.rod({a * 4.4, c * 8.0, 11}, {a * 4.4, c * 8.0 + sg, 2}, 2.4, flat(dark));
+            m.ell({a * 4.4, c * 8.0 + sg + 1.0, 1.5}, {2.4, 2.8, 1.8}, flat(INK));
+        }
+        m.ell({0, -1, 15}, {8.2, 12.6, 7.6}, speckle(hide, 12, 0.22));
+        for (int i = -2; i <= 2; ++i) m.ell({0, i * 4.2, 22.6 - std::abs(i) * 0.4}, {2.4, 3.2, 2.2}, flat(dark));
+        m.ell({0, 11.5, 16}, {6.8, 6.4, 6.2}, eyes(hide, 17.5, 3.0, glow(255, 120, 60), 1.4));
+        m.ell({0, 18.2, 13.5}, {3.6, 4.2, 3.0}, flat({156, 108, 96}));
+        for (int a : {-1, 1}) {
+            m.rod({a * 3.0, 16.5, 12.5}, {a * 5.6, 20.0, 18.0}, 1.1, flat({244, 238, 220}));
+            m.prism({a * 4.0, 9.0, 20.5}, 2.2, 1.6, 4.5, 0.3, flat(dark), 6);
+        }
+        m.rod({0, -13, 15}, {s * 2.5, -19, 12}, 1.4, flat(dark));
+    } else if (n == "mountain_tiger") {
+        const Col fur{218, 134, 48}, belly{242, 226, 194};
+        const Tex stripe = [=](V p, V) {
+            const V l = loc(p);
+            if (p.z < 11.5 && std::abs(l.x) < 4.5) return belly;
+            if (std::sin(l.y * 0.85 + l.x * 0.25) > 0.62) return Col{36, 28, 24};
+            return mul(fur, 0.94 + 0.12 * (hash(fl(l.x), fl(l.y), 23) / 255.0));
+        };
+        for (int a : {-1, 1}) for (int c : {-1, 1}) {
+            const double sg = a * c * sw * 4.5;
+            m.rod({a * 4.6, c * 9.5, 14}, {a * 4.6, c * 9.5 + sg, 2}, 2.6, stripe);
+            m.ell({a * 4.6, c * 9.5 + sg + 1.5, 1.6}, {2.9, 3.4, 1.9}, flat(fur));
+        }
+        m.ell({0, 0, 17}, {7.4, 14.5, 7.2}, stripe);
+        m.ell({0, 9, 19.5}, {8.2, 7.2, 7.6}, stripe);
+        m.ell({0, 17, 23}, {6.4, 6.2, 5.8}, eyes(fur, 24.4, 2.8, glow(255, 226, 86), 1.4));
+        m.ell({0, 22.8, 20.6}, {3.6, 3.2, 2.6}, flat(belly));
+        m.ell({0, 25.6, 21.8}, {1.6, 1.2, 1.2}, flat(INK));
+        for (int a : {-1, 1}) m.prism({a * 4.4, 14.5, 27.5}, 2.2, 1.8, 4.6, 0.25, flat(Col{36, 28, 24}), 6);
+        m.rod({0, -13, 18}, {s * 3.5, -26, 15 + s * 2}, 2.2, stripe);
+    } else if (n == "mist_wisp") {
+        const double z = 10 + s * 2.0;
+        const Col c{148, 232, 252, 220};
+        m.ell({0, 0, z + 14}, {8.6, 7.8, 9.6}, eyes(c, z + 15.5, 3.2, glow(255, 255, 255), 1.8));
+        m.prism({0, -2, z + 2}, 4.0, 3.6, 12, 1.6, flat(c), 10);
+        m.ell({9.0 * std::cos(f * PI / 2), 9.0 * std::sin(f * PI / 2), z + 14}, {2.2, 2.2, 2.2}, flat(glow(214, 248, 255)));
+        m.ell({-8.0 * std::cos(f * PI / 2), 6.0, z + 21}, {1.6, 1.6, 1.6}, flat(glow(166, 236, 255)));
+    } else if (n == "forest_spider") {
+        const Col dark{44, 48, 52}, stripe{86, 168, 86};
+        m.ell({0, -7, 13}, {9.4, 9.6, 7.8}, [=](V p, V) {
+            return std::abs(loc(p).x) < 2.2 ? stripe : dark;
+        });
+        m.ell({0, 7, 11}, {6.4, 5.6, 5.0}, eyes(dark, 12.2, 2.6, glow(255, 64, 52), 1.3));
+        for (int a : {-1, 1}) {
+            m.rod({a * 2.6, 12, 9.5}, {a * 2.0, 15.5, 7.5}, 1.0, flat({206, 206, 196}));
+            for (int l = 0; l < 4; ++l) {
+                const double y = -4 + l * 4.5, lift = ((l + (a > 0)) % 2 ? 1 : -1) * sw * 2.6;
+                m.rod({a * 6.0, y, 11}, {a * 14.0, y + lift, 14}, 1.2, flat(dark));
+                m.rod({a * 14.0, y + lift, 14}, {a * 18.0, y + lift * 1.4, 2}, 1.0, flat(dark));
+            }
+        }
+    } else if (n == "cave_slime") {
+        const double sx = 1.0 + 0.1 * sw, sy = 1.0 - 0.08 * sw;
+        const Col body{58, 186, 138, 215};
+        m.ell({0, 0, 9}, {13.0 * sx, 11.4 * sy, 10.6}, eyes(body, 11.5, 3.8, Col{18, 42, 34}, 1.7));
+        m.ell({0, -1, 12}, {5.0, 4.4, 4.6}, flat(glow(168, 255, 206)));
+        m.ell({6.0 * sx, 6.0, 4.0}, {3.2, 2.8, 2.4}, flat(body));
+    } else if (n == "abyssal_crab") {
+        const Col shell{178, 52, 46}, dark{112, 32, 32};
+        m.ell({0, -2, 12}, {13.0, 10.4, 7.2}, speckle(shell, 19, 0.18));
+        for (int a : {-1, 1}) {
+            m.rod({a * 4.0, 6.0, 15.0}, {a * 4.6, 9.5, 20.0}, 1.1, flat(dark));
+            m.ell({a * 4.6, 9.8, 21.0}, {1.6, 1.6, 1.6}, flat(glow(255, 218, 76)));
+            // massive forward pincers
+            m.rod({a * 10.0, 4.0, 11.0}, {a * 13.0, 12.0, 13.0}, 2.4, flat(shell));
+            m.ell({a * 13.0, 16.5 + sw * a * 1.4, 13.0}, {4.2, 5.4, 3.4}, flat(shell));
+            for (int l = 0; l < 3; ++l) {
+                const double y = -7 + l * 5.0, lift = ((l + (a > 0)) % 2 ? 1 : -1) * sw * 2.2;
+                m.rod({a * 11.0, y, 9}, {a * 18.0, y + lift, 2}, 1.5, flat(dark));
+            }
+        }
     } else if (n == "bramble_sprite") {
         for (int a : {-1, 1}) m.rod({a * 4.0, 0, 8}, {a * 4.0, a * sw * 4, 1.5}, 2, flat(WOOD_D));
         m.ell({0, 0, 16}, {11, 9.5, 10}, [=](V p, V) {
@@ -1209,11 +1707,23 @@ Look lookOf(const QString& n) {
     else if (n == "cultist" || n == "cult_acolyte") { k.tunic = {96, 50, 104}; k.trim = {198, 60, 70}; k.robe = k.hood = true; if (n == "cult_acolyte") { k.weapon = 2; k.orb = {238, 74, 92}; } }
     else if (n == "inquisitor_archon") { k.hair = black; k.tunic = {126, 36, 62}; k.trim = GOLD; k.cape = {58, 32, 58}; k.crown = k.shield = true; k.weapon = 1; }
     else if (n == "malakor") { k.hair = grey; k.tunic = {76, 34, 74}; k.trim = GOLD; k.cape = {168, 36, 58}; k.robe = k.beard = k.crown = true; k.weapon = 2; k.orb = {255, 76, 116}; k.skin = {214, 190, 184}; }
+    else if (n == "chen_weisha") { k.hair = grey; k.tunic = {48, 116, 132}; k.trim = GOLD; k.robe = k.beard = true; k.cape = {36, 78, 92}; k.weapon = 1; }
+    else if (n == "scholar") { k.hair = black; k.tunic = {88, 112, 154}; k.trim = {220, 212, 184}; k.robe = true; k.hat = true; }
+    else if (n == "arbao") { k.hair = black; k.tunic = {66, 148, 192}; k.trim = {244, 232, 196}; k.legs = {56, 78, 108}; k.longHair = true; k.weapon = 1; }
+    else if (n == "blind_gammer") { k.hair = grey; k.tunic = {118, 104, 88}; k.trim = {168, 148, 118}; k.robe = k.longHair = true; k.weapon = 2; k.orb = {144, 102, 58}; }
+    else if (n == "white_maiden") { k.hair = black; k.tunic = {236, 240, 246}; k.trim = {118, 186, 178}; k.robe = k.longHair = true; k.weapon = 1; }
+    else if (n == "snow_guard") { k.tunic = {108, 96, 82}; k.trim = {188, 52, 48}; k.legs = {84, 78, 72}; k.helm = k.shield = true; k.weapon = 1; }
+    else if (n == "oldman_black") { k.hair = grey; k.tunic = {42, 38, 48}; k.trim = {168, 42, 48}; k.legs = {36, 32, 40}; k.cape = {32, 28, 38}; k.beard = true; k.weapon = 1; }
+    else if (n == "oldpine_bandit") { k.hair = black; k.tunic = {116, 74, 46}; k.trim = {164, 48, 42}; k.legs = {68, 50, 38}; k.weapon = 1; }
+    else if (n == "oldpine_chief") { k.hair = black; k.tunic = {128, 38, 38}; k.trim = GOLD; k.legs = {56, 36, 34}; k.cape = {148, 30, 34}; k.helm = k.shield = true; k.weapon = 1; }
+    else if (n == "astral_sentinel") { k.hair = grey; k.tunic = {58, 56, 98}; k.trim = GOLD; k.legs = {44, 42, 68}; k.cape = {82, 64, 138}; k.helm = k.shield = true; k.weapon = 1; }
+    else if (n == "eclipse_knight") { k.hair = black; k.tunic = {104, 24, 38}; k.trim = {224, 178, 72}; k.legs = {38, 28, 36}; k.cape = {142, 22, 42}; k.helm = k.shield = true; k.weapon = 1; }
     return k;
 }
 
 void makeActors() {
-    const QStringList beasts = {"soul", "bramble_sprite", "dire_wolf", "crypt_wraith", "gargoyle", "serpent_warden", "leviathan"};
+    const QStringList beasts = {"soul", "bramble_sprite", "dire_wolf", "crypt_wraith", "gargoyle", "serpent_warden", "leviathan",
+                                "wild_boar", "mountain_tiger", "mist_wisp", "forest_spider", "cave_slime", "abyssal_crab"};
     for (const QString& n : TileIds::actorNames())
         for (int d = 0; d < 4; ++d)
             for (int f = 0; f < 4; ++f) {

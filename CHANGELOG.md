@@ -4,6 +4,36 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
+## [Unreleased]
+
+### 變更（Changed）
+- **全面重製延伸裝備與護甲立繪為寫實厚塗 PNG 圖集**：
+  - 移除 `PaperdollWidget.cpp` 中原本以 `QPainter` 平面向量覆蓋繪製之護甲、武器、法杖、盾牌、頭盔與戒指函式。
+  - 新增 `assets/portraits/equipment-ext.png`（1405×1888 透明 RGBA）：收錄 5 把武器、3 把雙手法杖、2 面圓盾、毛皮帽、北軍銅盔（透明面罩開孔）與 3 枚戒指，與既有 `equipment.png` 保持一致寫實厚塗奇幻質感。
+  - 新增 `assets/portraits/battle-ext-{rowan,lyra,seraphina,pippa}.png`（各 2048×1024 四格）：全部 4 名隊員皆收錄原生繪製之白綢羽衫、月裔聖袍、赤金劍爵裝與林野翠羽袍完整全身戰鬥立繪（羅溫、萊拉由 Nano Banana 生成，瑟拉菲娜、皮帕由 headless Codex 生成），並修正雙手法杖斜持時同時穿過左右雙拳的遮擋層次。
+
+### 新增（Added）
+- 故事延伸區 **《雪亭鎮》（`snow_town`，32×24）**：取材自 `revivalworld.org/mud/downloads` 所列之 MIT 授權經典繁中 Mudlib **ES2 Mudlib v1.3b（《東方故事 2》，取自 `taedlar/es2_mudlib` 映像）**。
+- 於「鐵冠城」北門大道開啟古中陽棧道通路（`x=13..14, y=0`）與告示牌，雙向連接「雪亭鎮」。
+- 新增專屬地圖圖塊：`BanyanTree`（百年老榕樹）、`RoofDark`（青瓦飛簷屋頂）、`BambooFence`（竹籬笆），以及 8 種 3D 疊加物件（紅紙燈籠、大水缸、酒缸、香爐、百子藥櫃、紅燒雞拼盤、青石長凳、運貨木車）。
+- 新增 11 組四向 3D 角色與怪物精靈（陳維俠、王懷芝、阿寶、瞎眼老太婆、白衣女子、雪亭官兵、黑衣老人、老松寨土匪、老松寨匪首、山野豬、老松斑斕虎）與 6 張專屬 64×64 頭像。
+- 新增 13 張專屬道具圖示與 14 項物品／裝備（補齊五欄位：「繞指柔劍」、「雪亭鐵圓盾」、「北軍銅盔」、「硬皮甲冑」、「白綢羽衫」、「雪亭古錢」等），並全部整合至 `PaperdollWidget` 裝備立繪層。
+- 新增 3 家商店、2 個寶箱、3 條支線任務與完整繁中／英文（`zh-Hant` / `en`）對話與劇情翻譯。
+- **七大區域生態與美術全面差異化**：
+  - 新增 10 種 `TileType`：`MoonGrass`、`MossFloor`、`ObsidianFloor`、`SunkenFloor`、`FlagstonePath`、`CoastalPalm`、`MoonWillow`、`CypressTree`、`BambooClump`、`MarbleWall`（`Count = 63 < 64`，完全相容舊存檔）。
+  - 新增 12 種區域專屬 3D 物件：`salt_lamp`、`anchor_post`、`fish_rack`、`moon_lotus`、`knight_statue`、`joust_dummy`、`forge_hearth`、`glow_mushroom`、`stalagmite`、`astral_orrery`、`coral_cluster`、`abyssal_obelisk`。
+  - 新增 6 組區域專屬四向怪物：`mist_wisp`（月霧幽螢）、`forest_spider`（幽林巨蛛）、`cave_slime`（月井黏怪）、`astral_sentinel`（星紋傀儡守衛）、`abyssal_crab`（深淵巨螯蟹）、`eclipse_knight`（蝕月護教騎士）。
+  - 修正「白綢羽衫」（`white_silk_robe`）與「毛皮帽」（`snow_fur_hat`）的 `PaperdollWidget` 專屬手繪立繪造型，不再與鎖子甲或騎士鋼盔外觀相同。
+  - 新增雪亭鎮專屬東方式建築牆面 `EasternWall`（白牆朱柱、青磚基座與暖光木格花窗）、升級 `RoofDark`（朱紅簷板與翹角脊飾），並新增酒旗招幌（`inn_banner`）、黑底金字店匾（`shop_plaque`）與守門石獅子（`stone_lion`）。
+  - 全面重繪延伸武器裝備之奇幻專屬立繪（含 S 型流光「繞指柔劍」、銀光符文「洗銀劍」、赤刃「尺娘」、重背「雪亭闊劍」、紅纓「北軍銅盔」、日紋銅盾、范斯赤金刺劍與紋章圓盾），不再與既有裝備外型雷同。
+  - 新增施法者職業規則與 3 把雙手法杖（`moonlight_staff` 月輝星杖、`verdant_staff` 翠藤花杖、`astral_scepter` 星穹神杖）：施法者（萊拉、皮帕）雙手持杖、可配戴戒指、不可裝備盾牌。
+  - 為全部後期加入隊員（萊拉、瑟拉菲娜、皮帕）配發專屬起始武器、護甲與盾牌／戒指，並新增 10 張道具圖示。
+
+### 修正（Fixed）
+- 舊存檔相容：探索過鐵冠城的存檔也能從北門前往雪亭鎮；施法者身上不能再使用的劍與盾會放回背包，並補發專屬法杖。
+- 裝備欄會列出目前隊員無法使用的裝備並標示「無法裝備」，買給其他隊員的裝備不再像是消失。
+- 歸還髮簪後，白衣女子不再重複索討；樹木與灌木底下改為所在區域的苔地或月光草；移正嵌在牆面、樹木或火把上的裝飾物。
+
 ## [v1.0.4] - 2026-12-27 ([`0d402b3`](https://github.com/wukung/QtUltimaRPG/commit/0d402b3))
 
 本版包含 [PR #9](https://github.com/wukung/QtUltimaRPG/pull/9)（地圖與劇情資料外部化，並支援英文介面）。

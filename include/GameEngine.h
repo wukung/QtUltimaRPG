@@ -81,6 +81,7 @@ public:
     void submitDialogueKeyword(const QString& rawKeyword);
     void endDialogue();
 
+    bool canEquipItem(const Character& ch, const QString& itemId) const;
     bool equipItem(const QString& itemId);
     bool unequipSlot(EquipSlot slot);
     bool useInventoryItem(const QString& itemId);
@@ -140,7 +141,8 @@ private:
     void spawnFloating(int tx, int ty, const QString& text, const QColor& color);
     void spawnSpellFx(int tx, int ty, const QColor& color, int radius = 1);
     bool hasLineOfSight(int x0, int y0, int x1, int y1) const;
-    void movePlayerOutOfBasin();
+    void movePlayerOffBlockedTile();
+    void returnUnusableGear(Character& ch, bool beforeCasterRules);
     void moveNpcBesideTile(MapZone& zone, NPC& npc, const QVector<QPoint>& offsets,
                            const QString& newSpriteId, const QString& npcState);
     void applyStateHooks(bool movePositions);
