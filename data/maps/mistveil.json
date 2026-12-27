@@ -1,0 +1,124 @@
+{
+  "id": "mistveil",
+  "isDungeon": false,
+  "baseLightRadius": 8,
+  "rows": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWW~~UUUUUU~~WWWWWWWW",
+    "WWWWWW~~..HCuuuH..~~WWWWWW",
+    "WWWW~~..T.HuuuuH.T..~~WWWW",
+    "WWW~~.M...HuuuuH...M.~~WWW",
+    "WW~~..,...HHH+HH..,...~~WW",
+    "WW~.T.....::XX::.....T.~WW",
+    "WW~....f..::XX::..f....~WW",
+    "WW~.T.:::::ssss:::::.T.~WW",
+    "WW~...:::::ssss:::::...~WW",
+    "WW~..M.::..:**:..::.M..~WW",
+    "WW~....::..::::..::....~WW",
+    "WW~.T..::,......,::..T.~WW",
+    "WW~....,::::::::::,....~WW",
+    "WWW~......::::::......~WWW",
+    "WWW~~..aa.::pp::.aa..~~WWW",
+    "WWWW~~~...::pp::...~~~WWWW",
+    "WWWWWWWW~~::VV::~~WWWWWWWW",
+    "WWWWWWWWWW~~OO~~WWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "tileOverrides": [
+    { "x": 12, "y": 17, "tile": "Pier" },
+    { "x": 13, "y": 17, "tile": "Boat" },
+    { "x": 12, "y": 18, "tile": "Portal" },
+    { "x": 13, "y": 18, "tile": "Portal" },
+    { "x1": 12, "y1": 6, "x2": 13, "y2": 7, "tile": "MistBarrier" },
+    { "x": 13, "y": 5, "tile": "DoorClosed" },
+    { "x": 6, "y": 4, "tile": "MoonStatueOff" },
+    { "x": 19, "y": 4, "tile": "MoonStatueOff" },
+    { "x": 5, "y": 10, "tile": "MoonStatueOff" },
+    { "x": 20, "y": 10, "tile": "MoonStatueOff" }
+  ],
+  "items": [],
+  "chests": [
+    {
+      "id": "mv_chest_shrine",
+      "x": 11,
+      "y": 2,
+      "itemIds": ["moon_circlet", "mana_potion"],
+      "gold": 60
+    }
+  ],
+  "signs": [],
+  "portals": [
+    {
+      "id": "mv_to_hw_1",
+      "x": 12,
+      "y": 18,
+      "targetZoneId": "harborwatch",
+      "targetX": 13,
+      "targetY": 17
+    },
+    {
+      "id": "mv_to_hw_2",
+      "x": 13,
+      "y": 18,
+      "targetZoneId": "harborwatch",
+      "targetX": 13,
+      "targetY": 17
+    }
+  ],
+  "npcs": [
+    {
+      "id": "evelyn",
+      "spriteId": "priestess",
+      "portraitId": "evelyn",
+      "x": 12,
+      "y": 3,
+      "facing": "South",
+      "specialTrigger": "evelyn"
+    },
+    {
+      "id": "lyra",
+      "spriteId": "lyra",
+      "portraitId": "lyra",
+      "x": 14,
+      "y": 3,
+      "facing": "South",
+      "specialTrigger": "lyra"
+    }
+  ],
+  "monsters": [
+    {
+      "id": "mv_sprite1",
+      "spriteId": "bramble_sprite",
+      "x": 7,
+      "y": 12,
+      "hp": 32,
+      "atk": 9,
+      "def": 2,
+      "xpReward": 28,
+      "goldReward": 18,
+      "aggroRange": 4,
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "mv_sprite2",
+      "spriteId": "bramble_sprite",
+      "x": 18,
+      "y": 12,
+      "hp": 32,
+      "atk": 9,
+      "def": 2,
+      "xpReward": 28,
+      "goldReward": 18,
+      "aggroRange": 4
+    }
+  ],
+  "objects": [
+    { "id": "mv_shelf", "objectId": "bookshelf", "x": 14, "y": 2, "zOrder": 1, "offsetY": 0 },
+    { "id": "mv_plant1", "objectId": "potted_plant", "x": 11, "y": 4, "zOrder": 1, "offsetY": 0 },
+    { "id": "mv_plant2", "objectId": "potted_plant", "x": 14, "y": 4, "zOrder": 1, "offsetY": 0 },
+    { "id": "mv_banner_l", "objectId": "banner_blue", "x": 11, "y": 5, "zOrder": 1, "offsetY": 0 },
+    { "id": "mv_banner_r", "objectId": "banner_blue", "x": 14, "y": 5, "zOrder": 1, "offsetY": 0 },
+    { "id": "mv_flower1", "objectId": "flower_bed", "x": 9, "y": 9, "zOrder": 0, "offsetY": 0 },
+    { "id": "mv_flower2", "objectId": "flower_bed", "x": 16, "y": 9, "zOrder": 0, "offsetY": 0 }
+  ]
+}

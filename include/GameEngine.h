@@ -2,6 +2,7 @@
 #define GAMEENGINE_H
 
 #include "GameTypes.h"
+#include "StoryData.h"
 #include <QMap>
 #include <QObject>
 #include <QSet>
@@ -43,6 +44,15 @@ public:
     const QVector<FloatingText>& floatingTexts() const { return m_floatingTexts; }
     const QVector<SpellEffect>& spellEffects() const { return m_spellEffects; }
     QVector<QPoint> partyTrail() const { return m_partyTrail; }
+
+    // Localization & story data
+    QString locale() const { return m_locale; }
+    void setLocale(const QString& locale);
+    CinematicSpec cinematic(const QString& id) const;
+    const StoryData& storyData() const { return m_story; }
+    QString uiText(const QString& key, const QString& fallback = QString()) const { return m_story.ui(key, fallback); }
+    QString sysText(const QString& key, const QString& fallback = QString()) const { return m_story.sys(key, fallback); }
+    QString tileName(TileType t) const { return m_story.tileName(t); }
 
     // Visibility & lighting
     bool isTileVisible(int x, int y) const;
@@ -111,6 +121,7 @@ signals:
     void zoneChanged(const QString& zoneName, const QString& subtitle);
     void victoryAchieved();
     void partyDefeated();
+    void localeChanged(const QString& locale);
 
 private:
     void advanceTime(int minutes);
@@ -119,6 +130,7 @@ private:
     void toggleLever(int x, int y);
     void activateMoonStatue(int x, int y);
     void activateSevenStarPillar(int x, int y);
+    void activatePuzzleTile(int x, int y, const QString& puzzleId);
     void processMonsterTurns();
     void handleMonsterDefeat(Monster& monster);
     void damageMonster(Monster& monster, int damage, const QString& sourceLabel);
@@ -128,19 +140,20 @@ private:
     void spawnSpellFx(int tx, int ty, const QColor& color, int radius = 1);
     bool hasLineOfSight(int x0, int y0, int x1, int y1) const;
     void movePlayerOutOfBasin();
-    void standMartaBesideBed(MapZone& zone, NPC& marta);
+    void moveNpcBesideTile(MapZone& zone, NPC& npc, const QVector<QPoint>& offsets,
+                           const QString& newSpriteId, const QString& npcState);
+    void applyStateHooks(bool movePositions);
     bool isPathClear(int x0, int y0, int x1, int y1) const;
     bool canPlayerReach(int tx, int ty) const;
     NPC* findNpcByIdMutable(const QString& npcId);
-    void recruitLyra();
-    void recruitSeraphina();
-    void recruitPippa();
-    void startSeraphinaDuel();
-    void spawnMistveilAmbush();
+    void executeStoryActions(const QVector<StoryAction>& actions, NPC* contextNpc = nullptr);
+    void recruitCharacter(const QString& recruitId);
     void logStyled(const QString& text, const QString& colorHex = QStringLiteral("#2d1d10"));
     void checkPartyDefeat();
     int manhattan(int x0, int y0, int x1, int y1) const { return qAbs(x0 - x1) + qAbs(y0 - y1); }
 
+    QString m_locale;
+    StoryData m_story;
     QMap<QString, MapZone> m_zones;
     QMap<QString, Item> m_itemDb;
     QMap<SpellId, Spell> m_spellDb;

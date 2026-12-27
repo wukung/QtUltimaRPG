@@ -1,0 +1,140 @@
+{
+  "id": "spire_of_seals",
+  "isDungeon": true,
+  "baseLightRadius": 5,
+  "rows": [
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
+    "DDdddddddddddOddddddddddddDD",
+    "DDddDDDDdddddOddddddDDDDddDD",
+    "DDddDddDdddXXOXXddddDddDddDD",
+    "DDddDddDdddXXXXXddddDddDddDD",
+    "DDddDddDdddsssssddddDddDddDD",
+    "DDddDddDddds***sddddDddDddDD",
+    "DDiDDDDDdddsssssddddDDDDDiDD",
+    "DDddddddddddddddddddddddddDD",
+    "DDdd7dddddddd7dddddddd7dddDD",
+    "DDddddddddddddddddddddddddDD",
+    "DDddDDDDDdddddddddddDDDDddDD",
+    "DDddDdddDdddddddddddDddDddDD",
+    "DDiDDDDDDdddddddddddDDDDDiDD",
+    "DDddddddddddd*ddddddddddddDD",
+    "DDddddddddddddddddddddddddDD",
+    "DDddCddddddddddddddddddCddDD",
+    "DDdddddddddd<O<dddddddddddDD",
+    "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+  ],
+  "tileOverrides": [
+    { "x": 4, "y": 10, "tile": "SevenStarPillarOff" },
+    { "x": 13, "y": 10, "tile": "SevenStarPillarOff" },
+    { "x": 22, "y": 10, "tile": "SevenStarPillarOff" },
+    { "x1": 8, "y1": 4, "x2": 19, "y2": 4, "tile": "MistBarrier" },
+    { "x1": 8, "y1": 5, "x2": 19, "y2": 5, "tile": "DarkFloor" },
+    { "x": 13, "y": 1, "tile": "Portal" },
+    { "x": 13, "y": 2, "tile": "DarkFloor" },
+    { "x": 13, "y": 3, "tile": "DarkFloor" },
+    { "x": 13, "y": 4, "tile": "MistBarrier" },
+    { "x": 13, "y": 18, "tile": "Portal" },
+    { "x": 14, "y": 18, "tile": "StairsUp" },
+    { "x": 12, "y": 18, "tile": "DarkFloor" }
+  ],
+  "items": [],
+  "chests": [
+    {
+      "id": "sp_chest_west",
+      "x": 4,
+      "y": 17,
+      "itemIds": ["astral_greatsword"],
+      "gold": 120
+    },
+    {
+      "id": "sp_chest_east",
+      "x": 23,
+      "y": 17,
+      "itemIds": ["seraphic_circlet", "healing_potion"],
+      "gold": 100
+    }
+  ],
+  "signs": [],
+  "portals": [
+    {
+      "id": "sp_to_ww",
+      "x": 13,
+      "y": 18,
+      "targetZoneId": "whispering_woods",
+      "targetX": 22,
+      "targetY": 17
+    },
+    {
+      "id": "sp_to_st",
+      "x": 13,
+      "y": 1,
+      "targetZoneId": "sunken_temple",
+      "targetX": 13,
+      "targetY": 18,
+      "requiredFlag": "archon_defeated"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "spire_soul",
+      "spriteId": "soul",
+      "portraitId": "soul",
+      "x": 12,
+      "y": 14,
+      "facing": "South"
+    }
+  ],
+  "monsters": [
+    {
+      "id": "sp_wraith1",
+      "spriteId": "crypt_wraith",
+      "x": 8,
+      "y": 12,
+      "hp": 62,
+      "atk": 16,
+      "def": 5,
+      "xpReward": 58,
+      "goldReward": 40,
+      "aggroRange": 5,
+      "dropItemId": "mana_potion"
+    },
+    {
+      "id": "sp_gargoyle1",
+      "spriteId": "gargoyle",
+      "x": 19,
+      "y": 12,
+      "hp": 74,
+      "atk": 18,
+      "def": 8,
+      "xpReward": 66,
+      "goldReward": 48,
+      "aggroRange": 5,
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "sp_archon",
+      "spriteId": "inquisitor_archon",
+      "x": 13,
+      "y": 3,
+      "hp": 145,
+      "atk": 24,
+      "def": 9,
+      "xpReward": 160,
+      "goldReward": 140,
+      "aggroRange": 5,
+      "bossTag": "inquisitor_archon",
+      "dropItemId": "eclipse_crest"
+    }
+  ],
+  "objects": [
+    { "id": "sp_rune1", "objectId": "cracked_rune", "x": 4, "y": 11, "zOrder": 0, "offsetY": 0 },
+    { "id": "sp_rune2", "objectId": "cracked_rune", "x": 13, "y": 11, "zOrder": 0, "offsetY": 0 },
+    { "id": "sp_rune3", "objectId": "cracked_rune", "x": 22, "y": 11, "zOrder": 0, "offsetY": 0 },
+    { "id": "sp_brazier_l", "objectId": "brazier", "x": 11, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
+    { "id": "sp_brazier_r", "objectId": "brazier", "x": 15, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
+    { "id": "sp_bones", "objectId": "bones", "x": 9, "y": 13, "zOrder": 0, "offsetY": 0 }
+  ]
+}

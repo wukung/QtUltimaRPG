@@ -1,0 +1,174 @@
+{
+  "start": {
+    "zoneId": "harborwatch",
+    "x": 13,
+    "y": 7,
+    "facing": "South",
+    "gold": 120,
+    "gameMinutes": 510,
+    "torchTurns": 25,
+    "selectedSpell": "GaleStep",
+    "inventory": {
+      "healing_potion": 3,
+      "mana_potion": 2,
+      "torch": 2
+    },
+    "reviveZoneId": "harborwatch",
+    "reviveX": 6,
+    "reviveY": 4
+  },
+  "initialParty": [
+    {
+      "id": "rowan",
+      "spriteId": "rowan",
+      "portraitId": "rowan",
+      "level": 1,
+      "xp": 0,
+      "nextLevelXp": 100,
+      "hp": 115,
+      "maxHp": 115,
+      "mp": 45,
+      "maxMp": 45,
+      "baseAtk": 15,
+      "baseDef": 8,
+      "baseInt": 11,
+      "spells": ["GaleStep", "TempestOfBlades"],
+      "equipped": {
+        "Weapon": "wooden_sword"
+      }
+    }
+  ],
+  "recruits": [
+    {
+      "id": "lyra",
+      "flag": "lyra_joined",
+      "hideNpcZone": "mistveil",
+      "hideNpcId": "lyra",
+      "floatingKey": "recruit_lyra_floating",
+      "floatingColor": "#7ee2ff",
+      "logKey": "recruit_lyra_log",
+      "logColor": "#25537a",
+      "character": {
+        "id": "lyra",
+        "spriteId": "lyra",
+        "portraitId": "lyra",
+        "level": 2,
+        "xp": 0,
+        "nextLevelXp": 130,
+        "hp": 105,
+        "maxHp": 105,
+        "mp": 75,
+        "maxMp": 75,
+        "baseAtk": 12,
+        "baseDef": 8,
+        "baseInt": 19,
+        "spells": ["AegisHeal", "FrostNova", "SeraphicWrath"],
+        "equipped": {}
+      }
+    },
+    {
+      "id": "seraphina",
+      "flag": "seraphina_joined",
+      "completeQuest": "q_ironcrest",
+      "floatingKey": "recruit_seraphina_floating",
+      "floatingColor": "#ffc660",
+      "logKey": "recruit_seraphina_log",
+      "logColor": "#8f2626",
+      "character": {
+        "id": "seraphina",
+        "spriteId": "seraphina",
+        "portraitId": "seraphina",
+        "level": 3,
+        "xp": 0,
+        "nextLevelXp": 160,
+        "hp": 135,
+        "maxHp": 135,
+        "mp": 55,
+        "maxMp": 55,
+        "baseAtk": 20,
+        "baseDef": 12,
+        "baseInt": 12,
+        "spells": ["SilverLash", "GildedBarrage"],
+        "equipped": {
+          "Weapon": "knight_longsword"
+        }
+      }
+    },
+    {
+      "id": "pippa",
+      "flag": "pippa_joined",
+      "hideNpcZone": "sunken_temple",
+      "hideNpcId": "pippa",
+      "fullHealParty": true,
+      "floatingKey": "recruit_pippa_floating",
+      "floatingColor": "#70f48a",
+      "logKey": "recruit_pippa_log",
+      "logColor": "#2f6b48",
+      "character": {
+        "id": "pippa",
+        "spriteId": "pippa",
+        "portraitId": "pippa",
+        "level": 4,
+        "xp": 0,
+        "nextLevelXp": 190,
+        "hp": 125,
+        "maxHp": 125,
+        "mp": 85,
+        "maxMp": 85,
+        "baseAtk": 15,
+        "baseDef": 10,
+        "baseInt": 22,
+        "spells": ["VerdantMend", "ThornSnare", "CrimsonTempest"],
+        "equipped": {}
+      }
+    }
+  ],
+  "quests": [
+    "q_ale",
+    "q_marta",
+    "q_ironcrest",
+    "q_woods",
+    "q_spire",
+    "q_eclipse"
+  ],
+  "cinematics": [
+    {
+      "id": "opening",
+      "imagePath": ":/assets/cinematics/opening.jpg"
+    },
+    {
+      "id": "ending",
+      "imagePath": ":/assets/cinematics/ending.jpg"
+    }
+  ],
+  "spawnedMonsters": [
+    {
+      "id": "duel_seraphina",
+      "spriteId": "seraphina_duel",
+      "x": 13,
+      "y": 10,
+      "hp": 88,
+      "atk": 16,
+      "def": 6,
+      "xpReward": 95,
+      "goldReward": 80,
+      "aggroRange": 5,
+      "hostile": true,
+      "bossTag": "seraphina_duel"
+    },
+    {
+      "id": "mv_ambush",
+      "spriteId": "cult_acolyte",
+      "x": 12,
+      "y": 13,
+      "hp": 46,
+      "atk": 12,
+      "def": 3,
+      "xpReward": 42,
+      "goldReward": 28,
+      "aggroRange": 5,
+      "hostile": true,
+      "dropItemId": "torch"
+    }
+  ]
+}

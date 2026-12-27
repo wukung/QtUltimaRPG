@@ -11,16 +11,27 @@ CommandBarWidget::CommandBarWidget(GameEngine* engine, TileAtlas* atlas, QWidget
     auto* grid = new QGridLayout();
     grid->setSpacing(4);
 
-    auto* btnAttack = makeBtn(QStringLiteral("attack"), QStringLiteral("攻擊 1"), QStringLiteral("攻擊目標 [1 / K]"));
-    auto* btnCast = makeBtn(QStringLiteral("cast"), QStringLiteral("施法 2"), QStringLiteral("施展法術 [2 / C]"));
-    auto* btnTalk = makeBtn(QStringLiteral("talk"), QStringLiteral("交談 3"), QStringLiteral("與 NPC 關鍵字交談 [3 / T]"));
-    auto* btnLook = makeBtn(QStringLiteral("look"), QStringLiteral("觀察 4"), QStringLiteral("檢視地塊或物件 [4 / L / 右鍵]"));
-    auto* btnGet = makeBtn(QStringLiteral("get"), QStringLiteral("拾取 5"), QStringLiteral("拾取物品或開箱 [5 / G]"));
-    auto* btnUse = makeBtn(QStringLiteral("use"), QStringLiteral("互動 6"), QStringLiteral("開門/拉桿/雕像/封印柱 [6 / U / E]"));
-    auto* btnInv = makeBtn(QStringLiteral("inventory"), QStringLiteral("裝備 7"), QStringLiteral("開啟隊伍、裝備與背包 [7 / I]"));
-    auto* btnRest = makeBtn(QStringLiteral("rest"), QStringLiteral("紮營 8"), QStringLiteral("紮營休息回復 [8 / R]"));
-    auto* btnSave = makeBtn(QStringLiteral("save"), QStringLiteral("存檔 9"), QStringLiteral("儲存遊戲 [9 / F5]"));
-    auto* btnJournal = makeBtn(QStringLiteral("journal"), QStringLiteral("日誌 0"), QStringLiteral("任務清單與小地圖 [0 / J]"));
+    auto* btnAttack = makeBtn(QStringLiteral("attack"), QString(), QString());
+    auto* btnCast = makeBtn(QStringLiteral("cast"), QString(), QString());
+    auto* btnTalk = makeBtn(QStringLiteral("talk"), QString(), QString());
+    auto* btnLook = makeBtn(QStringLiteral("look"), QString(), QString());
+    auto* btnGet = makeBtn(QStringLiteral("get"), QString(), QString());
+    auto* btnUse = makeBtn(QStringLiteral("use"), QString(), QString());
+    auto* btnInv = makeBtn(QStringLiteral("inventory"), QString(), QString());
+    auto* btnRest = makeBtn(QStringLiteral("rest"), QString(), QString());
+    auto* btnSave = makeBtn(QStringLiteral("save"), QString(), QString());
+    auto* btnJournal = makeBtn(QStringLiteral("journal"), QString(), QString());
+
+    m_buttons[QStringLiteral("attack")] = btnAttack;
+    m_buttons[QStringLiteral("cast")] = btnCast;
+    m_buttons[QStringLiteral("talk")] = btnTalk;
+    m_buttons[QStringLiteral("look")] = btnLook;
+    m_buttons[QStringLiteral("get")] = btnGet;
+    m_buttons[QStringLiteral("use")] = btnUse;
+    m_buttons[QStringLiteral("inventory")] = btnInv;
+    m_buttons[QStringLiteral("rest")] = btnRest;
+    m_buttons[QStringLiteral("save")] = btnSave;
+    m_buttons[QStringLiteral("journal")] = btnJournal;
 
     m_modeButtons[CommandMode::AttackTarget] = btnAttack;
     m_modeButtons[CommandMode::CastTarget] = btnCast;
@@ -43,12 +54,13 @@ CommandBarWidget::CommandBarWidget(GameEngine* engine, TileAtlas* atlas, QWidget
 
     auto* bottomRow = new QHBoxLayout();
     bottomRow->setSpacing(6);
-    m_combatToggle = new QPushButton(QStringLiteral("[F] 戰鬥模式：關"));
+    m_combatToggle = new QPushButton();
+    m_combatToggle->setObjectName(QStringLiteral("combatToggle"));
     m_combatToggle->setFocusPolicy(Qt::NoFocus);
     m_combatToggle->setFixedHeight(24);
     bottomRow->addWidget(m_combatToggle);
 
-    m_modeStatusLabel = new QLabel(QStringLiteral("模式：自由探索"));
+    m_modeStatusLabel = new QLabel();
     m_modeStatusLabel->setStyleSheet(QStringLiteral("color:#f2d896; font-size:11px; font-weight:bold;"));
     m_modeStatusLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     bottomRow->addWidget(m_modeStatusLabel, 1);
@@ -70,7 +82,8 @@ CommandBarWidget::CommandBarWidget(GameEngine* engine, TileAtlas* atlas, QWidget
     connect(m_combatToggle, &QPushButton::clicked, this, [this]() { m_engine->toggleCombatMode(); });
 
     connect(m_engine, &GameEngine::stateChanged, this, &CommandBarWidget::refresh);
-    refresh();
+    connect(m_engine, &GameEngine::localeChanged, this, &CommandBarWidget::retranslateUi);
+    retranslateUi();
 }
 
 QPushButton* CommandBarWidget::makeBtn(const QString& iconId, const QString& label, const QString& tip) {
@@ -85,6 +98,14 @@ QPushButton* CommandBarWidget::makeBtn(const QString& iconId, const QString& lab
     return btn;
 }
 
+void CommandBarWidget::retranslateUi() {
+    for (auto it = m_buttons.constBegin(); it != m_buttons.constEnd(); ++it) {
+        it.value()->setText(m_engine->uiText(QStringLiteral("cmd_") + it.key()));
+        it.value()->setToolTip(m_engine->uiText(QStringLiteral("tip_") + it.key()));
+    }
+    refresh();
+}
+
 void CommandBarWidget::refresh() {
     CommandMode mode = m_engine->commandMode();
     for (auto it = m_modeButtons.constBegin(); it != m_modeButtons.constEnd(); ++it) {
@@ -95,20 +116,20 @@ void CommandBarWidget::refresh() {
                              "QPushButton:hover { background:#543e29; }"));
     }
 
-    QString modeText = QStringLiteral("模式：自由探索");
+    QString modeKey = QStringLiteral("mode_explore");
     switch (mode) {
-    case CommandMode::AttackTarget: modeText = QStringLiteral("請點選攻擊目標…"); break;
-    case CommandMode::CastTarget: modeText = QStringLiteral("請點選施法目標…"); break;
-    case CommandMode::TalkTarget: modeText = QStringLiteral("請點選交談 NPC…"); break;
-    case CommandMode::LookTarget: modeText = QStringLiteral("請點選觀察物件…"); break;
-    case CommandMode::GetTarget: modeText = QStringLiteral("請點選拾取物品…"); break;
-    case CommandMode::UseTarget: modeText = QStringLiteral("請點選互動機關…"); break;
+    case CommandMode::AttackTarget: modeKey = QStringLiteral("mode_attack"); break;
+    case CommandMode::CastTarget: modeKey = QStringLiteral("mode_cast"); break;
+    case CommandMode::TalkTarget: modeKey = QStringLiteral("mode_talk"); break;
+    case CommandMode::LookTarget: modeKey = QStringLiteral("mode_look"); break;
+    case CommandMode::GetTarget: modeKey = QStringLiteral("mode_get"); break;
+    case CommandMode::UseTarget: modeKey = QStringLiteral("mode_use"); break;
     case CommandMode::Explore: break;
     }
-    m_modeStatusLabel->setText(modeText);
+    m_modeStatusLabel->setText(m_engine->uiText(modeKey));
 
     bool cb = m_engine->combatMode();
-    m_combatToggle->setText(cb ? QStringLiteral("[F] 戰鬥模式：開") : QStringLiteral("[F] 戰鬥模式：關"));
+    m_combatToggle->setText(m_engine->uiText(cb ? QStringLiteral("combat_on") : QStringLiteral("combat_off")));
     m_combatToggle->setStyleSheet(cb
         ? QStringLiteral("QPushButton { background:#8c2626; border:1px solid #f09278; color:#fff2eb; font-size:11px; font-weight:bold; border-radius:3px; padding:2px 8px; }")
         : QStringLiteral("QPushButton { background:#2d4a35; border:1px solid #78ab82; color:#e4f5e8; font-size:11px; border-radius:3px; padding:2px 8px; }"));

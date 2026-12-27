@@ -35,6 +35,7 @@ private slots:
     void equippedSwordKeepsFingersInFrontOfHilt();
     void idleHeadgearAndRingFitTheBody();
     void partyButtonsShowEveryMembersHealth();
+    void languageSelectorSwitchesLocaleAndCinematics();
 
 private:
     static bool loadWholeParty(GameEngine* engine);
@@ -467,6 +468,65 @@ void TestMainWindow::partyButtonsShowEveryMembersHealth() {
     QCOMPARE(w.childAt(mp->mapTo(&w, mp->rect().center())), lyra);
     QTest::mouseClick(w.windowHandle(), Qt::LeftButton, {}, hp->mapTo(&w, hp->rect().center()));
     QCOMPARE(engine->activePartyIndex(), 1);
+}
+
+void TestMainWindow::languageSelectorSwitchesLocaleAndCinematics() {
+    MainWindow w;
+    w.show();
+    auto* combo = w.findChild<QComboBox*>(QStringLiteral("languageSelector"));
+    QVERIFY(combo);
+    QCOMPARE(combo->focusPolicy(), Qt::NoFocus);
+
+    auto* tabs = w.findChild<QTabWidget*>();
+    auto* combatBtn = w.findChild<QPushButton*>(QStringLiteral("combatToggle"));
+    auto* weaponCombo = w.findChild<QComboBox*>(QStringLiteral("weaponChoice"));
+    auto* shieldCombo = w.findChild<QComboBox*>(QStringLiteral("shieldChoice"));
+    auto* askBtn = w.findChild<QPushButton*>(QStringLiteral("askKeywordBtn"));
+    auto* endDlgBtn = w.findChild<QPushButton*>(QStringLiteral("endDialogueBtn"));
+    auto* spellList = w.findChild<QListWidget*>(QStringLiteral("spellList"));
+    QVERIFY(tabs && combatBtn && weaponCombo && shieldCombo && askBtn && endDlgBtn && spellList);
+
+    const int enIdx = combo->findData(QStringLiteral("en"));
+    QVERIFY(enIdx >= 0);
+    combo->setCurrentIndex(enIdx);
+    QCOMPARE(w.engine()->locale(), QStringLiteral("en"));
+    QCOMPARE(w.engine()->currentZone().name, QStringLiteral("Harborwatch"));
+    QVERIFY(w.windowTitle().contains(QStringLiteral("Chronicles of the Astral Blade")));
+    QCOMPARE(tabs->tabText(StatusPanelWidget::Equipment), QStringLiteral("Party && Gear"));
+    QCOMPARE(tabs->tabText(StatusPanelWidget::Spells), QStringLiteral("Spells"));
+    QCOMPARE(tabs->tabText(StatusPanelWidget::Quests), QStringLiteral("Quests"));
+    QCOMPARE(combatBtn->text(), QStringLiteral("[F] Combat: OFF"));
+    QCOMPARE(shieldCombo->currentText(), QStringLiteral("Unequipped"));
+    QCOMPARE(weaponCombo->currentText(), QStringLiteral("Practice Blade"));
+    QCOMPARE(askBtn->text(), QStringLiteral("Ask"));
+    QCOMPARE(endDlgBtn->text(), QStringLiteral("Leave"));
+    QVERIFY(spellList->count() > 0 && spellList->item(0)->text().contains(QStringLiteral("Gale Blade")));
+    bool foundNewEn = false;
+    for (QPushButton* b : w.findChildren<QPushButton*>()) {
+        if (b->text() == QStringLiteral("New")) foundNewEn = true;
+    }
+    QVERIFY(foundNewEn);
+
+    w.showWelcomeIfInteractive(true);
+    auto* dlg = w.findChild<QDialog*>(QStringLiteral("cinematicDialog"));
+    QTRY_VERIFY(dlg && dlg->isVisible());
+    QCOMPARE(dlg->windowTitle(), QStringLiteral("Prologue · Morning Mist at Harborwatch"));
+    QTest::keyClick(dlg, Qt::Key_Escape);
+    QTRY_VERIFY(!w.findChild<QDialog*>(QStringLiteral("cinematicDialog")));
+
+    const int zhIdx = combo->findData(QStringLiteral("zh-Hant"));
+    QVERIFY(zhIdx >= 0);
+    combo->setCurrentIndex(zhIdx);
+    QCOMPARE(w.engine()->locale(), QStringLiteral("zh-Hant"));
+    QCOMPARE(w.engine()->currentZone().name, QStringLiteral("望港村"));
+    QCOMPARE(tabs->tabText(StatusPanelWidget::Equipment), QStringLiteral("隊伍與裝備"));
+    QCOMPARE(tabs->tabText(StatusPanelWidget::Spells), QStringLiteral("法術"));
+    QCOMPARE(tabs->tabText(StatusPanelWidget::Quests), QStringLiteral("任務"));
+    QCOMPARE(combatBtn->text(), QStringLiteral("[F] 戰鬥模式：關"));
+    QCOMPARE(shieldCombo->currentText(), QStringLiteral("未裝備"));
+    QCOMPARE(askBtn->text(), QStringLiteral("詢問"));
+    QCOMPARE(endDlgBtn->text(), QStringLiteral("結束對話"));
+    QVERIFY(spellList->count() > 0 && spellList->item(0)->text().contains(QStringLiteral("疾風刃")));
 }
 
 QTEST_MAIN(TestMainWindow)

@@ -1,0 +1,204 @@
+{
+  "commonTopics": {
+    "name": { "label": "Name", "aliases": ["name", "姓名"] },
+    "job": { "label": "Job", "aliases": ["job", "職業"] },
+    "rumor": { "label": "Rumor", "aliases": ["rumor", "rumors", "傳聞"] },
+    "bye": { "label": "Bye", "aliases": ["bye", "farewell", "告辭"] }
+  },
+  "defaultFarewell": "\"Farewell, traveler.\"",
+  "unknownTopicTemplate": "\"About '%1'... I know little of that. Try asking me about something else.\"",
+  "npcs": {
+    "marta": {
+      "name": "Aunt Marta",
+      "role": "Saltlamp Innkeeper",
+      "greeting": "\"*Cough*... Don't worry about me, Rowan. Strange cloaked travelers passed through the inn, and this chill feels far darker than an ordinary fever...\"",
+      "lookDescription": "Marta lies pale beneath the quilt, shivering despite the thick blankets.",
+      "suggestedTopics": ["name", "elixir", "ale", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Silly boy, I'm Aunt Marta—the one who raised you.\"" },
+        "job": { "text": "\"I've kept the Saltlamp Inn for twenty years to put a roof over your head.\"" },
+        "elixir": { "label": "Elixir", "aliases": ["elixir", "靈藥"], "text": "\"Legend says the High Priestess on Mistveil Isle keeps the Dawnstar Elixir, which can banish dark chills. Ask Old Ben at the pier to ferry you there.\"" },
+        "rumor": { "text": "\"Eclipse Cultists have been loitering by the harbor, asking about Mistveil's ancient barrier. Be careful out there.\"" },
+        "ale": { "label": "Ale", "aliases": ["ale", "麥酒"], "text": "\"I stowed the last bottle of Dragonfire Ale by the north cellar wall—don't drink it all yourself!\"" },
+        "bye": { "text": "\"Safe travels, Rowan.\"" }
+      },
+      "eventReplies": {
+        "already_cured": "\"Thanks to you, I'm completely recovered! The east road to Ironcrest is open now. Stay safe.\"",
+        "cured": "\"Oh... warmth is rushing back through me! Thank you, Rowan and Lyra! The road east to Ironcrest is clear now—go stop the Eclipse Cult!\""
+      },
+      "states": {
+        "cured": {
+          "greeting": "\"Rowan, you're back! Thanks to the elixir you brought, I feel right as rain.\"",
+          "lookDescription": "Marta has fully recovered and stands cheerfully beside her bed."
+        }
+      }
+    },
+    "hw_cultist": {
+      "name": "Cloaked Stranger",
+      "role": "Suspicious Guest",
+      "greeting": "\"Mind your own business, boy. The age of the Twin Moons is nearly over...\"",
+      "lookDescription": "A hooded traveler in dark violet robes, an eclipsed half-moon stitched upon the cuff.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"A name? In the great Eclipse Cult, names mean nothing.\"" },
+        "job": { "text": "\"I merely seek the lost fey bloodline for Grand Inquisitor Malakor.\"" },
+        "rumor": { "text": "\"Mistveil's fog barrier won't hold much longer, heh...\"" },
+        "bye": { "text": "\"Be gone.\"" }
+      }
+    },
+    "aldous": {
+      "name": "Aldous the Drunken Saint",
+      "role": "Wandering Ascetic Swordsman",
+      "greeting": "\"*Hic*... Lad, the sea wind reeks here. Got any good drink? Bring me a jug of Dragonfire Ale and I'll teach you a trick!\"",
+      "lookDescription": "A ragged old swordsman with a gleaming ancient blade at his hip, smelling equally of ale and swordplay.",
+      "suggestedTopics": ["name", "ale", "rumor", "job", "bye"],
+      "topics": {
+        "name": { "text": "\"I am... *cough*, old Aldous. Once a Sword-Saint of the Astral Order, now just a wine-soaked codger.\"" },
+        "job": { "aliases": ["sword", "job", "職業"], "text": "\"Ask the heavens with steel, drown sorrow in drink. A single falling star can cleave any evil!\"" },
+        "ale": { "label": "Ale", "aliases": ["ale", "麥酒"], "text": "\"Dragonfire Ale? There's a bottle right by the inn's north wall! Bring it here and I'll teach you Astral Slash!\"" },
+        "rumor": { "text": "\"Light every moonstone statue on Mistveil Isle and the fog barrier will fall. Don't forget to Use [U] them!\"" },
+        "bye": { "text": "\"Hurry back—my throat's turning to dust.\"" }
+      },
+      "eventReplies": {
+        "already_taught": "\"Hah! Don't go chopping cabbages with Astral Slash! Guard the peace of the Twin Moons!\"",
+        "teach_astral_slash": "\"*Glug, glug*... Splendid! True Harborwatch Dragonfire Ale! Watch closely, lad—this is the Astral Order's secret strike: Astral Slash!\" (Rowan learned Astral Slash!)"
+      }
+    },
+    "hw_merchant": {
+      "name": "Glenn the Smith",
+      "role": "Arms & Apothecary",
+      "greeting": "\"Welcome to the Harborwatch Forge! Heading out on an adventure? Buy a sturdy blade and a few potions.\"",
+      "lookDescription": "A stocky, broad-shouldered blacksmith wearing a soot-flecked leather apron.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Everyone around here calls me Glenn.\"" },
+        "job": { "text": "\"I forge swords and armor, and keep travel potions and torches in stock.\"" },
+        "rumor": { "text": "\"Ironcrest's arena is bustling—Lady Vance is hosting a tournament of arms!\"" },
+        "bye": { "text": "\"Come back anytime!\"" }
+      }
+    },
+    "ferryman": {
+      "name": "Old Ben",
+      "role": "Mistveil Ferryman",
+      "greeting": "\"Bound for Mistveil Isle? Just step aboard my skiff when you're ready. Fair winds!\"",
+      "lookDescription": "A sun-weathered fisherman in a worn cap with steady, sharp eyes.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Old Ben. Been rowing this harbor for thirty years.\"" },
+        "job": { "text": "\"Ferrying souls across the bay. Thick as the fog gets, my star-compass never lies.\"" },
+        "rumor": { "text": "\"Four moonstone statues stand on the isle. Only lighting them all opens the way to High Priestess Evelyn.\"" },
+        "bye": { "text": "\"Watch your footing boarding the boat!\"" }
+      }
+    },
+    "evelyn": {
+      "name": "High Priestess Evelyn",
+      "role": "Keeper of the Lotus Shrine",
+      "greeting": "\"To light all four moonstone statues and reach this shrine... you must be Rowan of Harborwatch. Lyra has waited long for you.\"",
+      "lookDescription": "A gentle silver-haired elder holding a staff bathed in pale moonlight.",
+      "suggestedTopics": ["name", "elixir", "rumor", "job", "bye"],
+      "topics": {
+        "name": { "text": "\"I am Evelyn, keeper of the moonborn lineage across generations.\"" },
+        "job": { "text": "\"I watch over the Lotus Shrine and shield Lyra from the Eclipse Cult.\"" },
+        "elixir": { "label": "Elixir", "aliases": ["elixir", "靈藥"], "text": "\"Take this Dawnstar Elixir to heal Marta. The cult will strike soon—take Lyra and leave together!\"" },
+        "rumor": { "text": "\"Grand Inquisitor Malakor seeks to awaken the Abyssal Leviathan. Only the Astral Blade and moonborn blood can stop him.\"" },
+        "bye": { "text": "\"May the Twin Moons watch over you, children.\"" }
+      },
+      "eventReplies": {
+        "give_elixir": "\"Take this Dawnstar Elixir! Lyra has sworn to travel with you—hurry back to save Marta. Beware: cultists lie in ambush along the south road!\"",
+        "already_given": "\"You already have the Dawnstar Elixir. Bring Lyra back to Harborwatch swiftly.\""
+      }
+    },
+    "lyra": {
+      "name": "Lyra Sylvanis",
+      "role": "Moonborn Saintess",
+      "greeting": "\"You're finally here... I can feel my fey blood answering your call. Let me travel with you to save Aunt Marta!\"",
+      "lookDescription": "A serene blue-haired maiden wearing a faintly glowing moonstone circlet.",
+      "suggestedTopics": ["name", "join", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"I am Lyra Sylvanis. I grew up here on Mistveil Isle.\"" },
+        "job": { "text": "\"I cast Aegis Heal and Frost Nova—I'll mend your wounds and chill our foes.\"" },
+        "join": { "label": "Join", "aliases": ["join", "同行"], "text": "\"I'll travel with you across Aetheran! First ask the High Priestess for the Dawnstar Elixir, then let's go!\"" },
+        "rumor": { "text": "\"I keep dreaming of a temple drowned beneath a black sea... and the Twin Moons swallowed in crimson.\"" },
+        "bye": { "text": "\"I'm right beside you, Rowan.\"" }
+      },
+      "eventReplies": {
+        "join_party": "\"Come rain or storm, I'm with you from now on, Rowan! Don't forget to ask High Priestess Evelyn for the Dawnstar Elixir.\"",
+        "already_joined": "\"I'm already in your party!\""
+      }
+    },
+    "ic_merchant": {
+      "name": "Quartermaster Albert",
+      "role": "Ironcrest Market Trader",
+      "greeting": "\"The finest steel in Ironcrest awaits right here! Heading into the Whispering Woods?\"",
+      "lookDescription": "A shrewd arms dealer standing behind a counter lined with gleaming swords and shields.",
+      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Albert, sworn quartermaster to House Vance.\"" },
+        "job": { "text": "\"I supply fine weapons, chainmail hauberks, and reliable potions.\"" },
+        "rumor": { "text": "\"A serpent warden now coils inside Moonwell Cavern. House Vance posted a bounty, yet none dare enter.\"" },
+        "bye": { "text": "\"Honor walk with you.\"" }
+      }
+    },
+    "seraphina_npc": {
+      "name": "Lady Seraphina Vance",
+      "role": "Duelist Heiress of Ironcrest",
+      "greeting": "\"Hmph, another challenger for my arena? If you want me to join your party, prove your worth with steel!\"",
+      "lookDescription": "A fiery red-haired noblewoman wearing a gilded longsword and silver dueling whip.",
+      "suggestedTopics": ["name", "duel", "rumor", "job", "bye"],
+      "topics": {
+        "name": { "text": "\"Remember it well—I am Seraphina of House Vance!\"" },
+        "job": { "text": "\"Knight-duelist of Ironcrest. No one has lasted three rounds against my whip.\"" },
+        "duel": { "label": "Duel", "aliases": ["duel", "fight", "比武"], "text": "\"Bold spirit! Just a friendly bout—en garde!\"" },
+        "rumor": { "text": "\"The Eclipse Cult seized an old friend of mine. I meant to investigate the Whispering Woods myself.\"" },
+        "bye": { "text": "\"Coward! Come back when you find your nerve!\"" }
+      },
+      "eventReplies": {
+        "start_duel": "\"Very well! A friendly match to yield—en garde!\""
+      }
+    },
+    "ic_guard": {
+      "name": "Ironcrest Guard",
+      "role": "East Gate Sentry",
+      "greeting": "\"Beyond the east gate lie the Whispering Woods. Wolves and cultists prowl at night—carry plenty of torches.\"",
+      "lookDescription": "A watchful sentry clad in Ironcrest-crested chainmail.",
+      "suggestedTopics": ["name", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Watchman Marcus.\"" },
+        "job": { "text": "\"Guarding the east gate against beasts and heretics.\"" },
+        "rumor": { "text": "\"They say two levers inside Moonwell Cavern must both be pulled to raise the iron portcullis.\"" },
+        "bye": { "text": "\"Watch your step.\"" }
+      }
+    },
+    "spire_soul": {
+      "name": "Trapped Astral Spirit",
+      "role": "Ancient Spire Guardian",
+      "greeting": "\"Traveler... Malakor twisted the Seven-Star array of this tower. Resonate all three Seven-Star Pillars to lower the northern seal.\"",
+      "lookDescription": "A translucent azure spirit drifting through the gloom, eyes full of sorrow and hope.",
+      "suggestedTopics": ["name", "seal", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"I was Astromancer Sylvan, builder of this spire. My soul remains bound to guard it.\"" },
+        "job": { "text": "\"Keeping watch over the Seven-Star Seal until heirs of the Astral Blade and fey blood arrive.\"" },
+        "seal": { "label": "Seal", "aliases": ["seal", "封印"], "text": "\"The three Seven-Star Pillars stand across the middle hall. Use [U] to resonate them all.\"" },
+        "rumor": { "text": "\"Beyond the north seal waits the Eclipse Archon. Defeat him to open the gate to the Sunken Temple.\"" },
+        "bye": { "text": "\"Go swiftly—do not let the Twin Moons fall!\"" }
+      }
+    },
+    "pippa": {
+      "name": "Pippa Briar",
+      "role": "Wildwood Druid",
+      "greeting": "\"Whoa, you actually made it down here! I'm Pippa. The woods told me you came to stop the leviathan—let me join and patch you all up!\"",
+      "lookDescription": "A bright-eyed half-elf druid whose wooden staff blooms with emerald light.",
+      "suggestedTopics": ["name", "join", "job", "rumor", "bye"],
+      "topics": {
+        "name": { "text": "\"Pippa Briar, answering the call of the Whispering Woods!\"" },
+        "job": { "text": "\"Druid of the wilds—I cast Verdant Mend and Thorn Snare.\"" },
+        "join": { "label": "Join", "aliases": ["join", "同行"], "text": "\"Awesome! I'll restore everyone with forest magic and help you take down Malakor!\"" },
+        "rumor": { "text": "\"Across the north bridge wait Grand Inquisitor Malakor and the Abyssal Leviathan. Defeat both to restore the Twin Moons!\"" },
+        "bye": { "text": "\"Come on, let's stick together!\"" }
+      },
+      "eventReplies": {
+        "join_party": "\"Awesome! My verdant magic has healed everyone right up! Malakor and the Leviathan wait beyond the north bridge—let's go!\""
+      }
+    }
+  }
+}

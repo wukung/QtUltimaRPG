@@ -210,7 +210,7 @@ void drawRing(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, co
 PaperdollWidget::PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent)
     : QWidget(parent), m_engine(engine), m_atlas(atlas) {
     setObjectName(QStringLiteral("equipmentPortrait"));
-    setAccessibleName(QStringLiteral("隊員立繪與已穿戴裝備"));
+    setAccessibleName(m_engine ? m_engine->uiText(QStringLiteral("paperdoll_accessible")) : QString());
     setMinimumSize(145, 204);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     initPartyArt();

@@ -20,6 +20,7 @@ public:
     void clearLog();
     void focusKeywordInput();
     bool isInputFocused() const;
+    void retranslateUi();
 
 signals:
     void escapeFromInput();
@@ -46,6 +47,7 @@ private:
     QWidget* m_shopContainer = nullptr;
     QGridLayout* m_shopLayout = nullptr;
     QLineEdit* m_keywordEdit = nullptr;
+    QPushButton* m_closeBtn = nullptr;
     QPushButton* m_askBtn = nullptr;
 };
 

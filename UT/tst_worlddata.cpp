@@ -13,6 +13,8 @@ private slots:
     void spireBarrierGuardsArchon();
     void everyZoneIsConnectedByPortals();
     void carpetsLieOnIndoorFloors();
+    void externalDataFilesLoadAndValidate();
+    void externalDataRootOverrideWorks();
 
 private:
     static QSet<QPoint> reachableFrom(const MapZone& z, const QVector<QPoint>& starts);
@@ -238,6 +240,36 @@ void TestWorldData::tileTypeValuesMatchSavedGames() {
     QCOMPARE(static_cast<int>(TileType::DoorClosed), 28);
     QCOMPARE(static_cast<int>(TileType::Portal), 46);
     QCOMPARE(static_cast<int>(TileType::StairsUp), 48);
+}
+
+void TestWorldData::externalDataFilesLoadAndValidate() {
+    const QStringList errors = WorldData::validateAllData();
+    QVERIFY2(errors.isEmpty(), qPrintable(errors.join(QLatin1Char('\n'))));
+    const auto locales = WorldData::availableLocales();
+    QVERIFY(locales.size() >= 2);
+}
+
+void TestWorldData::externalDataRootOverrideWorks() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("locales/en")));
+    QFile storyFile(dir.filePath(QStringLiteral("locales/en/story.json")));
+    QVERIFY(storyFile.open(QIODevice::WriteOnly));
+    storyFile.write(R"({
+        "zones": {
+            "harborwatch": { "name": "Modded Port", "subtitle": "Loaded from disk" }
+        }
+    })");
+    storyFile.close();
+
+    WorldData::setDataRoot(dir.path());
+    const auto enMaps = WorldData::createWorldMaps(QStringLiteral("en"));
+    WorldData::setDataRoot(QString());
+
+    QCOMPARE(enMaps.value(QStringLiteral("harborwatch")).name, QStringLiteral("Modded Port"));
+    QCOMPARE(enMaps.value(QStringLiteral("harborwatch")).subtitle, QStringLiteral("Loaded from disk"));
+    // Unspecified keys fall back to embedded resources.
+    QVERIFY(!enMaps.value(QStringLiteral("mistveil")).name.isEmpty());
 }
 
 QTEST_MAIN(TestWorldData)

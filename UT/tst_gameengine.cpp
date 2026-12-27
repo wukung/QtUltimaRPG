@@ -35,6 +35,8 @@ private slots:
     void obstaclesBlockAttacksAndSpells();
     void cannotCampNearEnemies();
     void lightsDoNotRevealThroughWalls();
+    void switchingLocaleUpdatesDialogueAndPreservesState();
+    void storyEventsWorkInEnglishLocale();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -584,6 +586,83 @@ void TestGameEngine::lightsDoNotRevealThroughWalls() {
                        QColor(255, 178, 72), QString() });
     engine.computeVisibility();
     QVERIFY(engine.isTileVisible(11, 5));
+}
+
+void TestGameEngine::switchingLocaleUpdatesDialogueAndPreservesState() {
+    GameEngine engine;
+    QCOMPARE(engine.locale(), QStringLiteral("zh-Hant"));
+    QCOMPARE(engine.currentZone().name, QStringLiteral("望港村"));
+
+    engine.setLocale(QStringLiteral("en"));
+    QCOMPARE(engine.locale(), QStringLiteral("en"));
+    QCOMPARE(engine.currentZone().name, QStringLiteral("Harborwatch"));
+    QCOMPARE(engine.quests().first().title, QStringLiteral("The Drunken Saint's Bargain"));
+    QCOMPARE(engine.tileName(TileType::Grass), QStringLiteral("Grass"));
+    QCOMPARE(engine.timeOfDayString(), QStringLiteral("Morning 08:30"));
+    QCOMPARE(engine.describeTileBrief(0, 0), QStringLiteral("Unknown shadow"));
+    QCOMPARE(engine.describeTileBrief(engine.playerX(), engine.playerY()), QStringLiteral("Dirt Path"));
+
+    teleport(engine, QStringLiteral("harborwatch"), 7, 3);
+    engine.talkAtTile(6, 3);
+    QCOMPARE(engine.activeNpcId(), QStringLiteral("marta"));
+    const NPC* sick = engine.npcAt(6, 3);
+    QVERIFY(sick);
+    QVERIFY(sick->suggestedKeywords.contains(QStringLiteral("Elixir")));
+    QVERIFY(sick->greeting.contains(QStringLiteral("Rowan")));
+
+    engine.addItem(QStringLiteral("dawnstar_elixir"), 1);
+    engine.submitDialogueKeyword(QStringLiteral("elixir"));
+    QVERIFY(engine.hasFlag(QStringLiteral("marta_cured")));
+    const NPC* healedEn = engine.npcAt(6, 2);
+    QVERIFY(healedEn);
+    const QString curedEnGreeting = healedEn->greeting;
+    QVERIFY(curedEnGreeting.contains(QStringLiteral("right as rain")));
+
+    engine.setLocale(QStringLiteral("zh-Hant"));
+    const NPC* healedZh = engine.npcAt(6, 2);
+    QVERIFY(healedZh);
+    QCOMPARE(healedZh->spriteId, QStringLiteral("innkeeper"));
+    QVERIFY(healedZh->greeting.contains(QStringLiteral("好多了")));
+    QVERIFY(engine.hasFlag(QStringLiteral("marta_cured")));
+
+    engine.setLocale(QStringLiteral("en"));
+    QCOMPARE(engine.npcAt(6, 2)->greeting, curedEnGreeting);
+}
+
+void TestGameEngine::storyEventsWorkInEnglishLocale() {
+    GameEngine engine;
+    engine.setLocale(QStringLiteral("en"));
+
+    // Aldous teaches Astral Slash
+    engine.addItem(QStringLiteral("dragonfire_ale"), 1);
+    engine.talkToNpc(QStringLiteral("aldous"));
+    engine.submitDialogueKeyword(QStringLiteral("Ale"));
+    QVERIFY(engine.hasFlag(QStringLiteral("aldous_taught")));
+    QVERIFY(engine.party()[0].spells.contains(SpellId::AstralSlash));
+
+    // Evelyn gives Dawnstar Elixir, Lyra joins, ambusher spawns
+    teleport(engine, QStringLiteral("mistveil"), 12, 4);
+    engine.talkToNpc(QStringLiteral("evelyn"));
+    engine.submitDialogueKeyword(QStringLiteral("Elixir"));
+    QVERIFY(engine.hasFlag(QStringLiteral("got_elixir")));
+    QVERIFY(engine.hasFlag(QStringLiteral("lyra_joined")));
+    QVERIFY(findMonster(engine, QStringLiteral("mv_ambush")));
+    QCOMPARE(findMonster(engine, QStringLiteral("mv_ambush"))->name, QStringLiteral("Eclipse Ambusher"));
+
+    // Seraphina duel starts on her tile
+    teleport(engine, QStringLiteral("ironcrest"), 13, 10);
+    engine.talkToNpc(QStringLiteral("seraphina_npc"));
+    engine.submitDialogueKeyword(QStringLiteral("Duel"));
+    const Monster* duel = findMonster(engine, QStringLiteral("duel_seraphina"));
+    QVERIFY(duel);
+    QCOMPARE(QPoint(duel->x, duel->y), QPoint(13, 9));
+    QCOMPARE(duel->name, QStringLiteral("Seraphina (Duel)"));
+
+    // Pippa joins in Sunken Temple
+    teleport(engine, QStringLiteral("sunken_temple"), 12, 17);
+    engine.talkToNpc(QStringLiteral("pippa"));
+    engine.submitDialogueKeyword(QStringLiteral("Join"));
+    QVERIFY(engine.hasFlag(QStringLiteral("pippa_joined")));
 }
 
 QTEST_MAIN(TestGameEngine)

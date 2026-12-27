@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "WorldData.h"
 #include <QDialog>
 #include <QFileDialog>
 #include <QHBoxLayout>
@@ -7,6 +8,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QScreen>
+#include <QSignalBlocker>
 #include <QSplitter>
 #include <QVBoxLayout>
 #include <cmath>
@@ -17,8 +19,9 @@ namespace {
 
 class CinematicArt final : public QWidget {
 public:
-    CinematicArt(const QPixmap& art, QWidget* parent) : QWidget(parent), m_art(art) {
-        setAccessibleName(QStringLiteral("劇情插畫"));
+    CinematicArt(const QPixmap& art, const QString& accessibleName, QWidget* parent)
+        : QWidget(parent), m_art(art) {
+        setAccessibleName(accessibleName);
     }
 
 protected:
@@ -101,12 +104,12 @@ void CelestialSundialWidget::paintEvent(QPaintEvent*) {
 }
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("《星劍奇譚：妖靈血脈》 — Qt 6 Ultima VI RPG"));
     resize(1220, 760);
     setFocusPolicy(Qt::StrongFocus);
 
     m_atlas = new TileAtlas();
     m_engine = new GameEngine(this);
+    setWindowTitle(m_engine->uiText(QStringLiteral("window_title")));
 
     setStyleSheet(QStringLiteral(
         "QMainWindow { background:#1a1008; }"
@@ -153,14 +156,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         ));
         return btn;
     };
-    auto* btnNew = makeTopBtn(QStringLiteral("新遊戲"));
-    auto* btnSave = makeTopBtn(QStringLiteral("存檔"));
-    auto* btnLoad = makeTopBtn(QStringLiteral("讀檔"));
-    auto* btnHelp = makeTopBtn(QStringLiteral("說明"));
-    topLayout->addWidget(btnNew);
-    topLayout->addWidget(btnSave);
-    topLayout->addWidget(btnLoad);
-    topLayout->addWidget(btnHelp);
+    m_languageCombo = new QComboBox(topBar);
+    m_languageCombo->setObjectName(QStringLiteral("languageSelector"));
+    m_languageCombo->setFocusPolicy(Qt::NoFocus);
+    m_languageCombo->setStyleSheet(QStringLiteral(
+        "QComboBox { background:#45311f; border:1px solid #b5883a; color:#f7e2b2; padding:4px 8px; border-radius:3px; font-size:12px; }"
+        "QComboBox:hover { background:#5c422a; }"
+        "QComboBox QAbstractItemView { background:#3a2818; color:#f7e2b2; selection-background-color:#6b4b2a; }"
+    ));
+    for (const WorldData::LocaleInfo& info : WorldData::availableLocales()) {
+        m_languageCombo->addItem(info.displayName, info.code);
+    }
+    const int initialLangIdx = m_languageCombo->findData(m_engine->locale());
+    if (initialLangIdx >= 0) m_languageCombo->setCurrentIndex(initialLangIdx);
+    topLayout->addWidget(m_languageCombo);
+
+    m_btnNew = makeTopBtn(m_engine->uiText(QStringLiteral("btn_new")));
+    m_btnSave = makeTopBtn(m_engine->uiText(QStringLiteral("btn_save")));
+    m_btnLoad = makeTopBtn(m_engine->uiText(QStringLiteral("btn_load")));
+    m_btnHelp = makeTopBtn(m_engine->uiText(QStringLiteral("btn_help")));
+    topLayout->addWidget(m_btnNew);
+    topLayout->addWidget(m_btnSave);
+    topLayout->addWidget(m_btnLoad);
+    topLayout->addWidget(m_btnHelp);
     mainLayout->addWidget(topBar);
 
     // Main Split Pane (Left 62% Viewport / Right 38% UI stack)
@@ -172,7 +190,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_viewport = new MapViewportWidget(m_engine, m_atlas, central);
     leftCol->addWidget(m_viewport, 1);
 
-    m_hoverLabel = new QLabel(QStringLiteral("滑鼠移動檢視地塊 · 左鍵行走/互動 · 右鍵觀察"));
+    m_hoverLabel = new QLabel(m_engine->uiText(QStringLiteral("hover_default")));
     m_hoverLabel->setFixedHeight(22);
     m_hoverLabel->setStyleSheet(QStringLiteral("color:#dec492; background:#241b13; border:1px solid #6b4e27; padding:0 8px; font-size:11.5px;"));
     leftCol->addWidget(m_hoverLabel);
@@ -209,15 +227,27 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // Wiring
     connect(m_engine, &GameEngine::stateChanged, this, &MainWindow::refreshHeader);
     connect(m_engine, &GameEngine::zoneChanged, this, &MainWindow::refreshHeader);
+    connect(m_engine, &GameEngine::localeChanged, this, [this](const QString& locale) {
+        if (m_languageCombo) {
+            const QSignalBlocker blocker(m_languageCombo);
+            const int idx = m_languageCombo->findData(locale);
+            if (idx >= 0) m_languageCombo->setCurrentIndex(idx);
+        }
+        retranslateUi();
+    });
+    connect(m_languageCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int idx) {
+        if (idx >= 0) m_engine->setLocale(m_languageCombo->itemData(idx).toString());
+    });
     connect(m_engine, &GameEngine::victoryAchieved, this, &MainWindow::onVictory);
     // Queued: the signal is emitted in the middle of the monsters' turn, and the dialog may load a save,
     // which replaces the zone (and its monsters) that the engine is still iterating over.
     connect(m_engine, &GameEngine::partyDefeated, this, &MainWindow::onPartyDefeated, Qt::QueuedConnection);
 
     connect(m_viewport, &MapViewportWidget::tileHovered, this, [this](const QString& desc) {
+        m_lastHoverDesc = desc;
         m_hoverLabel->setText(desc.isEmpty()
-            ? QStringLiteral("滑鼠移動檢視地塊 · 左鍵行走/互動 · 右鍵觀察")
-            : QStringLiteral("目標：%1").arg(desc));
+            ? m_engine->uiText(QStringLiteral("hover_default"))
+            : m_engine->uiText(QStringLiteral("hover_target")).arg(desc));
     });
 
     connect(m_commandBar, &CommandBarWidget::openInventoryRequested, this, [this]() { m_statusPanel->showTab(StatusPanelWidget::Equipment); });
@@ -226,15 +256,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_commandBar, &CommandBarWidget::saveRequested, this, &MainWindow::onSaveGame);
     connect(m_scrollLog, &ScrollLogWidget::escapeFromInput, this, [this]() { setFocus(); });
 
-    connect(btnNew, &QPushButton::clicked, this, &MainWindow::onNewGame);
-    connect(btnSave, &QPushButton::clicked, this, &MainWindow::onSaveGame);
-    connect(btnLoad, &QPushButton::clicked, this, &MainWindow::onLoadGame);
-    connect(btnHelp, &QPushButton::clicked, this, &MainWindow::onShowHelp);
+    connect(m_btnNew, &QPushButton::clicked, this, &MainWindow::onNewGame);
+    connect(m_btnSave, &QPushButton::clicked, this, &MainWindow::onSaveGame);
+    connect(m_btnLoad, &QPushButton::clicked, this, &MainWindow::onLoadGame);
+    connect(m_btnHelp, &QPushButton::clicked, this, &MainWindow::onShowHelp);
 
-    refreshHeader();
-    m_scrollLog->appendLog(QStringLiteral("<span style='color:#7a2a1e;'>═══ 《星劍奇譚：妖靈血脈》 ═══</span>"));
-    m_scrollLog->appendLog(QStringLiteral("<span style='color:#2d1d10;'>海風拂過望港村的鹽燈旅店。瑪塔姨媽昨夜突染寒疾，旅店北牆旁藏著一壺「龍焰麥酒」，廣場上的醉劍聖奧爾多斯正嗜酒如命……</span>"));
-    m_scrollLog->appendLog(QStringLiteral("<span style='color:#4c3e2a;'>提示：以 WASD / 方向鍵移動，滑鼠左鍵互動或點擊 NPC，右鍵直接觀察。</span>"));
+    retranslateUi();
+    for (const OpeningLogLine& line : m_engine->storyData().openingLogLines) {
+        m_scrollLog->appendLog(QStringLiteral("<span style='color:%1;'>%2</span>").arg(line.color, line.text));
+    }
 }
 
 void MainWindow::showCinematic(const QString& title, const QString& imagePath,
@@ -256,7 +286,7 @@ void MainWindow::showCinematic(const QString& title, const QString& imagePath,
     layout->setSpacing(10);
     const QPixmap art(imagePath);
     if (!art.isNull()) {
-        layout->addWidget(new CinematicArt(art, dialog), 1);
+        layout->addWidget(new CinematicArt(art, m_engine->uiText(QStringLiteral("cinematic_art_accessible")), dialog), 1);
     }
     auto* heading = new QLabel(title, dialog);
     heading->setAlignment(Qt::AlignCenter);
@@ -287,20 +317,30 @@ void MainWindow::showCinematic(const QString& title, const QString& imagePath,
 
 void MainWindow::showWelcomeIfInteractive(bool showModal) {
     if (!showModal) return;
-    showCinematic(
-        QStringLiteral("序章 · 望港村的晨霧"),
-        QStringLiteral(":/assets/cinematics/opening.jpg"),
-        QStringLiteral(
-            "瑪塔姨媽一夜之間染上寒疾。羅溫守在鹽燈旅店的床邊，望見遠處的霧紗聖島。"
-            "據說島上的晨星靈藥能救她，而往南走到碼頭，就能搭上前往聖島的渡輪。"),
-        QStringLiteral("踏上旅程"));
+    const CinematicSpec spec = m_engine->cinematic(QStringLiteral("opening"));
+    showCinematic(spec.title, spec.imagePath, spec.caption, spec.continueText);
+}
+
+void MainWindow::retranslateUi() {
+    if (!m_engine) return;
+    setWindowTitle(m_engine->uiText(QStringLiteral("window_title")));
+    if (m_btnNew) m_btnNew->setText(m_engine->uiText(QStringLiteral("btn_new")));
+    if (m_btnSave) m_btnSave->setText(m_engine->uiText(QStringLiteral("btn_save")));
+    if (m_btnLoad) m_btnLoad->setText(m_engine->uiText(QStringLiteral("btn_load")));
+    if (m_btnHelp) m_btnHelp->setText(m_engine->uiText(QStringLiteral("btn_help")));
+    if (m_hoverLabel) {
+        m_hoverLabel->setText(m_lastHoverDesc.isEmpty()
+            ? m_engine->uiText(QStringLiteral("hover_default"))
+            : m_engine->uiText(QStringLiteral("hover_target")).arg(m_lastHoverDesc));
+    }
+    refreshHeader();
 }
 
 void MainWindow::refreshHeader() {
     if (!m_engine) return;
     const MapZone& z = m_engine->currentZone();
     m_zoneLabel->setText(QStringLiteral("%1  —  %2").arg(z.name, z.subtitle));
-    m_statsLabel->setText(QStringLiteral("%1 · 金幣 %2 G · 火把 %3 回合 · 隊員 %4 人")
+    m_statsLabel->setText(m_engine->uiText(QStringLiteral("stats_bar"))
                               .arg(m_engine->timeOfDayString())
                               .arg(m_engine->gold())
                               .arg(m_engine->torchTurns())
@@ -391,8 +431,9 @@ void MainWindow::keyPressEvent(QKeyEvent* event) {
 }
 
 void MainWindow::onNewGame() {
-    auto res = QMessageBox::question(this, QStringLiteral("新遊戲"),
-                                     QStringLiteral("確定要重新開始新的冒險嗎？未儲存的進度將會遺失。"));
+    auto res = QMessageBox::question(this,
+                                     m_engine->uiText(QStringLiteral("dlg_new_title")),
+                                     m_engine->uiText(QStringLiteral("dlg_new_body")));
     if (res == QMessageBox::Yes) {
         m_scrollLog->clearLog();
         m_engine->newGame();
@@ -403,9 +444,12 @@ void MainWindow::onNewGame() {
 void MainWindow::onSaveGame() {
     QString path = GameEngine::defaultSavePath();
     if (m_engine->saveToFile(path)) {
-        m_scrollLog->appendLog(QStringLiteral("<span style='color:#2f6b48;'>✓ 進度已儲存至：%1</span>").arg(path));
+        m_scrollLog->appendLog(QStringLiteral("<span style='color:#2f6b48;'>%1</span>")
+                                   .arg(m_engine->uiText(QStringLiteral("log_save_ok")).arg(path)));
     } else {
-        QMessageBox::warning(this, QStringLiteral("存檔失敗"), QStringLiteral("無法寫入存檔檔案。"));
+        QMessageBox::warning(this,
+                             m_engine->uiText(QStringLiteral("dlg_save_fail_title")),
+                             m_engine->uiText(QStringLiteral("dlg_save_fail_body")));
     }
     setFocus();
 }
@@ -417,41 +461,31 @@ bool MainWindow::onLoadGame() {
         m_statusPanel->refresh();
         m_viewport->update();
     } else {
-        QMessageBox::information(this, QStringLiteral("讀取存檔"), QStringLiteral("尚未找到存檔檔案：%1").arg(path));
+        QMessageBox::information(this,
+                                 m_engine->uiText(QStringLiteral("dlg_load_title")),
+                                 m_engine->uiText(QStringLiteral("dlg_load_missing")).arg(path));
     }
     setFocus();
     return loaded;
 }
 
 void MainWindow::onShowHelp() {
-    QMessageBox::information(this, QStringLiteral("操作說明"),
-        QStringLiteral(
-            "<b>移動與互動</b><br/>"
-            "• W/A/S/D 或 方向鍵：移動（撞門自動開門；戰鬥模式下撞敵直接攻擊）<br/>"
-            "• 滑鼠左鍵：依目前動詞操作（自由模式下自動行走／互動）<br/>"
-            "• 滑鼠右鍵：觀察任意地塊、物件、NPC 或怪物<br/><br/>"
-            "<b>十動詞指令快捷鍵</b><br/>"
-            "1/K 攻擊 · 2/C 施法 · 3/T 交談 · 4/L 觀察 · 5/G 拾取<br/>"
-            "6/U/E 互動 · 7/I 裝備背包 · 8/R 紮營休息 · 9/F5 存檔 · 0/J 任務日誌<br/>"
-            "F 切換戰鬥模式 · Tab 輪換操控隊員 · Esc 取消目標／退出對話框"
-        ));
+    QMessageBox::information(this,
+                             m_engine->uiText(QStringLiteral("dlg_help_title")),
+                             m_engine->uiText(QStringLiteral("dlg_help_body")));
     setFocus();
 }
 
 void MainWindow::onVictory() {
-    showCinematic(
-        QStringLiteral("尾聲 · 雙月重輝"),
-        QStringLiteral(":/assets/cinematics/ending.jpg"),
-        QStringLiteral(
-            "大審判官馬拉科爾的蝕月陰謀破滅，深淵海獸沉回黑海。"
-            "羅溫、萊拉、瑟拉菲娜與皮帕並肩望向重現的雙月，艾瑟蘭迎來了久候的黎明。"),
-        QStringLiteral("返回遊戲"));
+    const CinematicSpec spec = m_engine->cinematic(QStringLiteral("ending"));
+    showCinematic(spec.title, spec.imagePath, spec.caption, spec.continueText);
 }
 
 void MainWindow::onPartyDefeated() {
     if (!m_engine->isPartyDefeated()) return;
-    auto res = QMessageBox::question(this, QStringLiteral("隊伍力竭"),
-                                     QStringLiteral("全隊皆已昏迷。要在望港村的鹽燈旅店甦醒（損失一半金幣）嗎？\n選擇「否」將讀取存檔；若沒有可用的存檔，仍會在旅店甦醒。"));
+    auto res = QMessageBox::question(this,
+                                     m_engine->uiText(QStringLiteral("dlg_defeat_title")),
+                                     m_engine->uiText(QStringLiteral("dlg_defeat_body")));
     if (res == QMessageBox::Yes) {
         m_engine->reviveAtInn();
     } else if (!onLoadGame()) {

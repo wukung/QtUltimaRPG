@@ -1,6 +1,192 @@
 #include "WorldData.h"
 
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+static void initGameDataResources() { Q_INIT_RESOURCE(game_data); }
+
 namespace {
+
+QString g_dataRoot;
+QString g_defaultLocale = QStringLiteral("zh-Hant");
+
+QString resolveDataPath(const QString& relativePath) {
+    if (!g_dataRoot.isEmpty()) {
+        const QString diskPath = QDir(g_dataRoot).filePath(relativePath);
+        if (QFile::exists(diskPath)) return diskPath;
+    }
+    return QStringLiteral(":/data/") + relativePath;
+}
+
+bool readJsonObject(const QString& relativePath, QJsonObject* out, QString* error = nullptr) {
+    initGameDataResources();
+    const QString path = resolveDataPath(relativePath);
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        if (error) *error = QStringLiteral("Cannot open %1").arg(path);
+        return false;
+    }
+    QJsonParseError parseErr;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseErr);
+    if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
+        if (error) *error = QStringLiteral("Invalid JSON in %1: %2").arg(path, parseErr.errorString());
+        return false;
+    }
+    if (out) *out = doc.object();
+    return true;
+}
+
+QString effectiveLocale(const QString& locale) {
+    return locale.isEmpty() ? g_defaultLocale : locale;
+}
+
+struct LocaleBundle {
+    QJsonObject dialogues;
+    QJsonObject story;
+    QJsonObject ui;
+    QJsonObject fallbackDialogues;
+    QJsonObject fallbackStory;
+    QJsonObject fallbackUi;
+};
+
+LocaleBundle loadLocaleBundle(const QString& locale) {
+    const QString lang = effectiveLocale(locale);
+    LocaleBundle b;
+    readJsonObject(QStringLiteral("locales/zh-Hant/dialogues.json"), &b.fallbackDialogues);
+    readJsonObject(QStringLiteral("locales/zh-Hant/story.json"), &b.fallbackStory);
+    readJsonObject(QStringLiteral("locales/zh-Hant/ui.json"), &b.fallbackUi);
+    if (lang == QStringLiteral("zh-Hant")) {
+        b.dialogues = b.fallbackDialogues;
+        b.story = b.fallbackStory;
+        b.ui = b.fallbackUi;
+    } else {
+        if (!readJsonObject(QStringLiteral("locales/%1/dialogues.json").arg(lang), &b.dialogues)) {
+            b.dialogues = b.fallbackDialogues;
+        }
+        if (!readJsonObject(QStringLiteral("locales/%1/story.json").arg(lang), &b.story)) {
+            b.story = b.fallbackStory;
+        }
+        if (!readJsonObject(QStringLiteral("locales/%1/ui.json").arg(lang), &b.ui)) {
+            b.ui = b.fallbackUi;
+        }
+    }
+    return b;
+}
+
+QJsonObject locObj(const QJsonObject& primary, const QJsonObject& fallback,
+                   const QString& section, const QString& key) {
+    const QJsonObject pSec = primary.value(section).toObject();
+    if (pSec.contains(key)) return pSec.value(key).toObject();
+    return fallback.value(section).toObject().value(key).toObject();
+}
+
+QString locStr(const QJsonObject& primary, const QJsonObject& fallback,
+               const QString& section, const QString& key, const QString& inlineFallback = QString()) {
+    const QJsonObject pSec = primary.value(section).toObject();
+    if (pSec.contains(key) && pSec.value(key).isString()) return pSec.value(key).toString();
+    const QJsonObject fSec = fallback.value(section).toObject();
+    if (fSec.contains(key) && fSec.value(key).isString()) return fSec.value(key).toString();
+    return inlineFallback;
+}
+
+QString locField(const QJsonObject& pObj, const QJsonObject& fObj,
+                 const QString& field, const QString& inlineFallback = QString()) {
+    if (pObj.contains(field) && pObj.value(field).isString()) return pObj.value(field).toString();
+    if (fObj.contains(field) && fObj.value(field).isString()) return fObj.value(field).toString();
+    return inlineFallback;
+}
+
+QColor parseColor(const QString& hex, const QColor& fallback = QColor()) {
+    if (hex.isEmpty()) return fallback;
+    const QColor c(hex);
+    return c.isValid() ? c : fallback;
+}
+
+QVector<QPoint> parseOffsets(const QJsonArray& arr) {
+    QVector<QPoint> out;
+    for (const QJsonValue& v : arr) {
+        const QJsonArray pair = v.toArray();
+        if (pair.size() >= 2) out.append(QPoint(pair[0].toInt(), pair[1].toInt()));
+    }
+    return out;
+}
+
+QVector<StoryAction> parseActions(const QJsonArray& arr) {
+    QVector<StoryAction> out;
+    for (const QJsonValue& v : arr) {
+        const QJsonObject ao = v.toObject();
+        StoryAction a;
+        a.type = ao.value(QStringLiteral("type")).toString();
+        a.targetId = ao.value(QStringLiteral("targetId")).toString();
+        a.zoneId = ao.value(QStringLiteral("zoneId")).toString();
+        a.onceFlag = ao.value(QStringLiteral("onceFlag")).toString();
+        a.spriteId = ao.value(QStringLiteral("spriteId")).toString();
+        a.npcState = ao.value(QStringLiteral("npcState")).toString();
+        a.textKey = ao.value(QStringLiteral("textKey")).toString();
+        a.color = ao.value(QStringLiteral("color")).toString();
+        a.qty = ao.value(QStringLiteral("qty")).toInt(1);
+        a.partyIndex = ao.value(QStringLiteral("partyIndex")).toInt(0);
+        a.selectSpell = ao.value(QStringLiteral("selectSpell")).toBool(false);
+        a.hideNpc = ao.value(QStringLiteral("hideNpc")).toBool(false);
+        a.enabled = ao.value(QStringLiteral("enabled")).toBool(true);
+        if (ao.contains(QStringLiteral("offsets"))) a.offsets = parseOffsets(ao.value(QStringLiteral("offsets")).toArray());
+        out.append(a);
+    }
+    return out;
+}
+
+Character parseCharacterTemplate(const QJsonObject& co) {
+    Character c;
+    c.id = co.value(QStringLiteral("id")).toString();
+    c.spriteId = co.value(QStringLiteral("spriteId")).toString();
+    c.portraitId = co.value(QStringLiteral("portraitId")).toString();
+    c.level = co.value(QStringLiteral("level")).toInt(1);
+    c.xp = co.value(QStringLiteral("xp")).toInt(0);
+    c.nextLevelXp = co.value(QStringLiteral("nextLevelXp")).toInt(100);
+    c.hp = co.value(QStringLiteral("hp")).toInt(100);
+    c.maxHp = co.value(QStringLiteral("maxHp")).toInt(c.hp);
+    c.mp = co.value(QStringLiteral("mp")).toInt(40);
+    c.maxMp = co.value(QStringLiteral("maxMp")).toInt(c.mp);
+    c.baseAtk = co.value(QStringLiteral("baseAtk")).toInt(10);
+    c.baseDef = co.value(QStringLiteral("baseDef")).toInt(8);
+    c.baseInt = co.value(QStringLiteral("baseInt")).toInt(10);
+    for (const QJsonValue& sv : co.value(QStringLiteral("spells")).toArray()) {
+        SpellId sid = SpellId::GaleStep;
+        if (spellIdFromName(sv.toString(), &sid)) c.spells.append(sid);
+    }
+    const QJsonObject eq = co.value(QStringLiteral("equipped")).toObject();
+    for (auto it = eq.constBegin(); it != eq.constEnd(); ++it) {
+        EquipSlot slot = EquipSlot::Weapon;
+        if (equipSlotFromName(it.key(), &slot)) c.equipped[slot] = it.value().toString();
+    }
+    return c;
+}
+
+Monster parseMonsterTemplate(const QJsonObject& mo) {
+    Monster m;
+    m.id = mo.value(QStringLiteral("id")).toString();
+    m.spriteId = mo.value(QStringLiteral("spriteId")).toString();
+    m.x = mo.value(QStringLiteral("x")).toInt(0);
+    m.y = mo.value(QStringLiteral("y")).toInt(0);
+    m.hp = mo.value(QStringLiteral("hp")).toInt(40);
+    m.maxHp = mo.value(QStringLiteral("maxHp")).toInt(m.hp);
+    m.atk = mo.value(QStringLiteral("atk")).toInt(10);
+    m.def = mo.value(QStringLiteral("def")).toInt(4);
+    m.xpReward = mo.value(QStringLiteral("xpReward")).toInt(25);
+    m.goldReward = mo.value(QStringLiteral("goldReward")).toInt(15);
+    m.aggroRange = mo.value(QStringLiteral("aggroRange")).toInt(5);
+    m.stunTurns = 0;
+    m.alive = true;
+    m.hostile = mo.value(QStringLiteral("hostile")).toBool(true);
+    m.bossTag = mo.value(QStringLiteral("bossTag")).toString();
+    m.dropItemId = mo.value(QStringLiteral("dropItemId")).toString();
+    Direction dir = Direction::South;
+    if (directionFromName(mo.value(QStringLiteral("facing")).toString(), &dir)) m.facing = dir;
+    return m;
+}
 
 TileType charToTile(QChar ch) {
     switch (ch.toLatin1()) {
@@ -52,30 +238,6 @@ TileType charToTile(QChar ch) {
     }
 }
 
-MapZone buildZone(const QString& id, const QString& name, const QString& subtitle,
-                  bool isDungeon, int lightRadius, const QStringList& rows) {
-    MapZone z;
-    z.id = id;
-    z.name = name;
-    z.subtitle = subtitle;
-    z.isDungeon = isDungeon;
-    z.baseLightRadius = lightRadius;
-    z.height = rows.size();
-    z.width = rows.isEmpty() ? 0 : rows[0].size();
-    z.tiles.resize(z.width * z.height);
-    z.groundTiles.resize(z.width * z.height);
-    z.explored.fill(false, z.width * z.height);
-    for (int y = 0; y < z.height; ++y) {
-        for (int x = 0; x < z.width; ++x) {
-            QChar ch = (x < rows[y].size()) ? rows[y][x] : QChar('.');
-            const TileType t = charToTile(ch);
-            z.tiles[y * z.width + x] = t;
-            z.groundTiles[y * z.width + x] = t;
-        }
-    }
-    return z;
-}
-
 void inferGroundTiles(MapZone& z) {
     const TileType fallback = z.isDungeon ? TileType::DarkFloor : TileType::Grass;
     const QPoint ortho[4] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
@@ -102,7 +264,6 @@ void inferGroundTiles(MapZone& z) {
             }
         }
         if (counts.isEmpty()) {
-            // Furniture surrounded by carpet stands on the same floor as the carpet.
             for (const QPoint& d : ortho) {
                 if (z.inBounds(x + d.x(), y + d.y()) && isCarpetLike(z.tileAt(x + d.x(), y + d.y())))
                     return z.groundAt(x + d.x(), y + d.y());
@@ -119,7 +280,6 @@ void inferGroundTiles(MapZone& z) {
 
     if (z.groundTiles.size() != z.width * z.height) z.groundTiles = z.tiles;
 
-    // Each connected carpet lies on one floor: the most common one along its border.
     QVector<bool> carpetDone(z.width * z.height, false);
     for (int start = 0; start < carpetDone.size(); ++start) {
         if (carpetDone[start] || !isCarpetLike(z.tiles[start])) continue;
@@ -143,7 +303,6 @@ void inferGroundTiles(MapZone& z) {
                 }
             }
         }
-        // Wall-to-wall carpets have no bare floor next to them.
         TileType floor = z.isDungeon ? TileType::DarkFloor : TileType::StoneFloor;
         int bestCount = 0;
         for (auto it = counts.constBegin(); it != counts.constEnd(); ++it) {
@@ -173,972 +332,923 @@ void inferGroundTiles(MapZone& z) {
     }
 }
 
-void addCommonAliases(NPC& npc) {
-    npc.aliases[QStringLiteral("name")] = QStringLiteral("姓名");
-    npc.aliases[QStringLiteral("job")] = QStringLiteral("職業");
-    npc.aliases[QStringLiteral("rumor")] = QStringLiteral("傳聞");
-    npc.aliases[QStringLiteral("rumors")] = QStringLiteral("傳聞");
-    npc.aliases[QStringLiteral("bye")] = QStringLiteral("告辭");
-    npc.aliases[QStringLiteral("farewell")] = QStringLiteral("告辭");
+void applyNpcLocale(NPC& npc, const LocaleBundle& bundle) {
+    const QJsonObject pCommon = bundle.dialogues.value(QStringLiteral("commonTopics")).toObject();
+    const QJsonObject fCommon = bundle.fallbackDialogues.value(QStringLiteral("commonTopics")).toObject();
+    const QJsonObject pNpc = locObj(bundle.dialogues, QJsonObject(), QStringLiteral("npcs"), npc.id);
+    const QJsonObject fNpc = locObj(bundle.fallbackDialogues, QJsonObject(), QStringLiteral("npcs"), npc.id);
+
+    npc.name = locField(pNpc, fNpc, QStringLiteral("name"), npc.name);
+    npc.role = locField(pNpc, fNpc, QStringLiteral("role"), npc.role);
+    npc.greeting = locField(pNpc, fNpc, QStringLiteral("greeting"), npc.greeting);
+    npc.lookDescription = locField(pNpc, fNpc, QStringLiteral("lookDescription"), npc.lookDescription);
+
+    npc.keywords.clear();
+    npc.aliases.clear();
+    npc.suggestedKeywords.clear();
+    npc.topicLabels.clear();
+    npc.eventReplies.clear();
+    npc.states.clear();
+
+    const QJsonObject pTopics = pNpc.value(QStringLiteral("topics")).toObject();
+    const QJsonObject fTopics = fNpc.value(QStringLiteral("topics")).toObject();
+    QSet<QString> topicIds;
+    for (auto it = pTopics.constBegin(); it != pTopics.constEnd(); ++it) topicIds.insert(it.key());
+    for (auto it = fTopics.constBegin(); it != fTopics.constEnd(); ++it) topicIds.insert(it.key());
+
+    for (const QString& topicId : topicIds) {
+        const QJsonObject pt = pTopics.value(topicId).toObject();
+        const QJsonObject ft = fTopics.value(topicId).toObject();
+        const QJsonObject pc = pCommon.value(topicId).toObject();
+        const QJsonObject fc = fCommon.value(topicId).toObject();
+
+        const QString text = locField(pt, ft, QStringLiteral("text"));
+        if (!text.isEmpty()) npc.keywords[topicId] = text;
+
+        QString label = locField(pt, pc, QStringLiteral("label"));
+        if (label.isEmpty()) label = locField(ft, fc, QStringLiteral("label"), topicId);
+        npc.topicLabels[topicId] = label;
+
+        npc.aliases[topicId.toLower()] = topicId;
+        npc.aliases[label.toLower()] = topicId;
+        const QString fallbackLabel = locField(ft, fc, QStringLiteral("label"));
+        if (!fallbackLabel.isEmpty()) npc.aliases[fallbackLabel.toLower()] = topicId;
+
+        auto addAliases = [&](const QJsonArray& arr) {
+            for (const QJsonValue& av : arr) {
+                const QString a = av.toString().trimmed().toLower();
+                if (!a.isEmpty()) npc.aliases[a] = topicId;
+            }
+        };
+        addAliases(fc.value(QStringLiteral("aliases")).toArray());
+        addAliases(pc.value(QStringLiteral("aliases")).toArray());
+        addAliases(ft.value(QStringLiteral("aliases")).toArray());
+        addAliases(pt.value(QStringLiteral("aliases")).toArray());
+    }
+
+    const QJsonArray suggested = pNpc.contains(QStringLiteral("suggestedTopics"))
+        ? pNpc.value(QStringLiteral("suggestedTopics")).toArray()
+        : fNpc.value(QStringLiteral("suggestedTopics")).toArray();
+    for (const QJsonValue& sv : suggested) {
+        const QString tid = sv.toString();
+        const QString label = npc.topicLabels.value(tid, tid);
+        npc.suggestedKeywords.append(label);
+    }
+
+    const QJsonObject fReplies = fNpc.value(QStringLiteral("eventReplies")).toObject();
+    for (auto it = fReplies.constBegin(); it != fReplies.constEnd(); ++it) {
+        npc.eventReplies[it.key()] = it.value().toString();
+    }
+    const QJsonObject pReplies = pNpc.value(QStringLiteral("eventReplies")).toObject();
+    for (auto it = pReplies.constBegin(); it != pReplies.constEnd(); ++it) {
+        npc.eventReplies[it.key()] = it.value().toString();
+    }
+
+    const QJsonObject fStates = fNpc.value(QStringLiteral("states")).toObject();
+    const QJsonObject pStates = pNpc.value(QStringLiteral("states")).toObject();
+    QSet<QString> stateNames;
+    for (auto it = fStates.constBegin(); it != fStates.constEnd(); ++it) stateNames.insert(it.key());
+    for (auto it = pStates.constBegin(); it != pStates.constEnd(); ++it) stateNames.insert(it.key());
+    for (const QString& sn : stateNames) {
+        const QJsonObject ps = pStates.value(sn).toObject();
+        const QJsonObject fs = fStates.value(sn).toObject();
+        NpcStateText st;
+        st.greeting = locField(ps, fs, QStringLiteral("greeting"));
+        st.lookDescription = locField(ps, fs, QStringLiteral("lookDescription"));
+        npc.states[sn] = st;
+    }
 }
 
-MapZone createHarborwatch() {
-    // 28 x 22
-    const QStringList rows = {
-        "TTTTTTTTTTTT^^^^TTTTTTTTTTTT",
-        "T..RRRRRR..::::::..UUUUUU..T",
-        "T..HwwwwH..:cccc:..HwwwwH..T",
-        "T..HwtBwH..:cccc:..Hw==CH..T",
-        "T..HwwwwH..:cccc:..HwwwwH..T",
-        "T..Hww==H..:c**c:..HwwwwH..T",
-        "T..H+HHHH..:cccc:..HHH+HH..T",
-        "T..::::::..::::::..::::::..T",
-        "T..::::::cccccccc::::::!::.T",
-        "T..::::::cc####cc:::::::::::",
-        "T..::::::cc#ss#cc::::::::::O",
-        "T..::::::cc#ss#cc:::::::::::",
-        "T..:F::F:cccccccc::::::f::.T",
-        "T..::::::..::::::..TTTTT...T",
-        "T..:a:a::..::p:::..T...T...T",
-        "Taa:aaa:aaa::p::aaaa...aaaaT",
-        "~~~::::~~~~::p::~~~~~~~~~~~~",
-        "~~~~~~~~~~~::p::~~~~~~~~~~~~",
-        "WWWWWWWWWWW::V::WWWWWWWWWWWW",
-        "WWWWWWWWWWW~~O~~WWWWWWWWWWWW",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
-    };
-    MapZone z = buildZone(
-        QStringLiteral("harborwatch"),
-        QStringLiteral("望港村"),
-        QStringLiteral("Harborwatch — 海風與鹽燈之港"),
-        false, 9, rows);
+void applyZoneLocale(MapZone& z, const LocaleBundle& bundle) {
+    const QJsonObject pz = locObj(bundle.story, QJsonObject(), QStringLiteral("zones"), z.id);
+    const QJsonObject fz = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("zones"), z.id);
+    z.name = locField(pz, fz, QStringLiteral("name"), z.name);
+    z.subtitle = locField(pz, fz, QStringLiteral("subtitle"), z.subtitle);
 
-    // Fountain basin: stone rim around a walkable stone floor, so the plaza reads as a raised volume.
-    for (int x = 11; x <= 14; ++x) z.setTile(x, 9, TileType::LowStoneWall);
-    z.setTile(11, 10, TileType::LowStoneWall); z.setTile(14, 10, TileType::LowStoneWall);
-    z.setTile(11, 11, TileType::LowStoneWall); z.setTile(14, 11, TileType::LowStoneWall);
-    z.setTile(12, 10, TileType::StoneFloor); z.setTile(13, 10, TileType::StoneFloor);
-    // 南側池緣，讓水池四面封閉、不會被走進去
-    z.setTile(12, 11, TileType::LowStoneWall); z.setTile(13, 11, TileType::LowStoneWall);
-    for (int y = 9; y <= 11; ++y) {
-        for (int x = 11; x <= 14; ++x) {
-            if (z.tileAt(x, y) == TileType::LowStoneWall) z.setGround(x, y, TileType::Cobble);
+    for (SignData& s : z.signs) {
+        if (!s.id.isEmpty()) {
+            s.text = locStr(bundle.story, bundle.fallbackStory, QStringLiteral("signs"), s.id, s.text);
         }
     }
-    // Inn cellar & ale corner
-    z.setTile(4, 2, TileType::WoodFloor);
-    z.setTile(5, 2, TileType::WoodFloor);
-    z.setTile(7, 5, TileType::WoodFloor);
-    z.setTile(8, 2, TileType::WoodWall);
-    z.setTile(4, 6, TileType::DoorClosed);
-    // Pier steps leading to boat
-    z.setTile(12, 14, TileType::Pier); z.setTile(13, 14, TileType::Pier); z.setTile(14, 14, TileType::Pier);
-    z.setTile(12, 15, TileType::Pier); z.setTile(13, 15, TileType::Pier); z.setTile(14, 15, TileType::Pier);
-    z.setTile(12, 16, TileType::Pier); z.setTile(13, 16, TileType::Pier); z.setTile(14, 16, TileType::Pier);
-    z.setTile(12, 17, TileType::Pier); z.setTile(13, 17, TileType::Pier); z.setTile(14, 17, TileType::Pier);
-    z.setTile(13, 18, TileType::Boat);
-    z.setTile(13, 19, TileType::Portal);
-
-    // East gate to Ironcrest
-    z.setTile(26, 10, TileType::Path);
-    z.setTile(27, 10, TileType::Portal);
-
-    // Ground items: Dragonfire Ale inside the Inn cellar corner
-    z.items.append({ QStringLiteral("hw_ale"), QStringLiteral("dragonfire_ale"), 4, 2, 1, false });
-    z.items.append({ QStringLiteral("hw_torch"), QStringLiteral("torch"), 6, 4, 2, false });
-
-    // Chest inside blacksmith
-    z.chests.append({ 23, 3, { QStringLiteral("healing_potion"), QStringLiteral("iron_shield") }, 45, false,
-                      QStringLiteral("鐵匠留給羅溫防身的舊木箱。") });
-
-    // Signpost
-    z.signs.append({ 23, 8, QStringLiteral("東行往「鐵冠城」；南下碼頭可乘渡輪前往「霧紗聖島」。") });
-
-    // NPC: Aunt Marta (Innkeeper)
-    NPC marta;
-    marta.id = QStringLiteral("marta");
-    marta.name = QStringLiteral("瑪塔姨媽");
-    marta.role = QStringLiteral("鹽燈旅店老闆娘");
-    marta.spriteId = QStringLiteral("marta_in_bed");
-    marta.portraitId = QStringLiteral("marta");
-    marta.x = 6; marta.y = 3;
-    marta.facing = Direction::South;
-    marta.greeting = QStringLiteral("「咳咳……羅溫，別為我擔心。旅店來了幾個黑袍怪客，我這身寒熱恐怕不是尋常風寒……」");
-    marta.keywords[QStringLiteral("姓名")] = QStringLiteral("「傻孩子，我是撫養你長大的瑪塔姨媽啊。」");
-    marta.keywords[QStringLiteral("職業")] = QStringLiteral("「經營這間『鹽燈旅店』二十年，就靠它把你拉拔長大。」");
-    marta.keywords[QStringLiteral("靈藥")] = QStringLiteral("「傳說南邊霧紗聖島的大祭司擁有『晨星靈藥』，能驅散邪寒。找碼頭的老班擺渡吧。」");
-    marta.keywords[QStringLiteral("傳聞")] = QStringLiteral("「最近有蝕月教團的人在港口徘徊，還問起霧紗聖島的古老結界。你要多加小心。」");
-    marta.keywords[QStringLiteral("麥酒")] = QStringLiteral("「我把最後一瓶『龍焰麥酒』放在北牆酒櫃旁，可別偷喝光了！」");
-    marta.keywords[QStringLiteral("告辭")] = QStringLiteral("「路上平安，羅溫。」");
-    marta.aliases[QStringLiteral("elixir")] = QStringLiteral("靈藥");
-    marta.aliases[QStringLiteral("ale")] = QStringLiteral("麥酒");
-    addCommonAliases(marta);
-    marta.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("靈藥"), QStringLiteral("麥酒"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    marta.specialTrigger = QStringLiteral("marta");
-    marta.lookDescription = QStringLiteral("瑪塔面色蒼白地躺在床上，裹著被子仍冷得發抖。");
-    z.npcs.append(marta);
-
-    // NPC: Suspicious Eclipse Cultist in Inn
-    NPC cultist;
-    cultist.id = QStringLiteral("hw_cultist");
-    cultist.name = QStringLiteral("黑袍旅人");
-    cultist.role = QStringLiteral("可疑的客人");
-    cultist.spriteId = QStringLiteral("cultist");
-    cultist.portraitId = QStringLiteral("cultist");
-    cultist.x = 7; cultist.y = 4;
-    cultist.facing = Direction::West;
-    cultist.greeting = QStringLiteral("「小子，少多管閒事。雙月的時代就快結束了……」");
-    cultist.keywords[QStringLiteral("姓名")] = QStringLiteral("「名字？在偉大的蝕月教團裡，名字毫無意義。」");
-    cultist.keywords[QStringLiteral("職業")] = QStringLiteral("「我只是替大審判官馬拉科爾尋覓迷失的妖靈血脈。」");
-    cultist.keywords[QStringLiteral("傳聞")] = QStringLiteral("「霧紗聖島的迷霧結界撐不了多久了，嘿嘿……」");
-    cultist.keywords[QStringLiteral("告辭")] = QStringLiteral("「滾開。」");
-    addCommonAliases(cultist);
-    cultist.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("職業"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    cultist.lookDescription = QStringLiteral("披著暗紫兜帽的陌生旅人，袖口繡著半月蝕紋章。");
-    z.npcs.append(cultist);
-
-    // NPC: Drunken Sword-Saint Aldous
-    NPC aldous;
-    aldous.id = QStringLiteral("aldous");
-    aldous.name = QStringLiteral("醉劍聖·奧爾多斯");
-    aldous.role = QStringLiteral("雲遊苦修劍士");
-    aldous.spriteId = QStringLiteral("sword_saint");
-    aldous.portraitId = QStringLiteral("aldous");
-    aldous.x = 15; aldous.y = 8;
-    aldous.facing = Direction::West;
-    aldous.greeting = QStringLiteral("「嗝……小夥子，這村子海風腥得要命，有沒有好酒啊？來壺『龍焰麥酒』我就教你一招！」");
-    aldous.keywords[QStringLiteral("姓名")] = QStringLiteral("「貧道……咳，老夫奧爾多斯，曾經是星劍修會的護教劍聖，如今只是愛喝酒的糟老頭。」");
-    aldous.keywords[QStringLiteral("職業")] = QStringLiteral("「以劍問天、以酒忘憂。天下邪祟，一劍星落便能斬碎！」");
-    aldous.keywords[QStringLiteral("麥酒")] = QStringLiteral("「龍焰麥酒？旅店地窖旁就有一壺！拿來給我，我教你『星落斬』！」");
-    aldous.keywords[QStringLiteral("傳聞")] = QStringLiteral("「霧紗聖島的月石雕像若全數點亮，迷霧結界便會散開。別忘了用【互動 U】！」");
-    aldous.keywords[QStringLiteral("告辭")] = QStringLiteral("「快去快回，老夫喉嚨快冒煙了。」");
-    aldous.aliases[QStringLiteral("ale")] = QStringLiteral("麥酒");
-    aldous.aliases[QStringLiteral("sword")] = QStringLiteral("職業");
-    addCommonAliases(aldous);
-    aldous.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("麥酒"), QStringLiteral("傳聞"), QStringLiteral("職業"), QStringLiteral("告辭") };
-    aldous.specialTrigger = QStringLiteral("aldous");
-    aldous.lookDescription = QStringLiteral("衣衫襤褸卻腰懸寒光古劍的老修士，渾身散發酒氣與隱約劍意。");
-    z.npcs.append(aldous);
-
-    // NPC: Blacksmith / Apothecary Merchant
-    NPC smith;
-    smith.id = QStringLiteral("hw_merchant");
-    smith.name = QStringLiteral("格倫鐵匠");
-    smith.role = QStringLiteral("軍械與藥劑商");
-    smith.spriteId = QStringLiteral("merchant");
-    smith.portraitId = QStringLiteral("merchant");
-    smith.x = 21; smith.y = 4;
-    smith.greeting = QStringLiteral("「歡迎光臨望港鐵舖！要出發冒險了嗎？買把好劍與幾瓶藥水保命吧。」");
-    smith.keywords[QStringLiteral("姓名")] = QStringLiteral("「大家都叫我格倫。」");
-    smith.keywords[QStringLiteral("職業")] = QStringLiteral("「打鐵鑄劍、兼賣旅行藥草與火把，歡迎隨時交易。」");
-    smith.keywords[QStringLiteral("傳聞")] = QStringLiteral("「鐵冠城比武場最近熱鬧得很，范斯女爵正在招親比試呢！」");
-    smith.keywords[QStringLiteral("告辭")] = QStringLiteral("「歡迎再來！」");
-    addCommonAliases(smith);
-    smith.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("職業"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    smith.shopItemIds = {
-        QStringLiteral("healing_potion"),
-        QStringLiteral("mana_potion"),
-        QStringLiteral("torch"),
-        QStringLiteral("iron_blade"),
-        QStringLiteral("leather_brigandine"),
-        QStringLiteral("iron_shield")
-    };
-    smith.lookDescription = QStringLiteral("雙臂結實的矮壯鐵匠，圍裙上滿是煤灰與火星。");
-    z.npcs.append(smith);
-
-    // NPC: Ferryman Old Ben
-    NPC ben;
-    ben.id = QStringLiteral("ferryman");
-    ben.name = QStringLiteral("老班");
-    ben.role = QStringLiteral("霧紗渡輪船夫");
-    ben.spriteId = QStringLiteral("ferryman");
-    ben.portraitId = QStringLiteral("ferryman");
-    ben.x = 12; ben.y = 17;
-    ben.greeting = QStringLiteral("「想去霧紗聖島？直接踏上我這艘小舟就能出發，祝你順風！」");
-    ben.keywords[QStringLiteral("姓名")] = QStringLiteral("「老班，在望港碼頭擺渡三十年。」");
-    ben.keywords[QStringLiteral("職業")] = QStringLiteral("「駕船渡海。雖然海上有霧，但我的星象羅盤從未迷路。」");
-    ben.keywords[QStringLiteral("傳聞")] = QStringLiteral("「聖島上有四座月石雕像，唯有全部點亮才能見到艾芙琳大祭司。」");
-    ben.keywords[QStringLiteral("告辭")] = QStringLiteral("「上船時站穩啊！」");
-    addCommonAliases(ben);
-    ben.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("職業"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    ben.lookDescription = QStringLiteral("皮膚黝黑的老漁夫，戴著破舊船帽，目光沉穩。");
-    z.npcs.append(ben);
-
-    // Portals
-    z.portals.append({ 13, 19, QStringLiteral("mistveil"), 12, 17, QString(), QString(),
-                       QStringLiteral("乘渡輪前往「霧紗聖島」。") });
-    z.portals.append({ 27, 10, QStringLiteral("ironcrest"), 2, 10,
-                       QStringLiteral("marta_cured"),
-                       QStringLiteral("瑪塔姨媽仍病重在床，先乘渡輪去「霧紗聖島」取回晨星靈藥再東行吧！"),
-                       QStringLiteral("沿東路前往「鐵冠城」。") });
-
-    // Stacked Ultima VI objects (transparently composited over floors and furniture)
-    z.objects.append({ QStringLiteral("hw_feast"), QStringLiteral("table_feast"), 5, 3, 2, -7, false, false, QColor(),
-                       QStringLiteral("木桌上擺著剛出爐的麵包與麥酒杯。") });
-    z.objects.append({ QStringLiteral("hw_candle"), QStringLiteral("candelabra"), 6, 5, 2, -6, false, true, QColor(255, 198, 96),
-                       QStringLiteral("吧台上的三叉黃銅燭台，映出溫暖燭光。") });
-    z.objects.append({ QStringLiteral("hw_barrel1"), QStringLiteral("barrel"), 4, 4, 1, 0, false, false, QColor(),
-                       QStringLiteral("裝滿望港海鹽與麥芽的橡木桶。") });
-    z.objects.append({ QStringLiteral("hw_sack1"), QStringLiteral("sack"), 4, 5, 1, 0, false, false, QColor(),
-                       QStringLiteral("鼓鼓的亞麻麵粉袋。") });
-    z.objects.append({ QStringLiteral("hw_anvil"), QStringLiteral("anvil"), 20, 2, 1, 0, false, false, QColor(),
-                       QStringLiteral("格倫鐵匠日夜錘煉的鑄鐵鐵砧。") });
-    z.objects.append({ QStringLiteral("hw_wrack"), QStringLiteral("weapon_rack"), 22, 2, 1, 0, false, false, QColor(),
-                       QStringLiteral("整齊陳列著長劍與槍戟的武器架。") });
-    z.objects.append({ QStringLiteral("hw_scrolls"), QStringLiteral("table_scrolls"), 21, 3, 2, -6, false, false, QColor(),
-                       QStringLiteral("鐵舖櫃台上的帳冊與羽毛筆。") });
-    z.objects.append({ QStringLiteral("hw_crate1"), QStringLiteral("crate"), 12, 15, 1, 0, false, false, QColor(),
-                       QStringLiteral("準備運往霧紗聖島的補給木箱。") });
-    z.objects.append({ QStringLiteral("hw_barrel2"), QStringLiteral("barrel"), 14, 15, 1, 0, false, false, QColor(),
-                       QStringLiteral("綁著鐵箍的碼頭淡水桶。") });
-    z.objects.append({ QStringLiteral("hw_banner_l"), QStringLiteral("banner_blue"), 11, 7, 1, 0, false, false, QColor(),
-                       QStringLiteral("望港村的海藍紋章旗幟。") });
-    z.objects.append({ QStringLiteral("hw_banner_r"), QStringLiteral("banner_blue"), 14, 7, 1, 0, false, false, QColor(),
-                       QStringLiteral("望港村的海藍紋章旗幟。") });
-    z.objects.append({ QStringLiteral("hw_flower1"), QStringLiteral("flower_bed"), 9, 13, 0, 0, false, false, QColor(),
-                       QStringLiteral("盛開的野花叢。") });
-    z.objects.append({ QStringLiteral("hw_flower2"), QStringLiteral("flower_bed"), 17, 13, 0, 0, false, false, QColor(),
-                       QStringLiteral("盛開的野花叢。") });
-    z.objects.append({ QStringLiteral("hw_plant1"), QStringLiteral("potted_plant"), 19, 13, 1, 0, false, false, QColor(),
-                       QStringLiteral("村莊庭園的蕨類陶盆。") });
-
-    inferGroundTiles(z);
-    return z;
-}
-
-MapZone createMistveil() {
-    // 26 x 20
-    const QStringList rows = {
-        "WWWWWWWWWWWWWWWWWWWWWWWWWW",
-        "WWWWWWWW~~UUUUUU~~WWWWWWWW",
-        "WWWWWW~~..HCuuuH..~~WWWWWW",
-        "WWWW~~..T.HuuuuH.T..~~WWWW",
-        "WWW~~.M...HuuuuH...M.~~WWW",
-        "WW~~..,...HHH+HH..,...~~WW",
-        "WW~.T.....::XX::.....T.~WW",
-        "WW~....f..::XX::..f....~WW",
-        "WW~.T.:::::ssss:::::.T.~WW",
-        "WW~...:::::ssss:::::...~WW",
-        "WW~..M.::..:**:..::.M..~WW",
-        "WW~....::..::::..::....~WW",
-        "WW~.T..::,......,::..T.~WW",
-        "WW~....,::::::::::,....~WW",
-        "WWW~......::::::......~WWW",
-        "WWW~~..aa.::pp::.aa..~~WWW",
-        "WWWW~~~...::pp::...~~~WWWW",
-        "WWWWWWWW~~::VV::~~WWWWWWWW",
-        "WWWWWWWWWW~~OO~~WWWWWWWWWW",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWW"
-    };
-    MapZone z = buildZone(
-        QStringLiteral("mistveil"),
-        QStringLiteral("霧紗聖島"),
-        QStringLiteral("Mistveil Isle — 迷霧與月石之聖域"),
-        false, 8, rows);
-
-    z.setTile(12, 17, TileType::Pier); z.setTile(13, 17, TileType::Boat);
-    z.setTile(12, 18, TileType::Portal); z.setTile(13, 18, TileType::Portal);
-    z.setTile(12, 6, TileType::MistBarrier); z.setTile(13, 6, TileType::MistBarrier);
-    z.setTile(12, 7, TileType::MistBarrier); z.setTile(13, 7, TileType::MistBarrier);
-    z.setTile(13, 5, TileType::DoorClosed);
-    // Four Moonstone statues
-    z.setTile(6, 4, TileType::MoonStatueOff);
-    z.setTile(19, 4, TileType::MoonStatueOff);
-    z.setTile(5, 10, TileType::MoonStatueOff);
-    z.setTile(20, 10, TileType::MoonStatueOff);
-
-    z.chests.append({ 11, 2, { QStringLiteral("moon_circlet"), QStringLiteral("mana_potion") }, 60, false,
-                      QStringLiteral("蓮華聖殿的供奉銀箱。") });
-
-    // Mild monsters guarding the paths
-    z.monsters.append({ QStringLiteral("mv_sprite1"), QStringLiteral("荊棘妖精"), QStringLiteral("bramble_sprite"),
-                        7, 12, 32, 32, 9, 2, 28, 18, 4, 0, true, true, QString(), QStringLiteral("healing_potion"),
-                        QStringLiteral("由霧氣與尖刺凝成的島嶼小精怪。") });
-    z.monsters.append({ QStringLiteral("mv_sprite2"), QStringLiteral("荊棘妖精"), QStringLiteral("bramble_sprite"),
-                        18, 12, 32, 32, 9, 2, 28, 18, 4, 0, true, true, QString(), QString(),
-                        QStringLiteral("守衛月石雕像的狂躁花精。") });
-
-    // NPC: High Priestess Evelyn
-    NPC evelyn;
-    evelyn.id = QStringLiteral("evelyn");
-    evelyn.name = QStringLiteral("艾芙琳大祭司");
-    evelyn.role = QStringLiteral("蓮華聖殿守護者");
-    evelyn.spriteId = QStringLiteral("priestess");
-    evelyn.portraitId = QStringLiteral("evelyn");
-    evelyn.x = 12; evelyn.y = 3;
-    evelyn.greeting = QStringLiteral("「能點亮四座月石雕像來到這裡……你就是望港村的羅溫吧？萊拉已等候你多時。」");
-    evelyn.keywords[QStringLiteral("姓名")] = QStringLiteral("「我是艾芙琳，世代守護月裔血脈的祭司。」");
-    evelyn.keywords[QStringLiteral("職業")] = QStringLiteral("「守望蓮華聖殿，庇護萊拉不受蝕月教團染指。」");
-    evelyn.keywords[QStringLiteral("靈藥")] = QStringLiteral("「這瓶『晨星靈藥』拿去救治瑪塔吧。蝕月教團很快會來襲，請帶萊拉一起離開！」");
-    evelyn.keywords[QStringLiteral("傳聞")] = QStringLiteral("「教團的大審判官馬拉科爾正試圖喚醒深淵海獸，唯有星劍與月裔之力能阻止他。」");
-    evelyn.keywords[QStringLiteral("告辭")] = QStringLiteral("「願雙月庇佑你們，孩子。」");
-    evelyn.aliases[QStringLiteral("elixir")] = QStringLiteral("靈藥");
-    addCommonAliases(evelyn);
-    evelyn.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("靈藥"), QStringLiteral("傳聞"), QStringLiteral("職業"), QStringLiteral("告辭") };
-    evelyn.specialTrigger = QStringLiteral("evelyn");
-    evelyn.lookDescription = QStringLiteral("銀髮高髻的慈祥長老，手持散發柔和月暈的法杖。");
-    z.npcs.append(evelyn);
-
-    // NPC: Lyra Sylvanis (recruited here)
-    NPC lyra;
-    lyra.id = QStringLiteral("lyra");
-    lyra.name = QStringLiteral("萊拉·希爾瓦尼斯");
-    lyra.role = QStringLiteral("月裔聖女");
-    lyra.spriteId = QStringLiteral("lyra");
-    lyra.portraitId = QStringLiteral("lyra");
-    lyra.x = 14; lyra.y = 3;
-    lyra.greeting = QStringLiteral("「你終於來了……我感覺到體內的妖靈血脈在呼喚。請帶我一起同行，去拯救瑪塔姨媽吧！」");
-    lyra.keywords[QStringLiteral("姓名")] = QStringLiteral("「我叫萊拉·希爾瓦尼斯，自幼在霧紗聖島長大。」");
-    lyra.keywords[QStringLiteral("職業")] = QStringLiteral("「我能施展『晨曦聖療』與『霜華新星』，希望能替你療傷解厄。」");
-    lyra.keywords[QStringLiteral("同行")] = QStringLiteral("「我願意隨你前往艾瑟蘭各地！請先與大祭司索取『晨星靈藥』，我們就出發吧！」");
-    lyra.keywords[QStringLiteral("傳聞")] = QStringLiteral("「我常夢見一座沉沒於黑海中的古神殿……以及雙月被血色吞噬的景象。」");
-    lyra.keywords[QStringLiteral("告辭")] = QStringLiteral("「羅溫，我就在你身旁。」");
-    lyra.aliases[QStringLiteral("join")] = QStringLiteral("同行");
-    addCommonAliases(lyra);
-    lyra.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("同行"), QStringLiteral("職業"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    lyra.specialTrigger = QStringLiteral("lyra");
-    lyra.lookDescription = QStringLiteral("藍髮空靈的少女，眉心戴著微光月石冠飾，眼眸宛如星湖。");
-    z.npcs.append(lyra);
-
-    // Portal back to Harborwatch
-    z.portals.append({ 12, 18, QStringLiteral("harborwatch"), 13, 17, QString(), QString(),
-                       QStringLiteral("搭渡輪返回「望港村」。") });
-    z.portals.append({ 13, 18, QStringLiteral("harborwatch"), 13, 17, QString(), QString(),
-                       QStringLiteral("搭渡輪返回「望港村」。") });
-
-    // Stacked Ultima VI objects
-    z.objects.append({ QStringLiteral("mv_shelf"), QStringLiteral("bookshelf"), 14, 2, 1, 0, false, false, QColor(),
-                       QStringLiteral("擺滿古月裔典籍的橡木書架。") });
-    z.objects.append({ QStringLiteral("mv_plant1"), QStringLiteral("potted_plant"), 11, 4, 1, 0, false, false, QColor(),
-                       QStringLiteral("聖殿內的月光蕨盆栽。") });
-    z.objects.append({ QStringLiteral("mv_plant2"), QStringLiteral("potted_plant"), 14, 4, 1, 0, false, false, QColor(),
-                       QStringLiteral("聖殿內的月光蕨盆栽。") });
-    z.objects.append({ QStringLiteral("mv_banner_l"), QStringLiteral("banner_blue"), 11, 5, 1, 0, false, false, QColor(),
-                       QStringLiteral("蓮華聖殿的雙月旌旗。") });
-    z.objects.append({ QStringLiteral("mv_banner_r"), QStringLiteral("banner_blue"), 14, 5, 1, 0, false, false, QColor(),
-                       QStringLiteral("蓮華聖殿的雙月旌旗。") });
-    z.objects.append({ QStringLiteral("mv_flower1"), QStringLiteral("flower_bed"), 9, 9, 0, 0, false, false, QColor(),
-                       QStringLiteral("聖島霧氣滋養的繁花。") });
-    z.objects.append({ QStringLiteral("mv_flower2"), QStringLiteral("flower_bed"), 16, 9, 0, 0, false, false, QColor(),
-                       QStringLiteral("聖島霧氣滋養的繁花。") });
-
-    inferGroundTiles(z);
-    return z;
-}
-
-MapZone createIroncrest() {
-    // 28 x 22
-    const QStringList rows = {
-        "############################",
-        "#..RRRRRR..cccccc..RRRRRR..#",
-        "#..HwwwwH..cccccc..HwwwCH..#",
-        "#..Hw==wH..cccccc..HwBBwH..#",
-        "#..H+HHHH..cccccc..HHH+HH..#",
-        "#..::::::..cccccc..::::::..#",
-        "#..cccccc##cccccc##cccccc..#",
-        "#..cccccc#srrrrrrs#cccccc..#",
-        "#..cccccc#srrrrrrs#cccccc..#",
-        ":::::::::+srrrrrrs+:::::::::",
-        "O::::::::csrrrrrrsc::::::::O",
-        ":::::::::+srrrrrrs+:::::::::",
-        "#..cccccc#srrrrrrs#cccccc..#",
-        "#..cccccc#ssssssss#cccccc..#",
-        "#..cccccc####++####cccccc..#",
-        "#..::::::..:c**c:..::::::..#",
-        "#..T.::::..cccccc..::::.T..#",
-        "#....::::..::::::..::::....#",
-        "#..f.::::..:!::::..::::.f..#",
-        "#..........................#",
-        "#..TT..................TT..#",
-        "############################"
-    };
-    MapZone z = buildZone(
-        QStringLiteral("ironcrest"),
-        QStringLiteral("鐵冠城"),
-        QStringLiteral("Ironcrest City — 騎士比武與鍛造之都"),
-        false, 9, rows);
-
-    z.setTile(0, 10, TileType::Portal);
-    z.setTile(27, 10, TileType::Portal);
-    z.setTile(1, 10, TileType::Path);
-    z.setTile(26, 10, TileType::Path);
-    z.setTile(9, 9, TileType::DoorOpen);
-    z.setTile(18, 9, TileType::DoorOpen);
-    z.setTile(9, 11, TileType::DoorOpen);
-    z.setTile(18, 11, TileType::DoorOpen);
-
-    z.chests.append({ 23, 2, { QStringLiteral("mana_potion"), QStringLiteral("healing_potion") }, 80, false,
-                      QStringLiteral("旅店客房遺落的旅人錢箱。") });
-
-    z.signs.append({ 12, 18, QStringLiteral("中央為范斯家族比武擂台；西往望港村，東入「低語之森」。") });
-
-    // Merchant
-    NPC merchant;
-    merchant.id = QStringLiteral("ic_merchant");
-    merchant.name = QStringLiteral("阿爾伯特軍需官");
-    merchant.role = QStringLiteral("鐵冠市集商人");
-    merchant.spriteId = QStringLiteral("merchant");
-    merchant.portraitId = QStringLiteral("merchant");
-    merchant.x = 5; merchant.y = 3;
-    merchant.greeting = QStringLiteral("「鐵冠城最精良的鋼鐵裝備都在這！準備深入低語之森了嗎？」");
-    merchant.keywords[QStringLiteral("姓名")] = QStringLiteral("「阿爾伯特，范斯家族的御用軍需官。」");
-    merchant.keywords[QStringLiteral("職業")] = QStringLiteral("「販售高階武器、鎖子甲與各式靈藥。」");
-    merchant.keywords[QStringLiteral("傳聞")] = QStringLiteral("「低語之森深處的月井洞窟近期出現邪惡蛇妖，城主懸賞重金卻無人敢闖。」");
-    merchant.keywords[QStringLiteral("告辭")] = QStringLiteral("「願榮光與你同在。」");
-    addCommonAliases(merchant);
-    merchant.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("職業"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    merchant.shopItemIds = {
-        QStringLiteral("healing_potion"),
-        QStringLiteral("mana_potion"),
-        QStringLiteral("torch"),
-        QStringLiteral("knight_longsword"),
-        QStringLiteral("chainmail_hauberk"),
-        QStringLiteral("kite_shield"),
-        QStringLiteral("steel_helm")
-    };
-    merchant.lookDescription = QStringLiteral("精明幹練的軍火商人，櫃台上擺滿鋥亮的長劍與盾牌。");
-    z.npcs.append(merchant);
-
-    // Arena Herald / Lady Seraphina Vance (before duel)
-    NPC sera;
-    sera.id = QStringLiteral("seraphina_npc");
-    sera.name = QStringLiteral("瑟拉菲娜·范斯女爵");
-    sera.role = QStringLiteral("鐵冠城劍爵千金");
-    sera.spriteId = QStringLiteral("seraphina");
-    sera.portraitId = QStringLiteral("seraphina");
-    sera.x = 13; sera.y = 9;
-    sera.greeting = QStringLiteral("「哼，又一個想挑戰本小姐擂台的冒險者？要我與你們同行，先用劍證明你的實力吧！」");
-    sera.keywords[QStringLiteral("姓名")] = QStringLiteral("「記清楚了，我是鐵冠城范斯家族的瑟拉菲娜！」");
-    sera.keywords[QStringLiteral("職業")] = QStringLiteral("「騎士劍爵與銀鞭決鬥家。無人能在擂台上勝過我三回合。」");
-    sera.keywords[QStringLiteral("比武")] = QStringLiteral("「好膽識！這場只是點到為止的切磋——接招吧！」");
-    sera.keywords[QStringLiteral("傳聞")] = QStringLiteral("「蝕月教團抓走了我的舊友，我也正想去低語之森查個水落石出。」");
-    sera.keywords[QStringLiteral("告辭")] = QStringLiteral("「膽小鬼，想好再回來挑戰！」");
-    sera.aliases[QStringLiteral("duel")] = QStringLiteral("比武");
-    sera.aliases[QStringLiteral("fight")] = QStringLiteral("比武");
-    addCommonAliases(sera);
-    sera.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("比武"), QStringLiteral("傳聞"), QStringLiteral("職業"), QStringLiteral("告辭") };
-    sera.specialTrigger = QStringLiteral("seraphina_duel");
-    sera.lookDescription = QStringLiteral("紅髮飛揚、英氣逼人的貴族少女，腰佩鑲金長劍與銀光長鞭。");
-    z.npcs.append(sera);
-
-    // Guard
-    NPC guard;
-    guard.id = QStringLiteral("ic_guard");
-    guard.name = QStringLiteral("鐵冠城衛兵");
-    guard.role = QStringLiteral("城門守衛");
-    guard.spriteId = QStringLiteral("guard");
-    guard.portraitId = QStringLiteral("guard");
-    guard.x = 24; guard.y = 9;
-    guard.greeting = QStringLiteral("「東門外就是『低語之森』，夜裡狼群與蝕月教徒出沒，務必帶足火把。」");
-    guard.keywords[QStringLiteral("姓名")] = QStringLiteral("「馬庫斯衛士。」");
-    guard.keywords[QStringLiteral("職業")] = QStringLiteral("「守衛東門，防範魔物與異端教徒。」");
-    guard.keywords[QStringLiteral("傳聞")] = QStringLiteral("「聽說月井洞窟裡有兩支鐵閘拉桿，要全部扳開才能見到蛇妖守衛。」");
-    guard.keywords[QStringLiteral("告辭")] = QStringLiteral("「小心行事。」");
-    addCommonAliases(guard);
-    guard.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    guard.lookDescription = QStringLiteral("披著鐵冠徽記鎖甲的守衛，神情戒備。");
-    z.npcs.append(guard);
-
-    // Portals
-    z.portals.append({ 0, 10, QStringLiteral("harborwatch"), 25, 10, QString(), QString(),
-                       QStringLiteral("返回「望港村」。") });
-    z.portals.append({ 27, 10, QStringLiteral("whispering_woods"), 2, 10, QString(), QString(),
-                       QStringLiteral("東行進入「低語之森與月井洞窟」。") });
-
-    // Stacked Ultima VI objects
-    z.objects.append({ QStringLiteral("ic_banner_l"), QStringLiteral("banner_red"), 10, 7, 1, 0, false, false, QColor(),
-                       QStringLiteral("鐵冠范斯家族的赤金戰旗。") });
-    z.objects.append({ QStringLiteral("ic_banner_r"), QStringLiteral("banner_red"), 17, 7, 1, 0, false, false, QColor(),
-                       QStringLiteral("鐵冠范斯家族的赤金戰旗。") });
-    z.objects.append({ QStringLiteral("ic_rack"), QStringLiteral("weapon_rack"), 4, 2, 1, 0, false, false, QColor(),
-                       QStringLiteral("軍需官陳列的鐵冠制式武器架。") });
-    z.objects.append({ QStringLiteral("ic_anvil"), QStringLiteral("anvil"), 6, 2, 1, 0, false, false, QColor(),
-                       QStringLiteral("用於修補盔甲的重型鐵砧。") });
-    z.objects.append({ QStringLiteral("ic_scrolls"), QStringLiteral("table_scrolls"), 6, 3, 2, -6, false, false, QColor(),
-                       QStringLiteral("記載軍備與比武名冊的卷軸。") });
-    z.objects.append({ QStringLiteral("ic_candle"), QStringLiteral("candelabra"), 21, 2, 2, 0, false, true, QColor(255, 198, 96),
-                       QStringLiteral("旅店客房內的黃銅燭台。") });
-
-    inferGroundTiles(z);
-    return z;
-}
-
-MapZone createWhisperingWoods() {
-    // 30 x 22
-    const QStringList rows = {
-        "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
-        "PT..T..P,,..T..PDDDDDDDDDDDDDP",
-        "P...f..:::::...PDDiDDDDDDiDDDP",
-        "P..P...::,::..TPDdddddddddddDP",
-        "P..T...::C::...PDdlDddddddldDP",
-        "P......:::::...PDDDDdDDDDdDDDP",
-        "P.,....:::::..PPDDddddddddddDP",
-        "P....T..:::...PPDDdddDDDDdddDP",
-        "P..f....:::...PPDddddDddDdddDP",
-        ":::::::.:::....+DddddDGGDdddDP",
-        "O::::::::::..PPPDddddDddDdddDP",
-        ":::::::.:::..PPPDddddDddDdddDP",
-        "P..T....:::...PPDdddddddddddDP",
-        "P...,...::::..PPDDdDDddddDDdDP",
-        "P..f.:::::::..PPDDidDddddDidDP",
-        "P....:::::::.>PPDDddDddddDddDP",
-        "P..P..:::::..PPPDDddDddddDddDP",
-        "P..T..f::::..PPPDDddDddddDddDP",
-        "P..C...::::..PPPDDddddO>ddddDP",
-        "P..P...::::..PPPDDDDDDDDDDDDDP",
-        "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
-        "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
-    };
-    MapZone z = buildZone(
-        QStringLiteral("whispering_woods"),
-        QStringLiteral("低語之森與月井洞窟"),
-        QStringLiteral("Whispering Woods & Moonwell Cavern"),
-        true, 5, rows);
-
-    z.setTile(0, 10, TileType::Portal);
-    z.setTile(1, 10, TileType::Path);
-    z.setTile(15, 9, TileType::DoorClosed);
-    // Cavern entrance & stairs connection visually clear
-    z.setTile(13, 15, TileType::Path);
-    // Portcullis blocking boss room
-    z.setTile(22, 9, TileType::PortcullisClosed);
-    z.setTile(23, 9, TileType::PortcullisClosed);
-    // The gate passage is the only way into the boss room: open it to the hall above,
-    // and wall off the side corridors on both sides of the room.
-    z.setTile(22, 7, TileType::DarkFloor);
-    z.setTile(23, 7, TileType::DarkFloor);
-    for (int y : { 12, 18 }) {
-        z.setTile(20, y, TileType::DungeonWall);
-        z.setTile(25, y, TileType::DungeonWall);
+    for (Portal& p : z.portals) {
+        if (!p.id.isEmpty()) {
+            const QJsonObject pp = locObj(bundle.story, QJsonObject(), QStringLiteral("portals"), p.id);
+            const QJsonObject fp = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("portals"), p.id);
+            p.description = locField(pp, fp, QStringLiteral("description"), p.description);
+            if (!p.requiredFlag.isEmpty() || pp.contains(QStringLiteral("lockedMessage")) || fp.contains(QStringLiteral("lockedMessage"))) {
+                p.lockedMessage = locField(pp, fp, QStringLiteral("lockedMessage"), p.lockedMessage);
+            }
+        }
     }
-    // Ensure path from door into cavern
-    for (int x = 16; x <= 26; ++x) z.setTile(x, 3, TileType::DarkFloor);
-    for (int y = 5; y <= 14; ++y) z.setTile(18, y, TileType::DarkFloor);
-    for (int y = 5; y <= 14; ++y) z.setTile(26, y, TileType::DarkFloor);
-    // Levers, at the top of both corridors
-    z.setTile(18, 4, TileType::LeverOff);
-    z.setTile(26, 4, TileType::LeverOff);
-    // Outer corridor connects to door
-    z.setTile(11, 9, TileType::Path); z.setTile(12, 9, TileType::Path);
-    z.setTile(13, 9, TileType::Path); z.setTile(14, 9, TileType::Path);
-    z.setTile(16, 9, TileType::DarkFloor); z.setTile(17, 9, TileType::DarkFloor);
-    // Exit portal inside cavern lower chamber
-    z.setTile(22, 18, TileType::Portal);
-    z.setTile(23, 18, TileType::StairsDown);
-
-    // Chests
-    z.chests.append({ 9, 4, { QStringLiteral("healing_potion"), QStringLiteral("torch") }, 55, false,
-                      QStringLiteral("獵人遺留於林間的補給箱。") });
-    z.chests.append({ 3, 18, { QStringLiteral("silver_ring") }, 90, false,
-                      QStringLiteral("林中隱密石龕裡的古銀戒。") });
-
-    // Monsters
-    z.monsters.append({ QStringLiteral("ww_wolf1"), QStringLiteral("荒原惡狼"), QStringLiteral("dire_wolf"),
-                        7, 7, 44, 44, 13, 4, 38, 22, 5, 0, true, true, QString(), QString(),
-                        QStringLiteral("雙眼赤紅的巨型森林灰狼。") });
-    z.monsters.append({ QStringLiteral("ww_cult1"), QStringLiteral("蝕月斥候"), QStringLiteral("cult_acolyte"),
-                        12, 12, 52, 52, 15, 5, 45, 30, 5, 0, true, true, QString(), QStringLiteral("mana_potion"),
-                        QStringLiteral("在林間佈設伏兵的蝕月教徒。") });
-    z.monsters.append({ QStringLiteral("ww_warden"), QStringLiteral("蛇妖守衛"), QStringLiteral("serpent_warden"),
-                        22, 12, 108, 108, 20, 7, 110, 90, 5, 0, true, true, QStringLiteral("serpent_warden"),
-                        QStringLiteral("seal_key"),
-                        QStringLiteral("盤踞月井洞窟的半人巨蛇守衛，身上攜帶著「鎮魔塔鑰」。") });
-
-    // Portals
-    z.portals.append({ 0, 10, QStringLiteral("ironcrest"), 25, 10, QString(), QString(),
-                       QStringLiteral("返回「鐵冠城」。") });
-    z.portals.append({ 22, 18, QStringLiteral("spire_of_seals"), 14, 18,
-                       QStringLiteral("serpent_defeated"),
-                       QStringLiteral("前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"),
-                       QStringLiteral("步下石階前往「鎮魔高塔」。") });
-    z.portals.append({ 23, 18, QStringLiteral("spire_of_seals"), 14, 18,
-                       QStringLiteral("serpent_defeated"),
-                       QStringLiteral("前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"),
-                       QStringLiteral("步下石階前往「鎮魔高塔」。") });
-
-    // Stacked Ultima VI objects
-    z.objects.append({ QStringLiteral("ww_bones1"), QStringLiteral("bones"), 19, 6, 0, 0, false, false, QColor(),
-                       QStringLiteral("散落於洞窟石地上的陳舊白骨。") });
-    z.objects.append({ QStringLiteral("ww_bones2"), QStringLiteral("bones"), 24, 12, 0, 0, false, false, QColor(),
-                       QStringLiteral("前任冒險者遺留的遺骸。") });
-    z.objects.append({ QStringLiteral("ww_brazier"), QStringLiteral("brazier"), 21, 14, 1, 0, false, true, QColor(255, 178, 72),
-                       QStringLiteral("洞窟深處仍燃燒著的鐵製火盆。") });
-
-    inferGroundTiles(z);
-    return z;
-}
-
-MapZone createSpireOfSeals() {
-    // 28 x 22
-    const QStringList rows = {
-        "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-        "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
-        "DDdddddddddddOddddddddddddDD",
-        "DDddDDDDdddddOddddddDDDDddDD",
-        "DDddDddDdddXXOXXddddDddDddDD",
-        "DDddDddDdddXXXXXddddDddDddDD",
-        "DDddDddDdddsssssddddDddDddDD",
-        "DDddDddDddds***sddddDddDddDD",
-        "DDiDDDDDdddsssssddddDDDDDiDD",
-        "DDddddddddddddddddddddddddDD",
-        "DDdd7dddddddd7dddddddd7dddDD",
-        "DDddddddddddddddddddddddddDD",
-        "DDddDDDDDdddddddddddDDDDddDD",
-        "DDddDdddDdddddddddddDddDddDD",
-        "DDiDDDDDDdddddddddddDDDDDiDD",
-        "DDddddddddddd*ddddddddddddDD",
-        "DDddddddddddddddddddddddddDD",
-        "DDddCddddddddddddddddddCddDD",
-        "DDdddddddddd<O<dddddddddddDD",
-        "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
-        "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-        "DDDDDDDDDDDDDDDDDDDDDDDDDDDD"
-    };
-    MapZone z = buildZone(
-        QStringLiteral("spire_of_seals"),
-        QStringLiteral("鎮魔高塔"),
-        QStringLiteral("Spire of Seals — 七星封印之塔"),
-        true, 5, rows);
-
-    // Three Seven-Star Pillars
-    z.setTile(4, 10, TileType::SevenStarPillarOff);
-    z.setTile(13, 10, TileType::SevenStarPillarOff);
-    z.setTile(22, 10, TileType::SevenStarPillarOff);
-    // Mist/seal barrier blocking upper Archon chamber, across the whole width of the hall
-    for (int x = 8; x <= 19; ++x) {
-        z.setTile(x, 4, TileType::MistBarrier);
-        z.setTile(x, 5, TileType::DarkFloor);
+    for (ChestData& c : z.chests) {
+        if (!c.id.isEmpty()) {
+            c.description = locStr(bundle.story, bundle.fallbackStory, QStringLiteral("chests"), c.id, c.description);
+        }
     }
-    z.setTile(13, 1, TileType::Portal);
-    z.setTile(13, 2, TileType::DarkFloor);
-    z.setTile(13, 3, TileType::DarkFloor);
-    z.setTile(13, 4, TileType::MistBarrier);
-    z.setTile(13, 18, TileType::Portal);
-    z.setTile(14, 18, TileType::StairsUp);
-    z.setTile(12, 18, TileType::DarkFloor);
+    for (MapObject& obj : z.objects) {
+        if (!obj.id.isEmpty()) {
+            obj.lookDescription = locStr(bundle.story, bundle.fallbackStory, QStringLiteral("objects"), obj.id, obj.lookDescription);
+        }
+    }
+    for (Monster& m : z.monsters) {
+        const QJsonObject pm = locObj(bundle.story, QJsonObject(), QStringLiteral("monsters"), m.id);
+        const QJsonObject fm = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("monsters"), m.id);
+        m.name = locField(pm, fm, QStringLiteral("name"), m.name);
+        m.lookDescription = locField(pm, fm, QStringLiteral("lookDescription"), m.lookDescription);
+    }
+    for (NPC& npc : z.npcs) {
+        applyNpcLocale(npc, bundle);
+    }
+}
 
-    // Chests with high-tier gear
-    z.chests.append({ 4, 17, { QStringLiteral("astral_greatsword") }, 120, false,
-                      QStringLiteral("古代星劍修會封存的聖劍匣。") });
-    z.chests.append({ 23, 17, { QStringLiteral("seraphic_circlet"), QStringLiteral("healing_potion") }, 100, false,
-                      QStringLiteral("月裔大祭司留下的聖輝匣。") });
+void applyCharacterLocale(Character& c, const LocaleBundle& bundle) {
+    const QJsonObject pc = locObj(bundle.story, QJsonObject(), QStringLiteral("characters"), c.id);
+    const QJsonObject fc = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("characters"), c.id);
+    c.name = locField(pc, fc, QStringLiteral("name"), c.name);
+    c.title = locField(pc, fc, QStringLiteral("title"), c.title);
+}
 
-    // NPC: Trapped Sage Spirit
-    NPC soul;
-    soul.id = QStringLiteral("spire_soul");
-    soul.name = QStringLiteral("被困的星穹賢靈");
-    soul.role = QStringLiteral("上古守塔靈魂");
-    soul.spriteId = QStringLiteral("soul");
-    soul.portraitId = QStringLiteral("soul");
-    soul.x = 12; soul.y = 14;
-    soul.greeting = QStringLiteral("「旅人……馬拉科爾篡改了這座高塔的七星陣。啟動三座『七星封印柱』，即可解除北方的封鎖。」");
-    soul.keywords[QStringLiteral("姓名")] = QStringLiteral("「我曾是築塔星術師西爾凡，死後魂魄仍守護著此地。」");
-    soul.keywords[QStringLiteral("職業")] = QStringLiteral("「看守七星封印，等待攜帶星劍與妖靈血脈的繼承者。」");
-    soul.keywords[QStringLiteral("封印")] = QStringLiteral("「東西中三座『七星封印柱』位於中層大殿，以【互動 U】全部共鳴即可。」");
-    soul.keywords[QStringLiteral("傳聞")] = QStringLiteral("「北門後駐守著蝕月大執事；擊敗他便可直抵終點——蝕月古神殿。」");
-    soul.keywords[QStringLiteral("告辭")] = QStringLiteral("「去吧，別讓雙月墜落！」");
-    soul.aliases[QStringLiteral("seal")] = QStringLiteral("封印");
-    addCommonAliases(soul);
-    soul.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("封印"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    soul.lookDescription = QStringLiteral("漂浮在幽暗空氣中的青色靈體，眼神充滿哀愁與希冀。");
-    z.npcs.append(soul);
+void applyQuestLocale(QuestEntry& q, const LocaleBundle& bundle) {
+    const QJsonObject pq = locObj(bundle.story, QJsonObject(), QStringLiteral("quests"), q.id);
+    const QJsonObject fq = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("quests"), q.id);
+    q.title = locField(pq, fq, QStringLiteral("title"), q.title);
+    q.description = locField(pq, fq, QStringLiteral("description"), q.description);
+}
 
-    // Monsters
-    z.monsters.append({ QStringLiteral("sp_wraith1"), QStringLiteral("地宮怨靈"), QStringLiteral("crypt_wraith"),
-                        8, 12, 62, 62, 16, 5, 58, 40, 5, 0, true, true, QString(), QStringLiteral("mana_potion"),
-                        QStringLiteral("飄蕩在封印高塔中的寒霜怨靈。") });
-    z.monsters.append({ QStringLiteral("sp_gargoyle1"), QStringLiteral("石像魔"), QStringLiteral("gargoyle"),
-                        19, 12, 74, 74, 18, 8, 66, 48, 5, 0, true, true, QString(), QStringLiteral("healing_potion"),
-                        QStringLiteral("覆滿黑曜石紋路的魔塔守衛。") });
-    z.monsters.append({ QStringLiteral("sp_archon"), QStringLiteral("蝕月大執事"), QStringLiteral("inquisitor_archon"),
-                        13, 3, 145, 145, 24, 9, 160, 140, 5, 0, true, true, QStringLiteral("inquisitor_archon"),
-                        QStringLiteral("eclipse_crest"),
-                        QStringLiteral("馬拉科爾麾下的首席審判官，身披染血聖袍。") });
+void applyItemLocale(Item& item, const LocaleBundle& bundle) {
+    const QJsonObject pi = locObj(bundle.story, QJsonObject(), QStringLiteral("items"), item.id);
+    const QJsonObject fi = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("items"), item.id);
+    item.name = locField(pi, fi, QStringLiteral("name"), item.name);
+    item.description = locField(pi, fi, QStringLiteral("description"), item.description);
+}
 
-    // Portals
-    z.portals.append({ 13, 18, QStringLiteral("whispering_woods"), 22, 17, QString(), QString(),
-                       QStringLiteral("返回「月井洞窟」。") });
-    z.portals.append({ 13, 1, QStringLiteral("sunken_temple"), 13, 18,
-                       QStringLiteral("archon_defeated"),
-                       QStringLiteral("傳送陣仍在蝕月大執事的控制中，先擊敗他吧！"),
-                       QStringLiteral("踏入傳送光陣前往終章「蝕月古神殿」。") });
+void applySpellLocale(Spell& spell, const QString& key, const LocaleBundle& bundle) {
+    const QJsonObject ps = locObj(bundle.story, QJsonObject(), QStringLiteral("spells"), key);
+    const QJsonObject fs = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("spells"), key);
+    spell.name = locField(ps, fs, QStringLiteral("name"), spell.name);
+    spell.description = locField(ps, fs, QStringLiteral("description"), spell.description);
+}
 
-    // Stacked Ultima VI objects
-    z.objects.append({ QStringLiteral("sp_rune1"), QStringLiteral("cracked_rune"), 4, 11, 0, 0, false, false, QColor(),
-                       QStringLiteral("刻於七星封印柱前的古老星陣。") });
-    z.objects.append({ QStringLiteral("sp_rune2"), QStringLiteral("cracked_rune"), 13, 11, 0, 0, false, false, QColor(),
-                       QStringLiteral("刻於七星封印柱前的古老星陣。") });
-    z.objects.append({ QStringLiteral("sp_rune3"), QStringLiteral("cracked_rune"), 22, 11, 0, 0, false, false, QColor(),
-                       QStringLiteral("刻於七星封印柱前的古老星陣。") });
-    z.objects.append({ QStringLiteral("sp_brazier_l"), QStringLiteral("brazier"), 11, 7, 1, 0, false, true, QColor(255, 178, 72),
-                       QStringLiteral("鎮魔大殿內的青銅火盆。") });
-    z.objects.append({ QStringLiteral("sp_brazier_r"), QStringLiteral("brazier"), 15, 7, 1, 0, false, true, QColor(255, 178, 72),
-                       QStringLiteral("鎮魔大殿內的青銅火盆。") });
-    z.objects.append({ QStringLiteral("sp_bones"), QStringLiteral("bones"), 9, 13, 0, 0, false, false, QColor(),
-                       QStringLiteral("高塔守衛留下的枯骨。") });
+QString spellIdToName(SpellId id) {
+    switch (id) {
+    case SpellId::AstralSlash: return QStringLiteral("AstralSlash");
+    case SpellId::GaleStep: return QStringLiteral("GaleStep");
+    case SpellId::TempestOfBlades: return QStringLiteral("TempestOfBlades");
+    case SpellId::AegisHeal: return QStringLiteral("AegisHeal");
+    case SpellId::FrostNova: return QStringLiteral("FrostNova");
+    case SpellId::SilverLash: return QStringLiteral("SilverLash");
+    case SpellId::GildedBarrage: return QStringLiteral("GildedBarrage");
+    case SpellId::VerdantMend: return QStringLiteral("VerdantMend");
+    case SpellId::ThornSnare: return QStringLiteral("ThornSnare");
+    case SpellId::SeraphicWrath: return QStringLiteral("SeraphicWrath");
+    case SpellId::CrimsonTempest: return QStringLiteral("CrimsonTempest");
+    }
+    return QString();
+}
+
+MapZone buildZoneFromJson(const QJsonObject& jo, const LocaleBundle& bundle) {
+    MapZone z;
+    z.id = jo.value(QStringLiteral("id")).toString();
+    z.isDungeon = jo.value(QStringLiteral("isDungeon")).toBool(false);
+    z.baseLightRadius = jo.value(QStringLiteral("baseLightRadius")).toInt(z.isDungeon ? 5 : 8);
+
+    QStringList rows;
+    for (const QJsonValue& rv : jo.value(QStringLiteral("rows")).toArray()) {
+        rows.append(rv.toString());
+    }
+    z.height = rows.size();
+    z.width = rows.isEmpty() ? 0 : rows[0].size();
+    z.tiles.resize(z.width * z.height);
+    z.groundTiles.resize(z.width * z.height);
+    z.explored.fill(false, z.width * z.height);
+    for (int y = 0; y < z.height; ++y) {
+        for (int x = 0; x < z.width; ++x) {
+            const QChar ch = (x < rows[y].size()) ? rows[y][x] : QChar('.');
+            const TileType t = charToTile(ch);
+            z.tiles[y * z.width + x] = t;
+            z.groundTiles[y * z.width + x] = t;
+        }
+    }
+
+    for (const QJsonValue& ov : jo.value(QStringLiteral("tileOverrides")).toArray()) {
+        const QJsonObject o = ov.toObject();
+        TileType tile = TileType::Grass;
+        if (!tileTypeFromName(o.value(QStringLiteral("tile")).toString(), &tile)) continue;
+        if (o.contains(QStringLiteral("x1"))) {
+            const int x1 = o.value(QStringLiteral("x1")).toInt();
+            const int y1 = o.value(QStringLiteral("y1")).toInt();
+            const int x2 = o.value(QStringLiteral("x2")).toInt();
+            const int y2 = o.value(QStringLiteral("y2")).toInt();
+            for (int y = y1; y <= y2; ++y) {
+                for (int x = x1; x <= x2; ++x) z.setTile(x, y, tile);
+            }
+        } else {
+            z.setTile(o.value(QStringLiteral("x")).toInt(), o.value(QStringLiteral("y")).toInt(), tile);
+        }
+    }
+
+    for (const QJsonValue& iv : jo.value(QStringLiteral("items")).toArray()) {
+        const QJsonObject o = iv.toObject();
+        z.items.append({
+            o.value(QStringLiteral("id")).toString(),
+            o.value(QStringLiteral("itemId")).toString(),
+            o.value(QStringLiteral("x")).toInt(),
+            o.value(QStringLiteral("y")).toInt(),
+            o.value(QStringLiteral("quantity")).toInt(1),
+            false
+        });
+    }
+
+    for (const QJsonValue& cv : jo.value(QStringLiteral("chests")).toArray()) {
+        const QJsonObject o = cv.toObject();
+        QStringList itemIds;
+        for (const QJsonValue& iv : o.value(QStringLiteral("itemIds")).toArray()) itemIds.append(iv.toString());
+        z.chests.append({
+            o.value(QStringLiteral("x")).toInt(),
+            o.value(QStringLiteral("y")).toInt(),
+            itemIds,
+            o.value(QStringLiteral("gold")).toInt(0),
+            false,
+            o.value(QStringLiteral("description")).toString(),
+            o.value(QStringLiteral("id")).toString()
+        });
+    }
+
+    for (const QJsonValue& sv : jo.value(QStringLiteral("signs")).toArray()) {
+        const QJsonObject o = sv.toObject();
+        z.signs.append({
+            o.value(QStringLiteral("x")).toInt(),
+            o.value(QStringLiteral("y")).toInt(),
+            o.value(QStringLiteral("text")).toString(),
+            o.value(QStringLiteral("id")).toString()
+        });
+    }
+
+    for (const QJsonValue& pv : jo.value(QStringLiteral("portals")).toArray()) {
+        const QJsonObject o = pv.toObject();
+        z.portals.append({
+            o.value(QStringLiteral("x")).toInt(),
+            o.value(QStringLiteral("y")).toInt(),
+            o.value(QStringLiteral("targetZoneId")).toString(),
+            o.value(QStringLiteral("targetX")).toInt(),
+            o.value(QStringLiteral("targetY")).toInt(),
+            o.value(QStringLiteral("requiredFlag")).toString(),
+            o.value(QStringLiteral("lockedMessage")).toString(),
+            o.value(QStringLiteral("description")).toString(),
+            o.value(QStringLiteral("id")).toString()
+        });
+    }
+
+    for (const QJsonValue& nv : jo.value(QStringLiteral("npcs")).toArray()) {
+        const QJsonObject o = nv.toObject();
+        NPC npc;
+        npc.id = o.value(QStringLiteral("id")).toString();
+        npc.name = o.value(QStringLiteral("name")).toString();
+        npc.role = o.value(QStringLiteral("role")).toString();
+        npc.spriteId = o.value(QStringLiteral("spriteId")).toString();
+        npc.portraitId = o.value(QStringLiteral("portraitId")).toString();
+        npc.x = o.value(QStringLiteral("x")).toInt();
+        npc.y = o.value(QStringLiteral("y")).toInt();
+        Direction dir = Direction::South;
+        if (directionFromName(o.value(QStringLiteral("facing")).toString(), &dir)) npc.facing = dir;
+        npc.visible = o.value(QStringLiteral("visible")).toBool(true);
+        npc.specialTrigger = o.value(QStringLiteral("specialTrigger")).toString();
+        for (const QJsonValue& sv : o.value(QStringLiteral("shopItemIds")).toArray()) {
+            npc.shopItemIds.append(sv.toString());
+        }
+        z.npcs.append(npc);
+    }
+
+    for (const QJsonValue& mv : jo.value(QStringLiteral("monsters")).toArray()) {
+        z.monsters.append(parseMonsterTemplate(mv.toObject()));
+    }
+
+    for (const QJsonValue& ov : jo.value(QStringLiteral("objects")).toArray()) {
+        const QJsonObject o = ov.toObject();
+        z.objects.append({
+            o.value(QStringLiteral("id")).toString(),
+            o.value(QStringLiteral("objectId")).toString(),
+            o.value(QStringLiteral("x")).toInt(),
+            o.value(QStringLiteral("y")).toInt(),
+            o.value(QStringLiteral("zOrder")).toInt(0),
+            o.value(QStringLiteral("offsetY")).toInt(0),
+            o.value(QStringLiteral("blocksMovement")).toBool(false),
+            o.value(QStringLiteral("emitsLight")).toBool(false),
+            parseColor(o.value(QStringLiteral("lightColor")).toString()),
+            o.value(QStringLiteral("lookDescription")).toString()
+        });
+    }
 
     inferGroundTiles(z);
+    for (const QJsonValue& gv : jo.value(QStringLiteral("groundOverrides")).toArray()) {
+        const QJsonObject o = gv.toObject();
+        TileType tile = TileType::Grass;
+        if (tileTypeFromName(o.value(QStringLiteral("tile")).toString(), &tile)) {
+            z.setGround(o.value(QStringLiteral("x")).toInt(), o.value(QStringLiteral("y")).toInt(), tile);
+        }
+    }
+
+    z.name = jo.value(QStringLiteral("name")).toString();
+    z.subtitle = jo.value(QStringLiteral("subtitle")).toString();
+    applyZoneLocale(z, bundle);
     return z;
 }
 
-MapZone createSunkenTemple() {
-    // 28 x 22
-    const QStringList rows = {
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-        "WWWLDDDDDDDDDDDDDDDDDDDDLWWW",
-        "WWWDddddddddAAAAddddddddDWWW",
-        "WWWDddddddddAAAAddddddddDWWW",
-        "WWWDddidddddrrrrdddddiDDDWwW",
-        "WWWDddddddddrrrrddddddddDWWW",
-        "WWWDddddddddrrrrddddddddDWWW",
-        "WWLWWWWW~~~~bbbb~~~~WWWWWLWW",
-        "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
-        "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
-        "WWWDddddddddrrrrddddddddDWWW",
-        "WWWDddidddddrrrrdddddiDDDWwW",
-        "WWWDddddddddrrrrddddddddDWWW",
-        "WWWDddddddddddddddddddddDWWW",
-        "WWWDddCddddd*ss*dddddCddDWWW",
-        "WWWDddddddddssssddddddddDWWW",
-        "WWWDddddddddssssddddddddDWWW",
-        "WWWDddddddddssssddddddddDWWW",
-        "WWWDddddddddsOOsddddddddDWWW",
-        "WWWDDDDDDDDDDDDDDDDDDDDDDWWW",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+void applyStoryTextLocale(StoryData& story, const LocaleBundle& bundle) {
+    // Messages
+    story.messages.clear();
+    const QJsonObject fMsgs = bundle.fallbackStory.value(QStringLiteral("messages")).toObject();
+    for (auto it = fMsgs.constBegin(); it != fMsgs.constEnd(); ++it) {
+        story.messages[it.key()] = it.value().toString();
+    }
+    const QJsonObject pMsgs = bundle.story.value(QStringLiteral("messages")).toObject();
+    for (auto it = pMsgs.constBegin(); it != pMsgs.constEnd(); ++it) {
+        story.messages[it.key()] = it.value().toString();
+    }
+
+    // Opening log
+    story.openingLogLines.clear();
+    const QJsonArray lines = bundle.story.contains(QStringLiteral("openingLog"))
+        ? bundle.story.value(QStringLiteral("openingLog")).toArray()
+        : bundle.fallbackStory.value(QStringLiteral("openingLog")).toArray();
+    for (const QJsonValue& lv : lines) {
+        const QJsonObject lo = lv.toObject();
+        story.openingLogLines.append({
+            lo.value(QStringLiteral("text")).toString(),
+            lo.value(QStringLiteral("color")).toString(QStringLiteral("#2d1d10"))
+        });
+    }
+
+    // Cinematics
+    for (auto it = story.cinematics.begin(); it != story.cinematics.end(); ++it) {
+        const QJsonObject pc = locObj(bundle.story, QJsonObject(), QStringLiteral("cinematics"), it.key());
+        const QJsonObject fc = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("cinematics"), it.key());
+        it->title = locField(pc, fc, QStringLiteral("title"), it->title);
+        it->caption = locField(pc, fc, QStringLiteral("caption"), it->caption);
+        it->continueText = locField(pc, fc, QStringLiteral("continueText"), it->continueText);
+    }
+
+    // Recruit templates
+    for (auto it = story.recruits.begin(); it != story.recruits.end(); ++it) {
+        applyCharacterLocale(it->templateChar, bundle);
+    }
+
+    // Spawned monster templates
+    for (auto it = story.spawnedMonsters.begin(); it != story.spawnedMonsters.end(); ++it) {
+        const QJsonObject pm = locObj(bundle.story, QJsonObject(), QStringLiteral("monsters"), it.key());
+        const QJsonObject fm = locObj(bundle.fallbackStory, QJsonObject(), QStringLiteral("monsters"), it.key());
+        it->name = locField(pm, fm, QStringLiteral("name"), it->name);
+        it->lookDescription = locField(pm, fm, QStringLiteral("lookDescription"), it->lookDescription);
+    }
+
+    // Dialogue fallbacks
+    story.defaultFarewell = bundle.dialogues.contains(QStringLiteral("defaultFarewell"))
+        ? bundle.dialogues.value(QStringLiteral("defaultFarewell")).toString()
+        : bundle.fallbackDialogues.value(QStringLiteral("defaultFarewell")).toString();
+    story.unknownTopicTemplate = bundle.dialogues.contains(QStringLiteral("unknownTopicTemplate"))
+        ? bundle.dialogues.value(QStringLiteral("unknownTopicTemplate")).toString()
+        : bundle.fallbackDialogues.value(QStringLiteral("unknownTopicTemplate")).toString();
+
+    // UI & system strings
+    auto mergeSection = [](QMap<QString, QString>& dest, const QJsonObject& primary,
+                           const QJsonObject& fallback, const QString& section) {
+        dest.clear();
+        const QJsonObject fSec = fallback.value(section).toObject();
+        for (auto it = fSec.constBegin(); it != fSec.constEnd(); ++it) {
+            dest[it.key()] = it.value().toString();
+        }
+        const QJsonObject pSec = primary.value(section).toObject();
+        for (auto it = pSec.constBegin(); it != pSec.constEnd(); ++it) {
+            dest[it.key()] = it.value().toString();
+        }
     };
-    MapZone z = buildZone(
-        QStringLiteral("sunken_temple"),
-        QStringLiteral("蝕月古神殿"),
-        QStringLiteral("Sunken Temple of the Eclipse — 終局祭壇"),
-        true, 7, rows);
+    mergeSection(story.uiStrings, bundle.ui, bundle.fallbackUi, QStringLiteral("ui"));
+    mergeSection(story.systemStrings, bundle.ui, bundle.fallbackUi, QStringLiteral("system"));
 
-    // Fix typo tiles cleanly
-    z.setTile(25, 4, TileType::DeepWater);
-    z.setTile(25, 11, TileType::DeepWater);
-    z.setTile(13, 18, TileType::Portal);
-    z.setTile(14, 18, TileType::Portal);
-    z.setTile(13, 2, TileType::Altar);
-    z.setTile(14, 2, TileType::Altar);
-
-    // Supply chests
-    z.chests.append({ 6, 14, { QStringLiteral("healing_potion"), QStringLiteral("healing_potion") }, 100, false,
-                      QStringLiteral("德魯伊留存的聖療補給箱。") });
-    z.chests.append({ 21, 14, { QStringLiteral("mana_potion"), QStringLiteral("mana_potion") }, 100, false,
-                      QStringLiteral("泛著星光的魔力補給箱。") });
-
-    // NPC: Pippa Briar (4th party member)
-    NPC pippa;
-    pippa.id = QStringLiteral("pippa");
-    pippa.name = QStringLiteral("皮帕·布萊爾");
-    pippa.role = QStringLiteral("林野德魯伊");
-    pippa.spriteId = QStringLiteral("pippa");
-    pippa.portraitId = QStringLiteral("pippa");
-    pippa.x = 12; pippa.y = 16;
-    pippa.greeting = QStringLiteral("「哇！你們終於闖進來了！我叫皮帕，森林告訴我你們是來阻止海獸的——讓我加入並替大家回復體力吧！」");
-    pippa.keywords[QStringLiteral("姓名")] = QStringLiteral("「皮帕·布萊爾，聽從低語之森的召喚而來！」");
-    pippa.keywords[QStringLiteral("職業")] = QStringLiteral("「德魯伊巫女，擅長『翠藤治癒』與『荊棘纏繞』。」");
-    pippa.keywords[QStringLiteral("同行")] = QStringLiteral("「太好啦！我會用森林之力幫你們全隊恢復元氣，一起擊敗馬拉科爾！」");
-    pippa.keywords[QStringLiteral("傳聞")] = QStringLiteral("「北橋彼端的祭壇上就是大審判官馬拉科爾和深淵海獸。把兩者都擊敗就能重現雙月光輝！」");
-    pippa.keywords[QStringLiteral("告辭")] = QStringLiteral("「快跟我一起走吧！」");
-    pippa.aliases[QStringLiteral("join")] = QStringLiteral("同行");
-    addCommonAliases(pippa);
-    pippa.suggestedKeywords = { QStringLiteral("姓名"), QStringLiteral("同行"), QStringLiteral("職業"), QStringLiteral("傳聞"), QStringLiteral("告辭") };
-    pippa.specialTrigger = QStringLiteral("pippa");
-    pippa.lookDescription = QStringLiteral("眼神明亮的半精靈德魯伊少女，法杖頂端開著翠綠光花。");
-    z.npcs.append(pippa);
-
-    // Monsters & Final Bosses
-    z.monsters.append({ QStringLiteral("st_elite1"), QStringLiteral("蝕月護教騎士"), QStringLiteral("cult_acolyte"),
-                        12, 11, 78, 78, 19, 7, 72, 55, 5, 0, true, true, QString(), QStringLiteral("healing_potion"),
-                        QStringLiteral("誓死守衛古神殿長橋的狂熱騎士。") });
-    z.monsters.append({ QStringLiteral("st_malakor"), QStringLiteral("大審判官·馬拉科爾"), QStringLiteral("malakor"),
-                        11, 3, 180, 180, 26, 10, 250, 250, 6, 0, true, true, QStringLiteral("malakor"), QString(),
-                        QStringLiteral("企圖顛覆雙月秩序、擁抱虛無真理的蝕月教主。") });
-    z.monsters.append({ QStringLiteral("st_leviathan"), QStringLiteral("深淵海獸"), QStringLiteral("leviathan"),
-                        16, 3, 210, 210, 28, 11, 300, 300, 6, 0, true, true, QStringLiteral("leviathan"), QString(),
-                        QStringLiteral("沉睡千年的上古水系災厄巨獸，伴隨巨浪怒吼。") });
-
-    // Portal back to Spire
-    z.portals.append({ 13, 18, QStringLiteral("spire_of_seals"), 13, 3, QString(), QString(),
-                       QStringLiteral("返回「鎮魔高塔」。") });
-    z.portals.append({ 14, 18, QStringLiteral("spire_of_seals"), 13, 3, QString(), QString(),
-                       QStringLiteral("返回「鎮魔高塔」。") });
-
-    // Stacked Ultima VI objects
-    z.objects.append({ QStringLiteral("st_brazier1"), QStringLiteral("brazier"), 10, 3, 1, 0, false, true, QColor(255, 168, 72),
-                       QStringLiteral("古神殿祭壇旁的儀式火盆。") });
-    z.objects.append({ QStringLiteral("st_brazier2"), QStringLiteral("brazier"), 17, 3, 1, 0, false, true, QColor(255, 168, 72),
-                       QStringLiteral("古神殿祭壇旁的儀式火盆。") });
-    z.objects.append({ QStringLiteral("st_brazier3"), QStringLiteral("brazier"), 11, 10, 1, 0, false, true, QColor(255, 168, 72),
-                       QStringLiteral("指引長橋方向的守殿火盆。") });
-    z.objects.append({ QStringLiteral("st_brazier4"), QStringLiteral("brazier"), 16, 10, 1, 0, false, true, QColor(255, 168, 72),
-                       QStringLiteral("指引長橋方向的守殿火盆。") });
-    z.objects.append({ QStringLiteral("st_rune1"), QStringLiteral("cracked_rune"), 13, 5, 0, 0, false, false, QColor(),
-                       QStringLiteral("散發微光的蝕月符陣。") });
-    z.objects.append({ QStringLiteral("st_rune2"), QStringLiteral("cracked_rune"), 14, 5, 0, 0, false, false, QColor(),
-                       QStringLiteral("散發微光的蝕月符陣。") });
-
-    inferGroundTiles(z);
-    return z;
+    // Tile display names
+    story.tileNames.clear();
+    const QJsonObject fTiles = bundle.fallbackUi.value(QStringLiteral("tiles")).toObject();
+    const QJsonObject pTiles = bundle.ui.value(QStringLiteral("tiles")).toObject();
+    for (int i = 0; i <= static_cast<int>(TileType::Count); ++i) {
+        const TileType t = static_cast<TileType>(i);
+        const QString key = tileTypeToName(t);
+        if (pTiles.contains(key)) story.tileNames[t] = pTiles.value(key).toString();
+        else if (fTiles.contains(key)) story.tileNames[t] = fTiles.value(key).toString();
+        else story.tileNames[t] = tileDisplayName(t);
+    }
 }
 
 } // namespace
 
 namespace WorldData {
 
-QMap<SpellId, Spell> createSpells() {
+void setDataRoot(const QString& dirPath) {
+    g_dataRoot = dirPath.trimmed();
+}
+
+QString dataRoot() {
+    return g_dataRoot;
+}
+
+void setDefaultLocale(const QString& locale) {
+    if (!locale.trimmed().isEmpty()) g_defaultLocale = locale.trimmed();
+}
+
+QString defaultLocale() {
+    return g_defaultLocale;
+}
+
+QVector<LocaleInfo> availableLocales() {
+    QVector<LocaleInfo> list;
+    QJsonObject idx;
+    if (readJsonObject(QStringLiteral("locales/index.json"), &idx)) {
+        for (const QJsonValue& v : idx.value(QStringLiteral("locales")).toArray()) {
+            const QJsonObject o = v.toObject();
+            const QString code = o.value(QStringLiteral("code")).toString();
+            if (!code.isEmpty()) list.append({ code, o.value(QStringLiteral("name")).toString(code) });
+        }
+    }
+    if (list.isEmpty()) {
+        list.append({ QStringLiteral("zh-Hant"), QStringLiteral("繁體中文") });
+    }
+    return list;
+}
+
+QMap<SpellId, Spell> createSpells() { return createSpells(g_defaultLocale); }
+
+QMap<SpellId, Spell> createSpells(const QString& locale) {
     QMap<SpellId, Spell> db;
-    db[SpellId::AstralSlash] = { SpellId::AstralSlash, QStringLiteral("星落斬"), 7, 0, 34, 4,
-                                 SpellTargetType::SingleEnemy, false, QColor(126, 224, 255),
-                                 QStringLiteral("醉劍聖親授絕技，凝星芒斬擊單體敵人。") };
-    db[SpellId::GaleStep] = { SpellId::GaleStep, QStringLiteral("疾風刃"), 5, 0, 24, 4,
-                              SpellTargetType::SingleEnemy, false, QColor(186, 246, 212),
-                              QStringLiteral("揮出銳利風刃，消耗極低魔力。") };
-    db[SpellId::TempestOfBlades] = { SpellId::TempestOfBlades, QStringLiteral("劍氣風暴"), 14, 0, 30, 5,
-                                     SpellTargetType::AllEnemies, false, QColor(246, 218, 108),
-                                     QStringLiteral("召喚漫天星劍，重創視野內所有敵人。") };
-    db[SpellId::AegisHeal] = { SpellId::AegisHeal, QStringLiteral("晨曦聖療"), 8, 0, 46, 5,
-                               SpellTargetType::AllyOrParty, false, QColor(118, 246, 178),
-                               QStringLiteral("以月裔聖光為全隊恢復生命值。") };
-    db[SpellId::FrostNova] = { SpellId::FrostNova, QStringLiteral("霜華新星"), 12, 0, 28, 5,
-                               SpellTargetType::AllEnemies, true, QColor(138, 226, 255),
-                               QStringLiteral("釋放寒霜波濤，傷害並短暫凍結所有敵人。") };
-    db[SpellId::SilverLash] = { SpellId::SilverLash, QStringLiteral("銀光長鞭"), 7, 0, 32, 4,
-                                SpellTargetType::SingleEnemy, true, QColor(248, 232, 168),
-                                QStringLiteral("抽擊敵人並使其陷入震懾無法行動。") };
-    db[SpellId::GildedBarrage] = { SpellId::GildedBarrage, QStringLiteral("金羽劍雨"), 12, 10, 38, 5,
-                                   SpellTargetType::AllEnemies, false, QColor(255, 206, 86),
-                                   QStringLiteral("投擲范斯金幣與劍氣，橫掃敵陣（耗 10G）。") };
-    db[SpellId::VerdantMend] = { SpellId::VerdantMend, QStringLiteral("翠藤治癒"), 9, 0, 58, 5,
-                                 SpellTargetType::AllyOrParty, false, QColor(96, 238, 128),
-                                 QStringLiteral("以森林生機大幅治療全體隊友。") };
-    db[SpellId::ThornSnare] = { SpellId::ThornSnare, QStringLiteral("荊棘纏繞"), 8, 0, 30, 5,
-                                SpellTargetType::SingleEnemy, true, QColor(92, 198, 96),
-                                QStringLiteral("召喚藤蔓束縛敵人並造成傷害。") };
-    db[SpellId::SeraphicWrath] = { SpellId::SeraphicWrath, QStringLiteral("聖輝審判"), 16, 0, 54, 5,
-                                   SpellTargetType::SingleEnemy, false, QColor(255, 240, 152),
-                                   QStringLiteral("引動雙月神罰重創強敵。") };
-    db[SpellId::CrimsonTempest] = { SpellId::CrimsonTempest, QStringLiteral("赤月風暴"), 15, 0, 42, 5,
-                                    SpellTargetType::AllEnemies, false, QColor(248, 96, 122),
-                                    QStringLiteral("以熾熱血月雷霆席捲全場。") };
+    QJsonObject catalog;
+    if (!readJsonObject(QStringLiteral("story/catalog.json"), &catalog)) return db;
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+
+    for (const QJsonValue& v : catalog.value(QStringLiteral("spells")).toArray()) {
+        const QJsonObject o = v.toObject();
+        const QString key = o.value(QStringLiteral("id")).toString();
+        SpellId id = SpellId::GaleStep;
+        if (!spellIdFromName(key, &id)) continue;
+        SpellTargetType target = SpellTargetType::SingleEnemy;
+        spellTargetFromName(o.value(QStringLiteral("targetType")).toString(), &target);
+        Spell sp;
+        sp.id = id;
+        sp.mpCost = o.value(QStringLiteral("mpCost")).toInt(6);
+        sp.goldCost = o.value(QStringLiteral("goldCost")).toInt(0);
+        sp.power = o.value(QStringLiteral("power")).toInt(20);
+        sp.range = o.value(QStringLiteral("range")).toInt(4);
+        sp.targetType = target;
+        sp.stuns = o.value(QStringLiteral("stuns")).toBool(false);
+        sp.effectColor = parseColor(o.value(QStringLiteral("effectColor")).toString(), QColor(255, 220, 120));
+        applySpellLocale(sp, key, bundle);
+        db[id] = sp;
+    }
     return db;
 }
 
-QMap<QString, Item> createItems() {
+QMap<QString, Item> createItems() { return createItems(g_defaultLocale); }
+
+QMap<QString, Item> createItems(const QString& locale) {
     QMap<QString, Item> db;
-    auto add = [&](const Item& item) { db[item.id] = item; };
+    QJsonObject catalog;
+    if (!readJsonObject(QStringLiteral("story/catalog.json"), &catalog)) return db;
+    const LocaleBundle bundle = loadLocaleBundle(locale);
 
-    add({ QStringLiteral("healing_potion"), QStringLiteral("紅寶石治療藥水"), QStringLiteral("potion_red"),
-          ItemType::Consumable, EquipSlot::Accessory, 25, 0, 0, 0, 55, 0, false,
-          QStringLiteral("回復當前隊員 55 點 HP。") });
-    add({ QStringLiteral("mana_potion"), QStringLiteral("星露魔力藥水"), QStringLiteral("potion_blue"),
-          ItemType::Consumable, EquipSlot::Accessory, 30, 0, 0, 0, 0, 35, false,
-          QStringLiteral("回復當前隊員 35 點 MP。") });
-    add({ QStringLiteral("torch"), QStringLiteral("松脂火把"), QStringLiteral("torch"),
-          ItemType::Torch, EquipSlot::Accessory, 12, 0, 0, 0, 0, 0, false,
-          QStringLiteral("點燃後提供 +40 回合明亮火光，照亮洞窟與長夜。") });
-    add({ QStringLiteral("dragonfire_ale"), QStringLiteral("龍焰麥酒"), QStringLiteral("ale"),
-          ItemType::KeyItem, EquipSlot::Accessory, 0, 0, 0, 0, 0, 0, false,
-          QStringLiteral("望港鹽燈旅店珍藏的烈酒，醉劍聖的最愛。") });
-    add({ QStringLiteral("dawnstar_elixir"), QStringLiteral("晨星靈藥"), QStringLiteral("elixir"),
-          ItemType::KeyItem, EquipSlot::Accessory, 0, 0, 0, 0, 120, 60, true,
-          QStringLiteral("霧紗聖島秘製神藥，能驅散瑪塔姨媽的寒疾。") });
-    add({ QStringLiteral("seal_key"), QStringLiteral("鎮魔塔鑰"), QStringLiteral("key"),
-          ItemType::KeyItem, EquipSlot::Accessory, 0, 0, 0, 0, 0, 0, false,
-          QStringLiteral("蛇妖守衛身上的古老銅鑰，通往鎮魔高塔。") });
-    add({ QStringLiteral("eclipse_crest"), QStringLiteral("蝕月徽章"), QStringLiteral("ring"),
-          ItemType::KeyItem, EquipSlot::Accessory, 0, 0, 0, 0, 0, 0, false,
-          QStringLiteral("蝕月大執事的信物，可開啟蝕月古神殿傳送陣。") });
-
-    // Weapons
-    add({ QStringLiteral("wooden_sword"), QStringLiteral("練習短劍"), QStringLiteral("sword"),
-          ItemType::Weapon, EquipSlot::Weapon, 18, 4, 0, 0, 0, 0, false,
-          QStringLiteral("羅溫平日練手用的鐵頭短劍。ATK +4") });
-    add({ QStringLiteral("iron_blade"), QStringLiteral("望港鐵劍"), QStringLiteral("sword"),
-          ItemType::Weapon, EquipSlot::Weapon, 65, 9, 0, 0, 0, 0, false,
-          QStringLiteral("格倫鍛造的厚實長劍。ATK +9") });
-    add({ QStringLiteral("knight_longsword"), QStringLiteral("鐵冠騎士長劍"), QStringLiteral("sword"),
-          ItemType::Weapon, EquipSlot::Weapon, 130, 15, 1, 0, 0, 0, false,
-          QStringLiteral("騎士團制式鋼劍，平衡極佳。ATK +15, DEF +1") });
-    add({ QStringLiteral("astral_greatsword"), QStringLiteral("星穹大劍"), QStringLiteral("sword"),
-          ItemType::Weapon, EquipSlot::Weapon, 300, 26, 2, 4, 0, 0, false,
-          QStringLiteral("古代星劍修會遺留的傳說神兵。ATK +26, DEF +2, INT +4") });
-
-    // Shields / Helms / Armor / Accessories
-    add({ QStringLiteral("iron_shield"), QStringLiteral("圓形鐵盾"), QStringLiteral("shield"),
-          ItemType::Shield, EquipSlot::Shield, 55, 0, 5, 0, 0, 0, false,
-          QStringLiteral("可靠的圓形防禦鐵盾。DEF +5") });
-    add({ QStringLiteral("kite_shield"), QStringLiteral("鐵冠鳶盾"), QStringLiteral("shield"),
-          ItemType::Shield, EquipSlot::Shield, 110, 0, 9, 0, 0, 0, false,
-          QStringLiteral("刻有鐵冠紋章的重盾。DEF +9") });
-    add({ QStringLiteral("leather_brigandine"), QStringLiteral("硬皮鎖甲"), QStringLiteral("armor"),
-          ItemType::Armor, EquipSlot::Armor, 70, 0, 6, 0, 0, 0, false,
-          QStringLiteral("適合長途冒險的輕便護甲。DEF +6") });
-    add({ QStringLiteral("chainmail_hauberk"), QStringLiteral("精鋼鎖子甲"), QStringLiteral("armor"),
-          ItemType::Armor, EquipSlot::Armor, 145, 0, 12, 0, 0, 0, false,
-          QStringLiteral("緊密編織的鐵冠軍用鎖甲。DEF +12") });
-    add({ QStringLiteral("steel_helm"), QStringLiteral("騎士鋼盔"), QStringLiteral("helm"),
-          ItemType::Helm, EquipSlot::Helm, 85, 0, 5, 0, 0, 0, false,
-          QStringLiteral("護住頭部要害的鋼盔。DEF +5") });
-    add({ QStringLiteral("moon_circlet"), QStringLiteral("月石頭環"), QStringLiteral("ring"),
-          ItemType::Helm, EquipSlot::Helm, 120, 0, 3, 6, 0, 0, false,
-          QStringLiteral("散發寧靜月輝的聖環。DEF +3, INT +6") });
-    add({ QStringLiteral("seraphic_circlet"), QStringLiteral("聖輝冠冕"), QStringLiteral("ring"),
-          ItemType::Helm, EquipSlot::Helm, 260, 2, 6, 12, 0, 0, false,
-          QStringLiteral("上古大祭司佩戴的至寶。ATK +2, DEF +6, INT +12") });
-    add({ QStringLiteral("silver_ring"), QStringLiteral("月裔古銀戒"), QStringLiteral("ring"),
-          ItemType::Accessory, EquipSlot::Accessory, 110, 2, 2, 5, 0, 0, false,
-          QStringLiteral("增強魔力流動的古銀戒指。ATK +2, DEF +2, INT +5") });
-
+    for (const QJsonValue& v : catalog.value(QStringLiteral("items")).toArray()) {
+        const QJsonObject o = v.toObject();
+        Item item;
+        item.id = o.value(QStringLiteral("id")).toString();
+        item.iconId = o.value(QStringLiteral("iconId")).toString();
+        itemTypeFromName(o.value(QStringLiteral("type")).toString(), &item.type);
+        equipSlotFromName(o.value(QStringLiteral("slot")).toString(), &item.slot);
+        item.price = o.value(QStringLiteral("price")).toInt(0);
+        item.atkBonus = o.value(QStringLiteral("atkBonus")).toInt(0);
+        item.defBonus = o.value(QStringLiteral("defBonus")).toInt(0);
+        item.intBonus = o.value(QStringLiteral("intBonus")).toInt(0);
+        item.healHp = o.value(QStringLiteral("healHp")).toInt(0);
+        item.healMp = o.value(QStringLiteral("healMp")).toInt(0);
+        item.curesParty = o.value(QStringLiteral("curesParty")).toBool(false);
+        applyItemLocale(item, bundle);
+        db[item.id] = item;
+    }
     return db;
 }
 
-QVector<Character> createInitialParty() {
-    Character rowan;
-    rowan.id = QStringLiteral("rowan");
-    rowan.name = QStringLiteral("羅溫·維恩");
-    rowan.title = QStringLiteral("旅店侍者 / 星劍學徒");
-    rowan.spriteId = QStringLiteral("rowan");
-    rowan.portraitId = QStringLiteral("rowan");
-    rowan.level = 1;
-    rowan.xp = 0;
-    rowan.nextLevelXp = 100;
-    rowan.hp = 115; rowan.maxHp = 115;
-    rowan.mp = 45; rowan.maxMp = 45;
-    rowan.baseAtk = 15; rowan.baseDef = 8; rowan.baseInt = 11;
-    rowan.spells = { SpellId::GaleStep, SpellId::TempestOfBlades };
-    rowan.equipped[EquipSlot::Weapon] = QStringLiteral("wooden_sword");
-    return { rowan };
+QVector<Character> createInitialParty() { return createInitialParty(g_defaultLocale); }
+
+QVector<Character> createInitialParty(const QString& locale) {
+    QVector<Character> party;
+    QJsonObject campaign;
+    if (!readJsonObject(QStringLiteral("story/campaign.json"), &campaign)) return party;
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+    for (const QJsonValue& v : campaign.value(QStringLiteral("initialParty")).toArray()) {
+        Character c = parseCharacterTemplate(v.toObject());
+        applyCharacterLocale(c, bundle);
+        party.append(c);
+    }
+    return party;
 }
 
-QVector<QuestEntry> createInitialQuests() {
-    return {
-        { QStringLiteral("q_ale"), QStringLiteral("醉劍聖的條件"),
-          QStringLiteral("在鹽燈旅店北牆旁拾取「龍焰麥酒」，並交給望港廣場的醉劍聖奧爾多斯。"), false },
-        { QStringLiteral("q_marta"), QStringLiteral("瑪塔姨媽的寒疾"),
-          QStringLiteral("從望港南碼頭搭渡輪前往「霧紗聖島」，點亮四座月石雕像，向大祭司取得「晨星靈藥」並返回治癒瑪塔。"), false },
-        { QStringLiteral("q_ironcrest"), QStringLiteral("鐵冠城比武"),
-          QStringLiteral("瑪塔康復後東行至「鐵冠城」，在擂台向瑟拉菲娜·范斯女爵挑戰並邀請她同行。"), false },
-        { QStringLiteral("q_woods"), QStringLiteral("月井洞窟的蛇妖"),
-          QStringLiteral("進入「低語之森」與月井洞窟，拉下兩支機關拉桿開啟鐵閘，擊敗蛇妖守衛取得鎮魔塔鑰。"), false },
-        { QStringLiteral("q_spire"), QStringLiteral("七星封印之塔"),
-          QStringLiteral("點亮「鎮魔高塔」內的三座七星封印柱，擊敗蝕月大執事開啟古神殿傳送陣。"), false },
-        { QStringLiteral("q_eclipse"), QStringLiteral("終戰：雙月重輝"),
-          QStringLiteral("在「蝕月古神殿」與皮帕會合，擊敗大審判官馬拉科爾與深淵海獸！"), false }
-    };
+QVector<QuestEntry> createInitialQuests() { return createInitialQuests(g_defaultLocale); }
+
+QVector<QuestEntry> createInitialQuests(const QString& locale) {
+    QVector<QuestEntry> quests;
+    QJsonObject campaign;
+    if (!readJsonObject(QStringLiteral("story/campaign.json"), &campaign)) return quests;
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+    for (const QJsonValue& v : campaign.value(QStringLiteral("quests")).toArray()) {
+        QuestEntry q;
+        q.id = v.toString();
+        q.completed = false;
+        applyQuestLocale(q, bundle);
+        quests.append(q);
+    }
+    return quests;
 }
 
-QMap<QString, MapZone> createWorldMaps() {
+QMap<QString, MapZone> createWorldMaps() { return createWorldMaps(g_defaultLocale); }
+
+QMap<QString, MapZone> createWorldMaps(const QString& locale) {
     QMap<QString, MapZone> maps;
-    maps[QStringLiteral("harborwatch")] = createHarborwatch();
-    maps[QStringLiteral("mistveil")] = createMistveil();
-    maps[QStringLiteral("ironcrest")] = createIroncrest();
-    maps[QStringLiteral("whispering_woods")] = createWhisperingWoods();
-    maps[QStringLiteral("spire_of_seals")] = createSpireOfSeals();
-    maps[QStringLiteral("sunken_temple")] = createSunkenTemple();
+    QJsonObject index;
+    if (!readJsonObject(QStringLiteral("maps/index.json"), &index)) return maps;
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+
+    for (const QJsonValue& v : index.value(QStringLiteral("maps")).toArray()) {
+        const QString mapId = v.toString();
+        QJsonObject mapObj;
+        if (!readJsonObject(QStringLiteral("maps/%1.json").arg(mapId), &mapObj)) continue;
+        MapZone z = buildZoneFromJson(mapObj, bundle);
+        maps[z.id] = z;
+    }
     return maps;
+}
+
+StoryData loadStoryData(const QString& locale) {
+    StoryData story;
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+
+    QJsonObject campaign;
+    if (readJsonObject(QStringLiteral("story/campaign.json"), &campaign)) {
+        const QJsonObject st = campaign.value(QStringLiteral("start")).toObject();
+        story.start.zoneId = st.value(QStringLiteral("zoneId")).toString(story.start.zoneId);
+        story.start.x = st.value(QStringLiteral("x")).toInt(story.start.x);
+        story.start.y = st.value(QStringLiteral("y")).toInt(story.start.y);
+        directionFromName(st.value(QStringLiteral("facing")).toString(), &story.start.facing);
+        story.start.gold = st.value(QStringLiteral("gold")).toInt(story.start.gold);
+        story.start.gameMinutes = st.value(QStringLiteral("gameMinutes")).toInt(story.start.gameMinutes);
+        story.start.torchTurns = st.value(QStringLiteral("torchTurns")).toInt(story.start.torchTurns);
+        spellIdFromName(st.value(QStringLiteral("selectedSpell")).toString(), &story.start.selectedSpell);
+        const QJsonObject inv = st.value(QStringLiteral("inventory")).toObject();
+        for (auto it = inv.constBegin(); it != inv.constEnd(); ++it) {
+            story.start.inventory[it.key()] = it.value().toInt();
+        }
+        story.start.reviveZoneId = st.value(QStringLiteral("reviveZoneId")).toString(story.start.zoneId);
+        story.start.reviveX = st.value(QStringLiteral("reviveX")).toInt(story.start.reviveX);
+        story.start.reviveY = st.value(QStringLiteral("reviveY")).toInt(story.start.reviveY);
+
+        for (const QJsonValue& cv : campaign.value(QStringLiteral("cinematics")).toArray()) {
+            const QJsonObject co = cv.toObject();
+            CinematicSpec spec;
+            spec.id = co.value(QStringLiteral("id")).toString();
+            spec.imagePath = co.value(QStringLiteral("imagePath")).toString();
+            story.cinematics[spec.id] = spec;
+        }
+
+        for (const QJsonValue& rv : campaign.value(QStringLiteral("recruits")).toArray()) {
+            const QJsonObject ro = rv.toObject();
+            RecruitSpec r;
+            r.id = ro.value(QStringLiteral("id")).toString();
+            r.flag = ro.value(QStringLiteral("flag")).toString();
+            r.completeQuest = ro.value(QStringLiteral("completeQuest")).toString();
+            r.hideNpcZone = ro.value(QStringLiteral("hideNpcZone")).toString();
+            r.hideNpcId = ro.value(QStringLiteral("hideNpcId")).toString();
+            r.fullHealParty = ro.value(QStringLiteral("fullHealParty")).toBool(false);
+            r.floatingKey = ro.value(QStringLiteral("floatingKey")).toString();
+            r.floatingColor = parseColor(ro.value(QStringLiteral("floatingColor")).toString(), r.floatingColor);
+            r.logKey = ro.value(QStringLiteral("logKey")).toString();
+            r.logColor = ro.value(QStringLiteral("logColor")).toString(r.logColor);
+            r.templateChar = parseCharacterTemplate(ro.value(QStringLiteral("character")).toObject());
+            story.recruits[r.id] = r;
+        }
+
+        for (const QJsonValue& mv : campaign.value(QStringLiteral("spawnedMonsters")).toArray()) {
+            Monster m = parseMonsterTemplate(mv.toObject());
+            story.spawnedMonsters[m.id] = m;
+        }
+    }
+
+    QJsonObject events;
+    if (readJsonObject(QStringLiteral("story/events.json"), &events)) {
+        for (const QJsonValue& dv : events.value(QStringLiteral("dialogueEvents")).toArray()) {
+            const QJsonObject d = dv.toObject();
+            DialogueEventRule rule;
+            rule.trigger = d.value(QStringLiteral("trigger")).toString();
+            rule.topic = d.value(QStringLiteral("topic")).toString();
+            for (const QJsonValue& bv : d.value(QStringLiteral("branches")).toArray()) {
+                const QJsonObject b = bv.toObject();
+                DialogueEventBranch br;
+                br.requireFlag = b.value(QStringLiteral("requireFlag")).toString();
+                br.forbidFlag = b.value(QStringLiteral("forbidFlag")).toString();
+                br.requireItem = b.value(QStringLiteral("requireItem")).toString();
+                br.actions = parseActions(b.value(QStringLiteral("actions")).toArray());
+                br.replyKey = b.value(QStringLiteral("replyKey")).toString();
+                br.logColor = b.value(QStringLiteral("logColor")).toString();
+                br.endDialogue = b.value(QStringLiteral("endDialogue")).toBool(false);
+                rule.branches.append(br);
+            }
+            story.dialogueEvents.append(rule);
+        }
+
+        for (const QJsonValue& bv : events.value(QStringLiteral("bossDefeatEvents")).toArray()) {
+            const QJsonObject b = bv.toObject();
+            BossDefeatRule rule;
+            rule.bossTag = b.value(QStringLiteral("bossTag")).toString();
+            rule.actions = parseActions(b.value(QStringLiteral("actions")).toArray());
+            story.bossDefeatEvents.append(rule);
+        }
+
+        for (const QJsonValue& pv : events.value(QStringLiteral("puzzles")).toArray()) {
+            const QJsonObject p = pv.toObject();
+            PuzzleRule rule;
+            rule.id = p.value(QStringLiteral("id")).toString();
+            tileTypeFromName(p.value(QStringLiteral("offTile")).toString(), &rule.offTile);
+            tileTypeFromName(p.value(QStringLiteral("onTile")).toString(), &rule.onTile);
+            tileTypeFromName(p.value(QStringLiteral("replaceTile")).toString(), &rule.replaceTile);
+            tileTypeFromName(p.value(QStringLiteral("withTile")).toString(), &rule.withTile);
+            rule.setFlag = p.value(QStringLiteral("setFlag")).toString();
+            rule.logDoneKey = p.value(QStringLiteral("logDoneKey")).toString();
+            rule.logDoneColor = p.value(QStringLiteral("logDoneColor")).toString(rule.logDoneColor);
+            rule.logStepKey = p.value(QStringLiteral("logStepKey")).toString();
+            rule.logStepColor = p.value(QStringLiteral("logStepColor")).toString(rule.logStepColor);
+            rule.logAlreadyKey = p.value(QStringLiteral("logAlreadyKey")).toString();
+            rule.logAlreadyColor = p.value(QStringLiteral("logAlreadyColor")).toString(rule.logAlreadyColor);
+            rule.floatingKey = p.value(QStringLiteral("floatingKey")).toString();
+            rule.floatingColor = parseColor(p.value(QStringLiteral("floatingColor")).toString(), rule.floatingColor);
+            rule.fxColor = parseColor(p.value(QStringLiteral("fxColor")).toString());
+            story.puzzles.append(rule);
+        }
+
+        const QJsonObject v = events.value(QStringLiteral("victory")).toObject();
+        for (const QJsonValue& fv : v.value(QStringLiteral("requiredFlags")).toArray()) {
+            story.victory.requiredFlags.append(fv.toString());
+        }
+        story.victory.completeQuest = v.value(QStringLiteral("completeQuest")).toString();
+        story.victory.logKey = v.value(QStringLiteral("logKey")).toString();
+        story.victory.logColor = v.value(QStringLiteral("logColor")).toString(story.victory.logColor);
+
+        for (const QJsonValue& hv : events.value(QStringLiteral("stateHooks")).toArray()) {
+            const QJsonObject h = hv.toObject();
+            NpcStateHook hook;
+            hook.requiredFlag = h.value(QStringLiteral("requiredFlag")).toString();
+            hook.zoneId = h.value(QStringLiteral("zoneId")).toString();
+            hook.npcId = h.value(QStringLiteral("npcId")).toString();
+            hook.spriteId = h.value(QStringLiteral("spriteId")).toString();
+            hook.npcState = h.value(QStringLiteral("npcState")).toString();
+            hook.besideOffsets = parseOffsets(h.value(QStringLiteral("besideOffsets")).toArray());
+            story.stateHooks.append(hook);
+        }
+
+        for (const QJsonValue& zv : events.value(QStringLiteral("zoneEnterEvents")).toArray()) {
+            const QJsonObject z = zv.toObject();
+            ZoneEnterRule rule;
+            rule.zoneId = z.value(QStringLiteral("zoneId")).toString();
+            rule.forbidFlag = z.value(QStringLiteral("forbidFlag")).toString();
+            rule.requireFlag = z.value(QStringLiteral("requireFlag")).toString();
+            rule.actions = parseActions(z.value(QStringLiteral("actions")).toArray());
+            story.zoneEnterEvents.append(rule);
+        }
+    }
+
+    applyStoryTextLocale(story, bundle);
+    return story;
+}
+
+void applyLocaleToWorld(const QString& locale,
+                        QMap<QString, MapZone>& zones,
+                        QVector<Character>& party,
+                        QVector<QuestEntry>& quests,
+                        QMap<QString, Item>& itemDb,
+                        QMap<SpellId, Spell>& spellDb,
+                        StoryData& story) {
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+    for (MapZone& z : zones) applyZoneLocale(z, bundle);
+    for (Character& c : party) applyCharacterLocale(c, bundle);
+    for (QuestEntry& q : quests) applyQuestLocale(q, bundle);
+    for (Item& item : itemDb) applyItemLocale(item, bundle);
+    for (auto it = spellDb.begin(); it != spellDb.end(); ++it) {
+        applySpellLocale(*it, spellIdToName(it.key()), bundle);
+    }
+    applyStoryTextLocale(story, bundle);
+}
+
+QStringList validateAllData() {
+    QStringList errors;
+    auto checkJson = [&](const QString& path, QJsonObject* out) {
+        QString err;
+        if (!readJsonObject(path, out, &err)) {
+            errors.append(err);
+            return false;
+        }
+        return true;
+    };
+
+    QJsonObject mapIdx, catalog, campaign, events, locIdx;
+    if (!checkJson(QStringLiteral("maps/index.json"), &mapIdx)) return errors;
+    if (!checkJson(QStringLiteral("story/catalog.json"), &catalog)) return errors;
+    if (!checkJson(QStringLiteral("story/campaign.json"), &campaign)) return errors;
+    if (!checkJson(QStringLiteral("story/events.json"), &events)) return errors;
+    if (!checkJson(QStringLiteral("locales/index.json"), &locIdx)) return errors;
+
+    QSet<QString> itemIds, spellIds, questIds, recruitIds, spawnedIds, mapIds, npcIds;
+    for (const QJsonValue& v : catalog.value(QStringLiteral("items")).toArray()) {
+        const QJsonObject o = v.toObject();
+        itemIds.insert(o.value(QStringLiteral("id")).toString());
+        ItemType t;
+        EquipSlot s;
+        if (!itemTypeFromName(o.value(QStringLiteral("type")).toString(), &t))
+            errors.append(QStringLiteral("Unknown item type for %1").arg(o.value(QStringLiteral("id")).toString()));
+        if (!equipSlotFromName(o.value(QStringLiteral("slot")).toString(), &s))
+            errors.append(QStringLiteral("Unknown equip slot for %1").arg(o.value(QStringLiteral("id")).toString()));
+    }
+    for (const QJsonValue& v : catalog.value(QStringLiteral("spells")).toArray()) {
+        const QJsonObject o = v.toObject();
+        const QString id = o.value(QStringLiteral("id")).toString();
+        spellIds.insert(id);
+        SpellId sid;
+        SpellTargetType st;
+        if (!spellIdFromName(id, &sid))
+            errors.append(QStringLiteral("Unknown spell id: %1").arg(id));
+        if (!spellTargetFromName(o.value(QStringLiteral("targetType")).toString(), &st))
+            errors.append(QStringLiteral("Unknown spell targetType for %1").arg(id));
+    }
+    for (const QJsonValue& v : campaign.value(QStringLiteral("quests")).toArray()) questIds.insert(v.toString());
+    for (const QJsonValue& v : campaign.value(QStringLiteral("recruits")).toArray())
+        recruitIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+    for (const QJsonValue& v : campaign.value(QStringLiteral("spawnedMonsters")).toArray())
+        spawnedIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+
+    QVector<QJsonObject> mapObjs;
+    for (const QJsonValue& v : mapIdx.value(QStringLiteral("maps")).toArray()) {
+        const QString mid = v.toString();
+        QJsonObject mo;
+        if (!checkJson(QStringLiteral("maps/%1.json").arg(mid), &mo)) continue;
+        mapIds.insert(mid);
+        mapObjs.append(mo);
+        const QJsonArray rows = mo.value(QStringLiteral("rows")).toArray();
+        const int w = rows.isEmpty() ? 0 : rows[0].toString().size();
+        const int h = rows.size();
+        for (int y = 0; y < h; ++y) {
+            if (rows[y].toString().size() != w)
+                errors.append(QStringLiteral("Map %1 row %2 width mismatch").arg(mid).arg(y));
+        }
+        for (const QJsonValue& ov : mo.value(QStringLiteral("tileOverrides")).toArray()) {
+            const QString tn = ov.toObject().value(QStringLiteral("tile")).toString();
+            TileType tt;
+            if (!tileTypeFromName(tn, &tt))
+                errors.append(QStringLiteral("Map %1 invalid tile override: %2").arg(mid, tn));
+        }
+        for (const QJsonValue& nv : mo.value(QStringLiteral("npcs")).toArray())
+            npcIds.insert(nv.toObject().value(QStringLiteral("id")).toString());
+    }
+
+    // Check events references
+    for (const QJsonValue& pv : events.value(QStringLiteral("puzzles")).toArray()) {
+        const QJsonObject p = pv.toObject();
+        for (const char* field : { "offTile", "onTile", "replaceTile", "withTile" }) {
+            TileType tt;
+            const QString val = p.value(QString::fromLatin1(field)).toString();
+            if (!tileTypeFromName(val, &tt))
+                errors.append(QStringLiteral("Puzzle %1 invalid %2: %3").arg(p.value(QStringLiteral("id")).toString(), QString::fromLatin1(field), val));
+        }
+    }
+
+    auto checkActions = [&](const QString& where, const QJsonArray& arr) {
+        for (const QJsonValue& av : arr) {
+            const QJsonObject a = av.toObject();
+            const QString type = a.value(QStringLiteral("type")).toString();
+            const QString target = a.value(QStringLiteral("targetId")).toString();
+            if ((type == QStringLiteral("addItem") || type == QStringLiteral("removeItem")) && !itemIds.contains(target))
+                errors.append(QStringLiteral("%1 unknown item: %2").arg(where, target));
+            if (type == QStringLiteral("completeQuest") && !questIds.contains(target))
+                errors.append(QStringLiteral("%1 unknown quest: %2").arg(where, target));
+            if (type == QStringLiteral("learnSpell") && !spellIds.contains(target))
+                errors.append(QStringLiteral("%1 unknown spell: %2").arg(where, target));
+            if (type == QStringLiteral("recruit") && !recruitIds.contains(target))
+                errors.append(QStringLiteral("%1 unknown recruit: %2").arg(where, target));
+            if ((type == QStringLiteral("spawnMonster") || type == QStringLiteral("spawnMonsterAtNpc")) && !spawnedIds.contains(target))
+                errors.append(QStringLiteral("%1 unknown spawned monster: %2").arg(where, target));
+        }
+    };
+    for (const QJsonValue& dv : events.value(QStringLiteral("dialogueEvents")).toArray()) {
+        const QJsonObject d = dv.toObject();
+        for (const QJsonValue& bv : d.value(QStringLiteral("branches")).toArray()) {
+            const QJsonObject b = bv.toObject();
+            const QString reqItem = b.value(QStringLiteral("requireItem")).toString();
+            if (!reqItem.isEmpty() && !itemIds.contains(reqItem))
+                errors.append(QStringLiteral("Dialogue %1 unknown requireItem: %2").arg(d.value(QStringLiteral("trigger")).toString(), reqItem));
+            checkActions(d.value(QStringLiteral("trigger")).toString(), b.value(QStringLiteral("actions")).toArray());
+        }
+    }
+    for (const QJsonValue& bv : events.value(QStringLiteral("bossDefeatEvents")).toArray()) {
+        checkActions(bv.toObject().value(QStringLiteral("bossTag")).toString(), bv.toObject().value(QStringLiteral("actions")).toArray());
+    }
+
+    QJsonObject baseUi;
+    checkJson(QStringLiteral("locales/zh-Hant/ui.json"), &baseUi);
+
+    // Check every locale covers all IDs
+    for (const QJsonValue& lv : locIdx.value(QStringLiteral("locales")).toArray()) {
+        const QString code = lv.toObject().value(QStringLiteral("code")).toString();
+        QJsonObject dlg, st, ui;
+        if (!checkJson(QStringLiteral("locales/%1/dialogues.json").arg(code), &dlg)) continue;
+        if (!checkJson(QStringLiteral("locales/%1/story.json").arg(code), &st)) continue;
+        if (!checkJson(QStringLiteral("locales/%1/ui.json").arg(code), &ui)) continue;
+
+        for (const char* secName : { "ui", "system", "tiles" }) {
+            const QString sn = QString::fromLatin1(secName);
+            const QJsonObject baseSec = baseUi.value(sn).toObject();
+            const QJsonObject curSec = ui.value(sn).toObject();
+            for (auto it = baseSec.constBegin(); it != baseSec.constEnd(); ++it) {
+                if (!curSec.contains(it.key()))
+                    errors.append(QStringLiteral("Locale %1 ui.%2 missing '%3'").arg(code, sn, it.key()));
+            }
+        }
+        const QJsonObject curTiles = ui.value(QStringLiteral("tiles")).toObject();
+        for (int i = 0; i < static_cast<int>(TileType::Count); ++i) {
+            const QString tn = tileTypeToName(static_cast<TileType>(i));
+            if (!curTiles.contains(tn))
+                errors.append(QStringLiteral("Locale %1 ui.tiles missing TileType '%2'").arg(code, tn));
+        }
+
+        auto requireKeys = [&](const QString& section, const QSet<QString>& keys) {
+            const QJsonObject sec = st.value(section).toObject();
+            for (const QString& k : keys) {
+                if (!sec.contains(k))
+                    errors.append(QStringLiteral("Locale %1 story.%2 missing '%3'").arg(code, section, k));
+            }
+        };
+        requireKeys(QStringLiteral("zones"), mapIds);
+        requireKeys(QStringLiteral("items"), itemIds);
+        requireKeys(QStringLiteral("spells"), spellIds);
+        requireKeys(QStringLiteral("quests"), questIds);
+
+        QSet<QString> charIds = recruitIds;
+        for (const QJsonValue& v : campaign.value(QStringLiteral("initialParty")).toArray())
+            charIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+        requireKeys(QStringLiteral("characters"), charIds);
+
+        QSet<QString> cinIds;
+        for (const QJsonValue& v : campaign.value(QStringLiteral("cinematics")).toArray())
+            cinIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+        requireKeys(QStringLiteral("cinematics"), cinIds);
+
+        QSet<QString> signIds, portalIds, chestIds, objectIds, monsterIds = spawnedIds;
+        for (const QJsonObject& mo : mapObjs) {
+            for (const QJsonValue& v : mo.value(QStringLiteral("signs")).toArray()) signIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+            for (const QJsonValue& v : mo.value(QStringLiteral("portals")).toArray()) portalIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+            for (const QJsonValue& v : mo.value(QStringLiteral("chests")).toArray()) chestIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+            for (const QJsonValue& v : mo.value(QStringLiteral("objects")).toArray()) objectIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+            for (const QJsonValue& v : mo.value(QStringLiteral("monsters")).toArray()) monsterIds.insert(v.toObject().value(QStringLiteral("id")).toString());
+        }
+        requireKeys(QStringLiteral("signs"), signIds);
+        requireKeys(QStringLiteral("portals"), portalIds);
+        requireKeys(QStringLiteral("chests"), chestIds);
+        requireKeys(QStringLiteral("objects"), objectIds);
+        requireKeys(QStringLiteral("monsters"), monsterIds);
+
+        const QJsonObject dlgNpcs = dlg.value(QStringLiteral("npcs")).toObject();
+        for (const QString& nid : npcIds) {
+            if (!dlgNpcs.contains(nid))
+                errors.append(QStringLiteral("Locale %1 dialogues.npcs missing '%2'").arg(code, nid));
+        }
+
+        // Check event reply keys and state hooks exist
+        for (const QJsonValue& dv : events.value(QStringLiteral("dialogueEvents")).toArray()) {
+            const QJsonObject d = dv.toObject();
+            const QString trig = d.value(QStringLiteral("trigger")).toString();
+            for (const QJsonObject& mo : mapObjs) {
+                for (const QJsonValue& nv : mo.value(QStringLiteral("npcs")).toArray()) {
+                    const QJsonObject n = nv.toObject();
+                    if (n.value(QStringLiteral("specialTrigger")).toString() != trig &&
+                        n.value(QStringLiteral("id")).toString() != trig) continue;
+                    const QJsonObject replies = dlgNpcs.value(n.value(QStringLiteral("id")).toString()).toObject().value(QStringLiteral("eventReplies")).toObject();
+                    for (const QJsonValue& bv : d.value(QStringLiteral("branches")).toArray()) {
+                        const QString rk = bv.toObject().value(QStringLiteral("replyKey")).toString();
+                        if (!rk.isEmpty() && !replies.contains(rk))
+                            errors.append(QStringLiteral("Locale %1 npc '%2' missing eventReply '%3'").arg(code, n.value(QStringLiteral("id")).toString(), rk));
+                    }
+                }
+            }
+        }
+        for (const QJsonValue& hv : events.value(QStringLiteral("stateHooks")).toArray()) {
+            const QJsonObject h = hv.toObject();
+            const QString nid = h.value(QStringLiteral("npcId")).toString();
+            const QString sn = h.value(QStringLiteral("npcState")).toString();
+            if (!sn.isEmpty() && !dlgNpcs.value(nid).toObject().value(QStringLiteral("states")).toObject().contains(sn))
+                errors.append(QStringLiteral("Locale %1 npc '%2' missing state '%3'").arg(code, nid, sn));
+        }
+    }
+
+    return errors;
 }
 
 } // namespace WorldData

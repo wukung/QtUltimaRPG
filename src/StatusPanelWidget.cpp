@@ -65,13 +65,14 @@ StatusPanelWidget::StatusPanelWidget(GameEngine* engine, TileAtlas* atlas, QWidg
 
     m_tabs = new QTabWidget(this);
     m_tabs->setFocusPolicy(Qt::NoFocus);
-    m_tabs->addTab(buildEquipmentTab(), QStringLiteral("隊伍與裝備"));
-    m_tabs->addTab(buildSpellsTab(), QStringLiteral("法術"));
-    m_tabs->addTab(buildQuestTab(), QStringLiteral("任務"));
+    m_tabs->addTab(buildEquipmentTab(), QString());
+    m_tabs->addTab(buildSpellsTab(), QString());
+    m_tabs->addTab(buildQuestTab(), QString());
     root->addWidget(m_tabs);
 
     connect(m_engine, &GameEngine::stateChanged, this, &StatusPanelWidget::refresh);
-    refresh();
+    connect(m_engine, &GameEngine::localeChanged, this, &StatusPanelWidget::retranslateUi);
+    retranslateUi();
 }
 
 void StatusPanelWidget::showTab(Tab tab) {
@@ -180,22 +181,21 @@ QWidget* StatusPanelWidget::buildEquipmentTab() {
     equipment->setHorizontalSpacing(5);
     equipment->setVerticalSpacing(8);
     equipment->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    const struct { EquipSlot slot; const char* name; const char* label; } slotSpecs[] = {
-        {EquipSlot::Weapon, "weaponChoice", "武器"},
-        {EquipSlot::Shield, "shieldChoice", "盾牌"},
-        {EquipSlot::Helm, "helmChoice", "頭部"},
-        {EquipSlot::Armor, "armorChoice", "護甲"},
-        {EquipSlot::Accessory, "accessoryChoice", "飾品"}
+    const struct { EquipSlot slot; const char* name; const char* key; } slotSpecs[] = {
+        {EquipSlot::Weapon, "weaponChoice", "slot_weapon"},
+        {EquipSlot::Shield, "shieldChoice", "slot_shield"},
+        {EquipSlot::Helm, "helmChoice", "slot_helm"},
+        {EquipSlot::Armor, "armorChoice", "slot_armor"},
+        {EquipSlot::Accessory, "accessoryChoice", "slot_accessory"}
     };
     for (const auto& spec : slotSpecs) {
         auto* choice = new ItemComboBox(wardrobe);
-        const QString label = QString::fromUtf8(spec.label);
+        auto* slotLabel = new QLabel(wardrobe);
         choice->setObjectName(QString::fromLatin1(spec.name));
-        choice->setAccessibleName(label);
         choice->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         choice->setMinimumContentsLength(5);
         choice->setMinimumHeight(26);
-        equipment->addRow(label, choice);
+        equipment->addRow(slotLabel, choice);
         connect(choice, &QComboBox::activated, this, [this, choice, slot = spec.slot](int index) {
             const QString id = choice->itemData(index).toString();
             const auto& party = m_engine->party();
@@ -204,19 +204,19 @@ QWidget* StatusPanelWidget::buildEquipmentTab() {
             if (id.isEmpty()) m_engine->unequipSlot(slot);
             else m_engine->equipItem(id);
         });
+        m_slotLabels[spec.slot] = slotLabel;
         m_slotChoices[spec.slot] = choice;
     }
     body->addWidget(wardrobe, 1, Qt::AlignTop);
     layout->addLayout(body, 1);
 
     auto* bag = new QHBoxLayout();
-    auto* bagLabel = new QLabel(QStringLiteral("背包"), page);
+    m_bagLabel = new QLabel(page);
     m_bagChoices = new ItemComboBox(page);
     m_bagChoices->setObjectName(QStringLiteral("bagChoices"));
-    m_bagChoices->setAccessibleName(bagLabel->text());
     m_bagChoices->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_bagChoices->setMinimumContentsLength(7);
-    m_useItem = new QPushButton(QStringLiteral("使用"), page);
+    m_useItem = new QPushButton(page);
     m_useItem->setObjectName(QStringLiteral("useBagItem"));
     m_useItem->setFocusPolicy(Qt::NoFocus);
     connect(m_bagChoices, &QComboBox::currentIndexChanged, this, [this]() {
@@ -227,7 +227,7 @@ QWidget* StatusPanelWidget::buildEquipmentTab() {
     connect(m_useItem, &QPushButton::clicked, this, [this]() {
         m_engine->useInventoryItem(m_bagChoices->currentData().toString());
     });
-    bag->addWidget(bagLabel);
+    bag->addWidget(m_bagLabel);
     bag->addWidget(m_bagChoices, 1);
     bag->addWidget(m_useItem);
     layout->addLayout(bag);
@@ -239,10 +239,10 @@ QWidget* StatusPanelWidget::buildSpellsTab() {
     auto* layout = new QVBoxLayout(w);
     layout->setContentsMargins(6, 6, 6, 6);
 
-    auto* hint = new QLabel(QStringLiteral("選擇法術後點擊左側地圖目標（或點「立即施放」）："));
-    hint->setStyleSheet(QStringLiteral("color:#4f2e14; font-size:11px;"));
-    hint->setWordWrap(true);
-    layout->addWidget(hint);
+    m_spellHintLabel = new QLabel();
+    m_spellHintLabel->setStyleSheet(QStringLiteral("color:#4f2e14; font-size:11px;"));
+    m_spellHintLabel->setWordWrap(true);
+    layout->addWidget(m_spellHintLabel);
 
     m_spellList = new QListWidget();
     m_spellList->setObjectName(QStringLiteral("spellList"));
@@ -259,12 +259,12 @@ QWidget* StatusPanelWidget::buildSpellsTab() {
     m_spellDescLabel->setStyleSheet(QStringLiteral("color:#3d210f; font-size:11px;"));
     layout->addWidget(m_spellDescLabel);
 
-    auto* castBtn = new QPushButton(QStringLiteral("準備 / 立即施放選取法術"));
-    castBtn->setFocusPolicy(Qt::NoFocus);
-    connect(castBtn, &QPushButton::clicked, this, [this]() {
+    m_castBtn = new QPushButton();
+    m_castBtn->setFocusPolicy(Qt::NoFocus);
+    connect(m_castBtn, &QPushButton::clicked, this, [this]() {
         if (auto* cur = m_spellList->currentItem()) castSpell(cur);
     });
-    layout->addWidget(castBtn);
+    layout->addWidget(m_castBtn);
     return w;
 }
 
@@ -294,13 +294,42 @@ QWidget* StatusPanelWidget::buildQuestTab() {
     m_questList->setWordWrap(true);
     layout->addWidget(m_questList, 1);
 
-    auto* mapLbl = new QLabel(QStringLiteral("已探索區域小地圖："));
-    mapLbl->setStyleSheet(QStringLiteral("color:#3d210f; font-size:11px; font-weight:bold;"));
-    layout->addWidget(mapLbl);
+    m_minimapLabel = new QLabel();
+    m_minimapLabel->setStyleSheet(QStringLiteral("color:#3d210f; font-size:11px; font-weight:bold;"));
+    layout->addWidget(m_minimapLabel);
 
     m_minimap = new MinimapWidget(m_engine);
     layout->addWidget(m_minimap);
     return w;
+}
+
+void StatusPanelWidget::retranslateUi() {
+    m_tabs->setTabText(Equipment, m_engine->uiText(QStringLiteral("tab_party_equipment")));
+    m_tabs->setTabText(Spells, m_engine->uiText(QStringLiteral("tab_spells")));
+    m_tabs->setTabText(Quests, m_engine->uiText(QStringLiteral("tab_quests")));
+
+    const struct { EquipSlot slot; const char* key; } slotKeys[] = {
+        {EquipSlot::Weapon, "slot_weapon"},
+        {EquipSlot::Shield, "slot_shield"},
+        {EquipSlot::Helm, "slot_helm"},
+        {EquipSlot::Armor, "slot_armor"},
+        {EquipSlot::Accessory, "slot_accessory"}
+    };
+    for (const auto& sk : slotKeys) {
+        const QString text = m_engine->uiText(QString::fromLatin1(sk.key));
+        if (m_slotLabels.contains(sk.slot)) m_slotLabels[sk.slot]->setText(text);
+        if (m_slotChoices.contains(sk.slot)) m_slotChoices[sk.slot]->setAccessibleName(text);
+    }
+    const QString bagText = m_engine->uiText(QStringLiteral("bag_label"));
+    if (m_bagLabel) m_bagLabel->setText(bagText);
+    if (m_bagChoices) m_bagChoices->setAccessibleName(bagText);
+    if (m_useItem) m_useItem->setText(m_engine->uiText(QStringLiteral("btn_use")));
+    if (m_spellHintLabel) m_spellHintLabel->setText(m_engine->uiText(QStringLiteral("spells_hint")));
+    if (m_castBtn) m_castBtn->setText(m_engine->uiText(QStringLiteral("btn_cast_spell")));
+    if (m_minimapLabel) m_minimapLabel->setText(m_engine->uiText(QStringLiteral("minimap_label")));
+    if (m_paperdoll) m_paperdoll->setAccessibleName(m_engine->uiText(QStringLiteral("paperdoll_accessible")));
+    m_shownSpells.clear();
+    refresh();
 }
 
 void StatusPanelWidget::refresh() {
@@ -356,9 +385,9 @@ void StatusPanelWidget::refreshPartyTab() {
     for (int i = 0; i < party.size(); ++i) {
         const Character& member = party[i];
         auto* button = m_partyButtons[i];
-        button->setText(member.name.section(QChar(0x00b7), 0, 0));
+        button->setText(member.name.section(QChar(0x00b7), 0, 0).section(QLatin1Char(' '), 0, 0));
         button->setIcon(m_atlas->portraitPixmap(member.portraitId));
-        const QString summary = QStringLiteral("%1　HP %2/%3　MP %4/%5").arg(member.name)
+        const QString summary = m_engine->uiText(QStringLiteral("member_tooltip_fmt")).arg(member.name)
             .arg(member.hp).arg(member.maxHp).arg(member.mp).arg(member.maxMp);
         button->setToolTip(summary);
         button->setAccessibleName(summary);
@@ -376,9 +405,9 @@ void StatusPanelWidget::refreshEquipmentTab() {
     if (m_engine->party().isEmpty()) return;
     const Character& member = m_engine->party()[m_engine->activePartyIndex()];
     const auto& db = m_engine->itemDb();
-    m_equipCharLabel->setText(QStringLiteral("%1　Lv.%2").arg(member.name).arg(member.level));
+    m_equipCharLabel->setText(m_engine->uiText(QStringLiteral("member_header_fmt")).arg(member.name).arg(member.level));
     m_equipCharLabel->setToolTip(member.title);
-    m_equipStatsLabel->setText(QStringLiteral("HP %1/%2　 MP %3/%4　 攻 %5　 防 %6　 智 %7")
+    m_equipStatsLabel->setText(m_engine->uiText(QStringLiteral("stats_line"))
         .arg(member.hp).arg(member.maxHp).arg(member.mp).arg(member.maxMp)
         .arg(member.totalAtk(db)).arg(member.totalDef(db)).arg(member.totalInt(db)));
     m_paperdoll->update();
@@ -398,10 +427,13 @@ void StatusPanelWidget::refreshEquipmentTab() {
     for (auto it = m_slotChoices.constBegin(); it != m_slotChoices.constEnd(); ++it) {
         const QString equipped = member.equipped.value(it.key());
         QVector<ItemChoice>& choices = gear[it.key()];
-        choices.prepend({{}, QStringLiteral("未裝備"), QStringLiteral("卸下後會放回隊伍共用裝備。")});
+        choices.prepend({{}, m_engine->uiText(QStringLiteral("equip_none")),
+                         m_engine->uiText(QStringLiteral("equip_none_tip"))});
         const auto item = db.constFind(equipped);
         if (item != db.constEnd()) {
-            choices.prepend({equipped, item->name + QStringLiteral("（已裝備）"), item->description});
+            choices.prepend({equipped,
+                             m_engine->uiText(QStringLiteral("equip_equipped_fmt")).arg(item->name),
+                             item->description});
         }
         refreshChoices(it.value(), choices, equipped);
     }
@@ -410,7 +442,7 @@ void StatusPanelWidget::refreshEquipmentTab() {
     if (std::none_of(bag.cbegin(), bag.cend(), [&](const ItemChoice& choice) { return choice.id == selected; })) {
         selected = bag.isEmpty() ? QString() : bag.first().id;
     }
-    if (bag.isEmpty()) bag.append({{}, QStringLiteral("背包是空的"), {}});
+    if (bag.isEmpty()) bag.append({{}, m_engine->uiText(QStringLiteral("bag_empty")), {}});
     refreshChoices(m_bagChoices, bag, selected);
     m_useItem->setEnabled(!selected.isEmpty() && db.value(selected).type != ItemType::KeyItem);
 }

@@ -350,8 +350,8 @@
           <div class="card">
             <h4>技術限制與設計對策</h4>
             <ul>
-              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code>。圖塊檔、隊員立繪與開場／結局 CG 以 Qt 資源編入程式，執行時不需另外的圖檔。</li>
-              <li>所有地圖、對話、任務、裝備與法術均封裝於 <code>WorldData</code>，確保開箱即玩、離線零相依。</li>
+              <li>環境僅安裝 <code>Qt6::Core / Gui / Widgets / Test</code>，無須依賴 <code>Qt6::Multimedia</code>。圖塊檔、隊員立繪、開場／結局 CG 與外部 JSON 資料以 Qt 資源編入程式，執行時不需另外的檔案。</li>
+              <li>所有地圖、對話、任務、劇情事件、裝備、法術、介面與系統訊息均獨立存放於 <code>data/</code> JSON 檔案（由 <code>WorldData</code> 載入，支援 <code>--data-dir</code> 覆寫與 <code>--lang</code>／即時切換多語系）。</li>
               <li>支援 JSON 完整存檔與讀檔，保存所有地圖機關狀態、已探索迷霧、角色裝備、任務旗標與晝夜時間。</li>
             </ul>
           </div>
@@ -530,7 +530,7 @@
       <section id="sec-visual">
         <h2><span class="sec-num">03</span>Ultima VI 視覺與介面模擬設計</h2>
         <p>
-          主視窗採經典 <strong>1220×760</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月渾天日晷」，
+          主視窗採經典 <strong>1220×760</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月渾天日晷」、即時語言切換選單（<code>繁體中文 / English</code>）與系統按鈕；
           左側 62% 為 <strong>15×13 地塊的 3/4 斜角精細視窗（48×48 原生圖塊 + 雕石鍛銅外框）</strong>，
           右側 38% 由上而下依序堆疊「隊伍與裝備 / 法術 / 任務與小地圖」三分頁面板、
           「2×5 十動詞圖示指令列」及「羊皮紙卷軸與關鍵字對話區」。
@@ -549,6 +549,8 @@
             <circle cx="40" cy="35" r="2.2" fill="#89d6d0" />
             <text x="88" y="34" fill="#f5dfb1" font-size="14" font-weight="bold">望港村 (Harborwatch)</text>
             <text x="88" y="53" fill="#c9ae80" font-size="11">上午 08:30 · 金幣 120 G · 火把 25 回合 · 隊員 4 人</text>
+            <rect x="598" y="24" width="84" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
+            <text x="640" y="43" text-anchor="middle" fill="#f7e3b7" font-size="11">繁體中文 ▾</text>
             <rect x="690" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
             <text x="720" y="43" text-anchor="middle" fill="#f7e3b7" font-size="12">新遊戲</text>
             <rect x="758" y="24" width="60" height="30" rx="3" fill="#473321" stroke="#b98a3b" />
@@ -803,10 +805,10 @@
           <div class="card">
             <h4>關鍵字對話系統（Keyword Parser）</h4>
             <p>
-              每位 NPC 內建問候語、建議關鍵字標籤與 <code>QMap&lt;QString, QString&gt;</code> 應答字典。
-              玩家可點擊標籤按鈕或直接輸入繁體中文／英文別名（如 <code>姓名</code>/<code>name</code>、
-              <code>職業</code>/<code>job</code>、<code>告辭</code>/<code>bye</code>）。
-              特殊關鍵字（如對醉劍聖詢問 <code>麥酒</code>、對瑪塔姨媽詢問 <code>靈藥</code>、對萊拉或瑟拉菲娜觸發入隊／比武）會自動推動任務旗標與獎勵。
+              NPC 對話、話題標籤、別名、事件回覆與狀態文字（例如瑪塔康復後）皆抽離至
+              <code>data/locales/&lt;lang&gt;/dialogues.json</code>，以標準話題 ID（如 <code>name</code>、<code>job</code>、<code>ale</code>、<code>elixir</code>、<code>duel</code>、<code>join</code>、<code>bye</code>）統一對應劇情規則。
+              玩家可點擊標籤按鈕或輸入任一語系別名（如 <code>麥酒</code>/<code>ale</code>、<code>告辭</code>/<code>bye</code>），
+              劇情分支（授藝、領藥、入隊、比武、治癒）則由 <code>data/story/events.json</code> 宣告驅動。
             </p>
           </div>
           <div class="card">
@@ -844,7 +846,7 @@
 
             <rect x="28" y="152" width="210" height="88" rx="5" fill="#2e241b" stroke="#c79a44" stroke-width="2" />
             <text x="133" y="178" text-anchor="middle" fill="#f7dfaa" font-size="10" font-weight="bold">WorldData / TileAtlas / TileComposer</text>
-            <text x="133" y="198" text-anchor="middle" fill="#d9c39b" font-size="11">6 張 ASCII 戰役地圖與劇情</text>
+            <text x="133" y="198" text-anchor="middle" fill="#d9c39b" font-size="11">外部 JSON 地圖、劇情事件與多語系</text>
             <text x="133" y="216" text-anchor="middle" fill="#d9c39b" font-size="11">圖塊檔取圖 / 編號＋階層拼接</text>
 
             <!-- Core Engine -->
@@ -879,6 +881,49 @@
           <div class="diagram-caption">圖 3：QtUltimaRPG 核心靜態庫與 Widgets 介面 Signal / Slot 架構</div>
         </div>
 
+        <h3>外部資料與多語言架構（data/）</h3>
+        <p>
+          所有地圖、劇情規則、目錄數值、NPC 對話、介面標籤、地塊名稱與系統訊息均獨立於 <code>data/</code> JSON 檔案中，
+          編譯時透過 Qt 資源（<code>:/data/</code>）編入 <code>QtUltimaRPGCore</code>，執行時亦可用
+          <code>--data-dir &lt;path&gt;</code> 覆寫外部目錄，或以 <code>--lang &lt;code&gt;</code> 與頂部下拉選單即時切換語系。
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">路徑</th>
+              <th style="width:22%">用途</th>
+              <th>內容與擴充方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>data/maps/</code></td>
+              <td>地圖結構</td>
+              <td><code>index.json</code> 與六張地圖 JSON（ASCII <code>rows</code>、<code>tileOverrides</code>、寶箱、物品、傳送門、NPC、怪物、裝飾物件）。新增地圖後登記於 <code>index.json</code>。</td>
+            </tr>
+            <tr>
+              <td><code>data/story/</code></td>
+              <td>戰役與事件規則</td>
+              <td><code>catalog.json</code>（法術／物品數值）、<code>campaign.json</code>（開局、隊伍、招募、CG、動態怪物）、<code>events.json</code>（對話事件分支、Boss 擊敗、謎題、勝利條件、NPC 狀態 hook 與進場事件）。</td>
+            </tr>
+            <tr>
+              <td><code>data/locales/&lt;lang&gt;/dialogues.json</code></td>
+              <td>NPC 對話文本</td>
+              <td><code>commonTopics</code>、12 名 NPC 的問候、觀察描述、話題標籤與別名、事件回覆與狀態文字（目前含 <code>zh-Hant</code> 與 <code>en</code>）。</td>
+            </tr>
+            <tr>
+              <td><code>data/locales/&lt;lang&gt;/story.json</code></td>
+              <td>劇情與世界文本</td>
+              <td>區域標題、告示牌、傳送門提示、寶箱、裝飾物、怪物、任務、角色、道具、法術、過場 CG 旁白與劇情事件訊息。</td>
+            </tr>
+            <tr>
+              <td><code>data/locales/&lt;lang&gt;/ui.json</code></td>
+              <td>介面與系統訊息</td>
+              <td>視窗標題、按鈕、分頁、裝備欄位、指令列、對話框、操作說明、戰鬥／拾取／紮營／存讀檔系統提示，以及所有 <code>TileType</code> 顯示名稱。</td>
+            </tr>
+          </tbody>
+        </table>
+
         <h3>單元測試涵蓋矩陣（UT/）</h3>
         <table>
           <thead>
@@ -894,11 +939,11 @@
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>
-              <td>驗證地塊存檔數值不變、六張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過，以及地毯底下為室內地板。</td>
+              <td>驗證地塊存檔數值不變、六張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證與 <code>--data-dir</code> 覆寫。</td>
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值，瑪塔治癒前後的位置，以及 JSON 存讀檔與舊存檔相容。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，以及 JSON 存讀檔與舊存檔相容。</td>
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
@@ -906,7 +951,7 @@
             </tr>
             <tr>
               <td><code>tst_mainwindow.cpp</code></td>
-              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、更換裝備時立繪隨之改變、握劍的前後遮擋、待機時頭部裝備與戒指的大小和位置，以及隊員按鈕的 HP/MP 條。</td>
+              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、頂部語言切換即時翻譯全介面（視窗標題、按鈕、分頁、裝備欄、法術清單、指令列、對話框）、更換裝備時立繪隨之改變、握劍的前後遮擋、待機時頭部裝備與戒指的大小和位置，以及隊員按鈕的 HP/MP 條。</td>
             </tr>
           </tbody>
         </table>
@@ -916,6 +961,9 @@
 cmake --build build
 ctest --test-dir build --output-on-failure
 open build/QtUltimaRPG.app
+
+# 覆寫外部資料目錄或指定初始語系
+open build/QtUltimaRPG.app --args --data-dir ./data --lang en
 
 # 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv
 cmake --build build --target tileset</pre>

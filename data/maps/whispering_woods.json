@@ -1,0 +1,146 @@
+{
+  "id": "whispering_woods",
+  "isDungeon": true,
+  "baseLightRadius": 5,
+  "rows": [
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "PT..T..P,,..T..PDDDDDDDDDDDDDP",
+    "P...f..:::::...PDDiDDDDDDiDDDP",
+    "P..P...::,::..TPDdddddddddddDP",
+    "P..T...::C::...PDdlDddddddldDP",
+    "P......:::::...PDDDDdDDDDdDDDP",
+    "P.,....:::::..PPDDddddddddddDP",
+    "P....T..:::...PPDDdddDDDDdddDP",
+    "P..f....:::...PPDddddDddDdddDP",
+    ":::::::.:::....+DddddDGGDdddDP",
+    "O::::::::::..PPPDddddDddDdddDP",
+    ":::::::.:::..PPPDddddDddDdddDP",
+    "P..T....:::...PPDdddddddddddDP",
+    "P...,...::::..PPDDdDDddddDDdDP",
+    "P..f.:::::::..PPDDidDddddDidDP",
+    "P....:::::::.>PPDDddDddddDddDP",
+    "P..P..:::::..PPPDDddDddddDddDP",
+    "P..T..f::::..PPPDDddDddddDddDP",
+    "P..C...::::..PPPDDddddO>ddddDP",
+    "P..P...::::..PPPDDDDDDDDDDDDDP",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
+  ],
+  "tileOverrides": [
+    { "x": 0, "y": 10, "tile": "Portal" },
+    { "x": 1, "y": 10, "tile": "Path" },
+    { "x": 15, "y": 9, "tile": "DoorClosed" },
+    { "x": 13, "y": 15, "tile": "Path" },
+    { "x": 22, "y": 9, "tile": "PortcullisClosed" },
+    { "x": 23, "y": 9, "tile": "PortcullisClosed" },
+    { "x": 22, "y": 7, "tile": "DarkFloor" },
+    { "x": 23, "y": 7, "tile": "DarkFloor" },
+    { "x": 20, "y": 12, "tile": "DungeonWall" },
+    { "x": 25, "y": 12, "tile": "DungeonWall" },
+    { "x": 20, "y": 18, "tile": "DungeonWall" },
+    { "x": 25, "y": 18, "tile": "DungeonWall" },
+    { "x1": 16, "y1": 3, "x2": 26, "y2": 3, "tile": "DarkFloor" },
+    { "x1": 18, "y1": 5, "x2": 18, "y2": 14, "tile": "DarkFloor" },
+    { "x1": 26, "y1": 5, "x2": 26, "y2": 14, "tile": "DarkFloor" },
+    { "x": 18, "y": 4, "tile": "LeverOff" },
+    { "x": 26, "y": 4, "tile": "LeverOff" },
+    { "x1": 11, "y1": 9, "x2": 14, "y2": 9, "tile": "Path" },
+    { "x": 16, "y": 9, "tile": "DarkFloor" },
+    { "x": 17, "y": 9, "tile": "DarkFloor" },
+    { "x": 22, "y": 18, "tile": "Portal" },
+    { "x": 23, "y": 18, "tile": "StairsDown" }
+  ],
+  "items": [],
+  "chests": [
+    {
+      "id": "ww_chest_hunter",
+      "x": 9,
+      "y": 4,
+      "itemIds": ["healing_potion", "torch"],
+      "gold": 55
+    },
+    {
+      "id": "ww_chest_alcove",
+      "x": 3,
+      "y": 18,
+      "itemIds": ["silver_ring"],
+      "gold": 90
+    }
+  ],
+  "signs": [],
+  "portals": [
+    {
+      "id": "ww_to_ic",
+      "x": 0,
+      "y": 10,
+      "targetZoneId": "ironcrest",
+      "targetX": 25,
+      "targetY": 10
+    },
+    {
+      "id": "ww_to_spire_1",
+      "x": 22,
+      "y": 18,
+      "targetZoneId": "spire_of_seals",
+      "targetX": 14,
+      "targetY": 18,
+      "requiredFlag": "serpent_defeated"
+    },
+    {
+      "id": "ww_to_spire_2",
+      "x": 23,
+      "y": 18,
+      "targetZoneId": "spire_of_seals",
+      "targetX": 14,
+      "targetY": 18,
+      "requiredFlag": "serpent_defeated"
+    }
+  ],
+  "npcs": [],
+  "monsters": [
+    {
+      "id": "ww_wolf1",
+      "spriteId": "dire_wolf",
+      "x": 7,
+      "y": 7,
+      "hp": 44,
+      "atk": 13,
+      "def": 4,
+      "xpReward": 38,
+      "goldReward": 22,
+      "aggroRange": 5
+    },
+    {
+      "id": "ww_cult1",
+      "spriteId": "cult_acolyte",
+      "x": 12,
+      "y": 12,
+      "hp": 52,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 45,
+      "goldReward": 30,
+      "aggroRange": 5,
+      "dropItemId": "mana_potion"
+    },
+    {
+      "id": "ww_warden",
+      "spriteId": "serpent_warden",
+      "x": 22,
+      "y": 12,
+      "hp": 108,
+      "atk": 20,
+      "def": 7,
+      "xpReward": 110,
+      "goldReward": 90,
+      "aggroRange": 5,
+      "bossTag": "serpent_warden",
+      "dropItemId": "seal_key"
+    }
+  ],
+  "objects": [
+    { "id": "ww_bones1", "objectId": "bones", "x": 19, "y": 6, "zOrder": 0, "offsetY": 0 },
+    { "id": "ww_bones2", "objectId": "bones", "x": 24, "y": 12, "zOrder": 0, "offsetY": 0 },
+    { "id": "ww_brazier", "objectId": "brazier", "x": 21, "y": 14, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" }
+  ]
+}

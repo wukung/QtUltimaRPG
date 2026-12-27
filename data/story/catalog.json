@@ -1,0 +1,135 @@
+{
+  "spells": [
+    {
+      "id": "AstralSlash",
+      "mpCost": 7,
+      "goldCost": 0,
+      "power": 34,
+      "range": 4,
+      "targetType": "SingleEnemy",
+      "stuns": false,
+      "effectColor": "#7ee0ff"
+    },
+    {
+      "id": "GaleStep",
+      "mpCost": 5,
+      "goldCost": 0,
+      "power": 24,
+      "range": 4,
+      "targetType": "SingleEnemy",
+      "stuns": false,
+      "effectColor": "#baf6d4"
+    },
+    {
+      "id": "TempestOfBlades",
+      "mpCost": 14,
+      "goldCost": 0,
+      "power": 30,
+      "range": 5,
+      "targetType": "AllEnemies",
+      "stuns": false,
+      "effectColor": "#f6da6c"
+    },
+    {
+      "id": "AegisHeal",
+      "mpCost": 8,
+      "goldCost": 0,
+      "power": 46,
+      "range": 5,
+      "targetType": "AllyOrParty",
+      "stuns": false,
+      "effectColor": "#76f6b2"
+    },
+    {
+      "id": "FrostNova",
+      "mpCost": 12,
+      "goldCost": 0,
+      "power": 28,
+      "range": 5,
+      "targetType": "AllEnemies",
+      "stuns": true,
+      "effectColor": "#8ae2ff"
+    },
+    {
+      "id": "SilverLash",
+      "mpCost": 7,
+      "goldCost": 0,
+      "power": 32,
+      "range": 4,
+      "targetType": "SingleEnemy",
+      "stuns": true,
+      "effectColor": "#f8e8a8"
+    },
+    {
+      "id": "GildedBarrage",
+      "mpCost": 12,
+      "goldCost": 10,
+      "power": 38,
+      "range": 5,
+      "targetType": "AllEnemies",
+      "stuns": false,
+      "effectColor": "#ffce56"
+    },
+    {
+      "id": "VerdantMend",
+      "mpCost": 9,
+      "goldCost": 0,
+      "power": 58,
+      "range": 5,
+      "targetType": "AllyOrParty",
+      "stuns": false,
+      "effectColor": "#60ee80"
+    },
+    {
+      "id": "ThornSnare",
+      "mpCost": 8,
+      "goldCost": 0,
+      "power": 30,
+      "range": 5,
+      "targetType": "SingleEnemy",
+      "stuns": true,
+      "effectColor": "#5cc660"
+    },
+    {
+      "id": "SeraphicWrath",
+      "mpCost": 16,
+      "goldCost": 0,
+      "power": 54,
+      "range": 5,
+      "targetType": "SingleEnemy",
+      "stuns": false,
+      "effectColor": "#fff098"
+    },
+    {
+      "id": "CrimsonTempest",
+      "mpCost": 15,
+      "goldCost": 0,
+      "power": 42,
+      "range": 5,
+      "targetType": "AllEnemies",
+      "stuns": false,
+      "effectColor": "#f8607a"
+    }
+  ],
+  "items": [
+    { "id": "healing_potion", "iconId": "potion_red", "type": "Consumable", "slot": "Accessory", "price": 25, "healHp": 55 },
+    { "id": "mana_potion", "iconId": "potion_blue", "type": "Consumable", "slot": "Accessory", "price": 30, "healMp": 35 },
+    { "id": "torch", "iconId": "torch", "type": "Torch", "slot": "Accessory", "price": 12 },
+    { "id": "dragonfire_ale", "iconId": "ale", "type": "KeyItem", "slot": "Accessory", "price": 0 },
+    { "id": "dawnstar_elixir", "iconId": "elixir", "type": "KeyItem", "slot": "Accessory", "price": 0, "healHp": 120, "healMp": 60, "curesParty": true },
+    { "id": "seal_key", "iconId": "key", "type": "KeyItem", "slot": "Accessory", "price": 0 },
+    { "id": "eclipse_crest", "iconId": "ring", "type": "KeyItem", "slot": "Accessory", "price": 0 },
+    { "id": "wooden_sword", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 18, "atkBonus": 4 },
+    { "id": "iron_blade", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 65, "atkBonus": 9 },
+    { "id": "knight_longsword", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 130, "atkBonus": 15, "defBonus": 1 },
+    { "id": "astral_greatsword", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 300, "atkBonus": 26, "defBonus": 2, "intBonus": 4 },
+    { "id": "iron_shield", "iconId": "shield", "type": "Shield", "slot": "Shield", "price": 55, "defBonus": 5 },
+    { "id": "kite_shield", "iconId": "shield", "type": "Shield", "slot": "Shield", "price": 110, "defBonus": 9 },
+    { "id": "leather_brigandine", "iconId": "armor", "type": "Armor", "slot": "Armor", "price": 70, "defBonus": 6 },
+    { "id": "chainmail_hauberk", "iconId": "armor", "type": "Armor", "slot": "Armor", "price": 145, "defBonus": 12 },
+    { "id": "steel_helm", "iconId": "helm", "type": "Helm", "slot": "Helm", "price": 85, "defBonus": 5 },
+    { "id": "moon_circlet", "iconId": "ring", "type": "Helm", "slot": "Helm", "price": 120, "defBonus": 3, "intBonus": 6 },
+    { "id": "seraphic_circlet", "iconId": "ring", "type": "Helm", "slot": "Helm", "price": 260, "atkBonus": 2, "defBonus": 6, "intBonus": 12 },
+    { "id": "silver_ring", "iconId": "ring", "type": "Accessory", "slot": "Accessory", "price": 110, "atkBonus": 2, "defBonus": 2, "intBonus": 5 }
+  ]
+}

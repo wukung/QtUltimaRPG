@@ -1,0 +1,225 @@
+{
+  "zones": {
+    "harborwatch": { "name": "Harborwatch", "subtitle": "Haven of Sea Breeze & Salt Lamps" },
+    "mistveil": { "name": "Mistveil Isle", "subtitle": "Sanctuary of Fog & Moonstones" },
+    "ironcrest": { "name": "Ironcrest City", "subtitle": "Capital of Tourneys & Forges" },
+    "whispering_woods": { "name": "Whispering Woods", "subtitle": "Forest Path & Moonwell Cavern" },
+    "spire_of_seals": { "name": "Spire of Seals", "subtitle": "Tower of the Seven-Star Seal" },
+    "sunken_temple": { "name": "Sunken Temple", "subtitle": "Altar of the Eclipse" }
+  },
+  "signs": {
+    "hw_sign_east": "East to Ironcrest City; south pier for the ferry to Mistveil Isle.",
+    "ic_sign_arena": "House Vance Arena ahead; west to Harborwatch, east to the Whispering Woods."
+  },
+  "portals": {
+    "hw_to_mistveil": { "description": "Take the ferry to Mistveil Isle." },
+    "hw_to_ironcrest": {
+      "description": "Follow the east road to Ironcrest City.",
+      "lockedMessage": "Aunt Marta is still gravely ill! Sail south to Mistveil Isle for the Dawnstar Elixir first."
+    },
+    "mv_to_hw_1": { "description": "Ferry back to Harborwatch." },
+    "mv_to_hw_2": { "description": "Ferry back to Harborwatch." },
+    "ic_to_hw": { "description": "Return to Harborwatch." },
+    "ic_to_ww": { "description": "Head east into the Whispering Woods & Moonwell Cavern." },
+    "ww_to_ic": { "description": "Return to Ironcrest City." },
+    "ww_to_spire_1": {
+      "description": "Descend the stairs to the Spire of Seals.",
+      "lockedMessage": "A fierce seal blocks the way. Defeat the Serpent Warden for the Spire Key first!"
+    },
+    "ww_to_spire_2": {
+      "description": "Descend the stairs to the Spire of Seals.",
+      "lockedMessage": "A fierce seal blocks the way. Defeat the Serpent Warden for the Spire Key first!"
+    },
+    "sp_to_ww": { "description": "Return to Moonwell Cavern." },
+    "sp_to_st": {
+      "description": "Step into the portal to the Sunken Temple of the Eclipse.",
+      "lockedMessage": "The Eclipse Archon still commands this portal. Defeat him first!"
+    },
+    "st_to_sp_1": { "description": "Return to the Spire of Seals." },
+    "st_to_sp_2": { "description": "Return to the Spire of Seals." }
+  },
+  "chests": {
+    "hw_chest_smith": "An old wooden chest the smith kept for Rowan.",
+    "mv_chest_shrine": "A silver offering chest inside the Lotus Shrine.",
+    "ic_chest_inn": "A traveler's strongbox left in the inn guestroom.",
+    "ww_chest_hunter": "A hunter's supply chest tucked in the forest.",
+    "ww_chest_alcove": "An ancient silver ring hidden in a mossy alcove.",
+    "sp_chest_west": "A relic chest sealed by the Astral Order.",
+    "sp_chest_east": "A luminous coffer left by a moonborn priestess.",
+    "st_chest_west": "A druid's healing supply cache.",
+    "st_chest_east": "A starlit mana supply chest."
+  },
+  "objects": {
+    "hw_feast": "Freshly baked bread and mugs of ale set on the table.",
+    "hw_candle": "A three-branched brass candelabra casting warm light.",
+    "hw_barrel1": "Oak casks packed with Harborwatch salt and malt.",
+    "hw_sack1": "Plump linen sacks of flour.",
+    "hw_anvil": "Glenn's heavy cast-iron anvil, worn by years of hammering.",
+    "hw_wrack": "A rack of neatly arrayed swords and halberds.",
+    "hw_scrolls": "Ledgers and a quill resting on the forge counter.",
+    "hw_crate1": "Supply crates bound for Mistveil Isle.",
+    "hw_barrel2": "Iron-hooped fresh water barrel on the pier.",
+    "hw_banner_l": "A blue heraldic banner of Harborwatch.",
+    "hw_banner_r": "A blue heraldic banner of Harborwatch.",
+    "hw_flower1": "A cluster of blooming wildflowers.",
+    "hw_flower2": "A cluster of blooming wildflowers.",
+    "hw_plant1": "A potted fern brightening the courtyard.",
+    "mv_shelf": "An oak bookshelf lined with moonborn codices.",
+    "mv_plant1": "A moon-fern potted inside the shrine.",
+    "mv_plant2": "A moon-fern potted inside the shrine.",
+    "mv_banner_l": "Twin-moon standard of the Lotus Shrine.",
+    "mv_banner_r": "Twin-moon standard of the Lotus Shrine.",
+    "mv_flower1": "Wild blossoms nourished by the island mist.",
+    "mv_flower2": "Wild blossoms nourished by the island mist.",
+    "ic_banner_l": "Crimson-and-gold war banner of House Vance.",
+    "ic_banner_r": "Crimson-and-gold war banner of House Vance.",
+    "ic_rack": "An Ironcrest weapon rack stocked by the quartermaster.",
+    "ic_anvil": "A heavy anvil for mending steel plate.",
+    "ic_scrolls": "Scrolls listing armory stock and tourney entrants.",
+    "ic_candle": "A brass candelabra glowing in the guestroom.",
+    "ww_bones1": "Weathered bones scattered across the cavern floor.",
+    "ww_bones2": "Remains of an unlucky adventurer.",
+    "ww_brazier": "An iron brazier still burning deep inside the cave.",
+    "sp_rune1": "An ancient star-sigil carved before the pillar.",
+    "sp_rune2": "An ancient star-sigil carved before the pillar.",
+    "sp_rune3": "An ancient star-sigil carved before the pillar.",
+    "sp_brazier_l": "A bronze brazier illuminating the hall.",
+    "sp_brazier_r": "A bronze brazier illuminating the hall.",
+    "sp_bones": "Bones of a fallen spire guardian.",
+    "st_brazier1": "A ritual brazier beside the sunken altar.",
+    "st_brazier2": "A ritual brazier beside the sunken altar.",
+    "st_brazier3": "A sentinel brazier lighting the long bridge.",
+    "st_brazier4": "A sentinel brazier lighting the long bridge.",
+    "st_rune1": "A faintly pulsing eclipse sigil.",
+    "st_rune2": "A faintly pulsing eclipse sigil."
+  },
+  "monsters": {
+    "mv_sprite1": { "name": "Bramble Sprite", "lookDescription": "A thorny island spirit woven from mist and briars." },
+    "mv_sprite2": { "name": "Bramble Sprite", "lookDescription": "A prickly blossom sprite guarding the moonstone statues." },
+    "ww_wolf1": { "name": "Dire Wolf", "lookDescription": "A hulking forest wolf with crimson eyes." },
+    "ww_cult1": { "name": "Eclipse Scout", "lookDescription": "An Eclipse cultist laying ambush among the pines." },
+    "ww_warden": { "name": "Serpent Warden", "lookDescription": "A towering serpent-kin guardian coiled in Moonwell Cavern, holding the Spire Key." },
+    "sp_wraith1": { "name": "Crypt Wraith", "lookDescription": "A frostbound spirit drifting through the sealed tower." },
+    "sp_gargoyle1": { "name": "Obsidian Gargoyle", "lookDescription": "A stone sentinel etched with obsidian runes." },
+    "sp_archon": { "name": "Eclipse Archon", "lookDescription": "Malakor's chief inquisitor clad in blood-stained vestments." },
+    "st_elite1": { "name": "Eclipse Knight", "lookDescription": "A zealous knight sworn to guard the temple bridge." },
+    "st_malakor": { "name": "Grand Inquisitor Malakor", "lookDescription": "Master of the Eclipse Cult seeking to overturn the Twin Moons." },
+    "st_leviathan": { "name": "Abyssal Leviathan", "lookDescription": "An ancient oceanic catastrophe awakened amidst roaring tides." },
+    "duel_seraphina": { "name": "Seraphina (Duel)", "lookDescription": "Lady Vance wielding her silver whip and blade in a friendly match!" },
+    "mv_ambush": { "name": "Eclipse Ambusher", "lookDescription": "A cultist lying in wait to seize the Dawnstar Elixir and Lyra!" }
+  },
+  "quests": {
+    "q_ale": {
+      "title": "The Drunken Saint's Bargain",
+      "description": "Find Dragonfire Ale by the north wall of Saltlamp Inn and deliver it to Aldous in Harborwatch square."
+    },
+    "q_marta": {
+      "title": "Aunt Marta's Chill",
+      "description": "Ferry south to Mistveil Isle, light all four moonstone statues, obtain the Dawnstar Elixir from Evelyn, and heal Marta."
+    },
+    "q_ironcrest": {
+      "title": "Tourney of Ironcrest",
+      "description": "After Marta recovers, travel east to Ironcrest City, duel Lady Seraphina Vance, and invite her to join you."
+    },
+    "q_woods": {
+      "title": "Serpent of Moonwell Cavern",
+      "description": "Enter the Whispering Woods and Moonwell Cavern, pull both levers to lift the gate, and defeat the Serpent Warden."
+    },
+    "q_spire": {
+      "title": "Spire of the Seven Stars",
+      "description": "Resonate all three Seven-Star Pillars in the Spire of Seals and defeat the Eclipse Archon to open the temple portal."
+    },
+    "q_eclipse": {
+      "title": "Dawn of the Twin Moons",
+      "description": "Meet Pippa in the Sunken Temple and defeat Grand Inquisitor Malakor and the Abyssal Leviathan!"
+    }
+  },
+  "characters": {
+    "rowan": { "name": "Rowan Vane", "title": "Inn Steward / Astral Squire" },
+    "lyra": { "name": "Lyra Sylvanis", "title": "Moonborn Saintess / Fey Blood" },
+    "seraphina": { "name": "Seraphina Vance", "title": "Duelist Heiress of Ironcrest" },
+    "pippa": { "name": "Pippa Briar", "title": "Wildwood Druid" }
+  },
+  "items": {
+    "healing_potion": { "name": "Ruby Healing Potion", "description": "Restores 55 HP to the active party member." },
+    "mana_potion": { "name": "Stardew Mana Potion", "description": "Restores 35 MP to the active party member." },
+    "torch": { "name": "Resin Torch", "description": "Grants +40 turns of bright light in caves and at night." },
+    "dragonfire_ale": { "name": "Dragonfire Ale", "description": "A fiery vintage treasured at Saltlamp Inn—Aldous's favorite." },
+    "dawnstar_elixir": { "name": "Dawnstar Elixir", "description": "Sacred remedy from Mistveil Isle that cures Aunt Marta's chill." },
+    "seal_key": { "name": "Spire Key", "description": "Ancient bronze key carried by the Serpent Warden." },
+    "eclipse_crest": { "name": "Eclipse Crest", "description": "The Archon's signet opening the way to the Sunken Temple." },
+    "wooden_sword": { "name": "Practice Blade", "description": "Rowan's iron-tipped training sword. ATK +4" },
+    "iron_blade": { "name": "Harborwatch Blade", "description": "A stout sword forged by Glenn. ATK +9" },
+    "knight_longsword": { "name": "Knight's Longsword", "description": "Balanced regulation steel of Ironcrest. ATK +15, DEF +1" },
+    "astral_greatsword": { "name": "Astral Greatsword", "description": "Legendary relic of the Astral Order. ATK +26, DEF +2, INT +4" },
+    "iron_shield": { "name": "Round Iron Shield", "description": "A dependable iron buckler. DEF +5" },
+    "kite_shield": { "name": "Ironcrest Kite Shield", "description": "Heavy shield bearing the Ironcrest emblem. DEF +9" },
+    "leather_brigandine": { "name": "Leather Brigandine", "description": "Light armor built for long journeys. DEF +6" },
+    "chainmail_hauberk": { "name": "Steel Chainmail", "description": "Tightly riveted mail of Ironcrest soldiers. DEF +12" },
+    "steel_helm": { "name": "Knight's Helm", "description": "Steel helmet guarding the head. DEF +5" },
+    "moon_circlet": { "name": "Moonstone Circlet", "description": "A sacred circlet glowing with calm moonlight. DEF +3, INT +6" },
+    "seraphic_circlet": { "name": "Seraphic Crown", "description": "Ancient treasure of the high priestesses. ATK +2, DEF +6, INT +12" },
+    "silver_ring": { "name": "Moonborn Silver Ring", "description": "An antique ring amplifying arcane flow. ATK +2, DEF +2, INT +5" }
+  },
+  "spells": {
+    "AstralSlash": { "name": "Astral Slash", "description": "Aldous's secret art, cleaving a single foe with starlight." },
+    "GaleStep": { "name": "Gale Blade", "description": "A swift wind slash requiring minimal mana." },
+    "TempestOfBlades": { "name": "Tempest of Blades", "description": "Summons astral swords to strike all visible enemies." },
+    "AegisHeal": { "name": "Aegis Heal", "description": "Bathes the entire party in restorative moonlight." },
+    "FrostNova": { "name": "Frost Nova", "description": "A wave of frost damaging and stunning all foes." },
+    "SilverLash": { "name": "Silver Lash", "description": "Cracks a silver whip that stuns the target." },
+    "GildedBarrage": { "name": "Gilded Barrage", "description": "Hurls Vance gold and blade-waves at all foes (10G)." },
+    "VerdantMend": { "name": "Verdant Mend", "description": "Restores heavy vitality to all allies with wild magic." },
+    "ThornSnare": { "name": "Thorn Snare", "description": "Binds a foe in briars, dealing damage and stunning." },
+    "SeraphicWrath": { "name": "Seraphic Wrath", "description": "Calls twin-moon judgment down upon a strong enemy." },
+    "CrimsonTempest": { "name": "Crimson Tempest", "description": "Sweeps the field in blood-moon thunder." }
+  },
+  "cinematics": {
+    "opening": {
+      "title": "Prologue · Morning Mist at Harborwatch",
+      "caption": "Overnight, Aunt Marta fell ill with a creeping chill. Keeping watch beside her bed at Saltlamp Inn, Rowan gazes toward distant Mistveil Isle—where the Dawnstar Elixir waits beyond the southern ferry.",
+      "continueText": "Begin Journey"
+    },
+    "ending": {
+      "title": "Epilogue · Twin Moons Restored",
+      "caption": "Malakor's eclipse plot lies shattered, and the Abyssal Leviathan sinks back into the dark sea. Side by side, Rowan, Lyra, Seraphina, and Pippa watch the Twin Moons shine again over Aetheran.",
+      "continueText": "Return to Game"
+    }
+  },
+  "openingLog": [
+    { "text": "═══ Chronicles of the Astral Blade ═══", "color": "#7a2a1e" },
+    { "text": "Sea breeze drifts through Saltlamp Inn. Aunt Marta caught a sudden chill last night; a jug of Dragonfire Ale rests by the north wall, and Aldous in the square is parched...", "color": "#2d1d10" },
+    { "text": "Tip: Move with WASD / Arrow keys. Left-click to interact or talk; right-click to look.", "color": "#4c3e2a" }
+  ],
+  "messages": {
+    "aldous_learned_floating": "Astral Slash!",
+    "marta_cured_floating": "Marta Healed!",
+    "recruit_lyra_log": "★ <b>Lyra Sylvanis</b> joined the party! (Aegis Heal, Frost Nova)",
+    "recruit_lyra_floating": "Lyra Joined!",
+    "recruit_seraphina_log": "★ \"Hmph, fine—you win! I'll travel with you!\" <b>Seraphina Vance</b> joined the party!",
+    "recruit_seraphina_floating": "Seraphina Joined!",
+    "recruit_pippa_log": "★ <b>Pippa Briar</b> joined the party and fully restored everyone's HP and MP!",
+    "recruit_pippa_floating": "Pippa Joined!",
+    "boss_serpent_defeated": "The Serpent Warden falls—the seal on the Spire stairs is broken!",
+    "boss_archon_defeated": "The Eclipse Archon is defeated! The northern portal to the Sunken Temple stands open!",
+    "boss_malakor_defeated": "★ Grand Inquisitor Malakor collapses before the altar!",
+    "boss_leviathan_defeated": "★ The Abyssal Leviathan cries out and sinks back into the endless black sea!",
+    "victory_banner": "═══ The Twin Moons Shine Again! Aetheran Is Saved! ═══",
+    "puzzle_lever_step": "You pull the rusted lever. Heavy chains groan deep inside the cavern!",
+    "puzzle_lever_done": "★ Both levers are thrown! The iron portcullis of Moonwell Cavern rises!",
+    "puzzle_lever_already": "This lever has already been pulled.",
+    "puzzle_lever_floating": "Clank!",
+    "puzzle_moon_step": "The moonstone statue glows softly. %1 statue(s) still await awakening.",
+    "puzzle_moon_done": "★ All four moonstone statues blaze bright! The mist barrier parts!",
+    "puzzle_moon_already": "This moonstone statue already shines with gentle moonlight.",
+    "puzzle_moon_floating": "Resonance",
+    "puzzle_pillar_step": "The Seven-Star Pillar chimes with gold light. %1 pillar(s) remain.",
+    "puzzle_pillar_done": "★ All three Seven-Star Pillars resonate! The seal blocking the Archon is lifted!",
+    "puzzle_pillar_already": "This Seven-Star Pillar is already resonating.",
+    "puzzle_pillar_floating": "Activated",
+    "dialogue_start_log": "Speaking with <b>%1</b> (%2):",
+    "dialogue_ask_log": "You ask [%1] → <b>%2</b>: %3",
+    "dialogue_bye_log": "<b>%1</b>: %2",
+    "enter_sunken_temple_pippa": "A druid maiden in emerald robes waves at you from the entrance!"
+  }
+}
