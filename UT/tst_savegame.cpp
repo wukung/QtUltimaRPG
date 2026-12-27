@@ -1,6 +1,7 @@
 // Saving, loading, and saves written by earlier versions of the maps and rules.
 #include <QtTest>
 #include <QJsonArray>
+#include <functional>
 #include "TestSupport.h"
 
 #ifdef Q_OS_UNIX
@@ -25,6 +26,9 @@ private slots:
     void savesFromSmallerMapsKeepProgress();
     void curedMartaIsMovedOnce();
     void realSaveFromV106Loads();
+    void zonesWithoutExplorationKeepTheirState();
+    void storyFlagsRepairMissingZones();
+    void monsterSpawnedFromAfarSurvivesSaving();
 };
 
 void TestSaveGame::saveAndLoadRoundTrip() {
@@ -495,6 +499,130 @@ void TestSaveGame::realSaveFromV106Loads() {
     QCOMPARE(z.tileAt(23, 3), TileType::ChestOpen);
     QVERIFY(!z.chests[1].opened); // did not exist in v1.0.6
     QVERIFY(engine.npcAt(7, 3) && engine.npcAt(7, 3)->id == QStringLiteral("marta"));
+}
+
+namespace {
+
+// Seraphina recruited in Ironcrest, the mist barrier solved, a chest opened, saved in Harborwatch.
+void playAndSave(const QString& path) {
+    GameEngine engine;
+    teleport(engine, QStringLiteral("mistveil"), 12, 17);
+    MapZone& isle = engine.currentZoneMutable();
+    isle.ensureAllChunksLoaded();
+    const int last = isle.tiles.indexOf(TileType::MoonStatueOff);
+    for (int i = last + 1; i < isle.tiles.size(); ++i) {
+        if (isle.tiles[i] == TileType::MoonStatueOff) isle.tiles[i] = TileType::MoonStatueOn;
+    }
+    const QPoint statue(last % isle.width, last / isle.width);
+    teleport(engine, QStringLiteral("mistveil"), statue.x(), statue.y() + 1);
+    engine.useTile(statue.x(), statue.y());
+    QVERIFY(engine.hasFlag(QStringLiteral("mistveil_barrier_down")));
+
+    teleport(engine, QStringLiteral("ironcrest"), 12, 9);
+    engine.talkToNpc(QStringLiteral("seraphina_npc"));
+    engine.submitDialogueKeyword(QStringLiteral("比武"));
+    for (Monster& m : engine.currentZoneMutable().monsters) {
+        if (m.id != QStringLiteral("duel_seraphina")) continue;
+        m.hp = 1;
+        m.x = engine.playerX() + 1;
+        m.y = engine.playerY();
+    }
+    for (int i = 0; i < 50 && !engine.hasFlag(QStringLiteral("seraphina_joined")); ++i) {
+        engine.attackAtTile(engine.playerX() + 1, engine.playerY());
+    }
+    QVERIFY(engine.hasFlag(QStringLiteral("seraphina_joined")));
+    const QPoint chest(engine.currentZone().chests[0].x, engine.currentZone().chests[0].y);
+    teleport(engine, QStringLiteral("ironcrest"), chest.x(), chest.y() + 1);
+    engine.useTile(chest.x(), chest.y());
+    QVERIFY(engine.currentZone().chests[0].opened);
+    teleport(engine, QStringLiteral("harborwatch"), 13, 8);
+    QVERIFY(engine.saveToFile(path));
+}
+
+void rewriteZones(const QString& path, const std::function<void(QJsonObject&)>& change) {
+    QJsonObject root = readJson(path);
+    QJsonObject zones = root[QStringLiteral("zones")].toObject();
+    change(zones);
+    root[QStringLiteral("zones")] = zones;
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QJsonDocument(root).toJson());
+}
+
+bool npcVisible(const GameEngine& engine, const QString& id) {
+    for (const NPC& n : engine.currentZone().npcs) {
+        if (n.id == id) return n.visible;
+    }
+    return false;
+}
+
+} // namespace
+
+void TestSaveGame::zonesWithoutExplorationKeepTheirState() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("save.json"));
+    playAndSave(path);
+    rewriteZones(path, [](QJsonObject& zones) {
+        QJsonObject zone = zones[QStringLiteral("ironcrest")].toObject();
+        zone[QStringLiteral("explored")] = QString(zone[QStringLiteral("explored")].toString().size(), QLatin1Char('0'));
+        zones[QStringLiteral("ironcrest")] = zone;
+    });
+    GameEngine engine;
+    QVERIFY(engine.loadFromFile(path));
+    teleport(engine, QStringLiteral("ironcrest"), 13, 17);
+    QVERIFY(!npcVisible(engine, QStringLiteral("seraphina_npc")));
+    QVERIFY(engine.currentZone().chests[0].opened);
+}
+
+void TestSaveGame::storyFlagsRepairMissingZones() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("save.json"));
+    playAndSave(path);
+    // One zone is gone from the save, and another was saved after its state had been lost.
+    rewriteZones(path, [](QJsonObject& zones) {
+        zones.remove(QStringLiteral("mistveil"));
+        QJsonObject zone = zones[QStringLiteral("ironcrest")].toObject();
+        QJsonArray visible = zone[QStringLiteral("npcVisible")].toArray();
+        for (int i = 0; i < visible.size(); ++i) visible[i] = true;
+        zone[QStringLiteral("npcVisible")] = visible;
+        zones[QStringLiteral("ironcrest")] = zone;
+    });
+    GameEngine engine;
+    QVERIFY(engine.loadFromFile(path));
+    teleport(engine, QStringLiteral("ironcrest"), 13, 17);
+    QVERIFY(!npcVisible(engine, QStringLiteral("seraphina_npc")));
+    teleport(engine, QStringLiteral("mistveil"), 12, 17);
+    QVERIFY(!engine.currentZone().tiles.contains(TileType::MistBarrier));
+    QVERIFY(!engine.currentZone().tiles.contains(TileType::MoonStatueOff));
+    // The Spire has a barrier of the same kind, whose own puzzle is unsolved.
+    teleport(engine, QStringLiteral("spire_of_seals"), 14, 17);
+    engine.currentZoneMutable().ensureAllChunksLoaded();
+    QVERIFY(engine.currentZone().tiles.contains(TileType::MistBarrier));
+}
+
+void TestSaveGame::monsterSpawnedFromAfarSurvivesSaving() {
+    QFile file(QStringLiteral(":/data/story/events.json"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QJsonObject events = QJsonDocument::fromJson(file.readAll()).object();
+    events[QStringLiteral("zoneEnterEvents")] = QJsonArray{ QJsonObject{
+        { QStringLiteral("zoneId"), QStringLiteral("ironcrest") },
+        { QStringLiteral("actions"), QJsonArray{ QJsonObject{
+            { QStringLiteral("type"), QStringLiteral("spawnMonster") },
+            { QStringLiteral("targetId"), QStringLiteral("mv_ambush") },
+            { QStringLiteral("zoneId"), QStringLiteral("mistveil") },
+            { QStringLiteral("onceFlag"), QStringLiteral("t_spawned") } } } } } };
+    DataOverride data;
+    QVERIFY(data.write(QStringLiteral("story/events.json"), QJsonDocument(events).toJson()));
+
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("save.json"));
+    GameEngine engine;
+    teleport(engine, QStringLiteral("ironcrest"), 13, 17);
+    QVERIFY(engine.saveToFile(path));
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    teleport(loaded, QStringLiteral("mistveil"), 12, 17);
+    QVERIFY(findMonster(loaded, QStringLiteral("mv_ambush")));
 }
 
 QTEST_MAIN(TestSaveGame)
