@@ -4,7 +4,9 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
-## [Unreleased]
+## [v1.0.3] - 2026-12-27 ([`1a75668`](https://github.com/wukung/QtUltimaRPG/commit/1a75668))
+
+本版包含 [PR #8](https://github.com/wukung/QtUltimaRPG/pull/8)（隊伍裝備立繪與瑪塔臥床狀態）。
 
 ### 新增（Added）
 - 隊員全身立繪：穿上武器、盾牌、頭部裝備、護甲與戒指時，立繪同步改變。持武器、持盾或穿護甲時改用戰鬥姿勢。
