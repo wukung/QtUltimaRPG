@@ -3,36 +3,84 @@
   "isDungeon": true,
   "baseLightRadius": 7,
   "rows": [
-    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-    "WWWLDDDDDDDDDDDDDDDDDDDDLWWW",
-    "WWWDkkkkkkkkAAAAkkkkkkkkDWWW",
-    "WWWDkkkkkkkkAAAAkkkkkkkkDWWW",
-    "WWWDkkikkkkkrrrrkkkkkiDDDWwW",
-    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
-    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
-    "WWLWWWWW~~~~bbbb~~~~WWWWWLWW",
-    "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
-    "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
-    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
-    "WWWDkkikkkkkrrrrkkkkkiDDDWwW",
-    "WWWDkkkkkkkkrrrrkkkkkkkkDWWW",
-    "WWWDkkkkkkkkkkkkkkkkkkkkDWWW",
-    "WWWDkkCkkkkk*ss*kkkkkCkkDWWW",
-    "WWWDkkkkkkkksssskkkkkkkkDWWW",
-    "WWWDkkkkkkkksssskkkkkkkkDWWW",
-    "WWWDkkkkkkkksssskkkkkkkkDWWW",
-    "WWWDkkkkkkkksOOskkkkkkkkDWWW",
-    "WWWDDDDDDDDDDDDDDDDDDDDDDWWW",
-    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWLDDDDDDDDDDDDDDDDDDDDLWWWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkkAAAAkkkkkkkkDWWWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkkAAAAkkkkkkkkDWWWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WWWDkkikkkkkrrrrkkkkkiDDDWwWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWWkk~~~~~~~~~~~~~~~~~~~~~~~~~~~kkW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWWkk~~~~~~~~~~~~bbb~~~~~~~~~~~~kkW",
+    "WWLWWWWW~~~~bbbb~~~~WWWWWLWWkk~~~~~~~~~~~~bbb~~~~~~~~~~~~kkW",
+    "WWWWWWWW~~~~bbbb~~~~WWWWWWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWWWWWW~~~~bbbb~~~~WWWWWWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDkkikkkkkrrrrkkkkkiDDDWwWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkkrrrrkkkkkkkkDWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkkkkkkkkkkkkkkDWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDkkCkkkkk*ss*kkkkkCkkDWWWkkkkkkkkkkssssssssssskkkkkkkkkkW",
+    "WWWDkkkkkkkksssskkkkkkkkDWWWkkkkkkkkkkssssssssssskkkCkkkkkkW",
+    "WWWDkkkkkkkksssskkkkkkkkDWWWkkkkkkkkkkssssssssssskkkkkkkkkkW",
+    "WWWDkkkkkkkksssskkkkkkkkDWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDkkkkkkkksOOskkkkkkkkDWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWDDDDDDDDDkkkDDDDDDDDDDWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWWWWWWWWWWkkkkWWWWWWWWWWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WWWWWWWWWWWWkkkkWWWWWWWWWWWWkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkLLkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkCkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkCkkkkkkkkkkkkkkkkkkk~~~~~~~~~~~~bbb~~~~~~~~~~~~kkW",
+    "Wkkkkkkkkkkkkkkkkkkkkkkkkkkkkk~~~~~~~~~~~~bbb~~~~~~~~~~~~kkW",
+    "Wkkkkkkkkkkkkkkkkkkkkkkkkkkkkk~~~~~~~~~~~~~~~~~~~~~~~~~~~kkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
   ],
   "tileOverrides": [
-    { "x": 25, "y": 4, "tile": "DeepWater" },
-    { "x": 25, "y": 11, "tile": "DeepWater" },
-    { "x": 13, "y": 18, "tile": "Portal" },
-    { "x": 14, "y": 18, "tile": "Portal" },
-    { "x": 13, "y": 2, "tile": "Altar" },
-    { "x": 14, "y": 2, "tile": "Altar" }
+    {
+      "x": 25,
+      "y": 4,
+      "tile": "DeepWater"
+    },
+    {
+      "x": 25,
+      "y": 11,
+      "tile": "DeepWater"
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "tile": "Portal"
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "tile": "Portal"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "tile": "Altar"
+    },
+    {
+      "x": 14,
+      "y": 2,
+      "tile": "Altar"
+    }
   ],
   "items": [],
   "chests": [
@@ -40,15 +88,51 @@
       "id": "st_chest_west",
       "x": 6,
       "y": 14,
-      "itemIds": ["healing_potion", "healing_potion"],
+      "itemIds": [
+        "healing_potion",
+        "healing_potion"
+      ],
       "gold": 100
     },
     {
       "id": "st_chest_east",
       "x": 21,
       "y": 14,
-      "itemIds": ["mana_potion", "mana_potion"],
+      "itemIds": [
+        "mana_potion",
+        "mana_potion"
+      ],
       "gold": 100
+    },
+    {
+      "id": "st_chest_ne",
+      "x": 52,
+      "y": 15,
+      "itemIds": [
+        "healing_potion",
+        "mana_potion"
+      ],
+      "gold": 180
+    },
+    {
+      "id": "st_chest_se",
+      "x": 52,
+      "y": 34,
+      "itemIds": [
+        "snow_ginseng_pill",
+        "mana_potion"
+      ],
+      "gold": 160
+    },
+    {
+      "id": "st_chest_sw",
+      "x": 10,
+      "y": 38,
+      "itemIds": [
+        "healing_potion",
+        "torch"
+      ],
+      "gold": 140
     }
   ],
   "signs": [],
@@ -133,18 +217,314 @@
       "goldReward": 300,
       "aggroRange": 6,
       "bossTag": "leviathan"
+    },
+    {
+      "id": "st_crab2",
+      "spriteId": "abyssal_crab",
+      "x": 10,
+      "y": 28,
+      "hp": 72,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 76,
+      "goldReward": 56,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_crab3",
+      "spriteId": "abyssal_crab",
+      "x": 18,
+      "y": 28,
+      "hp": 72,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 76,
+      "goldReward": 56,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_crab4",
+      "spriteId": "abyssal_crab",
+      "x": 34,
+      "y": 20,
+      "hp": 74,
+      "atk": 18,
+      "def": 6,
+      "xpReward": 78,
+      "goldReward": 58,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_crab5",
+      "spriteId": "abyssal_crab",
+      "x": 48,
+      "y": 20,
+      "hp": 74,
+      "atk": 18,
+      "def": 6,
+      "xpReward": 78,
+      "goldReward": 58,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_crab6",
+      "spriteId": "abyssal_crab",
+      "x": 36,
+      "y": 33,
+      "hp": 76,
+      "atk": 18,
+      "def": 7,
+      "xpReward": 82,
+      "goldReward": 60,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_crab7",
+      "spriteId": "abyssal_crab",
+      "x": 49,
+      "y": 35,
+      "hp": 76,
+      "atk": 18,
+      "def": 7,
+      "xpReward": 82,
+      "goldReward": 60,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_knight1",
+      "spriteId": "eclipse_knight",
+      "x": 35,
+      "y": 11,
+      "hp": 78,
+      "atk": 19,
+      "def": 7,
+      "xpReward": 86,
+      "goldReward": 62,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_knight2",
+      "spriteId": "eclipse_knight",
+      "x": 49,
+      "y": 11,
+      "hp": 78,
+      "atk": 19,
+      "def": 7,
+      "xpReward": 86,
+      "goldReward": 62,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_knight3",
+      "spriteId": "eclipse_knight",
+      "x": 14,
+      "y": 36,
+      "hp": 76,
+      "atk": 18,
+      "def": 7,
+      "xpReward": 82,
+      "goldReward": 60,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_knight4",
+      "spriteId": "eclipse_knight",
+      "x": 24,
+      "y": 35,
+      "hp": 76,
+      "atk": 18,
+      "def": 7,
+      "xpReward": 82,
+      "goldReward": 60,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_wisp1",
+      "spriteId": "mist_wisp",
+      "x": 40,
+      "y": 29,
+      "hp": 64,
+      "atk": 16,
+      "def": 5,
+      "xpReward": 68,
+      "goldReward": 48,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "st_wisp2",
+      "spriteId": "mist_wisp",
+      "x": 53,
+      "y": 24,
+      "hp": 64,
+      "atk": 16,
+      "def": 5,
+      "xpReward": 68,
+      "goldReward": 48,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
     }
   ],
   "objects": [
-    { "id": "st_brazier1", "objectId": "brazier", "x": 10, "y": 3, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
-    { "id": "st_brazier2", "objectId": "brazier", "x": 17, "y": 3, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
-    { "id": "st_brazier3", "objectId": "brazier", "x": 11, "y": 10, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
-    { "id": "st_brazier4", "objectId": "brazier", "x": 16, "y": 10, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
-    { "id": "st_rune1", "objectId": "cracked_rune", "x": 13, "y": 5, "zOrder": 0, "offsetY": 0 },
-    { "id": "st_rune2", "objectId": "cracked_rune", "x": 14, "y": 5, "zOrder": 0, "offsetY": 0 },
-    { "id": "st_coral1", "objectId": "coral_cluster", "x": 6, "y": 12, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ff7088" },
-    { "id": "st_coral2", "objectId": "coral_cluster", "x": 21, "y": 12, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ff7088" },
-    { "id": "st_obelisk_l", "objectId": "abyssal_obelisk", "x": 7, "y": 3, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#d654ff" },
-    { "id": "st_obelisk_r", "objectId": "abyssal_obelisk", "x": 20, "y": 3, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#d654ff" }
+    {
+      "id": "st_brazier1",
+      "objectId": "brazier",
+      "x": 10,
+      "y": 3,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffa848"
+    },
+    {
+      "id": "st_brazier2",
+      "objectId": "brazier",
+      "x": 17,
+      "y": 3,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffa848"
+    },
+    {
+      "id": "st_brazier3",
+      "objectId": "brazier",
+      "x": 11,
+      "y": 10,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffa848"
+    },
+    {
+      "id": "st_brazier4",
+      "objectId": "brazier",
+      "x": 16,
+      "y": 10,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffa848"
+    },
+    {
+      "id": "st_rune1",
+      "objectId": "cracked_rune",
+      "x": 13,
+      "y": 5,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "st_rune2",
+      "objectId": "cracked_rune",
+      "x": 14,
+      "y": 5,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "st_coral1",
+      "objectId": "coral_cluster",
+      "x": 6,
+      "y": 12,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ff7088"
+    },
+    {
+      "id": "st_coral2",
+      "objectId": "coral_cluster",
+      "x": 21,
+      "y": 12,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ff7088"
+    },
+    {
+      "id": "st_obelisk_l",
+      "objectId": "abyssal_obelisk",
+      "x": 7,
+      "y": 3,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#d654ff"
+    },
+    {
+      "id": "st_obelisk_r",
+      "objectId": "abyssal_obelisk",
+      "x": 20,
+      "y": 3,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#d654ff"
+    },
+    {
+      "id": "st_coral_e1",
+      "objectId": "coral_cluster",
+      "x": 33,
+      "y": 12,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "st_coral_e2",
+      "objectId": "coral_cluster",
+      "x": 50,
+      "y": 29,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "st_obelisk_e1",
+      "objectId": "abyssal_obelisk",
+      "x": 41,
+      "y": 18,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": true,
+      "lightColor": "#7ae2ff"
+    },
+    {
+      "id": "st_obelisk_s1",
+      "objectId": "abyssal_obelisk",
+      "x": 18,
+      "y": 32,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": true,
+      "lightColor": "#7ae2ff"
+    }
   ]
 }

@@ -3,42 +3,116 @@
   "isDungeon": true,
   "baseLightRadius": 5,
   "rows": [
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-    "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
-    "DDoooooooooooOooooooooooooDD",
-    "DDooDDDDoooooOooooooDDDDooDD",
-    "DDooDooDoooXXOXXooooDooDooDD",
-    "DDooDooDoooXXXXXooooDooDooDD",
-    "DDooDooDoooossssooooDooDooDD",
-    "DDooDooDooos***sooooDooDooDD",
-    "DDiDDDDDoooossssooooDDDDDiDD",
-    "DDooooooooooooooooooooooooDD",
-    "DDoo7oooooooo7oooooooo7oooDD",
-    "DDooooooooooooooooooooooooDD",
-    "DDooDDDDDoooooooooooDDDDooDD",
-    "DDooDoooDoooooooooooDooDooDD",
-    "DDiDDDDDDoooooooooooDDDDDiDD",
-    "DDooooooooooo*ooooooooooooDD",
-    "DDooooooooooooooooooooooooDD",
-    "DDooCooooooooooooooooooCooDD",
-    "DDoooooooooo<O<oooooooooooDD",
-    "DDiDDDDDDDDDDODDDDDDDDDDDiDD",
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-    "DDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "DDiDDDDDDDDDDODDDDDDDDDDDiDDoooooooooooooooooooooooooooD",
+    "DDoooooooooooOooooooooooooDDoooooooooooooooooooooooooooD",
+    "DDooDDDDoooooOooooooDDDDooDDoooooooooooooooooooooooooooD",
+    "DDooDooDoooXXOXXooooDooDooDDoooooooooooooooooooooooooooD",
+    "DDooDooDoooXXXXXooooDooDooDDooooooooDDDDDDDDDDoooooooooD",
+    "DDooDooDoooossssooooDooDooDDoooooLooDssssssssDooLooooooD",
+    "DDooDooDooos***sooooDooDooDDoooooLooDssuuuussDooLooooooD",
+    "DDiDDDDDoooossssooooDDDDDiDDoooooLooDssuuuussDooLCoooooD",
+    "DDooooooooooooooooooooooooDDoooooLooDssuuuussDooLooooooD",
+    "DDoo7oooooooo7oooooooo7oooDDoooooLooDssssssssDooLooooooD",
+    "DDooooooooooooooooooooooooDDoooooLooDDDD/DDDDDooLooooooD",
+    "DDooDDDDDoooooooooooDDDDooDDoooooLooooooooooooooLooooooD",
+    "DDooDoooDoooooooooooDooDooDDoooooLooooooooooooooLooooooD",
+    "DDiDDDDDDoooooooooooDDDDDiDDoooooLooooooooooooooLooooooD",
+    "DDooooooooooo*oooooooooooooooooooLooooooooooooooLooooooD",
+    "DDooooooooooooooooooooooooDDoooooLooooooooooooooLooooooD",
+    "DDooCooooooooooooooooooCooDDoooooLooooooooooooooLooooooD",
+    "DDoooooooooo<O<oooooooooooDDoooooLooooooooooooooLooooooD",
+    "DDiDDDDDDDDDDODDDDDDDDDDDiDDoooooooooooooooooooooooooooD",
+    "DDDDDDDDDDDDDoooDDDDDDDDDDDDoooooooooooooooooooooooooooD",
+    "DDDDDDDDDDDDDoooDDDDDDDDDDDDoooooooooooooooooooooooooooD",
+    "DooooooooooooooooooooooooooooooooooooooooooooooooooooooD",
+    "DooooooooooooooooooooooooooooooooooooooooooooooooooooooD",
+    "DoooDDDDDDDDDD/DDDDDDDDDDDDooooooooooooooooooooooooooooD",
+    "DoooDdddddddddddddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddoooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddoooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddoooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooCoooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoCoddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDddddddddoooddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDdddddddddddddddddddddDooooooooooooooooooooooooooooD",
+    "DoooDDDDDDDDDDDDDDDDDDDDDDDooooooooooooooooooooooooooooD",
+    "DooooooooooooooooooooooooooooooooooooooooooooooooooooooD",
+    "DooooooooooooooooooooooooooooooooooooooooooooooooooooooD",
+    "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
   ],
   "tileOverrides": [
-    { "x": 4, "y": 10, "tile": "SevenStarPillarOff" },
-    { "x": 13, "y": 10, "tile": "SevenStarPillarOff" },
-    { "x": 22, "y": 10, "tile": "SevenStarPillarOff" },
-    { "x1": 8, "y1": 4, "x2": 19, "y2": 4, "tile": "MistBarrier" },
-    { "x1": 8, "y1": 5, "x2": 19, "y2": 5, "tile": "ObsidianFloor" },
-    { "x": 13, "y": 1, "tile": "Portal" },
-    { "x": 13, "y": 2, "tile": "ObsidianFloor" },
-    { "x": 13, "y": 3, "tile": "ObsidianFloor" },
-    { "x": 13, "y": 4, "tile": "MistBarrier" },
-    { "x": 13, "y": 18, "tile": "Portal" },
-    { "x": 14, "y": 18, "tile": "StairsUp" },
-    { "x": 12, "y": 18, "tile": "ObsidianFloor" }
+    {
+      "x": 4,
+      "y": 10,
+      "tile": "SevenStarPillarOff"
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "tile": "SevenStarPillarOff"
+    },
+    {
+      "x": 22,
+      "y": 10,
+      "tile": "SevenStarPillarOff"
+    },
+    {
+      "x1": 8,
+      "y1": 4,
+      "x2": 19,
+      "y2": 4,
+      "tile": "MistBarrier"
+    },
+    {
+      "x1": 8,
+      "y1": 5,
+      "x2": 19,
+      "y2": 5,
+      "tile": "ObsidianFloor"
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "tile": "Portal"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "tile": "ObsidianFloor"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "tile": "ObsidianFloor"
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "tile": "MistBarrier"
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "tile": "Portal"
+    },
+    {
+      "x": 14,
+      "y": 18,
+      "tile": "StairsUp"
+    },
+    {
+      "x": 12,
+      "y": 18,
+      "tile": "ObsidianFloor"
+    }
   ],
   "items": [],
   "chests": [
@@ -46,15 +120,50 @@
       "id": "sp_chest_west",
       "x": 4,
       "y": 17,
-      "itemIds": ["astral_greatsword"],
+      "itemIds": [
+        "astral_greatsword"
+      ],
       "gold": 120
     },
     {
       "id": "sp_chest_east",
       "x": 23,
       "y": 17,
-      "itemIds": ["seraphic_circlet", "healing_potion"],
+      "itemIds": [
+        "seraphic_circlet",
+        "healing_potion"
+      ],
       "gold": 100
+    },
+    {
+      "id": "sp_chest_codex",
+      "x": 14,
+      "y": 37,
+      "itemIds": [
+        "astral_codex",
+        "mana_potion"
+      ],
+      "gold": 140
+    },
+    {
+      "id": "sp_chest_library",
+      "x": 49,
+      "y": 8,
+      "itemIds": [
+        "healing_potion",
+        "mana_potion"
+      ],
+      "gold": 120
+    },
+    {
+      "id": "sp_chest_se",
+      "x": 49,
+      "y": 35,
+      "itemIds": [
+        "silver_ring",
+        "torch"
+      ],
+      "gold": 150
     }
   ],
   "signs": [],
@@ -85,6 +194,16 @@
       "x": 12,
       "y": 14,
       "facing": "South"
+    },
+    {
+      "id": "sp_archivist",
+      "spriteId": "scholar",
+      "portraitId": "chen_weisha",
+      "x": 40,
+      "y": 8,
+      "facing": "South",
+      "visible": true,
+      "specialTrigger": "sp_archivist"
     }
   ],
   "monsters": [
@@ -140,16 +259,281 @@
       "goldReward": 60,
       "aggroRange": 5,
       "dropItemId": "mana_potion"
+    },
+    {
+      "id": "sp_sent2",
+      "spriteId": "astral_sentinel",
+      "x": 9,
+      "y": 31,
+      "hp": 64,
+      "atk": 16,
+      "def": 6,
+      "xpReward": 68,
+      "goldReward": 48,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_sent3",
+      "spriteId": "astral_sentinel",
+      "x": 20,
+      "y": 31,
+      "hp": 64,
+      "atk": 16,
+      "def": 6,
+      "xpReward": 68,
+      "goldReward": 48,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_sent4",
+      "spriteId": "astral_sentinel",
+      "x": 38,
+      "y": 16,
+      "hp": 68,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 72,
+      "goldReward": 52,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_sent5",
+      "spriteId": "astral_sentinel",
+      "x": 44,
+      "y": 24,
+      "hp": 68,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 72,
+      "goldReward": 52,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_sent6",
+      "spriteId": "astral_sentinel",
+      "x": 35,
+      "y": 32,
+      "hp": 70,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 74,
+      "goldReward": 54,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_knight1",
+      "spriteId": "eclipse_knight",
+      "x": 43,
+      "y": 33,
+      "hp": 66,
+      "atk": 16,
+      "def": 6,
+      "xpReward": 70,
+      "goldReward": 50,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_knight2",
+      "spriteId": "eclipse_knight",
+      "x": 51,
+      "y": 20,
+      "hp": 68,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 72,
+      "goldReward": 52,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_knight3",
+      "spriteId": "eclipse_knight",
+      "x": 51,
+      "y": 28,
+      "hp": 68,
+      "atk": 17,
+      "def": 6,
+      "xpReward": 72,
+      "goldReward": 52,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_cult1",
+      "spriteId": "cult_acolyte",
+      "x": 10,
+      "y": 36,
+      "hp": 56,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 58,
+      "goldReward": 42,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_cult2",
+      "spriteId": "cult_acolyte",
+      "x": 19,
+      "y": 36,
+      "hp": 56,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 58,
+      "goldReward": 42,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_cult3",
+      "spriteId": "cult_acolyte",
+      "x": 31,
+      "y": 14,
+      "hp": 58,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 60,
+      "goldReward": 44,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
+    },
+    {
+      "id": "sp_cult4",
+      "spriteId": "cult_acolyte",
+      "x": 49,
+      "y": 12,
+      "hp": 60,
+      "atk": 16,
+      "def": 5,
+      "xpReward": 62,
+      "goldReward": 46,
+      "aggroRange": 4,
+      "respawnTurns": 48,
+      "facing": "South"
     }
   ],
   "objects": [
-    { "id": "sp_rune1", "objectId": "cracked_rune", "x": 4, "y": 11, "zOrder": 0, "offsetY": 0 },
-    { "id": "sp_rune2", "objectId": "cracked_rune", "x": 13, "y": 11, "zOrder": 0, "offsetY": 0 },
-    { "id": "sp_rune3", "objectId": "cracked_rune", "x": 22, "y": 11, "zOrder": 0, "offsetY": 0 },
-    { "id": "sp_brazier_l", "objectId": "brazier", "x": 11, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
-    { "id": "sp_brazier_r", "objectId": "brazier", "x": 15, "y": 7, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
-    { "id": "sp_bones", "objectId": "bones", "x": 9, "y": 13, "zOrder": 0, "offsetY": 0 },
-    { "id": "sp_orrery_l", "objectId": "astral_orrery", "x": 8, "y": 7, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffe078" },
-    { "id": "sp_orrery_r", "objectId": "astral_orrery", "x": 18, "y": 7, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffe078" }
+    {
+      "id": "sp_rune1",
+      "objectId": "cracked_rune",
+      "x": 4,
+      "y": 11,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "sp_rune2",
+      "objectId": "cracked_rune",
+      "x": 13,
+      "y": 11,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "sp_rune3",
+      "objectId": "cracked_rune",
+      "x": 22,
+      "y": 11,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "sp_brazier_l",
+      "objectId": "brazier",
+      "x": 11,
+      "y": 7,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffb248"
+    },
+    {
+      "id": "sp_brazier_r",
+      "objectId": "brazier",
+      "x": 15,
+      "y": 7,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffb248"
+    },
+    {
+      "id": "sp_bones",
+      "objectId": "bones",
+      "x": 9,
+      "y": 13,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "sp_orrery_l",
+      "objectId": "astral_orrery",
+      "x": 8,
+      "y": 7,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffe078"
+    },
+    {
+      "id": "sp_orrery_r",
+      "objectId": "astral_orrery",
+      "x": 18,
+      "y": 7,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffe078"
+    },
+    {
+      "id": "sp_orrery_e",
+      "objectId": "astral_orrery",
+      "x": 40,
+      "y": 21,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": true,
+      "lightColor": "#8ce2ff"
+    },
+    {
+      "id": "sp_brazier_s1",
+      "objectId": "brazier",
+      "x": 8,
+      "y": 28,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#ffbe66"
+    },
+    {
+      "id": "sp_brazier_s2",
+      "objectId": "brazier",
+      "x": 22,
+      "y": 28,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#ffbe66"
+    }
   ]
 }

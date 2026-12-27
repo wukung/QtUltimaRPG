@@ -22,6 +22,9 @@ private slots:
     void newGameAndLoadEndDialogue();
     void loadingShowsPartyInCurrentLanguage();
     void loadWithoutSavedZoneUsesCampaignStart();
+    void savesFromSmallerMapsKeepProgress();
+    void curedMartaIsMovedOnce();
+    void realSaveFromV106Loads();
 };
 
 void TestSaveGame::saveAndLoadRoundTrip() {
@@ -130,12 +133,17 @@ void TestSaveGame::oldSavesGetMapFixes() {
     auto breakTile = [&zones](const QString& zoneId, int index, TileType t) {
         QJsonObject zone = zones[zoneId].toObject();
         QJsonArray tiles = zone[QStringLiteral("tiles")].toArray();
-        tiles[index] = static_cast<int>(t);
+        if (tiles.isEmpty()) {
+            const MapZone tmpl = WorldData::loadZone(zoneId, QString(), false);
+            for (TileType tt : tmpl.tiles) tiles.append(static_cast<int>(tt));
+            zone[QStringLiteral("explored")] = QString(tmpl.tiles.size(), QLatin1Char('0'));
+        }
+        if (index >= 0 && index < tiles.size()) tiles[index] = static_cast<int>(t);
         zone[QStringLiteral("tiles")] = tiles;
         zones[zoneId] = zone;
     };
-    breakTile(QStringLiteral("harborwatch"), 3 * 28 + 23, TileType::WoodFloor);
-    breakTile(QStringLiteral("whispering_woods"), 4 * 30 + 18, TileType::DarkFloor);
+    breakTile(QStringLiteral("harborwatch"), 3 * 60 + 23, TileType::WoodFloor);
+    breakTile(QStringLiteral("whispering_woods"), 4 * 64 + 18, TileType::DarkFloor);
     root[QStringLiteral("zones")] = zones;
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.write(QJsonDocument(root).toJson());
@@ -376,6 +384,117 @@ void TestSaveGame::loadWithoutSavedZoneUsesCampaignStart() {
     QVERIFY(!engine.loadFromFile(path));
     QCOMPARE(engine.currentZone().id, QStringLiteral("mistveil"));
     QVERIFY(engine.hasItem(QStringLiteral("dragonfire_ale")));
+}
+
+void TestSaveGame::savesFromSmallerMapsKeepProgress() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("old.json"));
+    GameEngine engine;
+    // Harborwatch: open the chest and a door.
+    MapZone& harbor = engine.currentZoneMutable();
+    harbor.chests[0].opened = true;
+    harbor.setTile(harbor.chests[0].x, harbor.chests[0].y, TileType::ChestOpen);
+    const QPoint chest(harbor.chests[0].x, harbor.chests[0].y);
+    harbor.setTile(4, 6, TileType::DoorOpen);
+    teleport(engine, QStringLiteral("mistveil"), 12, 4);
+    MapZone& isle = engine.currentZoneMutable();
+    isle.ensureAllChunksLoaded();
+    for (TileType& t : isle.tiles) {
+        if (t == TileType::MoonStatueOff) t = TileType::MoonStatueOn;
+        if (t == TileType::MistBarrier) t = TileType::Path;
+    }
+    QVERIFY(engine.saveToFile(path));
+
+    // Up to v1.0.6 the maps were smaller, closed at the edge, and saved without their width.
+    QJsonObject root = readJson(path);
+    QJsonObject zones = root[QStringLiteral("zones")].toObject();
+    const QMap<QString, QSize> oldSizes = { { QStringLiteral("harborwatch"), QSize(28, 22) },
+                                            { QStringLiteral("mistveil"), QSize(26, 20) } };
+    for (auto it = oldSizes.begin(); it != oldSizes.end(); ++it) {
+        QJsonObject zone = zones[it.key()].toObject();
+        const int width = zone.take(QStringLiteral("width")).toInt();
+        const QString explored = zone[QStringLiteral("explored")].toString();
+        for (const QString& key : { QStringLiteral("tiles"), QStringLiteral("groundTiles") }) {
+            const QJsonArray all = zone[key].toArray();
+            QJsonArray part;
+            for (int y = 0; y < it->height(); ++y) {
+                for (int x = 0; x < it->width(); ++x) {
+                    part.append(x == it->width() - 1 ? QJsonValue(static_cast<int>(TileType::DeepWater)) : all[y * width + x]);
+                }
+            }
+            zone[key] = part;
+        }
+        QString seen;
+        for (int y = 0; y < it->height(); ++y) seen += explored.mid(y * width, it->width());
+        zone[QStringLiteral("explored")] = seen;
+        zones[it.key()] = zone;
+    }
+    root[QStringLiteral("zones")] = zones;
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QJsonDocument(root).toJson());
+    file.close();
+
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    const MapZone& z = loaded.currentZone();
+    QCOMPARE(z.id, QStringLiteral("mistveil"));
+    QVERIFY(!z.tiles.contains(TileType::MistBarrier));
+    QVERIFY(!z.tiles.contains(TileType::MoonStatueOff));
+    QVERIFY(z.isExplored(12, 3));
+    QVERIFY(!z.isExplored(40, 30));
+    // The old outer edge must not close off the new areas.
+    QCOMPARE(z.tileAt(25, 12), TileType::Path);
+
+    teleport(loaded, QStringLiteral("harborwatch"), 13, 8);
+    loaded.currentZoneMutable().ensureAllChunksLoaded();
+    QCOMPARE(loaded.currentZone().tileAt(chest.x(), chest.y()), TileType::ChestOpen);
+    QCOMPARE(loaded.currentZone().tileAt(4, 6), TileType::DoorOpen);
+    QCOMPARE(loaded.currentZone().tileAt(27, 10), TileType::Path);
+}
+
+void TestSaveGame::curedMartaIsMovedOnce() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("cured.json"));
+    GameEngine engine;
+    engine.addItem(QStringLiteral("dawnstar_elixir"), 1);
+    engine.talkToNpc(QStringLiteral("marta"));
+    engine.submitDialogueKeyword(QStringLiteral("靈藥"));
+    QVERIFY(engine.hasFlag(QStringLiteral("marta_cured")));
+    teleport(engine, QStringLiteral("ironcrest"), 13, 17);
+    QVERIFY(engine.saveToFile(path));
+
+    GameEngine loaded;
+    QVERIFY(loaded.loadFromFile(path));
+    teleport(loaded, QStringLiteral("harborwatch"), 13, 8);
+    for (const NPC& n : loaded.currentZone().npcs) {
+        if (n.id == QStringLiteral("marta")) QCOMPARE(QPoint(n.x, n.y), QPoint(7, 3));
+    }
+}
+
+// Written by the v1.0.6 program: Marta cured, one chest opened, the mist barrier solved, saved in the sanctuary.
+void TestSaveGame::realSaveFromV106Loads() {
+    const QString path = QFINDTESTDATA("data/save-v1.0.6.json");
+    QVERIFY(!path.isEmpty());
+    GameEngine engine;
+    QVERIFY(engine.loadFromFile(path));
+    QCOMPARE(engine.currentZoneId(), QStringLiteral("mistveil"));
+    QVERIFY(!engine.currentZone().tiles.contains(TileType::MistBarrier));
+    QCOMPARE(engine.currentZone().tiles.count(TileType::MoonStatueOn), 4);
+    QVERIFY(engine.currentZone().explored.contains(true));
+
+    // Walk out of the sanctuary, which the barrier used to close off.
+    QCOMPARE(QPoint(engine.playerX(), engine.playerY()), QPoint(12, 4));
+    engine.movePlayer(Direction::East);
+    for (int i = 0; i < 6; ++i) engine.movePlayer(Direction::South);
+    QVERIFY2(engine.playerY() >= 8, qPrintable(QString::number(engine.playerY())));
+
+    teleport(engine, QStringLiteral("harborwatch"), 13, 8);
+    MapZone& z = engine.currentZoneMutable();
+    z.ensureAllChunksLoaded();
+    QCOMPARE(z.tileAt(23, 3), TileType::ChestOpen);
+    QVERIFY(!z.chests[1].opened); // did not exist in v1.0.6
+    QVERIFY(engine.npcAt(7, 3) && engine.npcAt(7, 3)->id == QStringLiteral("marta"));
 }
 
 QTEST_MAIN(TestSaveGame)

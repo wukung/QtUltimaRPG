@@ -3,52 +3,174 @@
   "isDungeon": true,
   "baseLightRadius": 5,
   "rows": [
-    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
-    "PTvvTvvP,,vvTvvPDDDDDDDDDDDDDP",
-    "Pvvvfvv:::::vvvPDDiDDDDDDiDDDP",
-    "PvvPvvv::,::vvTPDdddddddddddDP",
-    "PvvTvvv::C::vvvPDdlDddddddldDP",
-    "Pvvvvvv:::::vvvPDDDDdDDDDdDDDP",
-    "Pv,vvvv:::::vvPPDDddddddddddDP",
-    "PvvvvTvv:::vvvPPDDdddDDDDdddDP",
-    "Pvvfvvvv:::vvvPPDddddDddDdddDP",
-    ":::::::v:::vvvv+DddddDGGDdddDP",
-    "O::::::::::vvPPPDddddDddDdddDP",
-    ":::::::v:::vvPPPDddddDddDdddDP",
-    "PvvTvvvv:::vvvPPDdddddddddddDP",
-    "Pvvv,vvv::::vvPPDDdDDddddDDdDP",
-    "Pvvfv:::::::vvPPDDidDddddDidDP",
-    "Pvvvv:::::::v>PPDDddDddddDddDP",
-    "PvvPvv:::::vvPPPDDddDddddDddDP",
-    "PvvTvvf::::vvPPPDDddDddddDddDP",
-    "PvvCvvv::::vvPPPDDddddO>ddddDP",
-    "PvvPvvv::::vvPPPDDDDDDDDDDDDDP",
-    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
-    "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "PTvvTvvP,,vvTvvPDDDDDDDDDDDDDDvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv^",
+    "Pvvvfvv:::::vvvPDDiDDDDDDiDDDDvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv^",
+    "PvvPvvv::,::vvTPDdddddddddddDDvvvPvvvvvvvvvvPvvvvvvvvvvvvvvvvvv^",
+    "PvvTvvv::C::vvvPDdlDddddddldDDvvvvvvvvTvvvvvvvvvvvvvvvvvvvvCvvv^",
+    "Pvvvvvv:::::vvvPDDDDdDDDDdDDDDvvvvvvvvvvvvvvvvvvvvTvvvvvvvvvvvv^",
+    "Pv,vvvv:::::vvPPDDddddddddddDDvvvvvvvvvvvvvvvvvvvvvvvvvvvvPvvvv^",
+    "PvvvvTvv:::vvvPPDDdddDDDDdddDDvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv^",
+    "Pvvfvvvv:::vvvPPDddddDddDdddDDvv::::::::::::::::::::::::vvvvvvv^",
+    ":::::::v:::vvvv+DddddDGGDdddDDvv::::::::::::::::::::::::vvvvvvv^",
+    "O::::::::::vvPPPDddddDddDdddDDvv::::::::::::::::::::::::vvvvvvv^",
+    ":::::::v:::vvPPPDddddDddDdddDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "PvvTvvvv:::vvvPPDdddddddddddDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvTvv^",
+    "Pvvv,vvv::::vvPPDDdDDddddDDdDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "Pvvfv:::::::vvPPDDidDddddDidDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "Pvvvv:::::::v>PPDDddDddddDddDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "PvvPvv:::::v::PPDDddDddddDddDDvvvvvTvvvvvvvvvvvTvvvvv:::vvvvvvv^",
+    "PvvTvvf::::v::PPDDddDddddDddDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "PvvCvvvvvvvv::PPDDddddO>ddddDDvvvvvvvvvvvPvvvvvvvvvvv:::vvvvvvv^",
+    "Pvvvvvvvvvvv::PPDDDDDDDDDDDDDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "PPPvvv::vvvv::PPPPPPPPPPPPPPPDvvvvvvvvvvvvvvvvvvvvvvv:::vvvPvvv^",
+    "PPPvvv::vvvv::PDDDDDDDDDDDDDDDvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::!vvv::vvvvvvvvvvTvvvvvvvvvvvPvvvvvvvTvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvTvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvPvvv:::vvvvvvv^",
+    "^vvPvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvTvvvv^",
+    "^vvvvv::vvvv::vvvvvvPvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvv*vvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvvvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvvvv^",
+    "^vvTvv::vvvv::vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:::vvvvPvv^",
+    "^vvvvv::::::::::::::::::::::::::::::::::::::::::::::::::vvvvvvv^",
+    "^vvvvv::::::::::::::::::::::::::::::::::::::::::::::::::vvvvvvv^",
+    "^vvvvv::::::::::::::::::::::::::::::::::::::::::::::::::vvvvvvv^",
+    "^vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv^",
+    "^vvvvvvvvvvv,,,,,,,,,,,,,,,,,,,,,vvvv,,,,,,,,,,,,,,,,,,,,,,vvvv^",
+    "^vvvvvvvvvvv,,,,,,,,,,,,,,,,,,,,,vvvv,,,,,,,,,,,,,,,,,,,,,,vvvv^",
+    "^vvvvvvvvvvv,,,,,,,,,,,,,,,,,,,,,vvvv,,,,,,,,,,,,,,,,,,,,,,vvvv^",
+    "^vvvPvvvvvvv,,,,,,,,,,,,,,,,,,,,,vvvv,,,,,,,,,,,,,,,,,,,C,,vvvv^",
+    "^vvvvvvvvvvv,,,,,,,,,,,,,,,,,,,,,vvvv,,,,,,,,,,,,,,,,,,,,,,Pvvv^",
+    "^vvvvvvvvvTv,,,,,,,,P,,,,,,,,,T,,vvvv,,,,,P,,,,,,,,,T,,,,,,vvvv^",
+    "^vvvvvvvvvvv,,,,,,,,,,,,,,,,,,,,,vvvv,,,,,,,,,,,,,,,,,,,,,,vvvv^",
+    "^vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv^",
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
   ],
   "tileOverrides": [
-    { "x": 0, "y": 10, "tile": "Portal" },
-    { "x": 1, "y": 10, "tile": "Path" },
-    { "x": 15, "y": 9, "tile": "DoorClosed" },
-    { "x": 13, "y": 15, "tile": "Path" },
-    { "x": 22, "y": 9, "tile": "PortcullisClosed" },
-    { "x": 23, "y": 9, "tile": "PortcullisClosed" },
-    { "x": 22, "y": 7, "tile": "DarkFloor" },
-    { "x": 23, "y": 7, "tile": "DarkFloor" },
-    { "x": 20, "y": 12, "tile": "DungeonWall" },
-    { "x": 25, "y": 12, "tile": "DungeonWall" },
-    { "x": 20, "y": 18, "tile": "DungeonWall" },
-    { "x": 25, "y": 18, "tile": "DungeonWall" },
-    { "x1": 16, "y1": 3, "x2": 26, "y2": 3, "tile": "DarkFloor" },
-    { "x1": 18, "y1": 5, "x2": 18, "y2": 14, "tile": "DarkFloor" },
-    { "x1": 26, "y1": 5, "x2": 26, "y2": 14, "tile": "DarkFloor" },
-    { "x": 18, "y": 4, "tile": "LeverOff" },
-    { "x": 26, "y": 4, "tile": "LeverOff" },
-    { "x1": 11, "y1": 9, "x2": 14, "y2": 9, "tile": "Path" },
-    { "x": 16, "y": 9, "tile": "DarkFloor" },
-    { "x": 17, "y": 9, "tile": "DarkFloor" },
-    { "x": 22, "y": 18, "tile": "Portal" },
-    { "x": 23, "y": 18, "tile": "StairsDown" }
+    {
+      "x": 0,
+      "y": 10,
+      "tile": "Portal"
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "tile": "Path"
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "tile": "DoorClosed"
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "tile": "Path"
+    },
+    {
+      "x": 22,
+      "y": 9,
+      "tile": "PortcullisClosed"
+    },
+    {
+      "x": 23,
+      "y": 9,
+      "tile": "PortcullisClosed"
+    },
+    {
+      "x": 22,
+      "y": 7,
+      "tile": "DarkFloor"
+    },
+    {
+      "x": 23,
+      "y": 7,
+      "tile": "DarkFloor"
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "tile": "DungeonWall"
+    },
+    {
+      "x": 25,
+      "y": 12,
+      "tile": "DungeonWall"
+    },
+    {
+      "x": 20,
+      "y": 18,
+      "tile": "DungeonWall"
+    },
+    {
+      "x": 25,
+      "y": 18,
+      "tile": "DungeonWall"
+    },
+    {
+      "x1": 16,
+      "y1": 3,
+      "x2": 26,
+      "y2": 3,
+      "tile": "DarkFloor"
+    },
+    {
+      "x1": 18,
+      "y1": 5,
+      "x2": 18,
+      "y2": 14,
+      "tile": "DarkFloor"
+    },
+    {
+      "x1": 26,
+      "y1": 5,
+      "x2": 26,
+      "y2": 14,
+      "tile": "DarkFloor"
+    },
+    {
+      "x": 18,
+      "y": 4,
+      "tile": "LeverOff"
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "tile": "LeverOff"
+    },
+    {
+      "x1": 11,
+      "y1": 9,
+      "x2": 14,
+      "y2": 9,
+      "tile": "Path"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "tile": "DarkFloor"
+    },
+    {
+      "x": 17,
+      "y": 9,
+      "tile": "DarkFloor"
+    },
+    {
+      "x": 22,
+      "y": 18,
+      "tile": "Portal"
+    },
+    {
+      "x": 23,
+      "y": 18,
+      "tile": "StairsDown"
+    }
   ],
   "items": [],
   "chests": [
@@ -56,25 +178,56 @@
       "id": "ww_chest_hunter",
       "x": 9,
       "y": 4,
-      "itemIds": ["healing_potion", "torch"],
+      "itemIds": [
+        "healing_potion",
+        "torch"
+      ],
       "gold": 55
     },
     {
       "id": "ww_chest_alcove",
       "x": 3,
       "y": 18,
-      "itemIds": ["silver_ring"],
+      "itemIds": [
+        "silver_ring"
+      ],
       "gold": 90
+    },
+    {
+      "id": "ww_chest_se",
+      "x": 56,
+      "y": 42,
+      "itemIds": [
+        "mana_potion",
+        "healing_potion"
+      ],
+      "gold": 130
+    },
+    {
+      "id": "ww_chest_ne",
+      "x": 59,
+      "y": 4,
+      "itemIds": [
+        "amber_leaf_ring",
+        "torch"
+      ],
+      "gold": 100
     }
   ],
-  "signs": [],
+  "signs": [
+    {
+      "id": "ww_sign_south",
+      "x": 8,
+      "y": 24
+    }
+  ],
   "portals": [
     {
       "id": "ww_to_ic",
       "x": 0,
       "y": 10,
       "targetZoneId": "ironcrest",
-      "targetX": 25,
+      "targetX": 57,
       "targetY": 10
     },
     {
@@ -96,7 +249,18 @@
       "requiredFlag": "serpent_defeated"
     }
   ],
-  "npcs": [],
+  "npcs": [
+    {
+      "id": "ww_hermit",
+      "spriteId": "scholar",
+      "portraitId": "chen_weisha",
+      "x": 30,
+      "y": 29,
+      "facing": "South",
+      "visible": true,
+      "specialTrigger": "ww_hermit"
+    }
+  ],
   "monsters": [
     {
       "id": "ww_wolf1",
@@ -148,15 +312,315 @@
       "aggroRange": 5,
       "bossTag": "serpent_warden",
       "dropItemId": "seal_key"
+    },
+    {
+      "id": "ww_spider1",
+      "spriteId": "forest_spider",
+      "x": 38,
+      "y": 12,
+      "hp": 48,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 48,
+      "goldReward": 32,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_spider2",
+      "spriteId": "forest_spider",
+      "x": 45,
+      "y": 19,
+      "hp": 52,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 52,
+      "goldReward": 34,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_spider3",
+      "spriteId": "forest_spider",
+      "x": 40,
+      "y": 26,
+      "hp": 54,
+      "atk": 15,
+      "def": 4,
+      "xpReward": 54,
+      "goldReward": 36,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_spider4",
+      "spriteId": "forest_spider",
+      "x": 48,
+      "y": 30,
+      "hp": 56,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 56,
+      "goldReward": 38,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_spider5",
+      "spriteId": "forest_spider",
+      "x": 50,
+      "y": 41,
+      "hp": 58,
+      "atk": 16,
+      "def": 5,
+      "xpReward": 58,
+      "goldReward": 40,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_slime2",
+      "spriteId": "cave_slime",
+      "x": 18,
+      "y": 24,
+      "hp": 42,
+      "atk": 12,
+      "def": 3,
+      "xpReward": 40,
+      "goldReward": 26,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_slime3",
+      "spriteId": "cave_slime",
+      "x": 21,
+      "y": 32,
+      "hp": 44,
+      "atk": 12,
+      "def": 3,
+      "xpReward": 42,
+      "goldReward": 28,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_slime4",
+      "spriteId": "cave_slime",
+      "x": 15,
+      "y": 41,
+      "hp": 46,
+      "atk": 13,
+      "def": 3,
+      "xpReward": 44,
+      "goldReward": 30,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_wisp1",
+      "spriteId": "mist_wisp",
+      "x": 27,
+      "y": 40,
+      "hp": 48,
+      "atk": 13,
+      "def": 3,
+      "xpReward": 46,
+      "goldReward": 32,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_wisp2",
+      "spriteId": "mist_wisp",
+      "x": 37,
+      "y": 41,
+      "hp": 50,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 48,
+      "goldReward": 34,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_boar1",
+      "spriteId": "wild_boar",
+      "x": 8,
+      "y": 31,
+      "hp": 44,
+      "atk": 13,
+      "def": 3,
+      "xpReward": 42,
+      "goldReward": 26,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_boar2",
+      "spriteId": "wild_boar",
+      "x": 9,
+      "y": 40,
+      "hp": 46,
+      "atk": 13,
+      "def": 3,
+      "xpReward": 44,
+      "goldReward": 28,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_spider6",
+      "spriteId": "forest_spider",
+      "x": 57,
+      "y": 15,
+      "hp": 54,
+      "atk": 15,
+      "def": 4,
+      "xpReward": 54,
+      "goldReward": 36,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_cult2",
+      "spriteId": "cult_acolyte",
+      "x": 52,
+      "y": 5,
+      "hp": 52,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 52,
+      "goldReward": 36,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ww_broodmother",
+      "spriteId": "forest_spider",
+      "x": 55,
+      "y": 40,
+      "hp": 108,
+      "atk": 18,
+      "def": 6,
+      "xpReward": 140,
+      "goldReward": 120,
+      "aggroRange": 5,
+      "respawnTurns": 0,
+      "facing": "South",
+      "dropItemId": "heartwood_seed",
+      "bossTag": "broodmother"
     }
   ],
   "objects": [
-    { "id": "ww_bones1", "objectId": "bones", "x": 19, "y": 6, "zOrder": 0, "offsetY": 0 },
-    { "id": "ww_bones2", "objectId": "bones", "x": 24, "y": 12, "zOrder": 0, "offsetY": 0 },
-    { "id": "ww_brazier", "objectId": "brazier", "x": 21, "y": 14, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffb248" },
-    { "id": "ww_shroom1", "objectId": "glow_mushroom", "x": 6, "y": 13, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#64f2a4" },
-    { "id": "ww_shroom2", "objectId": "glow_mushroom", "x": 18, "y": 6, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#64f2a4" },
-    { "id": "ww_stalag1", "objectId": "stalagmite", "x": 19, "y": 11, "zOrder": 1, "offsetY": 0 },
-    { "id": "ww_stalag2", "objectId": "stalagmite", "x": 25, "y": 11, "zOrder": 1, "offsetY": 0 }
+    {
+      "id": "ww_bones1",
+      "objectId": "bones",
+      "x": 19,
+      "y": 6,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "ww_bones2",
+      "objectId": "bones",
+      "x": 24,
+      "y": 12,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "ww_brazier",
+      "objectId": "brazier",
+      "x": 21,
+      "y": 14,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffb248"
+    },
+    {
+      "id": "ww_shroom1",
+      "objectId": "glow_mushroom",
+      "x": 6,
+      "y": 13,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#64f2a4"
+    },
+    {
+      "id": "ww_shroom2",
+      "objectId": "glow_mushroom",
+      "x": 18,
+      "y": 6,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#64f2a4"
+    },
+    {
+      "id": "ww_stalag1",
+      "objectId": "stalagmite",
+      "x": 19,
+      "y": 11,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ww_stalag2",
+      "objectId": "stalagmite",
+      "x": 25,
+      "y": 11,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ww_mush_d1",
+      "objectId": "glow_mushroom",
+      "x": 28,
+      "y": 30,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#72f6a2"
+    },
+    {
+      "id": "ww_mush_d2",
+      "objectId": "glow_mushroom",
+      "x": 32,
+      "y": 32,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#72f6a2"
+    },
+    {
+      "id": "ww_mush_d3",
+      "objectId": "glow_mushroom",
+      "x": 46,
+      "y": 21,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#72f6a2"
+    }
   ]
 }

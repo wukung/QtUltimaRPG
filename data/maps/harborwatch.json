@@ -3,62 +3,198 @@
   "isDungeon": false,
   "baseLightRadius": 9,
   "rows": [
-    "TTTTTTTTTTTT^^^^TTTTTTTTTTTT",
-    "T..RRRRRR..::::::..UUUUUU..T",
-    "T..HwwwwH..:cccc:..HwwwwH..T",
-    "T..HwtBwH..:cccc:..Hw==CH..T",
-    "T..HwwwwH..:cccc:..HwwwwH..T",
-    "T..Hww==H..:c**c:..HwwwwH..T",
-    "T..H+HHHH..:cccc:..HHH+HH..T",
-    "T..::::::..::::::..::::::..T",
-    "T..::::::cccccccc::::::!::.T",
-    "T..::::::cc####cc:::::::::::",
-    "T..::::::cc#ss#cc::::::::::O",
-    "T..::::::cc#ss#cc:::::::::::",
-    "T..:F::F:cccccccc::::::f::.T",
-    "T..::::::..::::::..TTTTT...T",
-    "T..:a:a::..::p:::..T...T...T",
-    "TJa:aaJ:aaa::p::aaJa...aJaaT",
-    "~~~::::~~~~::p::~~~~~~~~~~~~",
-    "~~~~~~~~~~~::p::~~~~~~~~~~~~",
-    "WWWWWWWWWWW::V::WWWWWWWWWWWW",
-    "WWWWWWWWWWW~~O~~WWWWWWWWWWWW",
-    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "T..RRRRRR..::::::..UUUUUU..T...............................W",
+    "T..HwwwwH..:cccc:..HwwwwH..T....J..........................W",
+    "T..HwtBwH..:cccc:..Hw==CH..T...,,,,,,,,,,,,,,,,............W",
+    "T..HwwwwH..:cccc:..HwwwwH..T...,,,,,,,,,,,,,,,,..J.........W",
+    "T..Hww==H..:c**c:..HwwwwH..T...,,,,,,,,,,,f,,,,........J...W",
+    "T..H+HHHH..:cccc:..HHH+HH..T...,,f,,,,,,,,,,,,,............W",
+    "T..::::::..::::::..::::::..T...,,,,,,,,,,,,,,,,............W",
+    "T..::::::cccccccc::::::!::.T.!.............................W",
+    "T..::::::cc####cc::::::::::::::::::::::::::::::::::::::::::#",
+    "T..::::::cc#ss#cc::::::::::::::::::::::::::::::::::::::::::O",
+    "T..::::::cc#ss#cc::::::::::::::::::::::::::::::::::::::::::#",
+    "T..:F::F:cccccccc::::::f::.T..........:::..................W",
+    "T..::::::..::::::..TTTTT...T..RRRRRR..:::..................W",
+    "T..:a:a::..::p:::..T...T...T..#i##i#,.:::..,,,,,,,,,,,,,,..W",
+    "TJa:aaJ:aaa::p::aaJa...aJaaT..#wwww#,.:::..,,,,,,,,,,,J,,..W",
+    "~~~::::~~~~::p::~~~~~~~~~~~~..#wwww#,.:::..,,,,,f,,,,,,,,..W",
+    "~~~~~~~~~~~::p::~~~~~~~~~~~~..##/###,.:::..,,,,,,,,,,,,,,..W",
+    "WWWWWWWWWWW::V::WWWWWWWWWWWW..,,,,,,,.:::..,,,,,,,,,,,,,,..W",
+    "WWWWWWWWWWW~~O~~WWWWWWWWWWWW..,,,,,,,.:::..,,,,J,,,,,,,,,..W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW..,,,,,,,.:::..,,,,,,,,,f,,,,..W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW..,,,,,,,.:::..,,,,,,,,,,,,,,..W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,,,f,.:::..................W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,,,,,.:::..................W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,,,,,.:::::::::::::::......W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,J,,,.:::::::::::::::......W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,,,,,.:::.......aaaaaaaa...W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,,,,,.:::.f.....aaaaaCaa...W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..,,,,,,,.:::.......aa*aaaaa...W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..........:::.......aaaaaaaa...W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~..........:::.......aaaaaaaa...W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~aaaaaaaaaa:::aaaaaaaaaaaaaaaaaaW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~aaJaaaaaaa:::aaaJaaaaaaaaJaaaaaW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~aaaCaaJaaaaaaaaaaaaaJaaaaaaaJaaW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~aaaaaaaaaaapaaaaaaaaaaaaaaaaaaaW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~aaaaaaaaaaapaaaaaaaaaaaaaaaaaaaW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWW~~~~~~~~~~~~p~~~~~~~~~~~~~~~~~~~W",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWpWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWpWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWpWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWVWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
   ],
   "tileOverrides": [
-    { "x1": 11, "y1": 9, "x2": 14, "y2": 9, "tile": "LowStoneWall" },
-    { "x": 11, "y": 10, "tile": "LowStoneWall" },
-    { "x": 14, "y": 10, "tile": "LowStoneWall" },
-    { "x1": 11, "y1": 11, "x2": 14, "y2": 11, "tile": "LowStoneWall" },
-    { "x": 12, "y": 10, "tile": "StoneFloor" },
-    { "x": 13, "y": 10, "tile": "StoneFloor" },
-    { "x": 4, "y": 2, "tile": "WoodFloor" },
-    { "x": 5, "y": 2, "tile": "WoodFloor" },
-    { "x": 7, "y": 5, "tile": "WoodFloor" },
-    { "x": 8, "y": 2, "tile": "WoodWall" },
-    { "x": 4, "y": 6, "tile": "DoorClosed" },
-    { "x1": 12, "y1": 14, "x2": 14, "y2": 17, "tile": "Pier" },
-    { "x": 13, "y": 18, "tile": "Boat" },
-    { "x": 13, "y": 19, "tile": "Portal" },
-    { "x": 26, "y": 10, "tile": "Path" },
-    { "x": 27, "y": 10, "tile": "Portal" }
+    {
+      "x1": 11,
+      "y1": 9,
+      "x2": 14,
+      "y2": 9,
+      "tile": "LowStoneWall"
+    },
+    {
+      "x": 11,
+      "y": 10,
+      "tile": "LowStoneWall"
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "tile": "LowStoneWall"
+    },
+    {
+      "x1": 11,
+      "y1": 11,
+      "x2": 14,
+      "y2": 11,
+      "tile": "LowStoneWall"
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "tile": "StoneFloor"
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "tile": "StoneFloor"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "tile": "WoodFloor"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "tile": "WoodFloor"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "tile": "WoodFloor"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "tile": "WoodWall"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "tile": "DoorClosed"
+    },
+    {
+      "x1": 12,
+      "y1": 14,
+      "x2": 14,
+      "y2": 17,
+      "tile": "Pier"
+    },
+    {
+      "x": 13,
+      "y": 18,
+      "tile": "Boat"
+    },
+    {
+      "x": 13,
+      "y": 19,
+      "tile": "Portal"
+    },
+    {
+      "x": 26,
+      "y": 10,
+      "tile": "Path"
+    },
+    {
+      "x": 59,
+      "y": 10,
+      "tile": "Portal"
+    }
   ],
   "items": [
-    { "id": "hw_ale", "itemId": "dragonfire_ale", "x": 4, "y": 2, "quantity": 1 },
-    { "id": "hw_torch", "itemId": "torch", "x": 6, "y": 4, "quantity": 2 }
+    {
+      "id": "hw_ale",
+      "itemId": "dragonfire_ale",
+      "x": 4,
+      "y": 2,
+      "quantity": 1
+    },
+    {
+      "id": "hw_torch",
+      "itemId": "torch",
+      "x": 6,
+      "y": 4,
+      "quantity": 2
+    }
   ],
   "chests": [
     {
       "id": "hw_chest_smith",
       "x": 23,
       "y": 3,
-      "itemIds": ["healing_potion", "iron_shield"],
+      "itemIds": [
+        "healing_potion",
+        "iron_shield"
+      ],
+      "gold": 45
+    },
+    {
+      "id": "hw_chest_smuggler",
+      "x": 53,
+      "y": 27,
+      "itemIds": [
+        "healing_potion",
+        "mana_potion"
+      ],
+      "gold": 85
+    },
+    {
+      "id": "hw_chest_beach",
+      "x": 31,
+      "y": 33,
+      "itemIds": [
+        "torch",
+        "iron_blade"
+      ],
       "gold": 45
     }
   ],
   "signs": [
-    { "id": "hw_sign_east", "x": 23, "y": 8 }
+    {
+      "id": "hw_sign_east",
+      "x": 23,
+      "y": 8
+    },
+    {
+      "id": "hw_sign_highway",
+      "x": 29,
+      "y": 8
+    }
   ],
   "portals": [
     {
@@ -71,7 +207,7 @@
     },
     {
       "id": "hw_to_ironcrest",
-      "x": 27,
+      "x": 59,
       "y": 10,
       "targetZoneId": "ironcrest",
       "targetX": 2,
@@ -129,28 +265,337 @@
       "x": 12,
       "y": 17,
       "facing": "South"
+    },
+    {
+      "id": "hw_warden",
+      "spriteId": "guard",
+      "portraitId": "ic_guard",
+      "x": 33,
+      "y": 18,
+      "facing": "South",
+      "visible": true,
+      "specialTrigger": "hw_warden"
     }
   ],
-  "monsters": [],
+  "monsters": [
+    {
+      "id": "hw_crab1",
+      "spriteId": "abyssal_crab",
+      "x": 35,
+      "y": 31,
+      "hp": 28,
+      "atk": 8,
+      "def": 2,
+      "xpReward": 24,
+      "goldReward": 16,
+      "aggroRange": 4,
+      "respawnTurns": 40,
+      "facing": "South"
+    },
+    {
+      "id": "hw_crab2",
+      "spriteId": "abyssal_crab",
+      "x": 45,
+      "y": 31,
+      "hp": 30,
+      "atk": 8,
+      "def": 2,
+      "xpReward": 26,
+      "goldReward": 18,
+      "aggroRange": 4,
+      "respawnTurns": 40,
+      "facing": "South"
+    },
+    {
+      "id": "hw_crab3",
+      "spriteId": "abyssal_crab",
+      "x": 54,
+      "y": 33,
+      "hp": 32,
+      "atk": 9,
+      "def": 2,
+      "xpReward": 28,
+      "goldReward": 20,
+      "aggroRange": 4,
+      "respawnTurns": 40,
+      "facing": "South"
+    },
+    {
+      "id": "hw_boar1",
+      "spriteId": "wild_boar",
+      "x": 36,
+      "y": 5,
+      "hp": 30,
+      "atk": 9,
+      "def": 2,
+      "xpReward": 26,
+      "goldReward": 16,
+      "aggroRange": 4,
+      "respawnTurns": 40,
+      "facing": "South"
+    },
+    {
+      "id": "hw_boar2",
+      "spriteId": "wild_boar",
+      "x": 44,
+      "y": 5,
+      "hp": 32,
+      "atk": 9,
+      "def": 2,
+      "xpReward": 28,
+      "goldReward": 18,
+      "aggroRange": 4,
+      "respawnTurns": 40,
+      "facing": "South"
+    },
+    {
+      "id": "hw_bandit1",
+      "spriteId": "oldpine_bandit",
+      "x": 46,
+      "y": 17,
+      "hp": 36,
+      "atk": 10,
+      "def": 3,
+      "xpReward": 32,
+      "goldReward": 24,
+      "aggroRange": 4,
+      "respawnTurns": 42,
+      "facing": "South",
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "hw_bandit2",
+      "spriteId": "oldpine_bandit",
+      "x": 51,
+      "y": 22,
+      "hp": 38,
+      "atk": 10,
+      "def": 3,
+      "xpReward": 34,
+      "goldReward": 26,
+      "aggroRange": 4,
+      "respawnTurns": 42,
+      "facing": "South"
+    },
+    {
+      "id": "hw_smuggler_boss",
+      "spriteId": "oldpine_chief",
+      "x": 52,
+      "y": 27,
+      "hp": 68,
+      "atk": 13,
+      "def": 4,
+      "xpReward": 80,
+      "goldReward": 75,
+      "aggroRange": 5,
+      "respawnTurns": 0,
+      "facing": "South",
+      "dropItemId": "smuggler_ledger",
+      "bossTag": "smuggler_captain"
+    }
+  ],
   "objects": [
-    { "id": "hw_feast", "objectId": "table_feast", "x": 5, "y": 3, "zOrder": 2, "offsetY": -7 },
-    { "id": "hw_candle", "objectId": "candelabra", "x": 6, "y": 5, "zOrder": 2, "offsetY": -6, "emitsLight": true, "lightColor": "#ffc660" },
-    { "id": "hw_barrel1", "objectId": "barrel", "x": 4, "y": 4, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_sack1", "objectId": "sack", "x": 4, "y": 5, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_anvil", "objectId": "anvil", "x": 20, "y": 2, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_wrack", "objectId": "weapon_rack", "x": 22, "y": 2, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_scrolls", "objectId": "table_scrolls", "x": 21, "y": 3, "zOrder": 2, "offsetY": -6 },
-    { "id": "hw_crate1", "objectId": "crate", "x": 12, "y": 15, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_barrel2", "objectId": "barrel", "x": 14, "y": 15, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_banner_l", "objectId": "banner_blue", "x": 11, "y": 7, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_banner_r", "objectId": "banner_blue", "x": 14, "y": 7, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_flower1", "objectId": "flower_bed", "x": 9, "y": 13, "zOrder": 0, "offsetY": 0 },
-    { "id": "hw_flower2", "objectId": "flower_bed", "x": 17, "y": 13, "zOrder": 0, "offsetY": 0 },
-    { "id": "hw_plant1", "objectId": "potted_plant", "x": 18, "y": 13, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_salt_lamp1", "objectId": "salt_lamp", "x": 9, "y": 7, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffd178" },
-    { "id": "hw_salt_lamp2", "objectId": "salt_lamp", "x": 11, "y": 14, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffd178" },
-    { "id": "hw_salt_lamp3", "objectId": "salt_lamp", "x": 15, "y": 14, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffd178" },
-    { "id": "hw_anchor", "objectId": "anchor_post", "x": 11, "y": 15, "zOrder": 1, "offsetY": 0 },
-    { "id": "hw_fish_rack", "objectId": "fish_rack", "x": 20, "y": 15, "zOrder": 1, "offsetY": 0 }
+    {
+      "id": "hw_feast",
+      "objectId": "table_feast",
+      "x": 5,
+      "y": 3,
+      "zOrder": 2,
+      "offsetY": -7
+    },
+    {
+      "id": "hw_candle",
+      "objectId": "candelabra",
+      "x": 6,
+      "y": 5,
+      "zOrder": 2,
+      "offsetY": -6,
+      "emitsLight": true,
+      "lightColor": "#ffc660"
+    },
+    {
+      "id": "hw_barrel1",
+      "objectId": "barrel",
+      "x": 4,
+      "y": 4,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_sack1",
+      "objectId": "sack",
+      "x": 4,
+      "y": 5,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_anvil",
+      "objectId": "anvil",
+      "x": 20,
+      "y": 2,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_wrack",
+      "objectId": "weapon_rack",
+      "x": 22,
+      "y": 2,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_scrolls",
+      "objectId": "table_scrolls",
+      "x": 21,
+      "y": 3,
+      "zOrder": 2,
+      "offsetY": -6
+    },
+    {
+      "id": "hw_crate1",
+      "objectId": "crate",
+      "x": 12,
+      "y": 15,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_barrel2",
+      "objectId": "barrel",
+      "x": 14,
+      "y": 15,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_banner_l",
+      "objectId": "banner_blue",
+      "x": 11,
+      "y": 7,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_banner_r",
+      "objectId": "banner_blue",
+      "x": 14,
+      "y": 7,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_flower1",
+      "objectId": "flower_bed",
+      "x": 9,
+      "y": 13,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_flower2",
+      "objectId": "flower_bed",
+      "x": 17,
+      "y": 13,
+      "zOrder": 0,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_plant1",
+      "objectId": "potted_plant",
+      "x": 18,
+      "y": 13,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_salt_lamp1",
+      "objectId": "salt_lamp",
+      "x": 9,
+      "y": 7,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffd178"
+    },
+    {
+      "id": "hw_salt_lamp2",
+      "objectId": "salt_lamp",
+      "x": 11,
+      "y": 14,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffd178"
+    },
+    {
+      "id": "hw_salt_lamp3",
+      "objectId": "salt_lamp",
+      "x": 15,
+      "y": 14,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffd178"
+    },
+    {
+      "id": "hw_anchor",
+      "objectId": "anchor_post",
+      "x": 11,
+      "y": 15,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_fish_rack",
+      "objectId": "fish_rack",
+      "x": 20,
+      "y": 15,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "hw_east_lamp1",
+      "objectId": "salt_lamp",
+      "x": 36,
+      "y": 9,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#ffbe66"
+    },
+    {
+      "id": "hw_east_lamp2",
+      "objectId": "salt_lamp",
+      "x": 41,
+      "y": 12,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#ffbe66"
+    },
+    {
+      "id": "hw_cove_rack",
+      "objectId": "fish_rack",
+      "x": 49,
+      "y": 28,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "hw_pier_anchor",
+      "objectId": "anchor_post",
+      "x": 40,
+      "y": 35,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    }
   ]
 }

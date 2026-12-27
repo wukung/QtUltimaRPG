@@ -12,7 +12,8 @@ class MapViewportWidget : public QWidget {
 public:
     explicit MapViewportWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent = nullptr);
 
-    QSize sizeHint() const override { return QSize(740, 560); }
+    QSize sizeHint() const override { return QSize(740, 642); }
+    QSize visibleTileSpan() const;
 
 signals:
     void tileHovered(const QString& description);
@@ -26,6 +27,8 @@ protected:
 private:
     struct GridMetrics {
         int tileSize = 48;
+        int viewCols = MIN_VIEW_COLS;
+        int viewRows = MIN_VIEW_ROWS;
         int gridW = 0;
         int gridH = 0;
         int originX = 0;
@@ -50,8 +53,8 @@ private:
     QPoint m_lastPlayerTile = QPoint(-1, -1);
     QPoint m_hoverTile = QPoint(-1, -1);
 
-    static constexpr int VIEW_COLS = 15;
-    static constexpr int VIEW_ROWS = 13;
+    static constexpr int MIN_VIEW_COLS = 15;
+    static constexpr int MIN_VIEW_ROWS = 13;
     static constexpr int FRAME_PAD = 9;
 };
 

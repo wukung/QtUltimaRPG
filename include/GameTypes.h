@@ -312,6 +312,10 @@ struct Monster {
     QString dropItemId;
     QString lookDescription;
     Direction facing = Direction::South;
+    int spawnX = -1;
+    int spawnY = -1;
+    int respawnTurns = 0; // 0 means never respawns (bosses / event spawns)
+    int deadTurns = 0;
 };
 
 struct MapObject {
@@ -410,6 +414,7 @@ struct MapZone {
 
     void setTile(int x, int y, TileType t) {
         if (!inBounds(x, y)) return;
+        ensureChunkLoaded(x / CHUNK_SIZE, y / CHUNK_SIZE); // or a later load would overwrite this change
         const int idx = y * width + x;
         tiles[idx] = t;
         if (!isOverlayTile(t)) {
@@ -431,6 +436,83 @@ struct MapZone {
             if (tileAt(nx, ny) == TileType::LowStoneWall) return true;
         }
         return false;
+    }
+
+    static constexpr int CHUNK_SIZE = 16;
+
+    // Finished tiles waiting to be copied into tiles/groundTiles chunk by chunk. Empty when nothing is deferred.
+    // Until its chunk is loaded a cell holds a placeholder, so whole-map scans must call ensureAllChunksLoaded().
+    QVector<TileType> sourceTiles;
+    QVector<TileType> sourceGround;
+    QSet<QPoint> loadedChunks;
+    QSet<QPoint> activeChunks;
+
+    // Call once the zone is complete: chunks are plain copies, so they cannot differ from a full load.
+    void deferChunks() {
+        const TileType placeholder = isDungeon ? TileType::DarkFloor : TileType::Grass;
+        sourceTiles = tiles;
+        sourceGround = groundTiles;
+        tiles.fill(placeholder);
+        groundTiles.fill(placeholder);
+        loadedChunks.clear();
+    }
+
+    bool isChunkLoaded(int cx, int cy) const {
+        return sourceTiles.isEmpty() || loadedChunks.contains(QPoint(cx, cy));
+    }
+
+    bool isTileInActiveChunk(int x, int y) const {
+        if (!inBounds(x, y)) return false;
+        if (activeChunks.isEmpty()) return true;
+        return activeChunks.contains(QPoint(x / CHUNK_SIZE, y / CHUNK_SIZE));
+    }
+
+    void ensureChunkLoaded(int cx, int cy) {
+        if (sourceTiles.isEmpty()) return;
+        const int maxCx = (width - 1) / CHUNK_SIZE;
+        const int maxCy = (height - 1) / CHUNK_SIZE;
+        if (cx < 0 || cy < 0 || cx > maxCx || cy > maxCy) return;
+        const QPoint key(cx, cy);
+        if (loadedChunks.contains(key)) return;
+        loadedChunks.insert(key);
+        const int x0 = cx * CHUNK_SIZE;
+        const int y0 = cy * CHUNK_SIZE;
+        const int x1 = qMin(width - 1, x0 + CHUNK_SIZE - 1);
+        const int y1 = qMin(height - 1, y0 + CHUNK_SIZE - 1);
+        for (int y = y0; y <= y1; ++y) {
+            for (int x = x0; x <= x1; ++x) {
+                const int idx = y * width + x;
+                tiles[idx] = sourceTiles[idx];
+                groundTiles[idx] = sourceGround[idx];
+            }
+        }
+    }
+
+    void ensureAllChunksLoaded() {
+        if (sourceTiles.isEmpty()) return;
+        const int maxCx = (width - 1) / CHUNK_SIZE;
+        const int maxCy = (height - 1) / CHUNK_SIZE;
+        for (int cy = 0; cy <= maxCy; ++cy) {
+            for (int cx = 0; cx <= maxCx; ++cx) {
+                ensureChunkLoaded(cx, cy);
+            }
+        }
+    }
+
+    void updateActiveChunks(int centerX, int centerY, int radiusChunks = 1) {
+        if (width <= 0 || height <= 0) return;
+        const int maxCx = (width - 1) / CHUNK_SIZE;
+        const int maxCy = (height - 1) / CHUNK_SIZE;
+        const int pcx = qBound(0, centerX / CHUNK_SIZE, maxCx);
+        const int pcy = qBound(0, centerY / CHUNK_SIZE, maxCy);
+        QSet<QPoint> nextActive;
+        for (int cy = qMax(0, pcy - radiusChunks); cy <= qMin(maxCy, pcy + radiusChunks); ++cy) {
+            for (int cx = qMax(0, pcx - radiusChunks); cx <= qMin(maxCx, pcx + radiusChunks); ++cx) {
+                ensureChunkLoaded(cx, cy);
+                nextActive.insert(QPoint(cx, cy));
+            }
+        }
+        activeChunks = nextActive;
     }
 
     bool isExplored(int x, int y) const {

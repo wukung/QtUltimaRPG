@@ -20,6 +20,7 @@ public:
     const MapZone& currentZone() const;
     MapZone& currentZoneMutable();
     QString currentZoneId() const { return m_currentZoneId; }
+    int loadedZoneCount() const { return m_zones.size(); }
     int playerX() const { return m_playerX; }
     int playerY() const { return m_playerY; }
     Direction playerFacing() const { return m_facing; }
@@ -133,6 +134,10 @@ private:
     void activateSevenStarPillar(int x, int y);
     void activatePuzzleTile(int x, int y, const QString& puzzleId);
     void processMonsterTurns();
+    void tickMonsterRespawns();
+    // Returns nullptr if the zone does not exist or its file cannot be read.
+    MapZone* ensureZoneLoaded(const QString& zoneId);
+    void applyStateHooksForZone(MapZone& zone, bool movePositions);
     void handleMonsterDefeat(Monster& monster);
     void resolveDefeatEvents();
     void damageMonster(Monster& monster, int damage, const QString& sourceLabel);
@@ -145,7 +150,6 @@ private:
     void returnUnusableGear(Character& ch, bool beforeCasterRules);
     void moveNpcBesideTile(MapZone& zone, NPC& npc, const QVector<QPoint>& offsets,
                            const QString& newSpriteId, const QString& npcState);
-    void applyStateHooks(bool movePositions);
     bool isPathClear(int x0, int y0, int x1, int y1) const;
     bool canPlayerReach(int tx, int ty) const;
     NPC* findNpcByIdMutable(const QString& npcId);
@@ -157,6 +161,7 @@ private:
 
     QString m_locale;
     StoryData m_story;
+    QStringList m_knownZoneIds;
     QMap<QString, MapZone> m_zones;
     QMap<QString, Item> m_itemDb;
     QMap<SpellId, Spell> m_spellDb;

@@ -11,11 +11,30 @@
         {
           "requireItem": "dragonfire_ale",
           "actions": [
-            { "type": "removeItem", "targetId": "dragonfire_ale", "qty": 1 },
-            { "type": "setFlag", "targetId": "aldous_taught" },
-            { "type": "completeQuest", "targetId": "q_ale" },
-            { "type": "learnSpell", "targetId": "AstralSlash", "partyIndex": 0, "selectSpell": true },
-            { "type": "floating", "textKey": "aldous_learned_floating", "color": "#7ee0ff" }
+            {
+              "type": "removeItem",
+              "targetId": "dragonfire_ale",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "aldous_taught"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_ale"
+            },
+            {
+              "type": "learnSpell",
+              "targetId": "AstralSlash",
+              "partyIndex": 0,
+              "selectSpell": true
+            },
+            {
+              "type": "floating",
+              "textKey": "aldous_learned_floating",
+              "color": "#7ee0ff"
+            }
           ],
           "replyKey": "teach_astral_slash"
         }
@@ -28,10 +47,25 @@
         {
           "forbidFlag": "got_elixir",
           "actions": [
-            { "type": "setFlag", "targetId": "got_elixir" },
-            { "type": "addItem", "targetId": "dawnstar_elixir", "qty": 1 },
-            { "type": "recruit", "targetId": "lyra" },
-            { "type": "spawnMonster", "targetId": "mv_ambush", "zoneId": "mistveil", "onceFlag": "mistveil_ambush" }
+            {
+              "type": "setFlag",
+              "targetId": "got_elixir"
+            },
+            {
+              "type": "addItem",
+              "targetId": "dawnstar_elixir",
+              "qty": 1
+            },
+            {
+              "type": "recruit",
+              "targetId": "lyra"
+            },
+            {
+              "type": "spawnMonster",
+              "targetId": "mv_ambush",
+              "zoneId": "mistveil",
+              "onceFlag": "mistveil_ambush"
+            }
           ],
           "replyKey": "give_elixir"
         },
@@ -48,7 +82,10 @@
         {
           "forbidFlag": "lyra_joined",
           "actions": [
-            { "type": "recruit", "targetId": "lyra" }
+            {
+              "type": "recruit",
+              "targetId": "lyra"
+            }
           ],
           "replyKey": "join_party"
         },
@@ -69,17 +106,46 @@
         {
           "requireItem": "dawnstar_elixir",
           "actions": [
-            { "type": "removeItem", "targetId": "dawnstar_elixir", "qty": 1 },
-            { "type": "setFlag", "targetId": "marta_cured" },
+            {
+              "type": "removeItem",
+              "targetId": "dawnstar_elixir",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "marta_cured"
+            },
             {
               "type": "moveNpcBesideTile",
               "spriteId": "innkeeper",
               "npcState": "cured",
-              "offsets": [[1, 0], [0, -1], [0, 1]]
+              "offsets": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  -1
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
             },
-            { "type": "completeQuest", "targetId": "q_marta" },
-            { "type": "fullHealParty" },
-            { "type": "floating", "textKey": "marta_cured_floating", "color": "#78f6b2" }
+            {
+              "type": "completeQuest",
+              "targetId": "q_marta"
+            },
+            {
+              "type": "fullHealParty"
+            },
+            {
+              "type": "floating",
+              "textKey": "marta_cured_floating",
+              "color": "#78f6b2"
+            }
           ],
           "replyKey": "cured"
         }
@@ -92,8 +158,15 @@
         {
           "forbidFlag": "seraphina_duel_won",
           "actions": [
-            { "type": "spawnMonsterAtNpc", "targetId": "duel_seraphina", "hideNpc": true },
-            { "type": "setCombatMode", "enabled": true }
+            {
+              "type": "spawnMonsterAtNpc",
+              "targetId": "duel_seraphina",
+              "hideNpc": true
+            },
+            {
+              "type": "setCombatMode",
+              "enabled": true
+            }
           ],
           "replyKey": "start_duel",
           "logColor": "#8f2626",
@@ -108,7 +181,10 @@
         {
           "forbidFlag": "pippa_joined",
           "actions": [
-            { "type": "recruit", "targetId": "pippa" }
+            {
+              "type": "recruit",
+              "targetId": "pippa"
+            }
           ],
           "replyKey": "join_party"
         }
@@ -125,11 +201,29 @@
         {
           "requireItem": "roast_chicken",
           "actions": [
-            { "type": "removeItem", "targetId": "roast_chicken", "qty": 1 },
-            { "type": "setFlag", "targetId": "snow_arbao_fed" },
-            { "type": "completeQuest", "targetId": "q_snow_arbao" },
-            { "type": "addItem", "targetId": "syndicator_dagger", "qty": 1 },
-            { "type": "floating", "textKey": "snow_arbao_floating", "color": "#ffd65c" }
+            {
+              "type": "removeItem",
+              "targetId": "roast_chicken",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "snow_arbao_fed"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_snow_arbao"
+            },
+            {
+              "type": "addItem",
+              "targetId": "syndicator_dagger",
+              "qty": 1
+            },
+            {
+              "type": "floating",
+              "textKey": "snow_arbao_floating",
+              "color": "#ffd65c"
+            }
           ],
           "replyKey": "fed_thanks"
         }
@@ -146,11 +240,29 @@
         {
           "requireItem": "bronze_hairpin",
           "actions": [
-            { "type": "removeItem", "targetId": "bronze_hairpin", "qty": 1 },
-            { "type": "setFlag", "targetId": "snow_got_invitation" },
-            { "type": "completeQuest", "targetId": "q_snow_ruins" },
-            { "type": "addItem", "targetId": "hero_invitation", "qty": 1 },
-            { "type": "floating", "textKey": "snow_invitation_floating", "color": "#96f0ff" }
+            {
+              "type": "removeItem",
+              "targetId": "bronze_hairpin",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "snow_got_invitation"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_snow_ruins"
+            },
+            {
+              "type": "addItem",
+              "targetId": "hero_invitation",
+              "qty": 1
+            },
+            {
+              "type": "floating",
+              "textKey": "snow_invitation_floating",
+              "color": "#96f0ff"
+            }
           ],
           "replyKey": "give_invitation"
         }
@@ -177,13 +289,404 @@
         {
           "requireFlag": "oldpine_chief_defeated",
           "actions": [
-            { "type": "setFlag", "targetId": "snow_alchemist_rewarded" },
-            { "type": "completeQuest", "targetId": "q_snow_alchemist" },
-            { "type": "addItem", "targetId": "silver_sword", "qty": 1 },
-            { "type": "fullHealParty" },
-            { "type": "floating", "textKey": "snow_silversword_floating", "color": "#7ee0ff" }
+            {
+              "type": "setFlag",
+              "targetId": "snow_alchemist_rewarded"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_snow_alchemist"
+            },
+            {
+              "type": "addItem",
+              "targetId": "silver_sword",
+              "qty": 1
+            },
+            {
+              "type": "fullHealParty"
+            },
+            {
+              "type": "floating",
+              "textKey": "snow_silversword_floating",
+              "color": "#7ee0ff"
+            }
           ],
           "replyKey": "reward_silver_sword"
+        }
+      ]
+    },
+    {
+      "trigger": "hw_warden",
+      "topic": "smugglers",
+      "branches": [
+        {
+          "requireFlag": "hw_smugglers_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "smuggler_ledger",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "smuggler_ledger",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "hw_smugglers_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_harbor_smugglers"
+            },
+            {
+              "type": "addItem",
+              "targetId": "snow_buckler",
+              "qty": 1
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#ffd65c"
+            }
+          ],
+          "replyKey": "reward_ledger"
+        }
+      ]
+    },
+    {
+      "trigger": "mv_bellkeeper",
+      "topic": "clapper",
+      "branches": [
+        {
+          "requireFlag": "mv_bell_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "cracked_moon_clapper",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "cracked_moon_clapper",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "mv_bell_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_mistveil_bell"
+            },
+            {
+              "type": "addItem",
+              "targetId": "lunar_jade_ring",
+              "qty": 1
+            },
+            {
+              "type": "addItem",
+              "targetId": "mana_potion",
+              "qty": 3
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#7ee0ff"
+            }
+          ],
+          "replyKey": "reward_clapper"
+        }
+      ]
+    },
+    {
+      "trigger": "ic_captain",
+      "topic": "banner",
+      "branches": [
+        {
+          "requireFlag": "ic_bounty_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "garrison_banner",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "garrison_banner",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "ic_bounty_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_ironcrest_bounty"
+            },
+            {
+              "type": "addItem",
+              "targetId": "knight_longsword",
+              "qty": 1
+            },
+            {
+              "type": "fullHealParty"
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#ffd65c"
+            }
+          ],
+          "replyKey": "reward_banner"
+        }
+      ]
+    },
+    {
+      "trigger": "ic_courier",
+      "topic": "dispatch",
+      "branches": [
+        {
+          "requireFlag": "ic_courier_done",
+          "replyKey": "already_done"
+        },
+        {
+          "forbidFlag": "got_sealed_dispatch",
+          "actions": [
+            {
+              "type": "setFlag",
+              "targetId": "got_sealed_dispatch"
+            },
+            {
+              "type": "addItem",
+              "targetId": "sealed_dispatch",
+              "qty": 1
+            }
+          ],
+          "replyKey": "give_dispatch"
+        },
+        {
+          "requireFlag": "got_sealed_dispatch",
+          "replyKey": "remind_dispatch"
+        }
+      ]
+    },
+    {
+      "trigger": "snow_postmaster",
+      "topic": "dispatch",
+      "branches": [
+        {
+          "requireFlag": "ic_courier_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "sealed_dispatch",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "sealed_dispatch",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "ic_courier_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_ironcrest_courier"
+            },
+            {
+              "type": "addItem",
+              "targetId": "snow_leather_armor",
+              "qty": 1
+            },
+            {
+              "type": "addItem",
+              "targetId": "snow_ginseng_pill",
+              "qty": 2
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#78f6b2"
+            }
+          ],
+          "replyKey": "receive_dispatch"
+        }
+      ]
+    },
+    {
+      "trigger": "ww_hermit",
+      "topic": "seed",
+      "branches": [
+        {
+          "requireFlag": "ww_druid_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "heartwood_seed",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "heartwood_seed",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "ww_druid_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_woods_druid_shrine"
+            },
+            {
+              "type": "addItem",
+              "targetId": "verdant_staff",
+              "qty": 1
+            },
+            {
+              "type": "addItem",
+              "targetId": "amber_leaf_ring",
+              "qty": 1
+            },
+            {
+              "type": "fullHealParty"
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#70f48a"
+            }
+          ],
+          "replyKey": "reward_seed"
+        }
+      ]
+    },
+    {
+      "trigger": "sp_archivist",
+      "topic": "codex",
+      "branches": [
+        {
+          "requireFlag": "sp_grimoire_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "astral_codex",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "astral_codex",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "sp_grimoire_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_spire_grimoire"
+            },
+            {
+              "type": "addItem",
+              "targetId": "astral_scepter",
+              "qty": 1
+            },
+            {
+              "type": "addItem",
+              "targetId": "mana_potion",
+              "qty": 3
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#96f0ff"
+            }
+          ],
+          "replyKey": "reward_codex"
+        }
+      ]
+    },
+    {
+      "trigger": "snow_garrison",
+      "topic": "trial",
+      "branches": [
+        {
+          "requireFlag": "snow_trial_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "iron_sect_token",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "iron_sect_token",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "snow_trial_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_snow_martial_trial"
+            },
+            {
+              "type": "addItem",
+              "targetId": "slasher_sword",
+              "qty": 1
+            },
+            {
+              "type": "addItem",
+              "targetId": "brass_helmet",
+              "qty": 1
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#ffd65c"
+            }
+          ],
+          "replyKey": "reward_trial"
+        }
+      ]
+    },
+    {
+      "trigger": "snow_miller",
+      "topic": "beads",
+      "branches": [
+        {
+          "requireFlag": "snow_mill_done",
+          "replyKey": "already_done"
+        },
+        {
+          "requireItem": "jade_prayer_bead",
+          "actions": [
+            {
+              "type": "removeItem",
+              "targetId": "jade_prayer_bead",
+              "qty": 1
+            },
+            {
+              "type": "setFlag",
+              "targetId": "snow_mill_done"
+            },
+            {
+              "type": "completeQuest",
+              "targetId": "q_snow_mill_ghost"
+            },
+            {
+              "type": "addItem",
+              "targetId": "white_silk_robe",
+              "qty": 1
+            },
+            {
+              "type": "fullHealParty"
+            },
+            {
+              "type": "floating",
+              "textKey": "q_done_floating",
+              "color": "#96f0ff"
+            }
+          ],
+          "replyKey": "reward_beads"
         }
       ]
     }
@@ -192,45 +695,162 @@
     {
       "bossTag": "seraphina_duel",
       "actions": [
-        { "type": "setFlag", "targetId": "seraphina_duel_won" },
-        { "type": "recruit", "targetId": "seraphina" }
+        {
+          "type": "setFlag",
+          "targetId": "seraphina_duel_won"
+        },
+        {
+          "type": "recruit",
+          "targetId": "seraphina"
+        }
       ]
     },
     {
       "bossTag": "serpent_warden",
       "actions": [
-        { "type": "setFlag", "targetId": "serpent_defeated" },
-        { "type": "completeQuest", "targetId": "q_woods" },
-        { "type": "log", "textKey": "boss_serpent_defeated", "color": "#2f6b48" }
+        {
+          "type": "setFlag",
+          "targetId": "serpent_defeated"
+        },
+        {
+          "type": "completeQuest",
+          "targetId": "q_woods"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_serpent_defeated",
+          "color": "#2f6b48"
+        }
       ]
     },
     {
       "bossTag": "inquisitor_archon",
       "actions": [
-        { "type": "setFlag", "targetId": "archon_defeated" },
-        { "type": "completeQuest", "targetId": "q_spire" },
-        { "type": "log", "textKey": "boss_archon_defeated", "color": "#2f6b48" }
+        {
+          "type": "setFlag",
+          "targetId": "archon_defeated"
+        },
+        {
+          "type": "completeQuest",
+          "targetId": "q_spire"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_archon_defeated",
+          "color": "#2f6b48"
+        }
       ]
     },
     {
       "bossTag": "malakor",
       "actions": [
-        { "type": "setFlag", "targetId": "malakor_defeated" },
-        { "type": "log", "textKey": "boss_malakor_defeated", "color": "#7a2a1e" }
+        {
+          "type": "setFlag",
+          "targetId": "malakor_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_malakor_defeated",
+          "color": "#7a2a1e"
+        }
       ]
     },
     {
       "bossTag": "leviathan",
       "actions": [
-        { "type": "setFlag", "targetId": "leviathan_defeated" },
-        { "type": "log", "textKey": "boss_leviathan_defeated", "color": "#25537a" }
+        {
+          "type": "setFlag",
+          "targetId": "leviathan_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_leviathan_defeated",
+          "color": "#25537a"
+        }
       ]
     },
     {
       "bossTag": "oldpine_chief",
       "actions": [
-        { "type": "setFlag", "targetId": "oldpine_chief_defeated" },
-        { "type": "log", "textKey": "boss_oldpine_chief_defeated", "color": "#2f6b48" }
+        {
+          "type": "setFlag",
+          "targetId": "oldpine_chief_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_oldpine_chief_defeated",
+          "color": "#2f6b48"
+        }
+      ]
+    },
+    {
+      "bossTag": "smuggler_captain",
+      "actions": [
+        {
+          "type": "setFlag",
+          "targetId": "smuggler_captain_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_smuggler_defeated",
+          "color": "#875d12"
+        }
+      ]
+    },
+    {
+      "bossTag": "marauder_captain",
+      "actions": [
+        {
+          "type": "setFlag",
+          "targetId": "marauder_captain_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_marauder_defeated",
+          "color": "#875d12"
+        }
+      ]
+    },
+    {
+      "bossTag": "broodmother",
+      "actions": [
+        {
+          "type": "setFlag",
+          "targetId": "broodmother_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_broodmother_defeated",
+          "color": "#875d12"
+        }
+      ]
+    },
+    {
+      "bossTag": "oldpine_lieutenant",
+      "actions": [
+        {
+          "type": "setFlag",
+          "targetId": "oldpine_lieutenant_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_lieutenant_defeated",
+          "color": "#875d12"
+        }
+      ]
+    },
+    {
+      "bossTag": "tiger_king",
+      "actions": [
+        {
+          "type": "setFlag",
+          "targetId": "tiger_king_defeated"
+        },
+        {
+          "type": "log",
+          "textKey": "boss_tiger_king_defeated",
+          "color": "#875d12"
+        }
       ]
     }
   ],
@@ -287,7 +907,10 @@
     }
   ],
   "victory": {
-    "requiredFlags": ["malakor_defeated", "leviathan_defeated"],
+    "requiredFlags": [
+      "malakor_defeated",
+      "leviathan_defeated"
+    ],
     "completeQuest": "q_eclipse",
     "logKey": "victory_banner",
     "logColor": "#875d12"
@@ -299,7 +922,20 @@
       "npcId": "marta",
       "spriteId": "innkeeper",
       "npcState": "cured",
-      "besideOffsets": [[1, 0], [0, -1], [0, 1]]
+      "besideOffsets": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
     }
   ],
   "zoneEnterEvents": [
@@ -307,15 +943,26 @@
       "zoneId": "sunken_temple",
       "forbidFlag": "pippa_joined",
       "actions": [
-        { "type": "log", "textKey": "enter_sunken_temple_pippa", "color": "#2f6b48" }
+        {
+          "type": "log",
+          "textKey": "enter_sunken_temple_pippa",
+          "color": "#2f6b48"
+        }
       ]
     },
     {
       "zoneId": "snow_town",
       "forbidFlag": "snow_town_entered",
       "actions": [
-        { "type": "setFlag", "targetId": "snow_town_entered" },
-        { "type": "log", "textKey": "enter_snow_town", "color": "#25537a" }
+        {
+          "type": "setFlag",
+          "targetId": "snow_town_entered"
+        },
+        {
+          "type": "log",
+          "textKey": "enter_snow_town",
+          "color": "#25537a"
+        }
       ]
     }
   ]

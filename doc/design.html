@@ -19,7 +19,7 @@
       <div class="meta-strip">
         <span class="badge">引擎：Qt 6.12 Widgets + QPainter</span>
         <span class="badge">語言：C++17 / CMake</span>
-        <span class="badge">視角：15×13 3/4 斜角像素視窗（48×48 原生解析度）</span>
+        <span class="badge">視角：至少 15×13 的 3/4 斜角像素視窗（48×48 原生解析度）</span>
         <span class="badge">測試：Qt Test (ctest)</span>
         <span class="badge">路徑：~/workspace/Qt/QtUltimaRPG</span>
       </div>
@@ -237,7 +237,7 @@
         <h2><span class="sec-num">03</span>Ultima VI 視覺與介面模擬設計</h2>
         <p>
           主視窗採經典 <strong>1220×760</strong> 雙欄不對稱復古比例：頂部為自繪「太陽與雙月渾天日晷」、即時語言切換選單（<code>繁體中文 / English</code>）與系統按鈕；
-          左側 62% 為 <strong>15×13 地塊的 3/4 斜角精細視窗（48×48 原生圖塊 + 雕石鍛銅外框）</strong>，
+          左側 62% 為 <strong>至少 15×13 地塊的 3/4 斜角精細視窗（48×48 原生圖塊 + 雕石鍛銅外框；視窗放大時顯示更多地塊）</strong>，
           右側 38% 由上而下依序堆疊「隊伍與裝備 / 法術 / 任務與小地圖」三分頁面板、
           「2×5 十動詞圖示指令列」及「羊皮紙卷軸與關鍵字對話區」。
         </p>
@@ -285,7 +285,7 @@
             <!-- Light radius overlay illustration -->
             <circle cx="306" cy="298" r="145" fill="none" stroke="#f0c766" stroke-width="1.5" stroke-dasharray="6,5" opacity="0.7" />
             <text x="306" y="114" text-anchor="middle" fill="#f7e2b2" font-size="13" font-weight="bold">
-              左側 62% · MapViewportWidget (15×13 地塊 / 3/4 斜角投影)
+              左側 62% · MapViewportWidget (15×13 地塊起 / 3/4 斜角投影)
             </text>
             <text x="306" y="514" text-anchor="middle" fill="#dcebf7" font-size="12">
               四幀水火動畫 · 地面陰影 · 視線射線遮蔽 (LOS) · 懸浮傷害數字 · 法術光環
@@ -491,9 +491,9 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>—（起始安全港）</td></tr>
+            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>山野豬、深淵巨螯蟹、老松寨土匪、走私首領（東側新區；村內安全）</td></tr>
             <tr><td>霧紗聖島</td><td>月露草地 (<code>MoonGrass</code>)</td><td>月輝銀柳 (<code>MoonWillow</code>)</td><td>白玉聖殿壁 (<code>MarbleWall</code>)、發光月蓮</td><td>荊棘妖精、月霧幽螢 (<code>mist_wisp</code>)</td></tr>
-            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）</td></tr>
+            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）、山野豬、老松寨土匪、蝕月護教騎士（南疆荒原）</td></tr>
             <tr><td>低語之森與月井洞窟</td><td>幽林苔地 (<code>MossFloor</code>)、暗石地</td><td>松樹、橡樹</td><td>螢光菇叢、鐘乳石筍、火盆</td><td>荒原惡狼、幽林巨蛛、月井黏怪、蛇妖守衛</td></tr>
             <tr><td>鎮魔高塔</td><td>黑曜星紋地 (<code>ObsidianFloor</code>)</td><td>—</td><td>黃金星象儀 (<code>astral_orrery</code>)、七星柱</td><td>地宮怨靈、石像魔、星紋傀儡守衛、蝕月大執事</td></tr>
             <tr><td>蝕月古神殿</td><td>海蝕古殿石 (<code>SunkenFloor</code>)</td><td>深海紅珊瑚</td><td>蝕月方尖碑 (<code>abyssal_obelisk</code>)、古祭壇</td><td>蝕月護教騎士、深淵巨螯蟹、馬拉科爾、深淵海獸</td></tr>
@@ -592,7 +592,7 @@
             <rect x="645" y="24" width="305" height="232" rx="6" fill="#24201b" stroke="#7aa3c7" stroke-width="2" />
             <text x="797" y="48" text-anchor="middle" fill="#b4d6f4" font-size="13" font-weight="bold">MainWindow（Qt Widgets 視圖層）</text>
             <rect x="665" y="62" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
-            <text x="797" y="85" text-anchor="middle" fill="#f4e2bc" font-size="11">MapViewportWidget（15×13 渲染 + 光影）</text>
+            <text x="797" y="85" text-anchor="middle" fill="#f4e2bc" font-size="11">MapViewportWidget（15×13 起 + 光影）</text>
             <rect x="665" y="108" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
             <text x="797" y="131" text-anchor="middle" fill="#f4e2bc" font-size="11">StatusPanelWidget（隊伍與裝備 / 法術 / 任務）</text>
             <rect x="665" y="154" width="265" height="36" rx="3" fill="#33261b" stroke="#a68142" />
@@ -610,6 +610,14 @@
           </svg>
           <div class="diagram-caption">圖 3：QtUltimaRPG 核心靜態庫與 Widgets 介面 Signal / Slot 架構</div>
         </div>
+
+        <h3>按需載入、重生與地圖尺寸</h3>
+        <ul>
+          <li><strong>區域</strong>：<code>GameEngine::ensureZoneLoaded</code> 在首次進入、讀檔或劇情事件需要時才載入地圖。載入失敗時傳送不會發生，玩家留在原地。</li>
+          <li><strong>區塊</strong>：<code>MapZone</code> 先建好整張地圖，再以 16×16 區塊逐步填入主角周圍 3×3 區塊；載入後不會卸下。尚未載入的格子只有暫代地塊，因此掃描整張地圖前要先呼叫 <code>ensureAllChunksLoaded()</code>。只有作用中區塊內的怪物會行動。</li>
+          <li><strong>重生</strong>：非首領的地圖怪物倒下後，經過 <code>respawnTurns</code> 回合（預設 45）且主角距離出生點至少 8 格時，在出生點滿血重生，並會再次給予經驗、金幣與掉落物。只有移動、攻擊與施法會推進計時，紮營不會。首領與劇情事件生成的怪物不重生。</li>
+          <li><strong>存檔</strong>：每張地圖記錄寬度。尺寸與目前地圖不同時，地塊只接回探索範圍、門與機關狀態，不套用舊地形；寶箱、地上物品、NPC 是否出現與怪物狀態照常接回。</li>
+        </ul>
 
         <h3>外部資料與多語言架構（data/）</h3>
         <p>
@@ -673,15 +681,15 @@
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>
-              <td>驗證地塊存檔數值不變、七張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通（含鐵冠城北門與雪亭鎮雙向通路）、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板、樹木底下與周圍地面一致、火把底下與相鄰牆面同材質、裝飾物不嵌在牆或樹上，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
+              <td>驗證地塊存檔數值不變、七張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通（含鐵冠城北門與雪亭鎮雙向通路）、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板、樹木底下與周圍地面一致、火把底下與相鄰牆面同材質、裝飾物不嵌在牆或樹上，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、所有 NPC、怪物、寶箱與門都走得到（傳送門與 NPC 視為阻擋）、告示牌立在告示牌地塊上、id 不重複、傳送門往返落點相鄰、逐區塊載入與完整載入結果相同、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，以及 Boss 擊敗事件新增怪物與隊員。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，Boss 擊敗事件新增怪物與隊員、野怪重生而劇情怪物不重生、傳送到缺少的地圖時留在原地、相距很遠的機關，以及在未造訪區域生成怪物。</td>
             </tr>
             <tr>
               <td><code>tst_savegame.cpp</code></td>
-              <td>驗證 JSON 存讀檔、比武與伏擊途中的存檔、存檔失敗時保留舊檔、開新遊戲與讀檔時結束對話、跨語言讀檔、缺少存檔地圖時的起點，以及舊存檔相容（地圖修正、望港村水池、鐵冠城北門與施法者裝備）。</td>
+              <td>驗證 JSON 存讀檔、比武與伏擊途中的存檔、存檔失敗時保留舊檔、開新遊戲與讀檔時結束對話、跨語言讀檔、缺少存檔地圖時的起點，以及舊存檔相容（地圖修正、望港村水池、鐵冠城北門、施法者裝備，以及 v1.0.6 以前較小的地圖，含一份 v1.0.6 實際產生的存檔）。</td>
             </tr>
             <tr>
               <td><code>tst_snowtown.cpp</code></td>
@@ -689,7 +697,7 @@
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
-              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見、高物上半部可點選，以及臥床的瑪塔保留任務標記。</td>
+              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見、高物上半部可點選、臥床的瑪塔保留任務標記、視窗放大時顯示更多格且點選正確，以及觀察看不見的格子不透露內容。</td>
             </tr>
             <tr>
               <td><code>tst_mainwindow.cpp</code></td>

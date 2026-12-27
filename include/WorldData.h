@@ -33,6 +33,9 @@ QVector<Character> createInitialParty(const QString& locale);
 QVector<QuestEntry> createInitialQuests();
 QVector<QuestEntry> createInitialQuests(const QString& locale);
 
+QStringList listZoneIds();
+MapZone loadZone(const QString& zoneId, const QString& locale = QString(), bool deferChunks = false);
+
 QMap<QString, MapZone> createWorldMaps();
 QMap<QString, MapZone> createWorldMaps(const QString& locale);
 

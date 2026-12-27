@@ -3,40 +3,104 @@
   "isDungeon": false,
   "baseLightRadius": 9,
   "rows": [
-    "#############OO#############",
-    "#..RRRRRR..cccccc..RRRRRR..#",
-    "#..HwwwwH..cccccc..HwwwCH..#",
-    "#..Hw==wH..cccccc..HwBBwH..#",
-    "#..H+HHHH..cccccc..HHH+HH..#",
-    "#..::::::.!cccccc..::::::..#",
-    "#..cccccc##cccccc##cccccc..#",
-    "#..cccccc#srrrrrrs#cccccc..#",
-    "#..cccccc#srrrrrrs#cccccc..#",
-    ":::::::::+srrrrrrs+:::::::::",
-    "O::::::::csrrrrrrsc::::::::O",
-    ":::::::::+srrrrrrs+:::::::::",
-    "#..cccccc#srrrrrrs#cccccc..#",
-    "#..cccccc#ssssssss#cccccc..#",
-    "#..cccccc####++####cccccc..#",
-    "#..::::::..:c**c:..::::::..#",
-    "#..y.::::..cccccc..::::.y..#",
-    "#....::::..::::::..::::....#",
-    "#..f.::::..:!::::..::::.f..#",
-    "#..........................#",
-    "#..yy..................yy..#",
-    "############################"
+    "#############OO#############################################",
+    "#..RRRRRR..cccccc..RRRRRR..#...............................#",
+    "#..HwwwwH..cccccc..HwwwCH..#...............................#",
+    "#..Hw==wH..cccccc..HwBBwH..#..y...........y..UUUUUUUUUUU...#",
+    "#..H+HHHH..cccccc..HHH+HH..#.ccccccccccccccc.###########...#",
+    "#..::::::.!cccccc..::::::..#.ccccccccccccccc.#isssssssi#...#",
+    "#..cccccc##cccccc##cccccc..#.ccccccccccccccc.#sssssssss#...#",
+    "#..cccccc#srrrrrrs#cccccc..#.ccccccccccccccc.#sssssssss#...#",
+    "#..cccccc#srrrrrrs#cccccc..#.ccccccccccccccc.####//#####...#",
+    ":::::::::+srrrrrrs+:::::::cc.ccccccccccccccc.............cc#",
+    "O::::::::csrrrrrrsc:::::::cc.ccccccccccccccc.............ccO",
+    ":::::::::+srrrrrrs+:::::::cc.ccccccccccccccc.............cc#",
+    "#..cccccc#srrrrrrs#cccccc..#.ccccccccccccccc...............#",
+    "#..cccccc#ssssssss#cccccc..#.ccRRRRRRRRccccc...............#",
+    "#..cccccc####++####cccccc..#.cc########ccccc...............#",
+    "#..::::::..:c**c:..::::::..#.cc#w==www#ccccc............y..#",
+    "#..y.::::..cccccc..::::.y..#.cc#wwwwww#ccccc...............#",
+    "#....::::..::::::..::::....#.cc###/####cccyc...............#",
+    "#..f.::::..:!::::..::::.f..#:::ccccccccccccc...............#",
+    "#..........................#:::........................y...#",
+    "#..yy..................yy..#:::............................#",
+    "############################:::!...........................#",
+    "############################:::#############################",
+    "#...........................:::............................#",
+    "#...........P...............:::..................P.........#",
+    "#...,,,,,,,,,,,,,,,,,,,.....:::.....,,,,,,,,,,,,,,,,,,,....#",
+    "#...,P,,,,,,,,,,,,,,,,,.....:::.....,,,,P,,,,,,,,,,,,,,....#",
+    "#...,,,,,,,,,,,,,,,,,,,.....:::.....,,,,,,,,,,,,,,,,,,,....#",
+    "#...,,,,,,,,,,,,,,,P,,,.....:::.....,,,,,,,,,,,,,,,,,,P....#",
+    "#...,,,,,,,,,,,,,,,,,,,.....:::.....,,,,,,,,,,,,,,,,,,,....#",
+    "#...,,,,,,,,,,,,,,,,,,,.....:::.....,,,,,,,,,,,,,,,,,,,....#",
+    "#...........................:::............................#",
+    "#.......:::::::::::::::::::::::::::::::::::::::::::::......#",
+    "#.......:::::::::::::::::::::::::::::::::::::::::::::......#",
+    "#...........................:::............................#",
+    "#...........................:::............................#",
+    "#.....,,,,,,,,,,,,,,,,,,,...:::....,,,,,,,,,,,,,,,,,,,,....#",
+    "#.....,,,,,,,,,,,,,,,,,,,...:::....,,,,,,,,,,,,,,,,,,,,....#",
+    "#.....,,P,,,,,,,,,,,,,,,,...:::....,,,,,,,,,,,,,,,,P,,,....#",
+    "#.....,,,,,,,,,,,,,,,,,,,...:::....,,,,P,,,,,,,,,C,,,,,....#",
+    "#.....,,,,C,,,,,,,P,,,,,,...:::....,,,,,,,,,,,,,,,,,,,,....#",
+    "#.....,,,,,,,,,,,,,,,,,,,...:::....,,,,,,,,,,,,,,,,,,,,....#",
+    "#.....,,,,,,,,,,,,,,,,,,,..........,,,,,,,,,,,,,,,,,,,,....#",
+    "#..........................................................#",
+    "#..........................................................#",
+    "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
   ],
   "tileOverrides": [
-    { "x": 0, "y": 10, "tile": "Portal" },
-    { "x": 27, "y": 10, "tile": "Portal" },
-    { "x": 1, "y": 10, "tile": "Path" },
-    { "x": 26, "y": 10, "tile": "Path" },
-    { "x": 9, "y": 9, "tile": "DoorOpen" },
-    { "x": 18, "y": 9, "tile": "DoorOpen" },
-    { "x": 9, "y": 11, "tile": "DoorOpen" },
-    { "x": 18, "y": 11, "tile": "DoorOpen" },
-    { "x": 13, "y": 0, "tile": "Portal" },
-    { "x": 14, "y": 0, "tile": "Portal" }
+    {
+      "x": 0,
+      "y": 10,
+      "tile": "Portal"
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "tile": "Path"
+    },
+    {
+      "x": 26,
+      "y": 10,
+      "tile": "Path"
+    },
+    {
+      "x": 9,
+      "y": 9,
+      "tile": "DoorOpen"
+    },
+    {
+      "x": 18,
+      "y": 9,
+      "tile": "DoorOpen"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "tile": "DoorOpen"
+    },
+    {
+      "x": 18,
+      "y": 11,
+      "tile": "DoorOpen"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "tile": "Portal"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "tile": "Portal"
+    },
+    {
+      "x": 59,
+      "y": 10,
+      "tile": "Portal"
+    }
   ],
   "items": [],
   "chests": [
@@ -44,13 +108,49 @@
       "id": "ic_chest_inn",
       "x": 23,
       "y": 2,
-      "itemIds": ["mana_potion", "healing_potion"],
+      "itemIds": [
+        "mana_potion",
+        "healing_potion"
+      ],
       "gold": 80
+    },
+    {
+      "id": "ic_chest_se",
+      "x": 49,
+      "y": 39,
+      "itemIds": [
+        "mana_potion",
+        "healing_potion"
+      ],
+      "gold": 110
+    },
+    {
+      "id": "ic_chest_sw",
+      "x": 10,
+      "y": 40,
+      "itemIds": [
+        "snow_fur_hat",
+        "torch"
+      ],
+      "gold": 95
     }
   ],
   "signs": [
-    { "id": "ic_sign_arena", "x": 12, "y": 18 },
-    { "id": "ic_sign_north", "x": 10, "y": 5 }
+    {
+      "id": "ic_sign_arena",
+      "x": 12,
+      "y": 18
+    },
+    {
+      "id": "ic_sign_north",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "id": "ic_sign_south",
+      "x": 31,
+      "y": 21
+    }
   ],
   "portals": [
     {
@@ -58,12 +158,12 @@
       "x": 0,
       "y": 10,
       "targetZoneId": "harborwatch",
-      "targetX": 25,
+      "targetX": 57,
       "targetY": 10
     },
     {
       "id": "ic_to_ww",
-      "x": 27,
+      "x": 59,
       "y": 10,
       "targetZoneId": "whispering_woods",
       "targetX": 2,
@@ -121,20 +221,329 @@
       "x": 24,
       "y": 9,
       "facing": "South"
+    },
+    {
+      "id": "ic_captain",
+      "spriteId": "guard",
+      "portraitId": "ic_guard",
+      "x": 48,
+      "y": 9,
+      "facing": "South",
+      "visible": true,
+      "specialTrigger": "ic_captain"
+    },
+    {
+      "id": "ic_courier",
+      "spriteId": "villager",
+      "portraitId": "merchant",
+      "x": 35,
+      "y": 18,
+      "facing": "North",
+      "visible": true,
+      "specialTrigger": "ic_courier"
     }
   ],
-  "monsters": [],
+  "monsters": [
+    {
+      "id": "ic_boar1",
+      "spriteId": "wild_boar",
+      "x": 10,
+      "y": 27,
+      "hp": 38,
+      "atk": 11,
+      "def": 3,
+      "xpReward": 36,
+      "goldReward": 22,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_boar2",
+      "spriteId": "wild_boar",
+      "x": 17,
+      "y": 29,
+      "hp": 40,
+      "atk": 11,
+      "def": 3,
+      "xpReward": 38,
+      "goldReward": 24,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_bandit1",
+      "spriteId": "oldpine_bandit",
+      "x": 12,
+      "y": 34,
+      "hp": 46,
+      "atk": 13,
+      "def": 4,
+      "xpReward": 44,
+      "goldReward": 30,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_bandit2",
+      "spriteId": "oldpine_bandit",
+      "x": 21,
+      "y": 36,
+      "hp": 48,
+      "atk": 13,
+      "def": 4,
+      "xpReward": 46,
+      "goldReward": 32,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_bandit3",
+      "spriteId": "oldpine_bandit",
+      "x": 38,
+      "y": 28,
+      "hp": 46,
+      "atk": 13,
+      "def": 4,
+      "xpReward": 44,
+      "goldReward": 30,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_bandit4",
+      "spriteId": "oldpine_bandit",
+      "x": 47,
+      "y": 28,
+      "hp": 50,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 48,
+      "goldReward": 34,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_knight1",
+      "spriteId": "eclipse_knight",
+      "x": 44,
+      "y": 36,
+      "hp": 56,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 58,
+      "goldReward": 40,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_knight2",
+      "spriteId": "eclipse_knight",
+      "x": 52,
+      "y": 38,
+      "hp": 58,
+      "atk": 15,
+      "def": 5,
+      "xpReward": 60,
+      "goldReward": 42,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_boar3",
+      "spriteId": "wild_boar",
+      "x": 15,
+      "y": 41,
+      "hp": 42,
+      "atk": 12,
+      "def": 3,
+      "xpReward": 40,
+      "goldReward": 26,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_bandit5",
+      "spriteId": "oldpine_bandit",
+      "x": 40,
+      "y": 41,
+      "hp": 50,
+      "atk": 14,
+      "def": 4,
+      "xpReward": 48,
+      "goldReward": 34,
+      "aggroRange": 4,
+      "respawnTurns": 45,
+      "facing": "South"
+    },
+    {
+      "id": "ic_marauder_boss",
+      "spriteId": "oldpine_chief",
+      "x": 49,
+      "y": 36,
+      "hp": 92,
+      "atk": 17,
+      "def": 5,
+      "xpReward": 115,
+      "goldReward": 110,
+      "aggroRange": 5,
+      "respawnTurns": 0,
+      "facing": "South",
+      "dropItemId": "garrison_banner",
+      "bossTag": "marauder_captain"
+    }
+  ],
   "objects": [
-    { "id": "ic_banner_l", "objectId": "banner_red", "x": 10, "y": 7, "zOrder": 1, "offsetY": 0 },
-    { "id": "ic_banner_r", "objectId": "banner_red", "x": 17, "y": 7, "zOrder": 1, "offsetY": 0 },
-    { "id": "ic_rack", "objectId": "weapon_rack", "x": 4, "y": 2, "zOrder": 1, "offsetY": 0 },
-    { "id": "ic_anvil", "objectId": "anvil", "x": 6, "y": 2, "zOrder": 1, "offsetY": 0 },
-    { "id": "ic_scrolls", "objectId": "table_scrolls", "x": 6, "y": 3, "zOrder": 2, "offsetY": -6 },
-    { "id": "ic_candle", "objectId": "candelabra", "x": 21, "y": 2, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffc660" },
-    { "id": "ic_statue_l", "objectId": "knight_statue", "x": 10, "y": 2, "zOrder": 2, "offsetY": 0 },
-    { "id": "ic_statue_r", "objectId": "knight_statue", "x": 17, "y": 2, "zOrder": 2, "offsetY": 0 },
-    { "id": "ic_dummy_l", "objectId": "joust_dummy", "x": 7, "y": 19, "zOrder": 1, "offsetY": 0 },
-    { "id": "ic_dummy_r", "objectId": "joust_dummy", "x": 20, "y": 19, "zOrder": 1, "offsetY": 0 },
-    { "id": "ic_forge", "objectId": "forge_hearth", "x": 3, "y": 5, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ff8438" }
+    {
+      "id": "ic_banner_l",
+      "objectId": "banner_red",
+      "x": 10,
+      "y": 7,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_banner_r",
+      "objectId": "banner_red",
+      "x": 17,
+      "y": 7,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_rack",
+      "objectId": "weapon_rack",
+      "x": 4,
+      "y": 2,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_anvil",
+      "objectId": "anvil",
+      "x": 6,
+      "y": 2,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_scrolls",
+      "objectId": "table_scrolls",
+      "x": 6,
+      "y": 3,
+      "zOrder": 2,
+      "offsetY": -6
+    },
+    {
+      "id": "ic_candle",
+      "objectId": "candelabra",
+      "x": 21,
+      "y": 2,
+      "zOrder": 2,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ffc660"
+    },
+    {
+      "id": "ic_statue_l",
+      "objectId": "knight_statue",
+      "x": 10,
+      "y": 2,
+      "zOrder": 2,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_statue_r",
+      "objectId": "knight_statue",
+      "x": 17,
+      "y": 2,
+      "zOrder": 2,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_dummy_l",
+      "objectId": "joust_dummy",
+      "x": 7,
+      "y": 19,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_dummy_r",
+      "objectId": "joust_dummy",
+      "x": 20,
+      "y": 19,
+      "zOrder": 1,
+      "offsetY": 0
+    },
+    {
+      "id": "ic_forge",
+      "objectId": "forge_hearth",
+      "x": 3,
+      "y": 5,
+      "zOrder": 1,
+      "offsetY": 0,
+      "emitsLight": true,
+      "lightColor": "#ff8438"
+    },
+    {
+      "id": "ic_joust_e1",
+      "objectId": "joust_dummy",
+      "x": 35,
+      "y": 6,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "ic_joust_e2",
+      "objectId": "joust_dummy",
+      "x": 39,
+      "y": 6,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "ic_statue_e1",
+      "objectId": "knight_statue",
+      "x": 47,
+      "y": 9,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "ic_statue_e2",
+      "objectId": "knight_statue",
+      "x": 52,
+      "y": 9,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": true,
+      "emitsLight": false
+    },
+    {
+      "id": "ic_brazier_e",
+      "objectId": "brazier",
+      "x": 33,
+      "y": 12,
+      "zOrder": 1,
+      "offsetY": 0,
+      "blocksMovement": false,
+      "emitsLight": true,
+      "lightColor": "#ffb44e"
+    }
   ]
 }

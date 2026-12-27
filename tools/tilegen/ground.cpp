@@ -28,12 +28,17 @@ Cell voronoi(double x, double y, int n, double size, int seed) {
 }
 
 Col grassAt(int x, int y, bool tall) {
-    const double n = vnoise(x / 12.0, y / 12.0, 8, 5);
-    Col c = mix({62, 116, 44}, {88, 146, 58}, std::round(n * 4) / 4);
-    // 短草葉：亮尖端加暗根部
-    for (int dy = 0; dy < (tall ? 7 : 3); ++dy) {
+    const double n = vnoise(x / 10.0, y / 10.0, 9, 5);
+    Col c = tall ? mix({40, 112, 38}, {72, 152, 50}, std::round(n * 4) / 4)
+                 : mix({70, 152, 56}, {110, 194, 76}, std::round(n * 4) / 4);
+    if (!tall && hash(wrap(x, 96), wrap(y, 96), 29) > 252) return {236, 240, 198}; // tiny wild clover
+    // 草葉：亮尖端加暗根部
+    for (int dy = 0; dy < (tall ? 8 : 3); ++dy) {
         const int h = hash(wrap(x, 96), wrap(y + dy, 96), 17);
-        if (h > (tall ? 232 : 244)) return dy == (tall ? 6 : 2) ? mul(c, 1.35) : mul(c, dy == 0 ? 0.72 : 1.15);
+        if (h > (tall ? 228 : 242)) {
+            if (tall && dy == 7) return {210, 206, 108}; // golden tall-grass tip
+            return dy == (tall ? 6 : 2) ? mul(c, 1.38) : mul(c, dy == 0 ? 0.65 : 1.15);
+        }
     }
     return c;
 }
@@ -43,47 +48,67 @@ Col groundAt(TileType t, int x, int y, int f) {
     case TileType::Grass: return grassAt(x, y, false);
     case TileType::TallGrass: return grassAt(x, y, true);
     case TileType::Path: {
-        Col c = mix({150, 114, 74}, {176, 140, 94}, std::round(vnoise(x / 8.0, y / 8.0, 12, 8) * 4) / 4);
+        // Warm terracotta-ochre packed dirt with pebble & wheel-rut texture
+        const double n = vnoise(x / 8.0, y / 8.0, 12, 8);
+        Col c = mix({184, 124, 68}, {214, 158, 96}, std::round(n * 4) / 4);
+        const int rut = (y % 24);
+        if (rut == 6 || rut == 18) c = mul(c, 0.86);
         const Cell v = voronoi(x, y, 6, 16, 70);
-        if (v.d1 < 2.0 && hash(v.id, 0, 4) > 120) return v.dy < 0 ? Col{196, 178, 148} : Col{112, 88, 62};
+        if (v.d1 < 2.2 && hash(v.id, 0, 4) > 105) return v.dy < 0 ? Col{230, 208, 174} : Col{124, 82, 48};
         return c;
     }
     case TileType::Cobble: {
+        // Multi-tone rounded river cobbles with crisp deep mortar joints
         const Cell v = voronoi(x, y, 8, 12, 31);
         const double e = v.d2 - v.d1;
-        if (e < 1.6) return {74, 70, 70};
-        Col c = mix({130, 126, 122}, {164, 156, 144}, hash(v.id, 1, 6) / 255.0);
-        if (e < 3.4) return mul(c, v.dx + v.dy < 0 ? 1.18 : 0.78);
-        return c;
+        if (e < 1.8) return {56, 52, 58};
+        const int tone = hash(v.id, 1, 6);
+        Col c = tone < 85 ? Col{122, 128, 138} : tone < 170 ? Col{184, 180, 168} : Col{148, 152, 162};
+        if (e < 3.6) return mul(c, v.dx + v.dy < 0 ? 1.24 : 0.72);
+        return mul(c, 0.94 + 0.12 * hash(x / 2, y / 2, 33) / 255.0);
     }
-    case TileType::StoneFloor: case TileType::DarkFloor: {
-        const bool dark = t == TileType::DarkFloor;
+    case TileType::StoneFloor: {
+        // Bright warm sandstone/travertine tiles with subtle corner diamond inlay
         const int off = (y / 24) % 2 ? 12 : 0, u = wrap(x + off, 96), lx = u % 24, ly = y % 24;
-        Col c = mul(dark ? Col{72, 70, 84} : Col{168, 160, 146}, 0.92 + 0.16 * hash(u / 24, y / 24, 12) / 255.0);
-        if (lx == 0 || ly == 0) return mul(c, 0.6);
-        if (lx == 1 || ly == 1) return mul(c, 1.14);
-        return mul(c, 0.97 + 0.06 * hash(x / 2, y / 2, 13) / 255.0);
+        Col c = mul({216, 202, 176}, 0.92 + 0.14 * hash(u / 24, y / 24, 12) / 255.0);
+        if (lx == 0 || ly == 0) return {128, 114, 94};
+        if (lx == 1 || ly == 1) return mul(c, 1.16);
+        if ((lx == 2 && ly == 2) || (lx == 22 && ly == 22)) return {172, 150, 118};
+        return mul(c, 0.96 + 0.08 * hash(x / 2, y / 2, 13) / 255.0);
+    }
+    case TileType::DarkFloor: {
+        // Cold charcoal dungeon slate with crisp cracks
+        const int off = (y / 24) % 2 ? 12 : 0, u = wrap(x + off, 96), lx = u % 24, ly = y % 24;
+        Col c = mul({62, 66, 78}, 0.90 + 0.18 * hash(u / 24, y / 24, 12) / 255.0);
+        if (lx == 0 || ly == 0) return {28, 30, 38};
+        if (lx == 1 || ly == 1) return mul(c, 1.22);
+        if (hash(u / 24, y / 24, 15) > 200 && std::abs(lx - ly) <= 0 && lx > 6 && lx < 16) return {34, 36, 44};
+        return mul(c, 0.96 + 0.08 * hash(x / 2, y / 2, 13) / 255.0);
     }
     case TileType::WoodFloor: {
+        // Rich reddish-chestnut varnished timber planks with grain & iron nail-heads
         const int row = y / 8, joint = wrap(x + hash(row, 0, 5), 48);
-        Col c = mul({160, 112, 66}, 0.88 + 0.2 * hash(row, wrap(x + hash(row, 0, 5), 96) / 48, 6) / 255.0);
-        if (y % 8 == 0 || joint == 0) return mul(c, 0.62);
-        if (y % 8 == 1) return mul(c, 1.1);
-        return hash(x / 6, y, 7) > 225 ? mul(c, 0.88) : c;
+        Col c = mul({156, 86, 40}, 0.86 + 0.24 * hash(row, wrap(x + hash(row, 0, 5), 96) / 48, 6) / 255.0);
+        if (y % 8 == 0 || joint == 0) return {68, 36, 18};
+        if (y % 8 == 1) return mul(c, 1.18);
+        if ((y % 8 == 3 || y % 8 == 6) && (joint == 3 || joint == 45)) return {56, 52, 54}; // nail head
+        return hash(x / 6, y, 7) > 220 ? mul(c, 0.84) : c;
     }
     case TileType::Sand: {
-        const double n = vnoise(x / 12.0, y / 12.0, 8, 9);
+        // Bright warm golden-ivory beach sand with crisp wave ripples & shell flecks
+        const double n = vnoise(x / 10.0, y / 10.0, 9, 9);
         const int r = wrap(fl(y + 3 * std::sin(x * 2 * PI / 48) + n * 4), 12);
-        return r == 0 ? Col{198, 172, 118} : r == 1 ? Col{236, 216, 164} : Col{218, 194, 140};
+        if (hash(wrap(x, 96), wrap(y, 96), 41) > 251) return {252, 246, 232};
+        return r == 0 ? Col{212, 184, 122} : r == 1 ? Col{248, 232, 182} : Col{236, 214, 156};
     }
     case TileType::ShallowWater: case TileType::DeepWater: {
         const bool deep = t == TileType::DeepWater;
-        Col c = deep ? Col{26, 62, 112} : Col{48, 108, 156};
+        Col c = deep ? Col{22, 54, 108} : Col{46, 124, 174};
         const double w = std::sin(x * 2 * PI / 48 + f * PI / 2) + std::sin((x + 2 * y) * 2 * PI / 48 - f * PI / 2);
         const int r = wrap(fl(y + 1.6 * w), 16);
-        const bool gap = vnoise(x / 8.0, y / 8.0, 6, 40 + 0) > 0.5;
-        if (r == 0 && gap) return mul(c, deep ? 1.5 : 1.55);
-        if (r == 1 && gap) return mul(c, 0.85);
+        const bool gap = vnoise(x / 8.0, y / 8.0, 6, 40) > 0.5;
+        if (r == 0 && gap) return mul(c, deep ? 1.55 : 1.6);
+        if (r == 1 && gap) return mul(c, 0.84);
         return c;
     }
     case TileType::Lava: {
@@ -94,46 +119,51 @@ Col groundAt(TileType t, int x, int y, int f) {
         return mix({120, 34, 20}, {168, 52, 24}, hash(v.id, 2, 5) / 255.0);
     }
     case TileType::MoonGrass: {
+        // Cool silvery-cyan moonlit turf with glowing starlight dew
         const double n = vnoise(x / 10.0, y / 10.0, 8, 92);
-        Col c = mix({62, 118, 128}, {96, 162, 174}, std::round(n * 4) / 4);
+        Col c = mix({72, 150, 168}, {130, 204, 216}, std::round(n * 4) / 4);
         const int h = hash(wrap(x, 96), wrap(y, 96), 94);
-        if (h > 250) return {220, 246, 255};
-        if (h > 236) return mul(c, 1.24);
-        if (h < 18) return mul(c, 0.78);
+        if (h > 249) return {236, 252, 255};
+        if (h > 234) return mul(c, 1.26);
+        if (h < 20) return mul(c, 0.74);
         return c;
     }
     case TileType::MossFloor: {
+        // Deep forest-pine blue-green moss with warm fallen needles & bark flecks
         const double n = vnoise(x / 9.0, y / 9.0, 10, 101);
-        Col c = mix({42, 74, 42}, {74, 108, 58}, std::round(n * 4) / 4);
+        Col c = mix({30, 77, 56}, {52, 110, 76}, std::round(n * 4) / 4);
         const int h = hash(wrap(x, 96), wrap(y, 96), 103);
-        if (h > 240) return {108, 86, 56}; // fallen pine needle
-        if (h < 22) return mul(c, 0.72);
+        if (h > 238) return {138, 98, 58}; // fallen pine needle
+        if (h < 24) return mul(c, 0.68);
         return c;
     }
     case TileType::ObsidianFloor: {
+        // Glossy deep indigo-black inlaid with crisp gilded star-grid lines
         const int off = (y / 24) % 2 ? 12 : 0, u = wrap(x + off, 96), lx = u % 24, ly = y % 24;
-        Col c = mul({42, 34, 62}, 0.9 + 0.2 * hash(u / 24, y / 24, 107) / 255.0);
-        if (lx == 0 || ly == 0) return {112, 92, 54}; // faint gilded star-grid seam
-        if (lx == 1 || ly == 1) return mul(c, 1.25);
-        if ((lx == 12 && ly == 12) && hash(u / 24, y / 24, 109) > 150) return {198, 168, 92};
+        Col c = mul({26, 20, 44}, 0.90 + 0.22 * hash(u / 24, y / 24, 107) / 255.0);
+        if (lx == 0 || ly == 0) return {216, 178, 82};
+        if (lx == 1 || ly == 1) return {78, 60, 112};
+        if ((lx == 12 && ly == 12) && hash(u / 24, y / 24, 109) > 130) return {248, 220, 128};
         return c;
     }
     case TileType::SunkenFloor: {
+        // Wet verdigris-teal submerged marble with sea-foam cracks & emerald algae
         const int off = (y / 24) % 2 ? 12 : 0, u = wrap(x + off, 96), lx = u % 24, ly = y % 24;
-        Col c = mul({58, 92, 98}, 0.88 + 0.2 * hash(u / 24, y / 24, 113) / 255.0);
-        if (lx == 0 || ly == 0) return {30, 52, 58};
-        if (lx == 1 || ly == 1) return mul(c, 1.2);
+        Col c = mul({42, 107, 114}, 0.88 + 0.22 * hash(u / 24, y / 24, 113) / 255.0);
+        if (lx == 0 || ly == 0) return {22, 56, 62};
+        if (lx == 1 || ly == 1) return {132, 206, 204};
         const int h = hash(x / 3, y / 3, 115);
-        if (h > 228) return {54, 128, 104}; // sea algae patina
+        if (h > 224) return {62, 168, 120}; // bright emerald sea algae
         return c;
     }
     case TileType::FlagstonePath: {
+        // Cool blue-jade Eastern slate slabs with crisp dark seams
         const int row = y / 16;
         const int off = (row & 1) ? 12 : 0;
         const int u = wrap(x + off, 96), lx = u % 24, ly = y % 16;
-        Col c = mul({136, 144, 152}, 0.9 + 0.16 * hash(u / 24, row, 121) / 255.0);
-        if (lx == 0 || ly == 0) return {78, 82, 88};
-        if (lx == 1 || ly == 1) return mul(c, 1.15);
+        Col c = mul({102, 134, 152}, 0.90 + 0.18 * hash(u / 24, row, 121) / 255.0);
+        if (lx == 0 || ly == 0) return {46, 60, 72};
+        if (lx == 1 || ly == 1) return {164, 194, 210};
         return mul(c, 0.96 + 0.08 * hash(x / 2, y / 2, 123) / 255.0);
     }
     default: return CLEAR;

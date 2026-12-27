@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QRandomGenerator>
 #include <QSaveFile>
+#include <QSize>
 #include <QStandardPaths>
 #include <algorithm>
 #include <cmath>
@@ -55,7 +56,8 @@ GameEngine::GameEngine(QObject* parent) : QObject(parent) {
 
 void GameEngine::newGame() {
     endDialogue();
-    m_zones = WorldData::createWorldMaps(m_locale);
+    m_knownZoneIds = WorldData::listZoneIds();
+    m_zones.clear();
     m_party = WorldData::createInitialParty(m_locale);
     m_quests = WorldData::createInitialQuests(m_locale);
     m_flags.clear();
@@ -78,6 +80,8 @@ void GameEngine::newGame() {
     m_floatingTexts.clear();
     m_spellEffects.clear();
 
+    ensureZoneLoaded(m_currentZoneId);
+    currentZoneMutable().updateActiveChunks(m_playerX, m_playerY, 1);
     computeVisibility();
     emit zoneChanged(currentZone().name, currentZone().subtitle);
     for (const OpeningLogLine& line : m_story.openingLogLines) {
@@ -86,12 +90,30 @@ void GameEngine::newGame() {
     emit stateChanged();
 }
 
+MapZone* GameEngine::ensureZoneLoaded(const QString& zoneId) {
+    auto it = m_zones.find(zoneId);
+    if (it != m_zones.end()) return &it.value();
+    if (!m_knownZoneIds.contains(zoneId)) return nullptr;
+    MapZone z = WorldData::loadZone(zoneId, m_locale, true);
+    if (z.id.isEmpty() || z.tiles.isEmpty()) return nullptr;
+    // Apply any recruit NPC hiding or quest state hooks that happened before entering this zone.
+    for (const RecruitSpec& spec : m_story.recruits) {
+        if (spec.flag.isEmpty() || !hasFlag(spec.flag) || spec.hideNpcZone != z.id) continue;
+        for (NPC& n : z.npcs) {
+            if (n.id == spec.hideNpcId) n.visible = false;
+        }
+    }
+    applyStateHooksForZone(z, true);
+    // QMap nodes are stable, so references to other zones survive this.
+    return &m_zones.insert(zoneId, z).value();
+}
+
 void GameEngine::setLocale(const QString& locale) {
     if (locale.isEmpty() || locale == m_locale) return;
     endDialogue();
     m_locale = locale;
     WorldData::applyLocaleToWorld(m_locale, m_zones, m_party, m_quests, m_itemDb, m_spellDb, m_story);
-    applyStateHooks(false);
+    for (MapZone& zone : m_zones) applyStateHooksForZone(zone, false);
     emit localeChanged(m_locale);
     emit zoneChanged(currentZone().name, currentZone().subtitle);
     emit stateChanged();
@@ -168,8 +190,8 @@ int GameEngine::currentLightRadius() const {
         return (m_torchTurns > 0) ? 6 : 3;
     }
     double dl = daylightFactor();
-    if (dl > 0.65) return z.baseLightRadius;
-    return (m_torchTurns > 0) ? qMax(6, z.baseLightRadius - 1) : 4;
+    if (dl > 0.65) return qMax(z.baseLightRadius, 14);
+    return (m_torchTurns > 0) ? qMax(7, z.baseLightRadius - 1) : 5;
 }
 
 QString GameEngine::timeOfDayString() const {
@@ -355,7 +377,9 @@ bool GameEngine::tryPortal(int x, int y) {
         spawnFloating(x, y, sysText(QStringLiteral("portal_locked_floating")), QColor(255, 160, 120));
         return false;
     }
-    if (!m_zones.contains(p->targetZoneId)) return false;
+    // Load the target before changing anything, so that a missing map leaves the player where they are.
+    MapZone* target = ensureZoneLoaded(p->targetZoneId);
+    if (!target) return false;
 
     m_currentZoneId = p->targetZoneId;
     m_playerX = p->targetX;
@@ -365,6 +389,7 @@ bool GameEngine::tryPortal(int x, int y) {
     if (!m_activeNpcId.isEmpty()) {
         endDialogue();
     }
+    target->updateActiveChunks(m_playerX, m_playerY, 1);
     computeVisibility();
     emit zoneChanged(currentZone().name, currentZone().subtitle);
     logStyled(sysText(QStringLiteral("zone_arrived")).arg(currentZone().name, currentZone().subtitle), QStringLiteral("#25537a"));
@@ -446,6 +471,7 @@ bool GameEngine::movePlayer(Direction dir) {
     m_partyTrail.prepend(QPoint(m_playerX, m_playerY));
     while (m_partyTrail.size() > 5) m_partyTrail.removeLast();
 
+    z.updateActiveChunks(m_playerX, m_playerY, 1);
     advanceTime(3);
     computeVisibility();
     processMonsterTurns();
@@ -522,6 +548,11 @@ void GameEngine::executeCommandAtTile(int tx, int ty) {
 void GameEngine::lookAtTile(int tx, int ty) {
     const MapZone& z = currentZone();
     if (!z.inBounds(tx, ty)) return;
+    // Out of sight there may be a hidden monster, or a chunk that still holds placeholder tiles.
+    if (!isTileVisible(tx, ty)) {
+        logStyled(sysText(QStringLiteral("look_tile")).arg(sysText(QStringLiteral("unknown_shadow"))), QStringLiteral("#5b4631"));
+        return;
+    }
     if (const Monster* m = monsterAt(tx, ty)) {
         logStyled(sysText(QStringLiteral("look_monster"))
                       .arg(m->name).arg(m->hp).arg(m->maxHp).arg(m->lookDescription), QStringLiteral("#8f2626"));
@@ -644,6 +675,7 @@ void GameEngine::activatePuzzleTile(int x, int y, const QString& puzzleId) {
     if (!rule) return;
 
     MapZone& z = currentZoneMutable();
+    z.ensureAllChunksLoaded(); // the other switches and the gate may be far away
     if (z.tileAt(x, y) == rule->onTile) {
         logStyled(m_story.message(rule->logAlreadyKey), rule->logAlreadyColor);
         return;
@@ -895,11 +927,41 @@ void GameEngine::castSpellAt(int tx, int ty) {
     emit stateChanged();
 }
 
+void GameEngine::tickMonsterRespawns() {
+    MapZone& z = currentZoneMutable();
+    for (Monster& m : z.monsters) {
+        if (m.alive || m.respawnTurns <= 0 || !m.bossTag.isEmpty()) continue;
+        if (m.spawnX < 0 || m.spawnY < 0) continue;
+        ++m.deadTurns;
+        if (m.deadTurns < m.respawnTurns) continue;
+        if (manhattan(m.spawnX, m.spawnY, m_playerX, m_playerY) < 8) continue;
+        if (!z.inBounds(m.spawnX, m.spawnY)) continue;
+        if (!isTileWalkable(z.tileAt(m.spawnX, m.spawnY))) continue;
+        bool occupied = (m_playerX == m.spawnX && m_playerY == m.spawnY) ||
+                        npcAt(m.spawnX, m.spawnY) != nullptr ||
+                        monsterAt(m.spawnX, m.spawnY) != nullptr;
+        if (!occupied) {
+            for (const MapObject& obj : z.objects) {
+                if (obj.blocksMovement && obj.x == m.spawnX && obj.y == m.spawnY) { occupied = true; break; }
+            }
+        }
+        if (occupied) continue;
+        m.x = m.spawnX;
+        m.y = m.spawnY;
+        m.hp = m.maxHp;
+        m.stunTurns = 0;
+        m.deadTurns = 0;
+        m.alive = true;
+    }
+}
+
 void GameEngine::processMonsterTurns() {
     if (m_gameWon || m_partyDefeated) return;
+    tickMonsterRespawns();
     MapZone& z = currentZoneMutable();
     for (Monster& m : z.monsters) {
         if (!m.alive || !m.hostile) continue;
+        if (!z.isTileInActiveChunk(m.x, m.y)) continue;
         if (m.stunTurns > 0) {
             --m.stunTurns;
             continue;
@@ -987,14 +1049,17 @@ void GameEngine::awardPartyXpAndGold(int xp, int goldAmount) {
 void GameEngine::reviveAtInn() {
     m_partyDefeated = false;
     m_gold /= 2;
-    m_currentZoneId = m_story.start.reviveZoneId;
-    m_playerX = m_story.start.reviveX;
-    m_playerY = m_story.start.reviveY;
+    if (ensureZoneLoaded(m_story.start.reviveZoneId)) {
+        m_currentZoneId = m_story.start.reviveZoneId;
+        m_playerX = m_story.start.reviveX;
+        m_playerY = m_story.start.reviveY;
+    }
     m_partyTrail = { QPoint(m_playerX, m_playerY) };
     for (Character& c : m_party) {
         c.hp = c.maxHp;
         c.mp = c.maxMp;
     }
+    currentZoneMutable().updateActiveChunks(m_playerX, m_playerY, 1);
     computeVisibility();
     emit zoneChanged(currentZone().name, currentZone().subtitle);
     logStyled(sysText(QStringLiteral("revived_at_inn")), QStringLiteral("#25537a"));
@@ -1011,6 +1076,7 @@ NPC* GameEngine::findNpcByIdMutable(const QString& npcId) {
 
 void GameEngine::moveNpcBesideTile(MapZone& zone, NPC& npc, const QVector<QPoint>& offsets,
                                    const QString& newSpriteId, const QString& npcState) {
+    zone.ensureAllChunksLoaded();
     const QPoint origin(npc.x, npc.y);
     const QPoint player(m_playerX, m_playerY);
     const bool playerInZone = zone.id == m_currentZoneId;
@@ -1030,10 +1096,9 @@ void GameEngine::moveNpcBesideTile(MapZone& zone, NPC& npc, const QVector<QPoint
     }
 }
 
-void GameEngine::applyStateHooks(bool movePositions) {
+void GameEngine::applyStateHooksForZone(MapZone& zone, bool movePositions) {
     for (const NpcStateHook& hook : m_story.stateHooks) {
-        if (!hasFlag(hook.requiredFlag) || !m_zones.contains(hook.zoneId)) continue;
-        MapZone& zone = m_zones[hook.zoneId];
+        if (!hasFlag(hook.requiredFlag) || hook.zoneId != zone.id) continue;
         for (NPC& npc : zone.npcs) {
             if (npc.id != hook.npcId) continue;
             if (movePositions) {
@@ -1177,10 +1242,10 @@ void GameEngine::executeStoryActions(const QVector<StoryAction>& actions, NPC* c
             recruitCharacter(a.targetId);
         } else if (a.type == QStringLiteral("spawnMonster")) {
             if (!a.onceFlag.isEmpty() && hasFlag(a.onceFlag)) continue;
+            MapZone* zone = ensureZoneLoaded(a.zoneId.isEmpty() ? m_currentZoneId : a.zoneId);
+            if (!zone || !m_story.spawnedMonsters.contains(a.targetId)) continue;
             if (!a.onceFlag.isEmpty()) setFlag(a.onceFlag);
-            const QString zoneId = a.zoneId.isEmpty() ? m_currentZoneId : a.zoneId;
-            if (!m_zones.contains(zoneId) || !m_story.spawnedMonsters.contains(a.targetId)) continue;
-            MapZone& z = m_zones[zoneId];
+            MapZone& z = *zone;
             bool exists = false;
             for (const Monster& m : z.monsters) {
                 if (m.id == a.targetId) { exists = true; break; }
@@ -1521,11 +1586,13 @@ bool GameEngine::saveToFile(const QString& filePath) const {
     }
     root[QStringLiteral("party")] = partyArr;
 
-    // Mutated zone data
+    // Mutated zone data (only zones hydrated during this session)
     QJsonObject zonesObj;
     for (auto it = m_zones.constBegin(); it != m_zones.constEnd(); ++it) {
-        const MapZone& z = it.value();
+        MapZone z = it.value();
+        z.ensureAllChunksLoaded();
         QJsonObject zo;
+        zo[QStringLiteral("width")] = z.width;
         QJsonArray tileArr;
         for (TileType t : z.tiles) tileArr.append(static_cast<int>(t));
         zo[QStringLiteral("tiles")] = tileArr;
@@ -1559,6 +1626,7 @@ bool GameEngine::saveToFile(const QString& filePath) const {
             mo[QStringLiteral("hp")] = m.hp;
             mo[QStringLiteral("alive")] = m.alive;
             mo[QStringLiteral("stunTurns")] = m.stunTurns;
+            mo[QStringLiteral("deadTurns")] = m.deadTurns;
             mo[QStringLiteral("bossTag")] = m.bossTag;
             monArr.append(mo);
         }
@@ -1582,7 +1650,8 @@ bool GameEngine::saveToFile(const QString& filePath) const {
 // Older saves may have the player in the pool that is now closed, or where a signpost now stands.
 // Move them to the nearest free tile.
 void GameEngine::movePlayerOffBlockedTile() {
-    const MapZone& z = currentZone();
+    MapZone& z = currentZoneMutable();
+    z.ensureAllChunksLoaded();
     const TileType standing = z.tileAt(m_playerX, m_playerY);
     if (!z.isBasin(m_playerX, m_playerY) && standing != TileType::LowStoneWall && standing != TileType::Signpost) return;
     QPoint best(-1, -1);
@@ -1622,6 +1691,49 @@ void GameEngine::returnUnusableGear(Character& ch, bool beforeCasterRules) {
     }
 }
 
+namespace {
+
+// Saves record the map width since the maps grew after v1.0.6. Before that every map had one fixed size.
+int widthWithoutRecord(const MapZone& z, int tileCount) {
+    if (tileCount == z.tiles.size()) return z.width;
+    static const QMap<QString, QSize> oldSizes = {
+        { QStringLiteral("harborwatch"), QSize(28, 22) },
+        { QStringLiteral("ironcrest"), QSize(28, 22) },
+        { QStringLiteral("mistveil"), QSize(26, 20) },
+        { QStringLiteral("snow_town"), QSize(32, 24) },
+        { QStringLiteral("spire_of_seals"), QSize(28, 22) },
+        { QStringLiteral("sunken_temple"), QSize(28, 22) },
+        { QStringLiteral("whispering_woods"), QSize(30, 22) },
+    };
+    const QSize old = oldSizes.value(z.id);
+    return old.width() * old.height() == tileCount ? old.width() : 0;
+}
+
+// Maps grow to the east and south, so saved coordinates stay valid. Take over what the player explored and
+// changed (doors, switches and the gates they open), and nothing else: the old outer walls would close off
+// the new areas.
+void restoreResizedZone(MapZone& z, int savedWidth, const QJsonArray& tiles, const QString& explored,
+                        const QVector<PuzzleRule>& puzzles) {
+    if (savedWidth <= 0) return;
+    z.ensureAllChunksLoaded();
+    auto isPlayerChange = [&puzzles](TileType from, TileType to) {
+        if (from == TileType::DoorClosed && to == TileType::DoorOpen) return true;
+        if (from == TileType::DoorOpen && to == TileType::DoorClosed) return true;
+        return std::any_of(puzzles.begin(), puzzles.end(), [&](const PuzzleRule& p) {
+            return (from == p.offTile && to == p.onTile) || (from == p.replaceTile && to == p.withTile);
+        });
+    };
+    for (int i = 0; i < tiles.size(); ++i) {
+        const int x = i % savedWidth, y = i / savedWidth;
+        if (!z.inBounds(x, y)) continue;
+        const TileType saved = static_cast<TileType>(tiles[i].toInt());
+        if (isPlayerChange(z.tileAt(x, y), saved)) z.setTile(x, y, saved);
+        if (i < explored.size() && explored[i] == QLatin1Char('1')) z.explored[y * z.width + x] = true;
+    }
+}
+
+} // namespace
+
 bool GameEngine::loadFromFile(const QString& filePath) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) return false;
@@ -1631,18 +1743,22 @@ bool GameEngine::loadFromFile(const QString& filePath) {
 
     // Custom data may lack the saved zone, or have a smaller map there. Use the campaign start
     // instead, and give up before changing anything if that does not exist either.
-    QMap<QString, MapZone> zones = WorldData::createWorldMaps(m_locale);
+    const QStringList knownIds = WorldData::listZoneIds();
     QString zoneId = root[QStringLiteral("currentZoneId")].toString(m_story.start.zoneId);
     QPoint position(root[QStringLiteral("playerX")].toInt(m_story.start.x),
                     root[QStringLiteral("playerY")].toInt(m_story.start.y));
-    if (!zones.value(zoneId).inBounds(position.x(), position.y())) {
+    MapZone startZone = knownIds.contains(zoneId) ? WorldData::loadZone(zoneId, m_locale, true) : MapZone{};
+    if (startZone.id.isEmpty() || !startZone.inBounds(position.x(), position.y())) {
         zoneId = m_story.start.zoneId;
         position = QPoint(m_story.start.x, m_story.start.y);
-        if (!zones.value(zoneId).inBounds(position.x(), position.y())) return false;
+        startZone = knownIds.contains(zoneId) ? WorldData::loadZone(zoneId, m_locale, true) : MapZone{};
+        if (startZone.id.isEmpty() || !startZone.inBounds(position.x(), position.y())) return false;
     }
 
     endDialogue();
-    m_zones = zones;
+    m_knownZoneIds = knownIds;
+    m_zones.clear();
+    m_zones.insert(zoneId, startZone);
     m_quests = WorldData::createInitialQuests(m_locale);
     m_flags.clear();
     m_inventory.clear();
@@ -1712,15 +1828,25 @@ bool GameEngine::loadFromFile(const QString& filePath) {
 
     QJsonObject zonesObj = root[QStringLiteral("zones")].toObject();
     for (auto it = zonesObj.constBegin(); it != zonesObj.constEnd(); ++it) {
-        if (!m_zones.contains(it.key())) continue;
-        MapZone& z = m_zones[it.key()];
         QJsonObject zo = it.value().toObject();
         QString expStr = zo[QStringLiteral("explored")].toString();
+        const bool visited = expStr.contains(QLatin1Char('1'));
+        // Only hydrate saved zones that were actually visited (or the player's current zone).
+        if (!visited && it.key() != m_currentZoneId) continue;
+        MapZone* zone = ensureZoneLoaded(it.key());
+        if (!zone) continue;
+        MapZone& z = *zone;
         // A zone that was never visited has no changes to restore. Keep its current map,
         // so that map fixes also reach older saves.
         QJsonArray tileArr = zo[QStringLiteral("tiles")].toArray();
         QJsonArray groundArr = zo[QStringLiteral("groundTiles")].toArray();
-        if (tileArr.size() == z.tiles.size() && expStr.contains(QLatin1Char('1'))) {
+        const int savedWidth = zo[QStringLiteral("width")].toInt(widthWithoutRecord(z, tileArr.size()));
+        const bool sameSize = savedWidth == z.width && tileArr.size() == z.tiles.size();
+        if (!sameSize && visited) {
+            restoreResizedZone(z, savedWidth, tileArr, expStr, m_story.puzzles);
+        }
+        if (sameSize && visited) {
+            z.ensureAllChunksLoaded();
             const bool hasGround = (groundArr.size() == z.groundTiles.size());
             for (int i = 0; i < tileArr.size(); ++i) {
                 // Older saves have walkable cobble at the pool rim, and a wall where a new passage was opened.
@@ -1734,7 +1860,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
                 }
             }
         }
-        if (expStr.size() == z.explored.size()) {
+        if (sameSize && expStr.size() == z.explored.size()) {
             for (int i = 0; i < expStr.size(); ++i) {
                 z.explored[i] = (expStr[i] == QLatin1Char('1'));
             }
@@ -1768,6 +1894,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
                     m.hp = mo[QStringLiteral("hp")].toInt(m.hp);
                     m.alive = mo[QStringLiteral("alive")].toBool(m.alive);
                     m.stunTurns = mo[QStringLiteral("stunTurns")].toInt(0);
+                    m.deadTurns = mo[QStringLiteral("deadTurns")].toInt(0);
                     break;
                 }
             }
@@ -1775,7 +1902,9 @@ bool GameEngine::loadFromFile(const QString& filePath) {
     }
 
     // Saved games record quest flags while NPC positions come from the map template.
-    applyStateHooks(true);
+    // The other zones got their hooks in ensureZoneLoaded. A second pass would move those NPCs again.
+    applyStateHooksForZone(currentZoneMutable(), true);
+    currentZoneMutable().updateActiveChunks(m_playerX, m_playerY, 1);
     movePlayerOffBlockedTile();
     m_partyTrail = { QPoint(m_playerX, m_playerY) };
     computeVisibility();

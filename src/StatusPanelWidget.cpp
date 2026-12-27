@@ -23,28 +23,28 @@ void MinimapWidget::paintEvent(QPaintEvent*) {
     const MapZone& z = m_engine->currentZone();
     if (z.width <= 0 || z.height <= 0) return;
 
-    int cell = qMax(2, qMin((width() - 16) / z.width, (height() - 12) / z.height));
-    int ox = (width() - cell * z.width) / 2;
-    int oy = (height() - cell * z.height) / 2;
+    const double cell = qMax(1.5, qMin((width() - 16.0) / z.width, (height() - 12.0) / z.height));
+    const double ox = (width() - cell * z.width) / 2.0;
+    const double oy = (height() - cell * z.height) / 2.0;
 
     for (int y = 0; y < z.height; ++y) {
         for (int x = 0; x < z.width; ++x) {
             if (!z.isExplored(x, y)) continue;
             const TileTraits* traits = tileTraits(z.tileAt(x, y));
             const QColor c(traits ? traits->minimapColor : tileTraits(TileType::Grass)->minimapColor);
-            p.fillRect(ox + x * cell, oy + y * cell, cell, cell, c);
+            p.fillRect(QRectF(ox + x * cell, oy + y * cell, cell + 0.35, cell + 0.35), c);
         }
     }
 
     // Player marker
     p.setBrush(QColor(255, 228, 76));
     p.setPen(QPen(QColor(58, 36, 12), 1.0));
-    p.drawEllipse(QPointF(ox + (m_engine->playerX() + 0.5) * cell, oy + (m_engine->playerY() + 0.5) * cell), qMax(2.5, cell * 0.7), qMax(2.5, cell * 0.7));
+    p.drawEllipse(QPointF(ox + (m_engine->playerX() + 0.5) * cell, oy + (m_engine->playerY() + 0.5) * cell), qMax(2.5, cell * 0.75), qMax(2.5, cell * 0.75));
 
     // Carved bronze frame & subtle compass N
     p.setBrush(Qt::NoBrush);
     p.setPen(QPen(QColor(196, 148, 64), 1.8));
-    p.drawRect(ox - 2, oy - 2, cell * z.width + 3, cell * z.height + 3);
+    p.drawRect(QRectF(ox - 2.0, oy - 2.0, cell * z.width + 3.0, cell * z.height + 3.0));
     p.setFont(QFont(QStringLiteral("Georgia"), 9, QFont::Bold));
     p.setPen(QColor(246, 212, 118));
     p.drawText(QRect(width() - 22, 4, 16, 14), Qt::AlignCenter, QStringLiteral("N"));

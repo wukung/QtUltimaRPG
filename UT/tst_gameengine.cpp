@@ -23,6 +23,13 @@ private slots:
     void switchingLocaleUpdatesDialogueAndPreservesState();
     void storyEventsWorkInEnglishLocale();
     void bossEventsMaySpawnAndRecruit();
+    void lazyZoneAndChunkStreamingAroundPlayer();
+    void wildMonstersRespawnAfterTurns();
+    void mapMonsterRespawnsOnlyWhilePlayerIsAway();
+    void storyAmbusherStaysDead();
+    void portalToMissingMapKeepsPlayer();
+    void puzzlePartsMayBeFarApart();
+    void eventsMaySpawnInUnvisitedZones();
 
 };
 
@@ -463,7 +470,12 @@ void TestGameEngine::bossEventsMaySpawnAndRecruit() {
 
         // Put the boss first, with another target after it for the area spell to hit.
         auto& monsters = engine.currentZoneMutable().monsters;
-        std::reverse(monsters.begin(), monsters.end());
+        for (int i = 0; i < monsters.size(); ++i) {
+            if (monsters[i].bossTag == QStringLiteral("serpent_warden")) {
+                monsters.swapItemsAt(0, i);
+                break;
+            }
+        }
         QCOMPARE(monsters[0].bossTag, QStringLiteral("serpent_warden"));
         monsters[0].hp = 1;
         monsters[1].x = 21;
@@ -481,6 +493,165 @@ void TestGameEngine::bossEventsMaySpawnAndRecruit() {
         QCOMPARE(spawned->hp, spawned->maxHp);
         QCOMPARE(engine.currentZone().monsters[1].hp < otherHp, spell);
     }
+}
+
+void TestGameEngine::lazyZoneAndChunkStreamingAroundPlayer() {
+    GameEngine engine;
+    QCOMPARE(engine.loadedZoneCount(), 1);
+    QVERIFY(engine.currentZone().isTileInActiveChunk(engine.playerX(), engine.playerY()));
+    QVERIFY(!engine.currentZone().isTileInActiveChunk(engine.currentZone().width - 1, engine.currentZone().height - 1));
+
+    // Stepping into a portal lazily hydrates the destination zone.
+    teleport(engine, QStringLiteral("mistveil"), 12, 17);
+    QCOMPARE(engine.currentZoneId(), QStringLiteral("mistveil"));
+    QCOMPARE(engine.loadedZoneCount(), 2);
+}
+
+void TestGameEngine::wildMonstersRespawnAfterTurns() {
+    GameEngine engine;
+    MapZone& z = engine.currentZoneMutable();
+    const int sx = engine.playerX() + 10;
+    const int sy = engine.playerY();
+    for (int x = engine.playerX(); x <= sx + 1; ++x) z.setTile(x, sy, TileType::Grass);
+    z.objects.clear();
+    z.npcs.clear();
+    z.monsters.clear();
+
+    Monster wild;
+    wild.id = QStringLiteral("t_wild");
+    wild.spriteId = QStringLiteral("wild_boar");
+    wild.x = sx;
+    wild.y = sy;
+    wild.spawnX = sx;
+    wild.spawnY = sy;
+    wild.hp = 0;
+    wild.maxHp = 40;
+    wild.alive = false;
+    wild.respawnTurns = 3;
+    wild.deadTurns = 0;
+    z.monsters.append(wild);
+
+    Monster boss = wild;
+    boss.id = QStringLiteral("t_boss");
+    boss.x = sx + 1;
+    boss.spawnX = sx + 1;
+    boss.bossTag = QStringLiteral("test_boss");
+    boss.respawnTurns = 3;
+    z.monsters.append(boss);
+
+    // Move 3 turns far enough from (sx, sy) (>= 8 Manhattan distance).
+    for (int i = 0; i < 3; ++i) {
+        engine.currentZoneMutable().setTile(engine.playerX(), engine.playerY() + 1, TileType::Grass);
+        engine.movePlayer(i % 2 == 0 ? Direction::South : Direction::North);
+    }
+    const Monster* mWild = findMonster(engine, QStringLiteral("t_wild"));
+    const Monster* mBoss = findMonster(engine, QStringLiteral("t_boss"));
+    QVERIFY(mWild && mWild->alive);
+    QCOMPARE(mWild->hp, mWild->maxHp);
+    QCOMPARE(QPoint(mWild->x, mWild->y), QPoint(sx, sy));
+    QVERIFY(mBoss && !mBoss->alive);
+}
+
+void TestGameEngine::mapMonsterRespawnsOnlyWhilePlayerIsAway() {
+    GameEngine engine;
+    const QString id = QStringLiteral("hw_bandit1");
+    teleport(engine, QStringLiteral("harborwatch"), 46, 18);
+    auto& monsters = engine.currentZoneMutable().monsters;
+    monsters.removeIf([&](const Monster& m) { return m.id != id; }); // nobody else to interrupt
+    monsters[0].x = 47; // killed away from its spawn point
+    monsters[0].y = 18;
+    monsters[0].hp = 1;
+    for (int i = 0; i < 50 && findMonster(engine, id)->alive; ++i) engine.attackAtTile(47, 18);
+    QVERIFY(!findMonster(engine, id)->alive);
+    const int turns = findMonster(engine, id)->respawnTurns;
+    QVERIFY(turns > 0);
+
+    auto pace = [&engine](int steps) {
+        for (int i = 0; i < steps; ++i) engine.movePlayer(i % 2 ? Direction::West : Direction::East);
+    };
+    pace(turns + 5);
+    QVERIFY2(!findMonster(engine, id)->alive, "must not appear beside the player");
+    teleport(engine, QStringLiteral("harborwatch"), 13, 8);
+    pace(2);
+    const Monster* m = findMonster(engine, id);
+    QVERIFY(m->alive);
+    QCOMPARE(m->hp, m->maxHp);
+    QCOMPARE(QPoint(m->x, m->y), QPoint(46, 17));
+}
+
+void TestGameEngine::storyAmbusherStaysDead() {
+    const StoryData story = WorldData::loadStoryData();
+    for (const Monster& m : story.spawnedMonsters) QVERIFY2(m.respawnTurns == 0, qPrintable(m.id));
+
+    GameEngine engine;
+    teleport(engine, QStringLiteral("mistveil"), 13, 30);
+    auto& monsters = engine.currentZoneMutable().monsters;
+    monsters = { story.spawnedMonsters.value(QStringLiteral("mv_ambush")) };
+    monsters[0].alive = false;
+    for (int i = 0; i < 60; ++i) engine.movePlayer(i % 2 ? Direction::West : Direction::East);
+    QVERIFY(!findMonster(engine, QStringLiteral("mv_ambush"))->alive);
+}
+
+void TestGameEngine::portalToMissingMapKeepsPlayer() {
+    DataOverride data;
+    QFile file(QStringLiteral(":/data/maps/index.json"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QJsonObject index = QJsonDocument::fromJson(file.readAll()).object();
+    QJsonArray maps = index[QStringLiteral("maps")].toArray();
+    maps.append(QStringLiteral("lost_isle"));
+    index[QStringLiteral("maps")] = maps;
+    QVERIFY(data.write(QStringLiteral("maps/index.json"), QJsonDocument(index).toJson()));
+
+    GameEngine engine;
+    const QString zone = engine.currentZoneId();
+    teleport(engine, QStringLiteral("lost_isle"), 3, 3);
+    QCOMPARE(engine.currentZoneId(), zone);
+    QCOMPARE(engine.loadedZoneCount(), 1);
+    QVERIFY(engine.currentZone().width > 0);
+    QVERIFY(engine.movePlayer(Direction::North));
+}
+
+void TestGameEngine::puzzlePartsMayBeFarApart() {
+    QStringList rows(20, QString(60, QLatin1Char('.')));
+    rows[5][5] = QLatin1Char('l');
+    rows[5][50] = QLatin1Char('l');
+    rows[8][50] = QLatin1Char('G');
+    const QJsonObject map{ { QStringLiteral("id"), QStringLiteral("harborwatch") },
+                           { QStringLiteral("rows"), QJsonArray::fromStringList(rows) } };
+    DataOverride data;
+    QVERIFY(data.write(QStringLiteral("maps/harborwatch.json"), QJsonDocument(map).toJson()));
+
+    GameEngine engine;
+    teleport(engine, QStringLiteral("harborwatch"), 5, 6);
+    engine.useTile(5, 5);
+    QCOMPARE(engine.currentZone().tileAt(5, 5), TileType::LeverOn);
+    QVERIFY(!engine.hasFlag(QStringLiteral("cavern_portcullis_open")));
+    teleport(engine, QStringLiteral("harborwatch"), 50, 6);
+    engine.useTile(50, 5);
+    QVERIFY(engine.hasFlag(QStringLiteral("cavern_portcullis_open")));
+    QCOMPARE(engine.currentZone().tileAt(50, 8), TileType::PortcullisOpen);
+}
+
+void TestGameEngine::eventsMaySpawnInUnvisitedZones() {
+    QFile file(QStringLiteral(":/data/story/events.json"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QJsonObject events = QJsonDocument::fromJson(file.readAll()).object();
+    events[QStringLiteral("zoneEnterEvents")] = QJsonArray{ QJsonObject{
+        { QStringLiteral("zoneId"), QStringLiteral("ironcrest") },
+        { QStringLiteral("actions"), QJsonArray{ QJsonObject{
+            { QStringLiteral("type"), QStringLiteral("spawnMonster") },
+            { QStringLiteral("targetId"), QStringLiteral("mv_ambush") },
+            { QStringLiteral("zoneId"), QStringLiteral("mistveil") },
+            { QStringLiteral("onceFlag"), QStringLiteral("t_spawned") } } } } } };
+    DataOverride data;
+    QVERIFY(data.write(QStringLiteral("story/events.json"), QJsonDocument(events).toJson()));
+
+    GameEngine engine;
+    teleport(engine, QStringLiteral("ironcrest"), 13, 17);
+    QCOMPARE(engine.currentZoneId(), QStringLiteral("ironcrest"));
+    QVERIFY(engine.hasFlag(QStringLiteral("t_spawned")));
+    teleport(engine, QStringLiteral("mistveil"), 12, 17);
+    QVERIFY(findMonster(engine, QStringLiteral("mv_ambush")));
 }
 
 QTEST_MAIN(TestGameEngine)
