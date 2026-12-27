@@ -138,6 +138,8 @@ private:
     // Returns nullptr if the zone does not exist or its file cannot be read.
     MapZone* ensureZoneLoaded(const QString& zoneId);
     void applyStateHooksForZone(MapZone& zone, bool movePositions);
+    // Hides recruited NPCs and opens solved puzzles, going by the story flags alone.
+    void applyStoryProgress(MapZone& zone);
     void handleMonsterDefeat(Monster& monster);
     void resolveDefeatEvents();
     void damageMonster(Monster& monster, int damage, const QString& sourceLabel);

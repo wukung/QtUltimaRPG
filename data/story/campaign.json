@@ -82,6 +82,8 @@
       "id": "seraphina",
       "flag": "seraphina_joined",
       "completeQuest": "q_ironcrest",
+      "hideNpcZone": "ironcrest",
+      "hideNpcId": "seraphina_npc",
       "floatingKey": "recruit_seraphina_floating",
       "floatingColor": "#ffc660",
       "logKey": "recruit_seraphina_log",

@@ -96,16 +96,32 @@ MapZone* GameEngine::ensureZoneLoaded(const QString& zoneId) {
     if (!m_knownZoneIds.contains(zoneId)) return nullptr;
     MapZone z = WorldData::loadZone(zoneId, m_locale, true);
     if (z.id.isEmpty() || z.tiles.isEmpty()) return nullptr;
-    // Apply any recruit NPC hiding or quest state hooks that happened before entering this zone.
-    for (const RecruitSpec& spec : m_story.recruits) {
-        if (spec.flag.isEmpty() || !hasFlag(spec.flag) || spec.hideNpcZone != z.id) continue;
-        for (NPC& n : z.npcs) {
-            if (n.id == spec.hideNpcId) n.visible = false;
-        }
-    }
+    // Catch up with whatever happened before entering this zone.
+    applyStoryProgress(z);
     applyStateHooksForZone(z, true);
     // QMap nodes are stable, so references to other zones survive this.
     return &m_zones.insert(zoneId, z).value();
+}
+
+void GameEngine::applyStoryProgress(MapZone& zone) {
+    for (const RecruitSpec& spec : m_story.recruits) {
+        if (spec.flag.isEmpty() || !hasFlag(spec.flag) || spec.hideNpcZone != zone.id) continue;
+        for (NPC& n : zone.npcs) {
+            if (n.id == spec.hideNpcId) n.visible = false;
+        }
+    }
+    for (const PuzzleRule& rule : m_story.puzzles) {
+        if (rule.setFlag.isEmpty() || !hasFlag(rule.setFlag)) continue;
+        zone.ensureAllChunksLoaded();
+        // Two puzzles open the same kind of barrier, so only touch the zone that holds the switches.
+        if (!zone.tiles.contains(rule.offTile) && !zone.tiles.contains(rule.onTile)) continue;
+        for (int y = 0; y < zone.height; ++y) {
+            for (int x = 0; x < zone.width; ++x) {
+                if (zone.tileAt(x, y) == rule.offTile) zone.setTile(x, y, rule.onTile);
+                else if (zone.tileAt(x, y) == rule.replaceTile) zone.setTile(x, y, rule.withTile);
+            }
+        }
+    }
 }
 
 void GameEngine::setLocale(const QString& locale) {
@@ -1831,13 +1847,12 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         QJsonObject zo = it.value().toObject();
         QString expStr = zo[QStringLiteral("explored")].toString();
         const bool visited = expStr.contains(QLatin1Char('1'));
-        // Only hydrate saved zones that were actually visited (or the player's current zone).
-        if (!visited && it.key() != m_currentZoneId) continue;
         MapZone* zone = ensureZoneLoaded(it.key());
         if (!zone) continue;
         MapZone& z = *zone;
-        // A zone that was never visited has no changes to restore. Keep its current map,
-        // so that map fixes also reach older saves.
+        // Without exploration keep the current map, so that map fixes also reach older saves. Everything else
+        // is still restored: events may have changed the zone from afar, and early builds of the larger maps
+        // saved zones whose exploration they had lost.
         QJsonArray tileArr = zo[QStringLiteral("tiles")].toArray();
         QJsonArray groundArr = zo[QStringLiteral("groundTiles")].toArray();
         const int savedWidth = zo[QStringLiteral("width")].toInt(widthWithoutRecord(z, tileArr.size()));
@@ -1901,6 +1916,7 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         }
     }
 
+    for (MapZone& zone : m_zones) applyStoryProgress(zone);
     // Saved games record quest flags while NPC positions come from the map template.
     // The other zones got their hooks in ensureZoneLoaded. A second pass would move those NPCs again.
     applyStateHooksForZone(currentZoneMutable(), true);

@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### 修正（Fixed）
+- 讀檔時不再略過沒有探索紀錄的地圖，寶箱、NPC 與怪物狀態會照常接回。
+- 已入隊的瑟拉菲娜不會再出現在鐵冠城；已解開的機關也會依劇情進度保持開啟，狀態遺失的舊存檔讀檔後會自動修正。
+
 ## [v1.0.7] - 2026-12-27 ([`545f0ac`](https://github.com/wukung/QtUltimaRPG/commit/545f0ac))
 
 本版包含 [PR #12](https://github.com/wukung/QtUltimaRPG/pull/12)（七張地圖擴展、按需載入、8 條支線任務、野怪重生與可放大的地圖視窗）。
