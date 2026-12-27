@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <algorithm>
 #include "TileAtlas.h"
 #include "TileComposer.h"
 #include "WorldData.h"
@@ -8,6 +9,7 @@ class TestTileAtlas : public QObject {
 private slots:
     void everyPlacementHasATile();
     void everyTileTypeComposes();
+    void sideVariantsHaveTheirOwnTiles();
     void wallsShowTopAndFace();
     void wallsJoinNeighbours();
     void unknownNeighboursDoNotLeak();
@@ -46,6 +48,26 @@ void TestTileAtlas::everyTileTypeComposes() {
         QVERIFY(!tiles.isEmpty());
         for (const TilePlacement& t : tiles) QVERIFY2(atlas.tile(t.id), qPrintable(tileDisplayName(static_cast<TileType>(i))));
         z.setTile(1, 1, TileType::Grass);
+    }
+}
+
+void TestTileAtlas::sideVariantsHaveTheirOwnTiles() {
+    // Doors and torches on north-south walls use a second number per tile type.
+    TileAtlas atlas;
+    for (TileType t : { TileType::DoorClosed, TileType::DoorOpen, TileType::PortcullisClosed,
+                        TileType::PortcullisOpen, TileType::TorchWall }) {
+        MapZone z;
+        z.width = z.height = 3;
+        z.tiles.fill(TileType::StoneFloor, 9);
+        z.groundTiles.fill(TileType::StoneFloor, 9);
+        z.setTile(1, 0, TileType::StoneWall);
+        z.setTile(1, 1, t);
+        z.setTile(1, 2, TileType::StoneWall);
+        const int side = TileIds::SideVariant + static_cast<int>(t);
+        const auto parts = TileComposer::compose(z, 1, 1);
+        QVERIFY2(std::any_of(parts.begin(), parts.end(), [&](const TilePlacement& p) { return p.id == side; }),
+                 qPrintable(tileDisplayName(t)));
+        QVERIFY(atlas.tile(side));
     }
 }
 

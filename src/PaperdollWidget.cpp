@@ -134,7 +134,6 @@ struct EquipmentLayer {
     // Weapons: middle of the handle right below the crossguard. Staves: hilt.x is the shaft centerline.
     QPointF hilt = {};
     bool extSheet = false;
-    bool isStaff = false;
 };
 
 const QHash<QString, EquipmentLayer>& equipmentLayers() {
@@ -153,22 +152,22 @@ const QHash<QString, EquipmentLayer>& equipmentLayers() {
         {QStringLiteral("silver_ring"), {EquipSlot::Accessory, {1161, 815, 212, 90}, 0}},
 
         // Painted equipment-ext.png sprite sheet (1405x1888)
-        {QStringLiteral("slasher_sword"), {EquipSlot::Weapon, {28, 28, 149, 688}, 306, {102, 514}, true, false}},
-        {QStringLiteral("silver_sword"), {EquipSlot::Weapon, {217, 28, 114, 689}, 290, {273.5, 509}, true, false}},
-        {QStringLiteral("syndicator_dagger"), {EquipSlot::Weapon, {371, 28, 131, 490}, 182, {442.5, 424}, true, false}},
-        {QStringLiteral("snow_broadsword"), {EquipSlot::Weapon, {542, 28, 114, 681}, 284, {599, 530}, true, false}},
-        {QStringLiteral("vance_rapier"), {EquipSlot::Weapon, {696, 28, 180, 686}, 296, {763.9, 573}, true, false}},
-        {QStringLiteral("moonlight_staff"), {EquipSlot::Weapon, {28, 757, 165, 717}, 490, {111.0, 0}, true, true}},
-        {QStringLiteral("verdant_staff"), {EquipSlot::Weapon, {233, 757, 183, 724}, 500, {327.7, 0}, true, true}},
-        {QStringLiteral("astral_scepter"), {EquipSlot::Weapon, {456, 757, 245, 717}, 510, {578.0, 0}, true, true}},
-        {QStringLiteral("snow_buckler"), {EquipSlot::Shield, {741, 757, 241, 298}, 162, {}, true, false}},
-        {QStringLiteral("vance_buckler"), {EquipSlot::Shield, {1022, 757, 224, 280}, 152, {}, true, false}},
-        {QStringLiteral("snow_fur_hat"), {EquipSlot::Helm, {28, 1521, 247, 212}, 0.89, {}, true, false}},
-        {QStringLiteral("brass_helmet"), {EquipSlot::Helm, {315, 1521, 228, 339}, 0.67, {}, true, false}},
+        {QStringLiteral("slasher_sword"), {EquipSlot::Weapon, {28, 28, 149, 688}, 306, {102, 514}, true}},
+        {QStringLiteral("silver_sword"), {EquipSlot::Weapon, {217, 28, 114, 689}, 290, {273.5, 509}, true}},
+        {QStringLiteral("syndicator_dagger"), {EquipSlot::Weapon, {371, 28, 131, 490}, 182, {442.5, 424}, true}},
+        {QStringLiteral("snow_broadsword"), {EquipSlot::Weapon, {542, 28, 114, 681}, 284, {599, 530}, true}},
+        {QStringLiteral("vance_rapier"), {EquipSlot::Weapon, {696, 28, 180, 686}, 296, {763.9, 573}, true}},
+        {QStringLiteral("moonlight_staff"), {EquipSlot::Weapon, {28, 757, 165, 717}, 490, {111.0, 0}, true}},
+        {QStringLiteral("verdant_staff"), {EquipSlot::Weapon, {233, 757, 183, 724}, 500, {327.7, 0}, true}},
+        {QStringLiteral("astral_scepter"), {EquipSlot::Weapon, {456, 757, 245, 717}, 510, {578.0, 0}, true}},
+        {QStringLiteral("snow_buckler"), {EquipSlot::Shield, {741, 757, 241, 298}, 162, {}, true}},
+        {QStringLiteral("vance_buckler"), {EquipSlot::Shield, {1022, 757, 224, 280}, 152, {}, true}},
+        {QStringLiteral("snow_fur_hat"), {EquipSlot::Helm, {28, 1521, 247, 212}, 0.89, {}, true}},
+        {QStringLiteral("brass_helmet"), {EquipSlot::Helm, {315, 1521, 228, 339}, 0.67, {}, true}},
         // Upper bezel/front-band crops for finger fitting
-        {QStringLiteral("lunar_jade_ring"), {EquipSlot::Accessory, {600, 1524, 198, 86}, 0, {}, true, false}},
-        {QStringLiteral("amber_leaf_ring"), {EquipSlot::Accessory, {874, 1524, 202, 84}, 0, {}, true, false}},
-        {QStringLiteral("ancient_coin"), {EquipSlot::Accessory, {1164, 1528, 186, 98}, 0, {}, true, false}}
+        {QStringLiteral("lunar_jade_ring"), {EquipSlot::Accessory, {600, 1524, 198, 86}, 0, {}, true}},
+        {QStringLiteral("amber_leaf_ring"), {EquipSlot::Accessory, {874, 1524, 202, 84}, 0, {}, true}},
+        {QStringLiteral("ancient_coin"), {EquipSlot::Accessory, {1164, 1528, 186, 98}, 0, {}, true}}
     };
     return layers;
 }
@@ -360,6 +359,7 @@ void PaperdollWidget::paintEvent(QPaintEvent*) {
     const auto& layers = equipmentLayers();
     const auto& equipped = member.equipped;
     const auto weapon = layers.constFind(equipped.value(EquipSlot::Weapon));
+    const bool holdsStaff = m_engine->itemDb().value(equipped.value(EquipSlot::Weapon)).isStaff;
     const auto shield = layers.constFind(equipped.value(EquipSlot::Shield));
     const auto helm = layers.constFind(equipped.value(EquipSlot::Helm));
     const auto ring = layers.constFind(equipped.value(EquipSlot::Accessory));
@@ -392,7 +392,7 @@ void PaperdollWidget::paintEvent(QPaintEvent*) {
     const double units = pose.figureHeight / 565.0;
     QRectF framing(pose.forehead.x() - 220.5 * units, pose.soles - 597 * units, 441 * units, 630 * units);
     if (weapon != layers.cend()) {
-        if (weapon->isStaff) {
+        if (holdsStaff) {
             const QRectF sRect = staffTransform(pose, character->swordHand)
                                      .mapRect(staffLocalRect(*weapon, pose, character->swordHand, units));
             const double margin = 10 * units;
@@ -420,7 +420,7 @@ void PaperdollWidget::paintEvent(QPaintEvent*) {
     };
 
     if (weapon != layers.cend()) {
-        if (weapon->isStaff) {
+        if (holdsStaff) {
             drawPaintedStaff(p, sheetFor(*weapon), *weapon, pose, character->swordHand, character->leftFist, battlePose, units);
         } else {
             drawWeapon(p, sheetFor(*weapon), *weapon, pose, character->swordHand, battlePose, units);

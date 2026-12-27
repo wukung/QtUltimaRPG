@@ -1007,6 +1007,12 @@ void TestGameEngine::castersUseStavesCannotUseShieldsAndRecruitsHaveStartingGear
     engine.addItem(QStringLiteral("moonlight_staff"), 1);
     QVERIFY(!engine.equipItem(QStringLiteral("moonlight_staff")));
 
+    // A two-handed weapon rules out a shield for anybody, and the engine says so before it is tried.
+    Character twoHanded = engine.party()[0];
+    QVERIFY(engine.canEquipItem(twoHanded, QStringLiteral("iron_shield")));
+    twoHanded.equipped[EquipSlot::Weapon] = QStringLiteral("moonlight_staff");
+    QVERIFY(!engine.canEquipItem(twoHanded, QStringLiteral("iron_shield")));
+
     // Recruit Pippa (caster)
     teleport(engine, QStringLiteral("sunken_temple"), 12, 17);
     engine.talkToNpc(QStringLiteral("pippa"));

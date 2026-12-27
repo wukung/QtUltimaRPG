@@ -60,7 +60,7 @@ cmake --build build --target tileset
 
 - 存檔以整數記錄 `TileType`，圖塊檔也以它為編號：新項目只能加在 `Count` 之前，不可重排。`TileIds.h` 的編號同樣不可更動，新的 object 與 actor 名稱加在清單尾端。`SpellId` 也以整數存檔。
 - 寶箱、地上物品與 NPC 的狀態依陣列索引存檔，因此 `WorldData` 中的既有項目不可重排，新項目加在尾端。
-- 讀檔時先重建目前版本的地圖，再套用存檔內容；從未探索過的區域保留新地圖。修改地圖後要考慮已探索區域的舊存檔，作法可參考 `loadFromFile` 對 `LowStoneWall`、`Portal`、`Signpost` 的處理與 `oldSaves*` 測試。
+- 讀檔時先重建目前版本的地圖，再套用存檔內容；從未探索過的區域保留新地圖。修改地圖後要考慮已探索區域的舊存檔，遊戲中不會改變的地塊加進 `isStaticFixture`，讀檔時會保留新地圖的版本；測試可參考 `oldSaves*`。
 
 ## 文件與版號
 

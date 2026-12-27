@@ -13,7 +13,6 @@ namespace TileIds {
 // 八方向相鄰遮罩。角落位元只有在兩側正交方向都相連時才設定。
 enum Mask { N = 1, E = 2, S = 4, W = 8, NE = 16, SE = 32, SW = 64, NW = 128 };
 
-constexpr int SideVariant = 64;   // TileType + 64：南北向的門、閘門與側牆火把
 constexpr int ObjectBase = 128;   // MapObject 物件
 constexpr int GrassEdge = 200;    // +0..3：北、東、南、西側的草緣
 constexpr int ShoreEdge = 204;    // +0..3：北、東、南、西側的水岸
@@ -35,9 +34,14 @@ constexpr int RoofDark = 2816;
 constexpr int BambooFence = 3072;
 constexpr int MarbleWall = 3328;
 constexpr int EasternWall = 3584;
+constexpr int SideVariant = 3840; // + TileType: doors, gates and wall torches on north-south walls
 constexpr int ActorBase = 4096;   // + 角色序 * 4 + Direction，每向 4 格步行動畫
 constexpr int LevelStep = 0x2000;  // 高物的第 n 節 = 編號 + n * LevelStep
 constexpr int ShadowFlag = 0x8000; // 同一編號的地面投影
+
+// Every tile type needs a number of its own, both plain and as a side variant.
+static_assert(static_cast<int>(TileType::Count) <= ObjectBase);
+static_assert(EasternWall + 256 <= SideVariant && SideVariant + ObjectBase <= ActorBase);
 
 inline const QStringList& objectNames() {
     static const QStringList names = {
@@ -91,7 +95,7 @@ inline QPointF heightOffset(double height) {
 
 // Segment elevations shared by the atlas generator and the map composer.
 inline QVector<int> stackOf(int id) {
-    const auto type = static_cast<TileType>(id >= SideVariant && id < ObjectBase ? id - SideVariant : id);
+    const auto type = static_cast<TileType>(id >= SideVariant && id < ActorBase ? id - SideVariant : id);
     if ((id >= RoofRed && id < CarpetRed) || (id >= RoofDark && id < RoofDark + 16)) return {0, 24, 48};
     if ((id >= StoneWall && id < LowWall) || (id >= MarbleWall && id < MarbleWall + 256) ||
         (id >= EasternWall && id < EasternWall + 256)) return {0, 24};

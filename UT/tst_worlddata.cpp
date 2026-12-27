@@ -100,7 +100,7 @@ void TestWorldData::entityReferencesValid() {
         QVERIFY2(rc.equipped.size() >= 3, qPrintable(rid + QStringLiteral(" needs full starting gear")));
         for (const QString& eq : rc.equipped) {
             QVERIFY2(items.contains(eq), qPrintable(eq));
-            QVERIFY2(canCharacterEquip(rc, items.value(eq)), qPrintable(rid + QStringLiteral(" cannot equip ") + eq));
+            QVERIFY2(equipBlock(rc, items.value(eq), items) == EquipBlock::None, qPrintable(rid + QStringLiteral(" cannot equip ") + eq));
         }
     }
 
@@ -285,8 +285,6 @@ void TestWorldData::treesShareTheGroundAroundThem() {
     const QMap<QString, TileType> expected = {
         { QStringLiteral("whispering_woods"), TileType::MossFloor },
         { QStringLiteral("mistveil"), TileType::MoonGrass },
-        { QStringLiteral("harborwatch"), TileType::Grass },
-        { QStringLiteral("snow_town"), TileType::Grass },
     };
     for (auto it = expected.constBegin(); it != expected.constEnd(); ++it) {
         const MapZone& z = maps[it.key()];
@@ -294,7 +292,7 @@ void TestWorldData::treesShareTheGroundAroundThem() {
         for (int y = 0; y < z.height; ++y) {
             for (int x = 0; x < z.width; ++x) {
                 const TileType t = z.tileAt(x, y);
-                if (t != TileType::Tree && t != TileType::PineTree && t != TileType::Bush) continue;
+                if (!isFoliage(t)) continue;
                 ++plants;
                 QVERIFY2(z.groundAt(x, y) == it.value(),
                          qPrintable(QStringLiteral("%1 (%2,%3)").arg(z.id).arg(x).arg(y)));
@@ -302,6 +300,24 @@ void TestWorldData::treesShareTheGroundAroundThem() {
         }
         QVERIFY(plants > 0);
     }
+
+    // Anywhere else, a plant beside natural ground stands on natural ground too.
+    for (const MapZone& z : maps) {
+        for (int y = 0; y < z.height; ++y) {
+            for (int x = 0; x < z.width; ++x) {
+                if (!isFoliage(z.tileAt(x, y))) continue;
+                bool beside = false;
+                for (const QPoint& d : { QPoint(1, 0), QPoint(-1, 0), QPoint(0, 1), QPoint(0, -1) }) {
+                    beside |= z.inBounds(x + d.x(), y + d.y()) && isNaturalGround(z.tileAt(x + d.x(), y + d.y()));
+                }
+                QVERIFY2(!beside || isNaturalGround(z.groundAt(x, y)),
+                         qPrintable(QStringLiteral("%1 (%2,%3)").arg(z.id).arg(x).arg(y)));
+            }
+        }
+    }
+    // A palm between beach and path, and the banyan in the paved square.
+    QCOMPARE(maps[QStringLiteral("harborwatch")].groundAt(6, 15), TileType::Sand);
+    QCOMPARE(maps[QStringLiteral("snow_town")].groundAt(12, 10), TileType::FlagstonePath);
 }
 
 void TestWorldData::decorationsStandOnFreeTiles() {

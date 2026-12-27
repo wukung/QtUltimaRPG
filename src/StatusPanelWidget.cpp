@@ -453,10 +453,8 @@ void StatusPanelWidget::refreshEquipmentTab() {
         }
         else bag.append(choice);
     }
-    const bool wieldingTwoHanded = member.equipped.contains(EquipSlot::Weapon) &&
-                                   db.value(member.equipped.value(EquipSlot::Weapon)).twoHanded;
     for (auto it = m_slotChoices.constBegin(); it != m_slotChoices.constEnd(); ++it) {
-        if (it.key() == EquipSlot::Shield && (member.isCaster || wieldingTwoHanded)) {
+        if (slotBlock(member, it.key(), db) != EquipBlock::None) {
             const QString blocked = m_engine->uiText(QStringLiteral("equip_shield_blocked"));
             refreshChoices(it.value(), {{QString(), blocked, blocked}}, QString());
             it.value()->setEnabled(false);

@@ -20,7 +20,7 @@
 - 新增 13 張專屬道具圖示與 14 項物品／裝備（補齊五欄位：「繞指柔劍」、「雪亭鐵圓盾」、「北軍銅盔」、「硬皮甲冑」、「白綢羽衫」、「雪亭古錢」等），並全部整合至 `PaperdollWidget` 裝備立繪層。
 - 新增 3 家商店、2 個寶箱、3 條支線任務與完整繁中／英文（`zh-Hant` / `en`）對話與劇情翻譯。
 - **七大區域生態與美術全面差異化**：
-  - 新增 10 種 `TileType`：`MoonGrass`、`MossFloor`、`ObsidianFloor`、`SunkenFloor`、`FlagstonePath`、`CoastalPalm`、`MoonWillow`、`CypressTree`、`BambooClump`、`MarbleWall`（`Count = 63 < 64`，完全相容舊存檔）。
+  - 新增 10 種 `TileType`：`MoonGrass`、`MossFloor`、`ObsidianFloor`、`SunkenFloor`、`FlagstonePath`、`CoastalPalm`、`MoonWillow`、`CypressTree`、`BambooClump`、`MarbleWall`（連同雪亭鎮的 4 種共 14 種，皆加在清單尾端，相容舊存檔）。
   - 新增 12 種區域專屬 3D 物件：`salt_lamp`、`anchor_post`、`fish_rack`、`moon_lotus`、`knight_statue`、`joust_dummy`、`forge_hearth`、`glow_mushroom`、`stalagmite`、`astral_orrery`、`coral_cluster`、`abyssal_obelisk`。
   - 新增 6 組區域專屬四向怪物：`mist_wisp`（月霧幽螢）、`forest_spider`（幽林巨蛛）、`cave_slime`（月井黏怪）、`astral_sentinel`（星紋傀儡守衛）、`abyssal_crab`（深淵巨螯蟹）、`eclipse_knight`（蝕月護教騎士）。
   - 修正「白綢羽衫」（`white_silk_robe`）與「毛皮帽」（`snow_fur_hat`）的 `PaperdollWidget` 專屬手繪立繪造型，不再與鎖子甲或騎士鋼盔外觀相同。
@@ -33,6 +33,7 @@
 - 舊存檔相容：探索過鐵冠城的存檔也能從北門前往雪亭鎮；施法者身上不能再使用的劍與盾會放回背包，並補發專屬法杖。
 - 裝備欄會列出目前隊員無法使用的裝備並標示「無法裝備」，買給其他隊員的裝備不再像是消失。
 - 歸還髮簪後，白衣女子不再重複索討；樹木與灌木底下改為所在區域的苔地或月光草；移正嵌在牆面、樹木或火把上的裝飾物。
+- 側向門與火把的圖塊編號移到獨立區段，`TileType` 可用的編號由 64 個增為 128 個。
 
 ## [v1.0.4] - 2026-12-27 ([`0d402b3`](https://github.com/wukung/QtUltimaRPG/commit/0d402b3))
 

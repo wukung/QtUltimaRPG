@@ -249,6 +249,32 @@ inline bool isTileOpaque(TileType t) {
     }
 }
 
+inline bool isFoliage(TileType t) {
+    switch (t) {
+    case TileType::Tree:
+    case TileType::PineTree:
+    case TileType::Bush:
+    case TileType::BanyanTree:
+    case TileType::CoastalPalm:
+    case TileType::MoonWillow:
+    case TileType::CypressTree:
+    case TileType::BambooClump:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Ground that plants grow on, as opposed to paths and paving.
+inline bool isNaturalGround(TileType t) {
+    return t == TileType::Grass || t == TileType::MossFloor || t == TileType::MoonGrass || t == TileType::Sand;
+}
+
+// Never changes during play, so a loaded game takes it from the current map instead of the save.
+inline bool isStaticFixture(TileType t) {
+    return t == TileType::LowStoneWall || t == TileType::Portal || t == TileType::Signpost;
+}
+
 inline bool isTileLightSource(TileType t) {
     switch (t) {
     case TileType::TorchWall:
@@ -701,10 +727,24 @@ struct Character {
     }
 };
 
-inline bool canCharacterEquip(const Character& ch, const Item& item) {
-    if (item.slot == EquipSlot::Shield && ch.isCaster) return false;
-    if (item.slot == EquipSlot::Weapon && ch.isCaster != item.isStaff) return false;
-    return true;
+// Why a character cannot use a slot or an item right now.
+enum class EquipBlock {
+    None,
+    CasterShield,
+    TwoHandedWeapon,
+    WrongWeapon
+};
+
+inline EquipBlock slotBlock(const Character& ch, EquipSlot slot, const QMap<QString, Item>& itemDb) {
+    if (slot != EquipSlot::Shield) return EquipBlock::None;
+    if (ch.isCaster) return EquipBlock::CasterShield;
+    if (itemDb.value(ch.equipped.value(EquipSlot::Weapon)).twoHanded) return EquipBlock::TwoHandedWeapon;
+    return EquipBlock::None;
+}
+
+inline EquipBlock equipBlock(const Character& ch, const Item& item, const QMap<QString, Item>& itemDb) {
+    if (item.slot == EquipSlot::Weapon && ch.isCaster != item.isStaff) return EquipBlock::WrongWeapon;
+    return slotBlock(ch, item.slot, itemDb);
 }
 
 struct NpcStateText {

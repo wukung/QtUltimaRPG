@@ -1250,7 +1250,7 @@ void GameEngine::recruitCharacter(const QString& recruitId) {
 bool GameEngine::canEquipItem(const Character& ch, const QString& itemId) const {
     auto it = m_itemDb.constFind(itemId);
     if (it == m_itemDb.constEnd()) return false;
-    return canCharacterEquip(ch, *it);
+    return equipBlock(ch, *it, m_itemDb) == EquipBlock::None;
 }
 
 bool GameEngine::equipItem(const QString& itemId) {
@@ -1262,19 +1262,15 @@ bool GameEngine::equipItem(const QString& itemId) {
     }
 
     Character& ch = m_party[clampInt(m_activePartyIndex, 0, m_party.size() - 1)];
-    if (!canCharacterEquip(ch, item)) {
-        const QString key = (item.slot == EquipSlot::Shield && ch.isCaster)
-            ? QStringLiteral("equip_no_shield_caster")
-            : QStringLiteral("equip_incompatible");
-        logStyled(key == QStringLiteral("equip_no_shield_caster")
-                      ? sysText(key).arg(ch.name)
-                      : sysText(key).arg(ch.name, item.name),
-                  QStringLiteral("#8f2626"));
-        return false;
+    QString refusal;
+    switch (equipBlock(ch, item, m_itemDb)) {
+    case EquipBlock::None: break;
+    case EquipBlock::CasterShield: refusal = sysText(QStringLiteral("equip_no_shield_caster")).arg(ch.name); break;
+    case EquipBlock::TwoHandedWeapon: refusal = sysText(QStringLiteral("equip_shield_twohanded")).arg(ch.name); break;
+    case EquipBlock::WrongWeapon: refusal = sysText(QStringLiteral("equip_incompatible")).arg(ch.name, item.name); break;
     }
-    if (item.slot == EquipSlot::Shield && ch.equipped.contains(EquipSlot::Weapon) &&
-        m_itemDb.value(ch.equipped.value(EquipSlot::Weapon)).twoHanded) {
-        logStyled(sysText(QStringLiteral("equip_shield_twohanded")).arg(ch.name), QStringLiteral("#8f2626"));
+    if (!refusal.isEmpty()) {
+        logStyled(refusal, QStringLiteral("#8f2626"));
         return false;
     }
     if (item.twoHanded && ch.equipped.contains(EquipSlot::Shield)) {
@@ -1615,13 +1611,13 @@ void GameEngine::returnUnusableGear(Character& ch, bool beforeCasterRules) {
     bool needsStaff = beforeCasterRules && ch.isCaster;
     for (const EquipSlot slot : ch.equipped.keys()) {
         const auto item = m_itemDb.constFind(ch.equipped.value(slot));
-        if (item == m_itemDb.constEnd() || canCharacterEquip(ch, *item)) continue;
+        if (item == m_itemDb.constEnd() || equipBlock(ch, *item, m_itemDb) == EquipBlock::None) continue;
         m_inventory[ch.equipped.take(slot)] += 1;
         if (slot == EquipSlot::Weapon && ch.isCaster) needsStaff = true;
     }
     if (!needsStaff || ch.equipped.contains(EquipSlot::Weapon)) return;
     const QString staff = m_story.recruits.value(ch.id).templateChar.equipped.value(EquipSlot::Weapon);
-    if (m_itemDb.contains(staff) && canCharacterEquip(ch, m_itemDb.value(staff))) {
+    if (canEquipItem(ch, staff)) {
         ch.equipped[EquipSlot::Weapon] = staff;
     }
 }
@@ -1696,10 +1692,8 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         c.baseInt = co[QStringLiteral("baseInt")].toInt(10);
         if (co.contains(QStringLiteral("isCaster"))) {
             c.isCaster = co[QStringLiteral("isCaster")].toBool(false);
-        } else if (m_story.recruits.contains(c.id)) {
-            c.isCaster = m_story.recruits.value(c.id).templateChar.isCaster;
         } else {
-            c.isCaster = (c.id == QStringLiteral("lyra") || c.id == QStringLiteral("pippa"));
+            c.isCaster = m_story.recruits.value(c.id).templateChar.isCaster;
         }
         for (const QJsonValue& sv : co[QStringLiteral("spells")].toArray()) {
             c.spells.append(static_cast<SpellId>(sv.toInt()));
@@ -1729,10 +1723,8 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         if (tileArr.size() == z.tiles.size() && expStr.contains(QLatin1Char('1'))) {
             const bool hasGround = (groundArr.size() == z.groundTiles.size());
             for (int i = 0; i < tileArr.size(); ++i) {
-                // These never change during play, so keep the current map's tile. Older saves have
-                // walkable cobble at the pool rim, and a wall where a new passage was opened.
-                if (z.tiles[i] == TileType::LowStoneWall || z.tiles[i] == TileType::Portal ||
-                    z.tiles[i] == TileType::Signpost) continue;
+                // Older saves have walkable cobble at the pool rim, and a wall where a new passage was opened.
+                if (isStaticFixture(z.tiles[i])) continue;
                 const TileType t = static_cast<TileType>(tileArr[i].toInt());
                 z.tiles[i] = t;
                 if (hasGround) {
