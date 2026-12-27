@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [v1.0.7] - 2026-12-27 ([`545f0ac`](https://github.com/wukung/QtUltimaRPG/commit/545f0ac))
+
+本版包含 [PR #12](https://github.com/wukung/QtUltimaRPG/pull/12)（七張地圖擴展、按需載入、8 條支線任務、野怪重生與可放大的地圖視窗）。
+
 ### 新增（Added）
 - **動態視窗地圖範圍縮放**：`MapViewportWidget` 保留 `15×13` 最小顯示格數下限；當視窗放大時維持原生 `48px` 清晰圖塊並動態擴展可見地圖範圍（奇數列欄置中主角），同時加大白晝戶外視野半徑與浮點精準小地圖縮放。
 - **懶載入區域與 `16×16` 區塊串流**：`GameEngine` 啟動時僅載入起始區域，切換傳送陣時才載入目標區域；`MapZone` 以主角為中心逐步載入周圍 `16×16` 區塊，載入後不卸下；只有作用中區塊內的怪物會行動（`loadedZoneCount()`、`updateActiveChunks()`）。
