@@ -28,6 +28,8 @@ int main(int argc, char* argv[]) {
     if (parser.isSet(dataDirOpt)) WorldData::setDataRoot(parser.value(dataDirOpt));
     if (parser.isSet(langOpt)) WorldData::setDefaultLocale(parser.value(langOpt));
 
+    if (parser.isSet(dataDirOpt)) WorldData::reportDataProblems();
+
     MainWindow win;
     win.show();
 

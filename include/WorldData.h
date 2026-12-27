@@ -38,6 +38,9 @@ QMap<QString, MapZone> createWorldMaps(const QString& locale);
 
 StoryData loadStoryData(const QString& locale = QString());
 
+// Members the data does not know keep the name and title they already have.
+void applyLocaleToParty(const QString& locale, QVector<Character>& party);
+
 void applyLocaleToWorld(const QString& locale,
                         QMap<QString, MapZone>& zones,
                         QVector<Character>& party,
@@ -47,6 +50,9 @@ void applyLocaleToWorld(const QString& locale,
                         StoryData& story);
 
 QStringList validateAllData();
+
+// Logs a missing data directory and everything validateAllData() finds.
+void reportDataProblems();
 
 } // namespace WorldData
 

@@ -736,9 +736,18 @@ void GameEngine::handleMonsterDefeat(Monster& monster) {
         logStyled(sysText(QStringLiteral("loot_obtained")).arg(m_itemDb.value(monster.dropItemId).name), QStringLiteral("#2f6b48"));
     }
 
-    for (const BossDefeatRule& rule : m_story.bossDefeatEvents) {
-        if (rule.bossTag == monster.bossTag) {
-            executeStoryActions(rule.actions);
+    m_defeatedBossTags.append(monster.bossTag);
+}
+
+// Story events may add monsters and party members. Run them only once the attack or spell no
+// longer holds references into those lists.
+void GameEngine::resolveDefeatEvents() {
+    if (m_defeatedBossTags.isEmpty()) return;
+    const QStringList defeated = m_defeatedBossTags;
+    m_defeatedBossTags.clear();
+    for (const QString& bossTag : defeated) {
+        for (const BossDefeatRule& rule : m_story.bossDefeatEvents) {
+            if (rule.bossTag == bossTag) executeStoryActions(rule.actions);
         }
     }
 
@@ -780,6 +789,7 @@ void GameEngine::attackAtTile(int tx, int ty) {
             int dmg = attacker.totalAtk(m_itemDb) - m.def / 2 + variance;
             spawnSpellFx(tx, ty, QColor(255, 224, 152), 1);
             damageMonster(m, dmg, attacker.name);
+            resolveDefeatEvents();
             advanceTime(2);
             processMonsterTurns();
             emit stateChanged();
@@ -879,6 +889,7 @@ void GameEngine::castSpellAt(int tx, int ty) {
         }
     }
 
+    resolveDefeatEvents();
     advanceTime(2);
     processMonsterTurns();
     emit stateChanged();
@@ -1578,17 +1589,28 @@ bool GameEngine::loadFromFile(const QString& filePath) {
     if (!doc.isObject()) return false;
     QJsonObject root = doc.object();
 
+    // Custom data may lack the saved zone, or have a smaller map there. Use the campaign start
+    // instead, and give up before changing anything if that does not exist either.
+    QMap<QString, MapZone> zones = WorldData::createWorldMaps(m_locale);
+    QString zoneId = root[QStringLiteral("currentZoneId")].toString(m_story.start.zoneId);
+    QPoint position(root[QStringLiteral("playerX")].toInt(m_story.start.x),
+                    root[QStringLiteral("playerY")].toInt(m_story.start.y));
+    if (!zones.value(zoneId).inBounds(position.x(), position.y())) {
+        zoneId = m_story.start.zoneId;
+        position = QPoint(m_story.start.x, m_story.start.y);
+        if (!zones.value(zoneId).inBounds(position.x(), position.y())) return false;
+    }
+
     endDialogue();
-    m_zones = WorldData::createWorldMaps(m_locale);
+    m_zones = zones;
     m_quests = WorldData::createInitialQuests(m_locale);
     m_flags.clear();
     m_inventory.clear();
     m_party.clear();
 
-    m_currentZoneId = root[QStringLiteral("currentZoneId")].toString(QStringLiteral("harborwatch"));
-    if (!m_zones.contains(m_currentZoneId)) m_currentZoneId = QStringLiteral("harborwatch");
-    m_playerX = root[QStringLiteral("playerX")].toInt(13);
-    m_playerY = root[QStringLiteral("playerY")].toInt(7);
+    m_currentZoneId = zoneId;
+    m_playerX = position.x();
+    m_playerY = position.y();
     m_facing = static_cast<Direction>(root[QStringLiteral("facing")].toInt(1));
     m_gold = root[QStringLiteral("gold")].toInt(120);
     m_gameMinutes = root[QStringLiteral("gameMinutes")].toInt(8 * 60 + 30);
@@ -1638,6 +1660,8 @@ bool GameEngine::loadFromFile(const QString& filePath) {
         m_party.append(c);
     }
     if (m_party.isEmpty()) m_party = WorldData::createInitialParty(m_locale);
+    // The save has the names in the language it was made in.
+    WorldData::applyLocaleToParty(m_locale, m_party);
     m_activePartyIndex = clampInt(m_activePartyIndex, 0, m_party.size() - 1);
 
     QJsonObject zonesObj = root[QStringLiteral("zones")].toObject();

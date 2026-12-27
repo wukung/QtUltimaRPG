@@ -939,11 +939,11 @@
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>
-              <td>驗證地塊存檔數值不變、六張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證與 <code>--data-dir</code> 覆寫。</td>
+              <td>驗證地塊存檔數值不變、六張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，以及 JSON 存讀檔與舊存檔相容。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，Boss 擊敗事件新增怪物與隊員、跨語言讀檔、缺少存檔地圖時的起點，以及 JSON 存讀檔與舊存檔相容。</td>
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
@@ -963,7 +963,7 @@ ctest --test-dir build --output-on-failure
 open build/QtUltimaRPG.app
 
 # 覆寫外部資料目錄或指定初始語系
-open build/QtUltimaRPG.app --args --data-dir ./data --lang en
+open build/QtUltimaRPG.app --args --data-dir "$PWD/data" --lang en
 
 # 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv
 cmake --build build --target tileset</pre>

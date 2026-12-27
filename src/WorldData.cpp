@@ -5,6 +5,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 
 static void initGameDataResources() { Q_INIT_RESOURCE(game_data); }
 
@@ -13,30 +14,89 @@ namespace {
 QString g_dataRoot;
 QString g_defaultLocale = QStringLiteral("zh-Hant");
 
-QString resolveDataPath(const QString& relativePath) {
-    if (!g_dataRoot.isEmpty()) {
-        const QString diskPath = QDir(g_dataRoot).filePath(relativePath);
-        if (QFile::exists(diskPath)) return diskPath;
-    }
-    return QStringLiteral(":/data/") + relativePath;
+QSet<QString> g_reportedProblems;
+
+// The same file is read many times, so report each problem only once per data root.
+void warnOnce(const QString& problem) {
+    if (g_reportedProblems.contains(problem)) return;
+    g_reportedProblems.insert(problem);
+    qWarning("%s", qUtf8Printable(problem));
 }
 
-bool readJsonObject(const QString& relativePath, QJsonObject* out, QString* error = nullptr) {
-    initGameDataResources();
-    const QString path = resolveDataPath(relativePath);
+bool parseJsonFile(const QString& path, QJsonObject* out, QString* error) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        if (error) *error = QStringLiteral("Cannot open %1").arg(path);
+        *error = QStringLiteral("Cannot open %1").arg(path);
         return false;
     }
     QJsonParseError parseErr;
     const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseErr);
-    if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
-        if (error) *error = QStringLiteral("Invalid JSON in %1: %2").arg(path, parseErr.errorString());
+    if (parseErr.error != QJsonParseError::NoError) {
+        *error = QStringLiteral("Invalid JSON in %1 at offset %2: %3")
+                     .arg(path).arg(parseErr.offset).arg(parseErr.errorString());
         return false;
     }
-    if (out) *out = doc.object();
+    if (!doc.isObject()) {
+        *error = QStringLiteral("Invalid JSON in %1: the top level must be an object").arg(path);
+        return false;
+    }
+    *out = doc.object();
     return true;
+}
+
+// Values in overlay win. Nested objects are merged key by key, arrays are replaced whole.
+QJsonObject mergeObjects(QJsonObject base, const QJsonObject& overlay) {
+    for (auto it = overlay.constBegin(); it != overlay.constEnd(); ++it) {
+        const QJsonValue current = base.value(it.key());
+        base[it.key()] = current.isObject() && it.value().isObject()
+            ? QJsonValue(mergeObjects(current.toObject(), it.value().toObject()))
+            : it.value();
+    }
+    return base;
+}
+
+enum class OverrideMode { Replace, Merge };
+
+// Reads a data file, preferring the one below the data root. A broken override is reported and
+// the embedded copy is used instead. Problems go to the log, or to `error` when it is given.
+bool readJsonObject(const QString& relativePath, QJsonObject* out, QString* error = nullptr,
+                    OverrideMode mode = OverrideMode::Replace) {
+    initGameDataResources();
+    const QString embeddedPath = QStringLiteral(":/data/") + relativePath;
+    QString problem;
+    QJsonObject overlay;
+    bool hasOverlay = false;
+    if (!g_dataRoot.isEmpty()) {
+        const QString diskPath = QDir(g_dataRoot).filePath(relativePath);
+        if (QFile::exists(diskPath)) hasOverlay = parseJsonFile(diskPath, &overlay, &problem);
+    }
+
+    bool found = hasOverlay;
+    QJsonObject result = overlay;
+    if (!hasOverlay || (mode == OverrideMode::Merge && QFile::exists(embeddedPath))) {
+        QJsonObject embedded;
+        QString embeddedProblem;
+        if (parseJsonFile(embeddedPath, &embedded, &embeddedProblem)) {
+            result = mergeObjects(embedded, overlay);
+            found = true;
+        } else if (problem.isEmpty()) {
+            problem = embeddedProblem;
+        }
+    }
+
+    if (!problem.isEmpty()) {
+        if (error) *error = problem;
+        else warnOnce(problem);
+    }
+    if (found && out) *out = result;
+    return found;
+}
+
+// Locale files may override single texts; everything else keeps the embedded text.
+bool readLocaleObject(const QString& locale, const QString& fileName, QJsonObject* out,
+                      QString* error = nullptr) {
+    return readJsonObject(QStringLiteral("locales/%1/%2").arg(locale, fileName), out, error,
+                          OverrideMode::Merge);
 }
 
 QString effectiveLocale(const QString& locale) {
@@ -55,21 +115,21 @@ struct LocaleBundle {
 LocaleBundle loadLocaleBundle(const QString& locale) {
     const QString lang = effectiveLocale(locale);
     LocaleBundle b;
-    readJsonObject(QStringLiteral("locales/zh-Hant/dialogues.json"), &b.fallbackDialogues);
-    readJsonObject(QStringLiteral("locales/zh-Hant/story.json"), &b.fallbackStory);
-    readJsonObject(QStringLiteral("locales/zh-Hant/ui.json"), &b.fallbackUi);
+    readLocaleObject(QStringLiteral("zh-Hant"), QStringLiteral("dialogues.json"), &b.fallbackDialogues);
+    readLocaleObject(QStringLiteral("zh-Hant"), QStringLiteral("story.json"), &b.fallbackStory);
+    readLocaleObject(QStringLiteral("zh-Hant"), QStringLiteral("ui.json"), &b.fallbackUi);
     if (lang == QStringLiteral("zh-Hant")) {
         b.dialogues = b.fallbackDialogues;
         b.story = b.fallbackStory;
         b.ui = b.fallbackUi;
     } else {
-        if (!readJsonObject(QStringLiteral("locales/%1/dialogues.json").arg(lang), &b.dialogues)) {
+        if (!readLocaleObject(lang, QStringLiteral("dialogues.json"), &b.dialogues)) {
             b.dialogues = b.fallbackDialogues;
         }
-        if (!readJsonObject(QStringLiteral("locales/%1/story.json").arg(lang), &b.story)) {
+        if (!readLocaleObject(lang, QStringLiteral("story.json"), &b.story)) {
             b.story = b.fallbackStory;
         }
-        if (!readJsonObject(QStringLiteral("locales/%1/ui.json").arg(lang), &b.ui)) {
+        if (!readLocaleObject(lang, QStringLiteral("ui.json"), &b.ui)) {
             b.ui = b.fallbackUi;
         }
     }
@@ -744,6 +804,7 @@ namespace WorldData {
 
 void setDataRoot(const QString& dirPath) {
     g_dataRoot = dirPath.trimmed();
+    g_reportedProblems.clear();
 }
 
 QString dataRoot() {
@@ -1022,6 +1083,11 @@ StoryData loadStoryData(const QString& locale) {
     return story;
 }
 
+void applyLocaleToParty(const QString& locale, QVector<Character>& party) {
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+    for (Character& c : party) applyCharacterLocale(c, bundle);
+}
+
 void applyLocaleToWorld(const QString& locale,
                         QMap<QString, MapZone>& zones,
                         QVector<Character>& party,
@@ -1044,11 +1110,15 @@ QStringList validateAllData() {
     QStringList errors;
     auto checkJson = [&](const QString& path, QJsonObject* out) {
         QString err;
-        if (!readJsonObject(path, out, &err)) {
-            errors.append(err);
-            return false;
-        }
-        return true;
+        const bool ok = readJsonObject(path, out, &err);
+        if (!err.isEmpty()) errors.append(err);
+        return ok;
+    };
+    auto checkLocale = [&](const QString& locale, const QString& fileName, QJsonObject* out) {
+        QString err;
+        const bool ok = readLocaleObject(locale, fileName, out, &err);
+        if (!err.isEmpty() && !errors.contains(err)) errors.append(err);
+        return ok;
     };
 
     QJsonObject mapIdx, catalog, campaign, events, locIdx;
@@ -1110,6 +1180,12 @@ QStringList validateAllData() {
             npcIds.insert(nv.toObject().value(QStringLiteral("id")).toString());
     }
 
+    const StoryData story = loadStoryData();
+    if (!mapIds.contains(story.start.zoneId))
+        errors.append(QStringLiteral("Campaign has an unknown start zone: %1").arg(story.start.zoneId));
+    if (!mapIds.contains(story.start.reviveZoneId))
+        errors.append(QStringLiteral("Campaign has an unknown revive zone: %1").arg(story.start.reviveZoneId));
+
     // Check events references
     for (const QJsonValue& pv : events.value(QStringLiteral("puzzles")).toArray()) {
         const QJsonObject p = pv.toObject();
@@ -1153,15 +1229,15 @@ QStringList validateAllData() {
     }
 
     QJsonObject baseUi;
-    checkJson(QStringLiteral("locales/zh-Hant/ui.json"), &baseUi);
+    checkLocale(QStringLiteral("zh-Hant"), QStringLiteral("ui.json"), &baseUi);
 
     // Check every locale covers all IDs
     for (const QJsonValue& lv : locIdx.value(QStringLiteral("locales")).toArray()) {
         const QString code = lv.toObject().value(QStringLiteral("code")).toString();
         QJsonObject dlg, st, ui;
-        if (!checkJson(QStringLiteral("locales/%1/dialogues.json").arg(code), &dlg)) continue;
-        if (!checkJson(QStringLiteral("locales/%1/story.json").arg(code), &st)) continue;
-        if (!checkJson(QStringLiteral("locales/%1/ui.json").arg(code), &ui)) continue;
+        if (!checkLocale(code, QStringLiteral("dialogues.json"), &dlg)) continue;
+        if (!checkLocale(code, QStringLiteral("story.json"), &st)) continue;
+        if (!checkLocale(code, QStringLiteral("ui.json"), &ui)) continue;
 
         for (const char* secName : { "ui", "system", "tiles" }) {
             const QString sn = QString::fromLatin1(secName);
@@ -1249,6 +1325,14 @@ QStringList validateAllData() {
     }
 
     return errors;
+}
+
+void reportDataProblems() {
+    if (!g_dataRoot.isEmpty() && !QDir(g_dataRoot).exists()) {
+        warnOnce(QStringLiteral("Data directory does not exist: %1").arg(QDir(g_dataRoot).absolutePath()));
+    }
+    const QStringList errors = validateAllData();
+    for (const QString& error : errors) warnOnce(error);
 }
 
 } // namespace WorldData

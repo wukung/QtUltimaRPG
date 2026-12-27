@@ -133,6 +133,7 @@ private:
     void activatePuzzleTile(int x, int y, const QString& puzzleId);
     void processMonsterTurns();
     void handleMonsterDefeat(Monster& monster);
+    void resolveDefeatEvents();
     void damageMonster(Monster& monster, int damage, const QString& sourceLabel);
     void damageRandomPartyMember(int damage, const QString& attackerName);
     void awardPartyXpAndGold(int xp, int gold);
@@ -161,6 +162,7 @@ private:
     QMap<QString, int> m_inventory;
     QVector<QuestEntry> m_quests;
     QSet<QString> m_flags;
+    QStringList m_defeatedBossTags; // Waiting for resolveDefeatEvents().
 
     QString m_currentZoneId;
     int m_playerX = 13;
