@@ -4,7 +4,9 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
-## [Unreleased]
+## [v1.0.4] - 2026-12-27 ([`0d402b3`](https://github.com/wukung/QtUltimaRPG/commit/0d402b3))
+
+本版包含 [PR #9](https://github.com/wukung/QtUltimaRPG/pull/9)（地圖與劇情資料外部化，並支援英文介面）。
 
 ### 新增（Added）
 - 外部化資料架構：地圖（`data/maps/`）、法術與物品目錄／戰役設定／劇情與進場事件（`data/story/`）以及對話、介面標籤、地塊名稱與系統訊息（`data/locales/<lang>/{dialogues,story,ui}.json`）全數獨立為 JSON 檔案。
