@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [v1.0.6] - 2026-12-27 ([`875ecc2`](https://github.com/wukung/QtUltimaRPG/commit/875ecc2))
+
+本版包含 [PR #11](https://github.com/wukung/QtUltimaRPG/pull/11)（地塊屬性表、產圖工具拆分、立繪流程整併與帽子位置修正）。
+
 ### 變更（Changed）
 - 地塊屬性集中為一張表（`include/TileType.h`），取代分散在五個檔案的對照清單；新增地塊只需加一列，缺列或順序不符時無法編譯。
 - `tools/tilegen.cpp` 依類別拆成多個檔案，裝飾物改為表驅動；產生的圖塊檔與先前逐位元組相同。
