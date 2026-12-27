@@ -112,48 +112,438 @@
     }
   ],
   "items": [
-    { "id": "healing_potion", "iconId": "potion_red", "type": "Consumable", "slot": "Accessory", "price": 25, "healHp": 55 },
-    { "id": "mana_potion", "iconId": "potion_blue", "type": "Consumable", "slot": "Accessory", "price": 30, "healMp": 35 },
-    { "id": "torch", "iconId": "torch", "type": "Torch", "slot": "Accessory", "price": 12 },
-    { "id": "dragonfire_ale", "iconId": "ale", "type": "KeyItem", "slot": "Accessory", "price": 0 },
-    { "id": "dawnstar_elixir", "iconId": "elixir", "type": "KeyItem", "slot": "Accessory", "price": 0, "healHp": 120, "healMp": 60, "curesParty": true },
-    { "id": "seal_key", "iconId": "key", "type": "KeyItem", "slot": "Accessory", "price": 0 },
-    { "id": "eclipse_crest", "iconId": "ring", "type": "KeyItem", "slot": "Accessory", "price": 0 },
-    { "id": "wooden_sword", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 18, "atkBonus": 4 },
-    { "id": "iron_blade", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 65, "atkBonus": 9 },
-    { "id": "knight_longsword", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 130, "atkBonus": 15, "defBonus": 1 },
-    { "id": "astral_greatsword", "iconId": "sword", "type": "Weapon", "slot": "Weapon", "price": 300, "atkBonus": 26, "defBonus": 2, "intBonus": 4 },
-    { "id": "iron_shield", "iconId": "shield", "type": "Shield", "slot": "Shield", "price": 55, "defBonus": 5 },
-    { "id": "kite_shield", "iconId": "shield", "type": "Shield", "slot": "Shield", "price": 110, "defBonus": 9 },
-    { "id": "leather_brigandine", "iconId": "armor", "type": "Armor", "slot": "Armor", "price": 70, "defBonus": 6 },
-    { "id": "chainmail_hauberk", "iconId": "armor", "type": "Armor", "slot": "Armor", "price": 145, "defBonus": 12 },
-    { "id": "steel_helm", "iconId": "helm", "type": "Helm", "slot": "Helm", "price": 85, "defBonus": 5 },
-    { "id": "moon_circlet", "iconId": "ring", "type": "Helm", "slot": "Helm", "price": 120, "defBonus": 3, "intBonus": 6 },
-    { "id": "seraphic_circlet", "iconId": "ring", "type": "Helm", "slot": "Helm", "price": 260, "atkBonus": 2, "defBonus": 6, "intBonus": 12 },
-    { "id": "silver_ring", "iconId": "ring", "type": "Accessory", "slot": "Accessory", "price": 110, "atkBonus": 2, "defBonus": 2, "intBonus": 5 },
-    { "id": "roast_chicken", "iconId": "roast_chicken", "type": "Consumable", "slot": "Accessory", "price": 18, "healHp": 45 },
-    { "id": "snow_ginseng_pill", "iconId": "ginseng_pill", "type": "Consumable", "slot": "Accessory", "price": 55, "healHp": 90, "healMp": 40 },
-    { "id": "bronze_hairpin", "iconId": "hairpin", "type": "KeyItem", "slot": "Accessory", "price": 0 },
-    { "id": "hero_invitation", "iconId": "invitation", "type": "KeyItem", "slot": "Accessory", "price": 0 },
-    { "id": "snow_fur_hat", "iconId": "fur_hat", "type": "Helm", "slot": "Helm", "price": 95, "defBonus": 6, "intBonus": 2 },
-    { "id": "snow_broadsword", "iconId": "broadsword", "type": "Weapon", "slot": "Weapon", "price": 155, "atkBonus": 17, "defBonus": 2 },
-    { "id": "syndicator_dagger", "iconId": "dagger", "type": "Weapon", "slot": "Weapon", "price": 240, "atkBonus": 20, "intBonus": 4 },
-    { "id": "silver_sword", "iconId": "silver_sword", "type": "Weapon", "slot": "Weapon", "price": 260, "atkBonus": 22, "defBonus": 2, "intBonus": 5 },
-    { "id": "slasher_sword", "iconId": "silver_sword", "type": "Weapon", "slot": "Weapon", "price": 290, "atkBonus": 24, "intBonus": 6 },
-    { "id": "snow_buckler", "iconId": "buckler", "type": "Shield", "slot": "Shield", "price": 90, "defBonus": 7, "atkBonus": 1 },
-    { "id": "brass_helmet", "iconId": "brass_helm", "type": "Helm", "slot": "Helm", "price": 125, "defBonus": 8 },
-    { "id": "snow_leather_armor", "iconId": "leather_armor", "type": "Armor", "slot": "Armor", "price": 115, "defBonus": 9, "atkBonus": 1 },
-    { "id": "white_silk_robe", "iconId": "silk_robe", "type": "Armor", "slot": "Armor", "price": 180, "defBonus": 10, "intBonus": 6 },
-    { "id": "ancient_coin", "iconId": "ancient_coin", "type": "Accessory", "slot": "Accessory", "price": 135, "atkBonus": 1, "defBonus": 3, "intBonus": 4 },
-    { "id": "moonlight_staff", "iconId": "staff_moon", "type": "Weapon", "slot": "Weapon", "price": 120, "atkBonus": 7, "intBonus": 10, "twoHanded": true, "isStaff": true },
-    { "id": "verdant_staff", "iconId": "staff_verdant", "type": "Weapon", "slot": "Weapon", "price": 190, "atkBonus": 10, "intBonus": 13, "twoHanded": true, "isStaff": true },
-    { "id": "astral_scepter", "iconId": "staff_astral", "type": "Weapon", "slot": "Weapon", "price": 280, "atkBonus": 14, "defBonus": 2, "intBonus": 18, "twoHanded": true, "isStaff": true },
-    { "id": "vance_rapier", "iconId": "rapier_vance", "type": "Weapon", "slot": "Weapon", "price": 160, "atkBonus": 16, "defBonus": 2 },
-    { "id": "vance_buckler", "iconId": "buckler_vance", "type": "Shield", "slot": "Shield", "price": 115, "defBonus": 7, "atkBonus": 1 },
-    { "id": "moonborn_vestments", "iconId": "robe_moon", "type": "Armor", "slot": "Armor", "price": 110, "defBonus": 5, "intBonus": 5 },
-    { "id": "crimson_duelist_coat", "iconId": "armor_crimson", "type": "Armor", "slot": "Armor", "price": 150, "defBonus": 9, "atkBonus": 2 },
-    { "id": "druid_mantle", "iconId": "robe_druid", "type": "Armor", "slot": "Armor", "price": 165, "defBonus": 8, "intBonus": 6 },
-    { "id": "lunar_jade_ring", "iconId": "ring_moon", "type": "Accessory", "slot": "Accessory", "price": 95, "defBonus": 1, "intBonus": 4 },
-    { "id": "amber_leaf_ring", "iconId": "ring_amber", "type": "Accessory", "slot": "Accessory", "price": 125, "defBonus": 2, "intBonus": 6 }
+    {
+      "id": "healing_potion",
+      "iconId": "potion_red",
+      "type": "Consumable",
+      "slot": "Accessory",
+      "price": 25,
+      "healHp": 55
+    },
+    {
+      "id": "mana_potion",
+      "iconId": "potion_blue",
+      "type": "Consumable",
+      "slot": "Accessory",
+      "price": 30,
+      "healMp": 35
+    },
+    {
+      "id": "torch",
+      "iconId": "torch",
+      "type": "Torch",
+      "slot": "Accessory",
+      "price": 12
+    },
+    {
+      "id": "dragonfire_ale",
+      "iconId": "ale",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "dawnstar_elixir",
+      "iconId": "elixir",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0,
+      "healHp": 120,
+      "healMp": 60,
+      "curesParty": true
+    },
+    {
+      "id": "seal_key",
+      "iconId": "key",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "eclipse_crest",
+      "iconId": "ring",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "wooden_sword",
+      "iconId": "sword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 18,
+      "atkBonus": 4
+    },
+    {
+      "id": "iron_blade",
+      "iconId": "sword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 65,
+      "atkBonus": 9
+    },
+    {
+      "id": "knight_longsword",
+      "iconId": "sword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 130,
+      "atkBonus": 15,
+      "defBonus": 1
+    },
+    {
+      "id": "astral_greatsword",
+      "iconId": "sword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 300,
+      "atkBonus": 26,
+      "defBonus": 2,
+      "intBonus": 4
+    },
+    {
+      "id": "iron_shield",
+      "iconId": "shield",
+      "type": "Shield",
+      "slot": "Shield",
+      "price": 55,
+      "defBonus": 5
+    },
+    {
+      "id": "kite_shield",
+      "iconId": "shield",
+      "type": "Shield",
+      "slot": "Shield",
+      "price": 110,
+      "defBonus": 9
+    },
+    {
+      "id": "leather_brigandine",
+      "iconId": "armor",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 70,
+      "defBonus": 6
+    },
+    {
+      "id": "chainmail_hauberk",
+      "iconId": "armor",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 145,
+      "defBonus": 12
+    },
+    {
+      "id": "steel_helm",
+      "iconId": "helm",
+      "type": "Helm",
+      "slot": "Helm",
+      "price": 85,
+      "defBonus": 5
+    },
+    {
+      "id": "moon_circlet",
+      "iconId": "ring",
+      "type": "Helm",
+      "slot": "Helm",
+      "price": 120,
+      "defBonus": 3,
+      "intBonus": 6
+    },
+    {
+      "id": "seraphic_circlet",
+      "iconId": "ring",
+      "type": "Helm",
+      "slot": "Helm",
+      "price": 260,
+      "atkBonus": 2,
+      "defBonus": 6,
+      "intBonus": 12
+    },
+    {
+      "id": "silver_ring",
+      "iconId": "ring",
+      "type": "Accessory",
+      "slot": "Accessory",
+      "price": 110,
+      "atkBonus": 2,
+      "defBonus": 2,
+      "intBonus": 5
+    },
+    {
+      "id": "roast_chicken",
+      "iconId": "roast_chicken",
+      "type": "Consumable",
+      "slot": "Accessory",
+      "price": 18,
+      "healHp": 45
+    },
+    {
+      "id": "snow_ginseng_pill",
+      "iconId": "ginseng_pill",
+      "type": "Consumable",
+      "slot": "Accessory",
+      "price": 55,
+      "healHp": 90,
+      "healMp": 40
+    },
+    {
+      "id": "bronze_hairpin",
+      "iconId": "hairpin",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "hero_invitation",
+      "iconId": "invitation",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "snow_fur_hat",
+      "iconId": "fur_hat",
+      "type": "Helm",
+      "slot": "Helm",
+      "price": 95,
+      "defBonus": 6,
+      "intBonus": 2
+    },
+    {
+      "id": "snow_broadsword",
+      "iconId": "broadsword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 155,
+      "atkBonus": 17,
+      "defBonus": 2
+    },
+    {
+      "id": "syndicator_dagger",
+      "iconId": "dagger",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 240,
+      "atkBonus": 20,
+      "intBonus": 4
+    },
+    {
+      "id": "silver_sword",
+      "iconId": "silver_sword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 260,
+      "atkBonus": 22,
+      "defBonus": 2,
+      "intBonus": 5
+    },
+    {
+      "id": "slasher_sword",
+      "iconId": "silver_sword",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 290,
+      "atkBonus": 24,
+      "intBonus": 6
+    },
+    {
+      "id": "snow_buckler",
+      "iconId": "buckler",
+      "type": "Shield",
+      "slot": "Shield",
+      "price": 90,
+      "defBonus": 7,
+      "atkBonus": 1
+    },
+    {
+      "id": "brass_helmet",
+      "iconId": "brass_helm",
+      "type": "Helm",
+      "slot": "Helm",
+      "price": 125,
+      "defBonus": 8
+    },
+    {
+      "id": "snow_leather_armor",
+      "iconId": "leather_armor",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 115,
+      "defBonus": 9,
+      "atkBonus": 1
+    },
+    {
+      "id": "white_silk_robe",
+      "iconId": "silk_robe",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 180,
+      "defBonus": 10,
+      "intBonus": 6
+    },
+    {
+      "id": "ancient_coin",
+      "iconId": "ancient_coin",
+      "type": "Accessory",
+      "slot": "Accessory",
+      "price": 135,
+      "atkBonus": 1,
+      "defBonus": 3,
+      "intBonus": 4
+    },
+    {
+      "id": "moonlight_staff",
+      "iconId": "staff_moon",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 120,
+      "atkBonus": 7,
+      "intBonus": 10,
+      "twoHanded": true,
+      "isStaff": true
+    },
+    {
+      "id": "verdant_staff",
+      "iconId": "staff_verdant",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 190,
+      "atkBonus": 10,
+      "intBonus": 13,
+      "twoHanded": true,
+      "isStaff": true
+    },
+    {
+      "id": "astral_scepter",
+      "iconId": "staff_astral",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 280,
+      "atkBonus": 14,
+      "defBonus": 2,
+      "intBonus": 18,
+      "twoHanded": true,
+      "isStaff": true
+    },
+    {
+      "id": "vance_rapier",
+      "iconId": "rapier_vance",
+      "type": "Weapon",
+      "slot": "Weapon",
+      "price": 160,
+      "atkBonus": 16,
+      "defBonus": 2
+    },
+    {
+      "id": "vance_buckler",
+      "iconId": "buckler_vance",
+      "type": "Shield",
+      "slot": "Shield",
+      "price": 115,
+      "defBonus": 7,
+      "atkBonus": 1
+    },
+    {
+      "id": "moonborn_vestments",
+      "iconId": "robe_moon",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 110,
+      "defBonus": 5,
+      "intBonus": 5
+    },
+    {
+      "id": "crimson_duelist_coat",
+      "iconId": "armor_crimson",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 150,
+      "defBonus": 9,
+      "atkBonus": 2
+    },
+    {
+      "id": "druid_mantle",
+      "iconId": "robe_druid",
+      "type": "Armor",
+      "slot": "Armor",
+      "price": 165,
+      "defBonus": 8,
+      "intBonus": 6
+    },
+    {
+      "id": "lunar_jade_ring",
+      "iconId": "ring_moon",
+      "type": "Accessory",
+      "slot": "Accessory",
+      "price": 95,
+      "defBonus": 1,
+      "intBonus": 4
+    },
+    {
+      "id": "amber_leaf_ring",
+      "iconId": "ring_amber",
+      "type": "Accessory",
+      "slot": "Accessory",
+      "price": 125,
+      "defBonus": 2,
+      "intBonus": 6
+    },
+    {
+      "id": "smuggler_ledger",
+      "iconId": "invitation",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "cracked_moon_clapper",
+      "iconId": "ancient_coin",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "garrison_banner",
+      "iconId": "invitation",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "sealed_dispatch",
+      "iconId": "invitation",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "heartwood_seed",
+      "iconId": "ginseng_pill",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "astral_codex",
+      "iconId": "invitation",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "iron_sect_token",
+      "iconId": "ancient_coin",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    },
+    {
+      "id": "jade_prayer_bead",
+      "iconId": "ring_moon",
+      "type": "KeyItem",
+      "slot": "Accessory",
+      "price": 0
+    }
   ]
 }

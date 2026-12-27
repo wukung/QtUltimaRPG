@@ -246,6 +246,12 @@ Monster parseMonsterTemplate(const QJsonObject& mo) {
     m.hostile = mo.value(QStringLiteral("hostile")).toBool(true);
     m.bossTag = mo.value(QStringLiteral("bossTag")).toString();
     m.dropItemId = mo.value(QStringLiteral("dropItemId")).toString();
+    m.spawnX = m.x;
+    m.spawnY = m.y;
+    m.respawnTurns = mo.contains(QStringLiteral("respawnTurns"))
+        ? mo.value(QStringLiteral("respawnTurns")).toInt(0)
+        : (m.bossTag.isEmpty() ? 45 : 0);
+    m.deadTurns = 0;
     Direction dir = Direction::South;
     if (directionFromName(mo.value(QStringLiteral("facing")).toString(), &dir)) m.facing = dir;
     return m;
@@ -578,6 +584,7 @@ MapZone buildZoneFromJson(const QJsonObject& jo, const LocaleBundle& bundle) {
     z.tiles.resize(z.width * z.height);
     z.groundTiles.resize(z.width * z.height);
     z.explored.fill(false, z.width * z.height);
+
     for (int y = 0; y < z.height; ++y) {
         for (int x = 0; x < z.width; ++x) {
             const QChar ch = (x < rows[y].size()) ? rows[y][x] : QChar('.');
@@ -924,16 +931,31 @@ QVector<QuestEntry> createInitialQuests(const QString& locale) {
     return quests;
 }
 
+QStringList listZoneIds() {
+    QStringList ids;
+    QJsonObject index;
+    if (!readJsonObject(QStringLiteral("maps/index.json"), &index)) return ids;
+    for (const QJsonValue& v : index.value(QStringLiteral("maps")).toArray()) {
+        ids.append(v.toString());
+    }
+    return ids;
+}
+
+MapZone loadZone(const QString& zoneId, const QString& locale, bool deferChunks) {
+    QJsonObject mapObj;
+    if (!readJsonObject(QStringLiteral("maps/%1.json").arg(zoneId), &mapObj)) return MapZone{};
+    const LocaleBundle bundle = loadLocaleBundle(locale);
+    MapZone z = buildZoneFromJson(mapObj, bundle);
+    if (deferChunks) z.deferChunks();
+    return z;
+}
+
 QMap<QString, MapZone> createWorldMaps() { return createWorldMaps(g_defaultLocale); }
 
 QMap<QString, MapZone> createWorldMaps(const QString& locale) {
     QMap<QString, MapZone> maps;
-    QJsonObject index;
-    if (!readJsonObject(QStringLiteral("maps/index.json"), &index)) return maps;
     const LocaleBundle bundle = loadLocaleBundle(locale);
-
-    for (const QJsonValue& v : index.value(QStringLiteral("maps")).toArray()) {
-        const QString mapId = v.toString();
+    for (const QString& mapId : listZoneIds()) {
         QJsonObject mapObj;
         if (!readJsonObject(QStringLiteral("maps/%1.json").arg(mapId), &mapObj)) continue;
         MapZone z = buildZoneFromJson(mapObj, bundle);
@@ -992,6 +1014,8 @@ StoryData loadStoryData(const QString& locale) {
 
         for (const QJsonValue& mv : campaign.value(QStringLiteral("spawnedMonsters")).toArray()) {
             Monster m = parseMonsterTemplate(mv.toObject());
+            // Story events spawn these once. Only map monsters come back by default.
+            if (!mv.toObject().contains(QStringLiteral("respawnTurns"))) m.respawnTurns = 0;
             story.spawnedMonsters[m.id] = m;
         }
     }
@@ -1163,6 +1187,8 @@ QStringList validateAllData() {
     for (const QJsonValue& v : campaign.value(QStringLiteral("spawnedMonsters")).toArray())
         spawnedIds.insert(v.toObject().value(QStringLiteral("id")).toString());
 
+    // Locale text and saved monsters are looked up by id, so two entries sharing one would mix up.
+    QSet<QString> placedIds;
     QVector<QJsonObject> mapObjs;
     for (const QJsonValue& v : mapIdx.value(QStringLiteral("maps")).toArray()) {
         const QString mid = v.toString();
@@ -1185,6 +1211,17 @@ QStringList validateAllData() {
         }
         for (const QJsonValue& nv : mo.value(QStringLiteral("npcs")).toArray())
             npcIds.insert(nv.toObject().value(QStringLiteral("id")).toString());
+        for (const char* section : { "npcs", "monsters", "chests", "signs", "portals", "objects" }) {
+            const QString sn = QString::fromLatin1(section);
+            for (const QJsonValue& pv : mo.value(sn).toArray()) {
+                const QString id = pv.toObject().value(QStringLiteral("id")).toString();
+                if (id.isEmpty()) continue;
+                const QString key = sn + QLatin1Char('/') + id;
+                if (placedIds.contains(key))
+                    errors.append(QStringLiteral("Map %1 reuses an id in %2: %3").arg(mid, sn, id));
+                placedIds.insert(key);
+            }
+        }
     }
 
     const StoryData story = loadStoryData();

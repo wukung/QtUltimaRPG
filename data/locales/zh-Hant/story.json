@@ -1,31 +1,69 @@
 {
   "zones": {
-    "harborwatch": { "name": "望港村", "subtitle": "Harborwatch — 海風與鹽燈之港" },
-    "mistveil": { "name": "霧紗聖島", "subtitle": "Mistveil Isle — 迷霧與月石之聖域" },
-    "ironcrest": { "name": "鐵冠城", "subtitle": "Ironcrest City — 騎士比武與鍛造之都" },
-    "whispering_woods": { "name": "低語之森與月井洞窟", "subtitle": "Whispering Woods & Moonwell Cavern" },
-    "spire_of_seals": { "name": "鎮魔高塔", "subtitle": "Spire of Seals — 七星封印之塔" },
-    "sunken_temple": { "name": "蝕月古神殿", "subtitle": "Sunken Temple of the Eclipse — 終局祭壇" },
-    "snow_town": { "name": "雪亭鎮", "subtitle": "Snow Town — 古中陽棧道盡頭的東方山鎮（ES2 故事延伸）" }
+    "harborwatch": {
+      "name": "望港村",
+      "subtitle": "Harborwatch — 海風與鹽燈之港"
+    },
+    "mistveil": {
+      "name": "霧紗聖島",
+      "subtitle": "Mistveil Isle — 迷霧與月石之聖域"
+    },
+    "ironcrest": {
+      "name": "鐵冠城",
+      "subtitle": "Ironcrest City — 騎士比武與鍛造之都"
+    },
+    "whispering_woods": {
+      "name": "低語之森與月井洞窟",
+      "subtitle": "Whispering Woods & Moonwell Cavern"
+    },
+    "spire_of_seals": {
+      "name": "鎮魔高塔",
+      "subtitle": "Spire of Seals — 七星封印之塔"
+    },
+    "sunken_temple": {
+      "name": "蝕月古神殿",
+      "subtitle": "Sunken Temple of the Eclipse — 終局祭壇"
+    },
+    "snow_town": {
+      "name": "雪亭鎮",
+      "subtitle": "Snow Town — 古中陽棧道盡頭的東方山鎮（ES2 故事延伸）"
+    }
   },
   "signs": {
     "hw_sign_east": "東行往「鐵冠城」；南下碼頭可乘渡輪前往「霧紗聖島」。",
     "ic_sign_arena": "中央為范斯家族比武擂台；西往望港村，東入「低語之森」，北上古棧道可達「雪亭鎮」。",
     "ic_sign_north": "北行穿過古中陽棧道，通往東方山谷中的「雪亭鎮」（《東方故事 2》經典區域）。",
     "snow_sign_square": "雪亭鎮中央廣場：西往古中陽棧道返「鐵冠城」，北上山路與土地公廟，東過木橋往破舊大宅，南行魚記小鋪與老松林。",
-    "snow_sign_south": "南出草棚通往「老松林」，近來老松寨土匪猖獗，旅人請務必結伴小心！"
+    "snow_sign_south": "南出草棚通往「老松林」，近來老松寨土匪猖獗，旅人請務必結伴小心！",
+    "mv_sign_south": "南向月鐘聖祠，東通月露幽林。",
+    "ic_sign_south": "南出邊防城門即是荒原匪道，非戰勿入！",
+    "ww_sign_south": "南入深林古道與德魯伊環石陣；東側毒蛛成群。",
+    "snow_sign_bridge": "東橋之外乃老松寨與虎嶺地界，行旅結伴而行。",
+    "hw_sign_highway": "東行通往走私海灣與鐵冠大道；沿海野獸出沒，請多留神。"
   },
   "portals": {
-    "hw_to_mistveil": { "description": "乘渡輪前往「霧紗聖島」。" },
+    "hw_to_mistveil": {
+      "description": "乘渡輪前往「霧紗聖島」。"
+    },
     "hw_to_ironcrest": {
       "description": "沿東路前往「鐵冠城」。",
       "lockedMessage": "瑪塔姨媽仍病重在床，先乘渡輪去「霧紗聖島」取回晨星靈藥再東行吧！"
     },
-    "mv_to_hw_1": { "description": "搭渡輪返回「望港村」。" },
-    "mv_to_hw_2": { "description": "搭渡輪返回「望港村」。" },
-    "ic_to_hw": { "description": "返回「望港村」。" },
-    "ic_to_ww": { "description": "東行進入「低語之森與月井洞窟」。" },
-    "ww_to_ic": { "description": "返回「鐵冠城」。" },
+    "mv_to_hw_1": {
+      "description": "搭渡輪返回「望港村」。"
+    },
+    "mv_to_hw_2": {
+      "description": "搭渡輪返回「望港村」。"
+    },
+    "ic_to_hw": {
+      "description": "返回「望港村」。"
+    },
+    "ic_to_ww": {
+      "description": "東行進入「低語之森與月井洞窟」。"
+    },
+    "ww_to_ic": {
+      "description": "返回「鐵冠城」。"
+    },
     "ww_to_spire_1": {
       "description": "步下石階前往「鎮魔高塔」。",
       "lockedMessage": "前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"
@@ -34,16 +72,28 @@
       "description": "步下石階前往「鎮魔高塔」。",
       "lockedMessage": "前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"
     },
-    "sp_to_ww": { "description": "返回「月井洞窟」。" },
+    "sp_to_ww": {
+      "description": "返回「月井洞窟」。"
+    },
     "sp_to_st": {
       "description": "踏入傳送光陣前往終章「蝕月古神殿」。",
       "lockedMessage": "傳送陣仍在蝕月大執事的控制中，先擊敗他吧！"
     },
-    "st_to_sp_1": { "description": "返回「鎮魔高塔」。" },
-    "st_to_sp_2": { "description": "返回「鎮魔高塔」。" },
-    "ic_to_snow_1": { "description": "北行沿古中陽棧道前往「雪亭鎮」。" },
-    "ic_to_snow_2": { "description": "北行沿古中陽棧道前往「雪亭鎮」。" },
-    "snow_to_ic": { "description": "西出雪亭鎮返抵「鐵冠城」。" }
+    "st_to_sp_1": {
+      "description": "返回「鎮魔高塔」。"
+    },
+    "st_to_sp_2": {
+      "description": "返回「鎮魔高塔」。"
+    },
+    "ic_to_snow_1": {
+      "description": "北行沿古中陽棧道前往「雪亭鎮」。"
+    },
+    "ic_to_snow_2": {
+      "description": "北行沿古中陽棧道前往「雪亭鎮」。"
+    },
+    "snow_to_ic": {
+      "description": "西出雪亭鎮返抵「鐵冠城」。"
+    }
   },
   "chests": {
     "hw_chest_smith": "鐵匠留給羅溫防身的舊木箱。",
@@ -54,9 +104,25 @@
     "sp_chest_west": "古代星劍修會封存的聖劍匣。",
     "sp_chest_east": "月裔大祭司留下的聖輝匣。",
     "st_chest_west": "德魯伊留存的聖療補給箱。",
-    "st_chest_east": "泛著星光的魔力補給箱。" ,
+    "st_chest_east": "泛著星光的魔力補給箱。",
     "snow_chest_fireplace": "飲風客棧大灶旁堆著舊柴灰與練習木劍的儲物箱。",
-    "snow_chest_ruin": "破舊大宅殘破正廳裡遺留的斑駁木箱。"
+    "snow_chest_ruin": "破舊大宅殘破正廳裡遺留的斑駁木箱。",
+    "hw_chest_smuggler": "走私頭目留下的上鎖鐵箱。",
+    "hw_chest_beach": "半埋在南岸沙地裡的老舊木箱。",
+    "mv_chest_ne": "月露林深處的銀邊寶箱。",
+    "mv_chest_se": "海浪聲伴隨的東南沙岸寶箱。",
+    "ic_chest_se": "荒原匪營中藏著戰利品的鐵箱。",
+    "ic_chest_sw": "藏於西南松林的軍用補給箱。",
+    "ww_chest_se": "巨蛛母皇巢穴旁的古舊木箱。",
+    "ww_chest_ne": "東北山壁前的隱密寶箱。",
+    "sp_chest_codex": "封印著《星辰法典》的黑曜寶箱。",
+    "sp_chest_se": "南翼角落的雕紋寶箱。",
+    "st_chest_ne": "被海藻覆蓋的古殿遺箱。",
+    "st_chest_se": "沉沒迴廊深處的青銅寶箱。",
+    "st_chest_sw": "海蝕石台上的補給箱。",
+    "snow_chest_east": "老松寨東坡的藏寶箱。",
+    "snow_chest_ridge": "虎嶺古道盡頭的厚重木箱。",
+    "sp_chest_library": "東翼書庫的秘法寶箱。"
   },
   "objects": {
     "hw_feast": "木桌上擺著剛出爐的麵包與麥酒杯。",
@@ -155,32 +221,749 @@
     "snow_lion_ruin_r": "破舊大宅門前歷經風霜與火災的石獅子。",
     "snow_plaque_inn": "懸掛於飲風客棧前的黑底金字「飲風客棧」匾額。",
     "snow_plaque_school": "王懷芝私塾門前題著「敦品勵學」的木匾。",
-    "snow_plaque_herb": "小藥鋪前題著「濟世回春」的金字匾額。"
+    "snow_plaque_herb": "小藥鋪前題著「濟世回春」的金字匾額。",
+    "hw_east_lamp1": "映照著望港東大道的鹽燈。",
+    "hw_east_lamp2": "指引旅人前往東灣的海岸鹽燈。",
+    "hw_cove_rack": "走私營地旁的晾魚木架。",
+    "hw_pier_anchor": "南岸木棧道旁的生鏽鐵錨柱。",
+    "mv_lotus_e1": "散發清冷銀輝的月露蓮花。",
+    "mv_lotus_e2": "靜靜漂浮於東岸的月光蓮座。",
+    "mv_lotus_s1": "南祠步道旁盛開的月蓮。",
+    "mv_brazier_s": "燃著冰藍靈焰的聖祠火盆。",
+    "ic_joust_e1": "鐵冠城校場的騎士演武木人。",
+    "ic_joust_e2": "留有劍痕的演武靶架。",
+    "ic_statue_e1": "軍營門前威武的石雕騎士像。",
+    "ic_statue_e2": "守望東廣場的鐵冠英雄石像。",
+    "ic_brazier_e": "照亮驛站與廣場的青銅火盆。",
+    "ww_mush_d1": "環石陣旁閃爍翠光的幽林菌菇。",
+    "ww_mush_d2": "散發微弱魔力的螢光菇叢。",
+    "ww_mush_d3": "深林步道旁生長的發光蘑菇。",
+    "sp_orrery_e": "東翼星界書庫中緩緩運轉的星儀。",
+    "sp_brazier_s1": "南翼煉金廳的暖橘火盆。",
+    "sp_brazier_s2": "照亮煉金祭道的青銅火盆。",
+    "st_coral_e1": "色澤艷麗的深海珊瑚叢。",
+    "st_coral_e2": "生滿貝殼的古老珊瑚礁。",
+    "st_obelisk_e1": "刻滿海潮符文的發光方尖碑。",
+    "st_obelisk_s1": "佇立在淹水迴廊的遠古石碑。",
+    "snow_lan_po": "掛在雪亭驛站門外的暖紅紙燈籠。",
+    "snow_lan_br": "照亮東橋橋頭的紅紙燈籠。",
+    "snow_lion_t1": "鎮守古剎門前的青石獅子。",
+    "snow_lion_t2": "雕刻精細的守廟石獅。",
+    "snow_wagon_mill": "停在水磨坊旁載滿麵袋的木車。"
   },
   "monsters": {
-    "mv_sprite1": { "name": "荊棘妖精", "lookDescription": "由霧氣與尖刺凝成的島嶼小精怪。" },
-    "mv_sprite2": { "name": "荊棘妖精", "lookDescription": "守衛月石雕像的狂躁花精。" },
-    "ww_wolf1": { "name": "荒原惡狼", "lookDescription": "雙眼赤紅的巨型森林灰狼。" },
-    "ww_cult1": { "name": "幽林巨蛛", "lookDescription": "潛伏在低語之森苔地上的翠背劇毒巨蛛。" },
-    "ww_slime1": { "name": "月井黏怪", "lookDescription": "在陰暗洞窟中聚合成形的青綠色發光黏液魔。" },
-    "ww_warden": { "name": "蛇妖守衛", "lookDescription": "盤踞月井洞窟的半人巨蛇守衛，身上攜帶著「鎮魔塔鑰」。" },
-    "sp_wraith1": { "name": "地宮怨靈", "lookDescription": "飄蕩在封印高塔中的寒霜怨靈。" },
-    "sp_gargoyle1": { "name": "石像魔", "lookDescription": "覆滿黑曜石紋路的魔塔守衛。" },
-    "sp_sentinel1": { "name": "星紋傀儡守衛", "lookDescription": "披著星藍重甲守護七星封印柱的古代塔衛。" },
-    "sp_archon": { "name": "蝕月大執事", "lookDescription": "馬拉科爾麾下的首席審判官，身披染血聖袍。" },
-    "st_elite1": { "name": "蝕月護教騎士", "lookDescription": "身著血紅重甲誓死守衛古神殿長橋的狂熱騎士。" },
-    "st_crab1": { "name": "深淵巨螯蟹", "lookDescription": "伴隨海水滲入古神殿的巨大猩紅甲殼海蟹。" },
-    "st_malakor": { "name": "大審判官·馬拉科爾", "lookDescription": "企圖顛覆雙月秩序、擁抱虛無真理的蝕月教主。" },
-    "st_leviathan": { "name": "深淵海獸", "lookDescription": "沉睡千年的上古水系災厄巨獸，伴隨巨浪怒吼。" },
-    "duel_seraphina": { "name": "瑟拉菲娜（比武）", "lookDescription": "手執銀鞭與長劍的鐵冠女爵，這是一場點到為止的切磋！" },
-    "mv_ambush": { "name": "蝕月埋伏者", "lookDescription": "企圖攔截晨星靈藥與萊拉的蝕月教徒！" },
-    "mv_wisp1": { "name": "月霧幽螢", "lookDescription": "由霧紗聖島月露凝結而成的漂浮靈體。" },
-    "snow_oldman": { "name": "黑衣老人", "lookDescription": "臉色紅潤、雙目炯炯有神的神秘老者，卻在破宅庭院間伺機偷襲旅人。" },
-    "snow_bandit_north": { "name": "老松寨哨探", "lookDescription": "潛伏在北山路坡邊打探雪亭官兵動靜的盜匪斥候。" },
-    "snow_bandit_south": { "name": "老松寨土匪", "lookDescription": "盤踞在雪亭南郊老松林裡劫掠商旅的悍匪。" },
-    "snow_bandit_chief": { "name": "老松寨匪首", "lookDescription": "統率老松寨盜匪盤踞東南林地的惡徒，若將其擊敗便能為方士陳維俠解除後顧之憂。" },
-    "snow_wild_boar": { "name": "山野豬", "lookDescription": "在北山路坡間橫衝直撞的獠牙野豬，擊敗後常能取得新鮮食材。" },
-    "snow_tiger": { "name": "老松斑斕虎", "lookDescription": "盤踞於東南老松林深處的猛虎，爪牙銳利、威風凜凜。" }
+    "mv_sprite1": {
+      "name": "荊棘妖精",
+      "lookDescription": "由霧氣與尖刺凝成的島嶼小精怪。"
+    },
+    "mv_sprite2": {
+      "name": "荊棘妖精",
+      "lookDescription": "守衛月石雕像的狂躁花精。"
+    },
+    "ww_wolf1": {
+      "name": "荒原惡狼",
+      "lookDescription": "雙眼赤紅的巨型森林灰狼。"
+    },
+    "ww_cult1": {
+      "name": "幽林巨蛛",
+      "lookDescription": "潛伏在低語之森苔地上的翠背劇毒巨蛛。"
+    },
+    "ww_slime1": {
+      "name": "月井黏怪",
+      "lookDescription": "在陰暗洞窟中聚合成形的青綠色發光黏液魔。"
+    },
+    "ww_warden": {
+      "name": "蛇妖守衛",
+      "lookDescription": "盤踞月井洞窟的半人巨蛇守衛，身上攜帶著「鎮魔塔鑰」。"
+    },
+    "sp_wraith1": {
+      "name": "地宮怨靈",
+      "lookDescription": "飄蕩在封印高塔中的寒霜怨靈。"
+    },
+    "sp_gargoyle1": {
+      "name": "石像魔",
+      "lookDescription": "覆滿黑曜石紋路的魔塔守衛。"
+    },
+    "sp_sentinel1": {
+      "name": "星紋傀儡守衛",
+      "lookDescription": "披著星藍重甲守護七星封印柱的古代塔衛。"
+    },
+    "sp_archon": {
+      "name": "蝕月大執事",
+      "lookDescription": "馬拉科爾麾下的首席審判官，身披染血聖袍。"
+    },
+    "st_elite1": {
+      "name": "蝕月護教騎士",
+      "lookDescription": "身著血紅重甲誓死守衛古神殿長橋的狂熱騎士。"
+    },
+    "st_crab1": {
+      "name": "深淵巨螯蟹",
+      "lookDescription": "伴隨海水滲入古神殿的巨大猩紅甲殼海蟹。"
+    },
+    "st_malakor": {
+      "name": "大審判官·馬拉科爾",
+      "lookDescription": "企圖顛覆雙月秩序、擁抱虛無真理的蝕月教主。"
+    },
+    "st_leviathan": {
+      "name": "深淵海獸",
+      "lookDescription": "沉睡千年的上古水系災厄巨獸，伴隨巨浪怒吼。"
+    },
+    "duel_seraphina": {
+      "name": "瑟拉菲娜（比武）",
+      "lookDescription": "手執銀鞭與長劍的鐵冠女爵，這是一場點到為止的切磋！"
+    },
+    "mv_ambush": {
+      "name": "蝕月埋伏者",
+      "lookDescription": "企圖攔截晨星靈藥與萊拉的蝕月教徒！"
+    },
+    "mv_wisp1": {
+      "name": "月霧幽螢",
+      "lookDescription": "由霧紗聖島月露凝結而成的漂浮靈體。"
+    },
+    "snow_oldman": {
+      "name": "黑衣老人",
+      "lookDescription": "臉色紅潤、雙目炯炯有神的神秘老者，卻在破宅庭院間伺機偷襲旅人。"
+    },
+    "snow_bandit_north": {
+      "name": "老松寨哨探",
+      "lookDescription": "潛伏在北山路坡邊打探雪亭官兵動靜的盜匪斥候。"
+    },
+    "snow_bandit_south": {
+      "name": "老松寨土匪",
+      "lookDescription": "盤踞在雪亭南郊老松林裡劫掠商旅的悍匪。"
+    },
+    "snow_bandit_chief": {
+      "name": "老松寨匪首",
+      "lookDescription": "統率老松寨盜匪盤踞東南林地的惡徒，若將其擊敗便能為方士陳維俠解除後顧之憂。"
+    },
+    "snow_wild_boar": {
+      "name": "山野豬",
+      "lookDescription": "在北山路坡間橫衝直撞的獠牙野豬，擊敗後常能取得新鮮食材。"
+    },
+    "snow_tiger": {
+      "name": "老松斑斕虎",
+      "lookDescription": "盤踞於東南老松林深處的猛虎，爪牙銳利、威風凜凜。"
+    },
+    "hw_crab1": {
+      "name": "淺灘巨蟹",
+      "lookDescription": "棲息在東港沙岸的堅甲巨蟹。"
+    },
+    "hw_crab2": {
+      "name": "淺灘巨蟹",
+      "lookDescription": "揮舞雙螯巡守海岸線的巨蟹。"
+    },
+    "hw_crab3": {
+      "name": "淺灘巨蟹",
+      "lookDescription": "體型碩大的海岸螯蟹。"
+    },
+    "hw_boar1": {
+      "name": "沿岸野豬",
+      "lookDescription": "在東側高草叢中拱土的兇猛野豬。"
+    },
+    "hw_boar2": {
+      "name": "沿岸野豬",
+      "lookDescription": "獠牙鋒利的野生獠豬。"
+    },
+    "hw_bandit1": {
+      "name": "走私海盜",
+      "lookDescription": "盤據東灣的持刀海盜。"
+    },
+    "hw_bandit2": {
+      "name": "走私海盜",
+      "lookDescription": "守衛走私營地的亡命之徒。"
+    },
+    "hw_smuggler_boss": {
+      "name": "海崖走私頭目",
+      "lookDescription": "掌控望港東灣走私航線的悍匪首領。"
+    },
+    "ic_marauder_boss": {
+      "name": "南疆掠奪首領",
+      "lookDescription": "劫掠邊關軍旗的狂暴山賊頭領。"
+    },
+    "ww_broodmother": {
+      "name": "幽林巨蛛母皇",
+      "lookDescription": "統御低語之森深處的龐大毒蛛。"
+    },
+    "snow_lieutenant": {
+      "name": "老松寨副首領",
+      "lookDescription": "駐守雪亭東橋外山道的副寨主。"
+    },
+    "snow_tiger_king": {
+      "name": "老松虎王",
+      "lookDescription": "盤踞虎嶺古道多年的斑斕巨虎。"
+    },
+    "mv_wisp2": {
+      "name": "月霧幽螢",
+      "lookDescription": "在銀柳林間飄浮的磷光妖螢。"
+    },
+    "mv_wisp3": {
+      "name": "月霧幽螢",
+      "lookDescription": "在銀柳林間飄浮的磷光妖螢。"
+    },
+    "mv_wisp4": {
+      "name": "月霧幽螢",
+      "lookDescription": "在銀柳林間飄浮的磷光妖螢。"
+    },
+    "mv_wisp5": {
+      "name": "月霧幽螢",
+      "lookDescription": "在銀柳林間飄浮的磷光妖螢。"
+    },
+    "mv_wisp6": {
+      "name": "月霧幽螢",
+      "lookDescription": "在銀柳林間飄浮的磷光妖螢。"
+    },
+    "mv_wisp7": {
+      "name": "月霧幽螢",
+      "lookDescription": "在銀柳林間飄浮的磷光妖螢。"
+    },
+    "mv_slime1": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_slime2": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_slime3": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_slime4": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_slime5": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_slime6": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_slime7": {
+      "name": "月露黏怪",
+      "lookDescription": "凝聚月光露水的半透明軟泥怪。"
+    },
+    "mv_cult1": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "mv_cult2": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "mv_cult3": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "mv_cult4": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "mv_cult5": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "mv_cult6": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "mv_cult7": {
+      "name": "蝕月巡教徒",
+      "lookDescription": "潛伏於霧紗島南岸的教派密探。"
+    },
+    "ic_boar1": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_boar2": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_boar3": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_boar4": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_boar5": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_boar6": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_boar7": {
+      "name": "荒原野豬",
+      "lookDescription": "游蕩在南疆古道的粗獷野豬。"
+    },
+    "ic_bandit1": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_bandit2": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_bandit3": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_bandit4": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_bandit5": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_bandit6": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_bandit7": {
+      "name": "南疆流寇",
+      "lookDescription": "攔路劫掠商旅的悍匪。"
+    },
+    "ic_knight1": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ic_knight2": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ic_knight3": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ic_knight4": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ic_knight5": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ic_knight6": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ic_knight7": {
+      "name": "蝕月斥候",
+      "lookDescription": "披著殘破黑甲的蝕月偵察騎士。"
+    },
+    "ww_spider1": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_spider2": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_spider3": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_spider4": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_spider5": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_spider6": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_spider7": {
+      "name": "深林毒蛛",
+      "lookDescription": "結網於古木之間的巨型森林蜘蛛。"
+    },
+    "ww_slime2": {
+      "name": "苔林黏怪",
+      "lookDescription": "散發微弱螢光的森林軟泥。"
+    },
+    "ww_slime3": {
+      "name": "苔林黏怪",
+      "lookDescription": "散發微弱螢光的森林軟泥。"
+    },
+    "ww_slime4": {
+      "name": "苔林黏怪",
+      "lookDescription": "散發微弱螢光的森林軟泥。"
+    },
+    "ww_slime5": {
+      "name": "苔林黏怪",
+      "lookDescription": "散發微弱螢光的森林軟泥。"
+    },
+    "ww_slime6": {
+      "name": "苔林黏怪",
+      "lookDescription": "散發微弱螢光的森林軟泥。"
+    },
+    "ww_slime7": {
+      "name": "苔林黏怪",
+      "lookDescription": "散發微弱螢光的森林軟泥。"
+    },
+    "ww_wisp1": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_wisp2": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_wisp3": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_wisp4": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_wisp5": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_wisp6": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_wisp7": {
+      "name": "幽林螢靈",
+      "lookDescription": "引誘旅人迷失方向的幽藍靈火。"
+    },
+    "ww_boar1": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_boar2": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_boar3": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_boar4": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_boar5": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_boar6": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_boar7": {
+      "name": "松林野豬",
+      "lookDescription": "盤據森林南側的猛烈野豬。"
+    },
+    "ww_cult2": {
+      "name": "蝕月林衛",
+      "lookDescription": "守衛北東隘口的教徒。"
+    },
+    "ww_cult3": {
+      "name": "蝕月林衛",
+      "lookDescription": "守衛北東隘口的教徒。"
+    },
+    "ww_cult4": {
+      "name": "蝕月林衛",
+      "lookDescription": "守衛北東隘口的教徒。"
+    },
+    "ww_cult5": {
+      "name": "蝕月林衛",
+      "lookDescription": "守衛北東隘口的教徒。"
+    },
+    "ww_cult6": {
+      "name": "蝕月林衛",
+      "lookDescription": "守衛北東隘口的教徒。"
+    },
+    "ww_cult7": {
+      "name": "蝕月林衛",
+      "lookDescription": "守衛北東隘口的教徒。"
+    },
+    "sp_sent1": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_sent2": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_sent3": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_sent4": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_sent5": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_sent6": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_sent7": {
+      "name": "星紋魔像",
+      "lookDescription": "守護高塔星界書庫的古代傀儡。"
+    },
+    "sp_knight1": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_knight2": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_knight3": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_knight4": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_knight5": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_knight6": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_knight7": {
+      "name": "蝕月衛士",
+      "lookDescription": "身穿蝕月紋甲的高塔精銳。"
+    },
+    "sp_cult1": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "sp_cult2": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "sp_cult3": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "sp_cult4": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "sp_cult5": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "sp_cult6": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "sp_cult7": {
+      "name": "煉金術士",
+      "lookDescription": "在高塔南翼實驗暗黑法陣的教徒。"
+    },
+    "st_crab2": {
+      "name": "深淵螯蟹",
+      "lookDescription": "甲殼泛著幽藍磷光的古殿巨蟹。"
+    },
+    "st_crab3": {
+      "name": "深淵螯蟹",
+      "lookDescription": "甲殼泛著幽藍磷光的古殿巨蟹。"
+    },
+    "st_crab4": {
+      "name": "深淵螯蟹",
+      "lookDescription": "甲殼泛著幽藍磷光的古殿巨蟹。"
+    },
+    "st_crab5": {
+      "name": "深淵螯蟹",
+      "lookDescription": "甲殼泛著幽藍磷光的古殿巨蟹。"
+    },
+    "st_crab6": {
+      "name": "深淵螯蟹",
+      "lookDescription": "甲殼泛著幽藍磷光的古殿巨蟹。"
+    },
+    "st_crab7": {
+      "name": "深淵螯蟹",
+      "lookDescription": "甲殼泛著幽藍磷光的古殿巨蟹。"
+    },
+    "st_knight1": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_knight2": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_knight3": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_knight4": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_knight5": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_knight6": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_knight7": {
+      "name": "溺魂騎士",
+      "lookDescription": "永生駐守沉沒神殿的蝕月重甲騎兵。"
+    },
+    "st_wisp1": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "st_wisp2": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "st_wisp3": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "st_wisp4": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "st_wisp5": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "st_wisp6": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "st_wisp7": {
+      "name": "海蝕磷火",
+      "lookDescription": "漂浮在水面之上的古老魂火。"
+    },
+    "sn_bandit1": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_bandit2": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_bandit3": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_bandit4": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_bandit5": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_bandit6": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_bandit7": {
+      "name": "老松寨山賊",
+      "lookDescription": "盤據東橋外山林的持械土匪。"
+    },
+    "sn_boar1": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_boar2": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_boar3": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_boar4": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_boar5": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_boar6": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_boar7": {
+      "name": "山野豬",
+      "lookDescription": "在竹林與山野間奔竄的野豬。"
+    },
+    "sn_tiger1": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_tiger2": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_tiger3": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_tiger4": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_tiger5": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_tiger6": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_tiger7": {
+      "name": "老松猛虎",
+      "lookDescription": "虎嶺上虎視眈眈的斑斕猛虎。"
+    },
+    "sn_oldman1": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    },
+    "sn_oldman2": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    },
+    "sn_oldman3": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    },
+    "sn_oldman4": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    },
+    "sn_oldman5": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    },
+    "sn_oldman6": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    },
+    "sn_oldman7": {
+      "name": "黑衣武者",
+      "lookDescription": "在東岸荒野徘徊的神秘刀客。"
+    }
   },
   "quests": {
     "q_ale": {
@@ -218,71 +1001,309 @@
     "q_snow_alchemist": {
       "title": "老松寨匪患",
       "description": "清除雪亭鎮東南老松林口的老松寨匪首，再回私塾向方士陳維俠回報領取「洗銀劍」。"
+    },
+    "q_harbor_smugglers": {
+      "title": "海崖走私帳冊",
+      "description": "前往望港村東方海灣擊敗走私頭目，將「走私帳冊」交給東哨衛長。"
+    },
+    "q_mistveil_bell": {
+      "title": "殘缺的月鐘舌",
+      "description": "在霧紗島東北月露林寶箱取回「殘缺的月鐘舌」，交還月鐘守燈人。"
+    },
+    "q_ironcrest_bounty": {
+      "title": "南疆匪患軍旗",
+      "description": "自鐵冠城南門出關討伐掠奪首領，帶回「南疆軍旗」覆命邊防隊長。"
+    },
+    "q_ironcrest_courier": {
+      "title": "驛站加急密函",
+      "description": "向鐵冠城東區驛卒領取「加急密函」，跨城送達雪亭鎮驛丞手中。"
+    },
+    "q_woods_druid_shrine": {
+      "title": "幽林心木之種",
+      "description": "在低語之森東南深林擊敗巨蛛母皇，將「心木之種」帶給古林德魯伊。"
+    },
+    "q_spire_grimoire": {
+      "title": "失落的星辰法典",
+      "description": "於鎮魔高塔南部煉金廳取得「星辰法典」，交給東翼星辰司書。"
+    },
+    "q_snow_martial_trial": {
+      "title": "雪亭東橋試煉",
+      "description": "越過雪亭鎮東橋擊敗老松寨副首領，以「鐵松令牌」向雪亭官兵覆命。"
+    },
+    "q_snow_mill_ghost": {
+      "title": "水磨坊的玉念珠",
+      "description": "前往東岸虎嶺擊敗班斕虎王，取回「古剎玉念珠」交還水磨坊老陳。"
     }
   },
   "characters": {
-    "rowan": { "name": "羅溫·維恩", "title": "旅店侍者 / 星劍學徒" },
-    "lyra": { "name": "萊拉·希爾瓦尼斯", "title": "月裔聖女 / 妖靈血脈" },
-    "seraphina": { "name": "瑟拉菲娜·范斯", "title": "鐵冠城劍爵千金" },
-    "pippa": { "name": "皮帕·布萊爾", "title": "林野德魯伊" }
+    "rowan": {
+      "name": "羅溫·維恩",
+      "title": "旅店侍者 / 星劍學徒"
+    },
+    "lyra": {
+      "name": "萊拉·希爾瓦尼斯",
+      "title": "月裔聖女 / 妖靈血脈"
+    },
+    "seraphina": {
+      "name": "瑟拉菲娜·范斯",
+      "title": "鐵冠城劍爵千金"
+    },
+    "pippa": {
+      "name": "皮帕·布萊爾",
+      "title": "林野德魯伊"
+    }
   },
   "items": {
-    "healing_potion": { "name": "紅寶石治療藥水", "description": "回復當前隊員 55 點 HP。" },
-    "mana_potion": { "name": "星露魔力藥水", "description": "回復當前隊員 35 點 MP。" },
-    "torch": { "name": "松脂火把", "description": "點燃後提供 +40 回合明亮火光，照亮洞窟與長夜。" },
-    "dragonfire_ale": { "name": "龍焰麥酒", "description": "望港鹽燈旅店珍藏的烈酒，醉劍聖的最愛。" },
-    "dawnstar_elixir": { "name": "晨星靈藥", "description": "霧紗聖島秘製神藥，能驅散瑪塔姨媽的寒疾。" },
-    "seal_key": { "name": "鎮魔塔鑰", "description": "蛇妖守衛身上的古老銅鑰，通往鎮魔高塔。" },
-    "eclipse_crest": { "name": "蝕月徽章", "description": "蝕月大執事的信物，可開啟蝕月古神殿傳送陣。" },
-    "wooden_sword": { "name": "練習短劍", "description": "羅溫平日練手用的鐵頭短劍。ATK +4" },
-    "iron_blade": { "name": "望港鐵劍", "description": "格倫鍛造的厚實長劍。ATK +9" },
-    "knight_longsword": { "name": "鐵冠騎士長劍", "description": "騎士團制式鋼劍，平衡極佳。ATK +15, DEF +1" },
-    "astral_greatsword": { "name": "星穹大劍", "description": "古代星劍修會遺留的傳說神兵。ATK +26, DEF +2, INT +4" },
-    "iron_shield": { "name": "圓形鐵盾", "description": "可靠的圓形防禦鐵盾。DEF +5" },
-    "kite_shield": { "name": "鐵冠鳶盾", "description": "刻有鐵冠紋章的重盾。DEF +9" },
-    "leather_brigandine": { "name": "硬皮鎖甲", "description": "適合長途冒險的輕便護甲。DEF +6" },
-    "chainmail_hauberk": { "name": "精鋼鎖子甲", "description": "緊密編織的鐵冠軍用鎖甲。DEF +12" },
-    "steel_helm": { "name": "騎士鋼盔", "description": "護住頭部要害的鋼盔。DEF +5" },
-    "moon_circlet": { "name": "月石頭環", "description": "散發寧靜月輝的聖環。DEF +3, INT +6" },
-    "seraphic_circlet": { "name": "聖輝冠冕", "description": "上古大祭司佩戴的至寶。ATK +2, DEF +6, INT +12" },
-    "silver_ring": { "name": "月裔古銀戒", "description": "增強魔力流動的古銀戒指。ATK +2, DEF +2, INT +5" },
-    "roast_chicken": { "name": "紅燒雞", "description": "飲風客棧的招牌名菜，香氣撲鼻，回復 45 HP，阿寶最愛這味。" },
-    "snow_ginseng_pill": { "name": "野山人參丹", "description": "雪亭鎮小藥鋪精煉的強效丹藥，回復 90 HP 與 40 MP。" },
-    "bronze_hairpin": { "name": "古銅髮簪", "description": "在破舊大宅雜草中拾獲、生滿銅綠的老舊髮簪，似乎屬於白衣女子。" },
-    "hero_invitation": { "name": "英雄帖", "description": "武林盟主於蘭兼毅所發的請帖，白衣女子以古銅髮簪換與你的信物。" },
-    "snow_fur_hat": { "name": "皮帽", "description": "魚記小鋪販售的保暖厚實皮帽。DEF +6, INT +2" },
-    "snow_broadsword": { "name": "雪亭闊劍", "description": "雪亭鐵匠親手鍛造的厚背重劍。ATK +17, DEF +2" },
-    "syndicator_dagger": { "name": "「尺娘」", "description": "刃身鏤空雕刻女子容顏的奇門利刃，阿寶贈予的謝禮。ATK +20, INT +4" },
-    "silver_sword": { "name": "洗銀劍", "description": "牙山居士陳維俠隨身佩劍，鑄造極為精美的銀質寶劍。ATK +22, DEF +2, INT +5" },
-    "slasher_sword": { "name": "繞指柔劍", "description": "破舊大宅秘藏的柔韌名劍，劍光如秋水映寒。ATK +24, INT +6" },
-    "snow_buckler": { "name": "雪亭鐵圓盾", "description": "雪亭鐵匠鍛製的包銅圓盾，輕巧且格擋穩固。DEF +7, ATK +1" },
-    "brass_helmet": { "name": "北軍銅盔", "description": "北軍府制式黃銅頭盔，護額堅固。DEF +8" },
-    "snow_leather_armor": { "name": "硬皮甲冑", "description": "雪亭商隊愛用的鞣製厚皮護甲。DEF +9, ATK +1" },
-    "white_silk_robe": { "name": "白綢羽衫", "description": "如雪似羽的精織白綢長衫，兼顧防禦與靈力。DEF +10, INT +6" },
-    "ancient_coin": { "name": "雪亭古錢", "description": "刻有古篆的開運銅錢，隱約散發護身微光。ATK +1, DEF +3, INT +4" },
-    "moonlight_staff": { "name": "月輝星杖", "description": "霧紗聖島傳承的雙手新月法杖，凝聚皎潔月華。ATK +7, INT +10（雙手／施法者專用）" },
-    "verdant_staff": { "name": "翠藤花杖", "description": "纏繞靈藤與翡翠光花的德魯伊雙手法杖。ATK +10, INT +13（雙手／施法者專用）" },
-    "astral_scepter": { "name": "星穹神杖", "description": "鑲嵌雙月星輪的華麗高階雙手法杖，魔力湧動不息。ATK +14, DEF +2, INT +18（雙手／施法者專用）" },
-    "vance_rapier": { "name": "范斯赤金刺劍", "description": "瑟拉菲娜的佩劍，護手雕滿赤金藤紋的華麗決鬥刺劍。ATK +16, DEF +2" },
-    "vance_buckler": { "name": "范斯紋章圓盾", "description": "鑲刻范斯皇冠紋章的貴族圓盾，輕巧且華貴。DEF +7, ATK +1" },
-    "moonborn_vestments": { "name": "月裔聖袍", "description": "綴滿銀星與新月紋章的霧紗聖女祭袍。DEF +5, INT +5" },
-    "crimson_duelist_coat": { "name": "赤金劍爵裝", "description": "鐵冠城劍爵千金著用的金邊深紅決鬥禮裝。DEF +9, ATK +2" },
-    "druid_mantle": { "name": "林野翠羽袍", "description": "低語之森德魯伊披掛的翠綠葉紋斗篷長袍。DEF +8, INT +6" },
-    "lunar_jade_ring": { "name": "月露靈戒", "description": "鑲嵌藍白月石的銀戒，微幅增幅療癒與寒霜術。DEF +1, INT +4" },
-    "amber_leaf_ring": { "name": "琥珀葉戒", "description": "封存森林靈露的琥珀金戒。DEF +2, INT +6" }
+    "healing_potion": {
+      "name": "紅寶石治療藥水",
+      "description": "回復當前隊員 55 點 HP。"
+    },
+    "mana_potion": {
+      "name": "星露魔力藥水",
+      "description": "回復當前隊員 35 點 MP。"
+    },
+    "torch": {
+      "name": "松脂火把",
+      "description": "點燃後提供 +40 回合明亮火光，照亮洞窟與長夜。"
+    },
+    "dragonfire_ale": {
+      "name": "龍焰麥酒",
+      "description": "望港鹽燈旅店珍藏的烈酒，醉劍聖的最愛。"
+    },
+    "dawnstar_elixir": {
+      "name": "晨星靈藥",
+      "description": "霧紗聖島秘製神藥，能驅散瑪塔姨媽的寒疾。"
+    },
+    "seal_key": {
+      "name": "鎮魔塔鑰",
+      "description": "蛇妖守衛身上的古老銅鑰，通往鎮魔高塔。"
+    },
+    "eclipse_crest": {
+      "name": "蝕月徽章",
+      "description": "蝕月大執事的信物，可開啟蝕月古神殿傳送陣。"
+    },
+    "wooden_sword": {
+      "name": "練習短劍",
+      "description": "羅溫平日練手用的鐵頭短劍。ATK +4"
+    },
+    "iron_blade": {
+      "name": "望港鐵劍",
+      "description": "格倫鍛造的厚實長劍。ATK +9"
+    },
+    "knight_longsword": {
+      "name": "鐵冠騎士長劍",
+      "description": "騎士團制式鋼劍，平衡極佳。ATK +15, DEF +1"
+    },
+    "astral_greatsword": {
+      "name": "星穹大劍",
+      "description": "古代星劍修會遺留的傳說神兵。ATK +26, DEF +2, INT +4"
+    },
+    "iron_shield": {
+      "name": "圓形鐵盾",
+      "description": "可靠的圓形防禦鐵盾。DEF +5"
+    },
+    "kite_shield": {
+      "name": "鐵冠鳶盾",
+      "description": "刻有鐵冠紋章的重盾。DEF +9"
+    },
+    "leather_brigandine": {
+      "name": "硬皮鎖甲",
+      "description": "適合長途冒險的輕便護甲。DEF +6"
+    },
+    "chainmail_hauberk": {
+      "name": "精鋼鎖子甲",
+      "description": "緊密編織的鐵冠軍用鎖甲。DEF +12"
+    },
+    "steel_helm": {
+      "name": "騎士鋼盔",
+      "description": "護住頭部要害的鋼盔。DEF +5"
+    },
+    "moon_circlet": {
+      "name": "月石頭環",
+      "description": "散發寧靜月輝的聖環。DEF +3, INT +6"
+    },
+    "seraphic_circlet": {
+      "name": "聖輝冠冕",
+      "description": "上古大祭司佩戴的至寶。ATK +2, DEF +6, INT +12"
+    },
+    "silver_ring": {
+      "name": "月裔古銀戒",
+      "description": "增強魔力流動的古銀戒指。ATK +2, DEF +2, INT +5"
+    },
+    "roast_chicken": {
+      "name": "紅燒雞",
+      "description": "飲風客棧的招牌名菜，香氣撲鼻，回復 45 HP，阿寶最愛這味。"
+    },
+    "snow_ginseng_pill": {
+      "name": "野山人參丹",
+      "description": "雪亭鎮小藥鋪精煉的強效丹藥，回復 90 HP 與 40 MP。"
+    },
+    "bronze_hairpin": {
+      "name": "古銅髮簪",
+      "description": "在破舊大宅雜草中拾獲、生滿銅綠的老舊髮簪，似乎屬於白衣女子。"
+    },
+    "hero_invitation": {
+      "name": "英雄帖",
+      "description": "武林盟主於蘭兼毅所發的請帖，白衣女子以古銅髮簪換與你的信物。"
+    },
+    "snow_fur_hat": {
+      "name": "皮帽",
+      "description": "魚記小鋪販售的保暖厚實皮帽。DEF +6, INT +2"
+    },
+    "snow_broadsword": {
+      "name": "雪亭闊劍",
+      "description": "雪亭鐵匠親手鍛造的厚背重劍。ATK +17, DEF +2"
+    },
+    "syndicator_dagger": {
+      "name": "「尺娘」",
+      "description": "刃身鏤空雕刻女子容顏的奇門利刃，阿寶贈予的謝禮。ATK +20, INT +4"
+    },
+    "silver_sword": {
+      "name": "洗銀劍",
+      "description": "牙山居士陳維俠隨身佩劍，鑄造極為精美的銀質寶劍。ATK +22, DEF +2, INT +5"
+    },
+    "slasher_sword": {
+      "name": "繞指柔劍",
+      "description": "破舊大宅秘藏的柔韌名劍，劍光如秋水映寒。ATK +24, INT +6"
+    },
+    "snow_buckler": {
+      "name": "雪亭鐵圓盾",
+      "description": "雪亭鐵匠鍛製的包銅圓盾，輕巧且格擋穩固。DEF +7, ATK +1"
+    },
+    "brass_helmet": {
+      "name": "北軍銅盔",
+      "description": "北軍府制式黃銅頭盔，護額堅固。DEF +8"
+    },
+    "snow_leather_armor": {
+      "name": "硬皮甲冑",
+      "description": "雪亭商隊愛用的鞣製厚皮護甲。DEF +9, ATK +1"
+    },
+    "white_silk_robe": {
+      "name": "白綢羽衫",
+      "description": "如雪似羽的精織白綢長衫，兼顧防禦與靈力。DEF +10, INT +6"
+    },
+    "ancient_coin": {
+      "name": "雪亭古錢",
+      "description": "刻有古篆的開運銅錢，隱約散發護身微光。ATK +1, DEF +3, INT +4"
+    },
+    "moonlight_staff": {
+      "name": "月輝星杖",
+      "description": "霧紗聖島傳承的雙手新月法杖，凝聚皎潔月華。ATK +7, INT +10（雙手／施法者專用）"
+    },
+    "verdant_staff": {
+      "name": "翠藤花杖",
+      "description": "纏繞靈藤與翡翠光花的德魯伊雙手法杖。ATK +10, INT +13（雙手／施法者專用）"
+    },
+    "astral_scepter": {
+      "name": "星穹神杖",
+      "description": "鑲嵌雙月星輪的華麗高階雙手法杖，魔力湧動不息。ATK +14, DEF +2, INT +18（雙手／施法者專用）"
+    },
+    "vance_rapier": {
+      "name": "范斯赤金刺劍",
+      "description": "瑟拉菲娜的佩劍，護手雕滿赤金藤紋的華麗決鬥刺劍。ATK +16, DEF +2"
+    },
+    "vance_buckler": {
+      "name": "范斯紋章圓盾",
+      "description": "鑲刻范斯皇冠紋章的貴族圓盾，輕巧且華貴。DEF +7, ATK +1"
+    },
+    "moonborn_vestments": {
+      "name": "月裔聖袍",
+      "description": "綴滿銀星與新月紋章的霧紗聖女祭袍。DEF +5, INT +5"
+    },
+    "crimson_duelist_coat": {
+      "name": "赤金劍爵裝",
+      "description": "鐵冠城劍爵千金著用的金邊深紅決鬥禮裝。DEF +9, ATK +2"
+    },
+    "druid_mantle": {
+      "name": "林野翠羽袍",
+      "description": "低語之森德魯伊披掛的翠綠葉紋斗篷長袍。DEF +8, INT +6"
+    },
+    "lunar_jade_ring": {
+      "name": "月露靈戒",
+      "description": "鑲嵌藍白月石的銀戒，微幅增幅療癒與寒霜術。DEF +1, INT +4"
+    },
+    "amber_leaf_ring": {
+      "name": "琥珀葉戒",
+      "description": "封存森林靈露的琥珀金戒。DEF +2, INT +6"
+    },
+    "smuggler_ledger": {
+      "name": "走私帳冊",
+      "description": "東港走私頭目藏匿的暗帳，可交給望港村東哨衛長。"
+    },
+    "cracked_moon_clapper": {
+      "name": "殘缺的月鐘舌",
+      "description": "霧紗島月鐘失落的銀質鐘舌。"
+    },
+    "garrison_banner": {
+      "name": "南疆軍旗",
+      "description": "被流寇劫走的鐵冠城邊防軍旗。"
+    },
+    "sealed_dispatch": {
+      "name": "加急密函",
+      "description": "蓋有鐵冠城火漆印信的驛站密函，需送交雪亭鎮驛丞。"
+    },
+    "heartwood_seed": {
+      "name": "心木之種",
+      "description": "幽林蛛母巢穴中蘊藏生命力的古樹種子。"
+    },
+    "astral_codex": {
+      "name": "星辰法典",
+      "description": "遺落在鎮魔高塔南部煉金廳的星界典籍。"
+    },
+    "iron_sect_token": {
+      "name": "鐵松令牌",
+      "description": "老松寨副首領隨身攜帶的通行鐵牌。"
+    },
+    "jade_prayer_bead": {
+      "name": "古剎玉念珠",
+      "description": "被虎王叼走的雪亭水磨坊與古剎遺物。"
+    }
   },
   "spells": {
-    "AstralSlash": { "name": "星落斬", "description": "醉劍聖親授絕技，凝星芒斬擊單體敵人。" },
-    "GaleStep": { "name": "疾風刃", "description": "揮出銳利風刃，消耗極低魔力。" },
-    "TempestOfBlades": { "name": "劍氣風暴", "description": "召喚漫天星劍，重創視野內所有敵人。" },
-    "AegisHeal": { "name": "晨曦聖療", "description": "以月裔聖光為全隊恢復生命值。" },
-    "FrostNova": { "name": "霜華新星", "description": "釋放寒霜波濤，傷害並短暫凍結所有敵人。" },
-    "SilverLash": { "name": "銀光長鞭", "description": "抽擊敵人並使其陷入震懾無法行動。" },
-    "GildedBarrage": { "name": "金羽劍雨", "description": "投擲范斯金幣與劍氣，橫掃敵陣（耗 10G）。" },
-    "VerdantMend": { "name": "翠藤治癒", "description": "以森林生機大幅治療全體隊友。" },
-    "ThornSnare": { "name": "荊棘纏繞", "description": "召喚藤蔓束縛敵人並造成傷害。" },
-    "SeraphicWrath": { "name": "聖輝審判", "description": "引動雙月神罰重創強敵。" },
-    "CrimsonTempest": { "name": "赤月風暴", "description": "以熾熱血月雷霆席捲全場。" }
+    "AstralSlash": {
+      "name": "星落斬",
+      "description": "醉劍聖親授絕技，凝星芒斬擊單體敵人。"
+    },
+    "GaleStep": {
+      "name": "疾風刃",
+      "description": "揮出銳利風刃，消耗極低魔力。"
+    },
+    "TempestOfBlades": {
+      "name": "劍氣風暴",
+      "description": "召喚漫天星劍，重創視野內所有敵人。"
+    },
+    "AegisHeal": {
+      "name": "晨曦聖療",
+      "description": "以月裔聖光為全隊恢復生命值。"
+    },
+    "FrostNova": {
+      "name": "霜華新星",
+      "description": "釋放寒霜波濤，傷害並短暫凍結所有敵人。"
+    },
+    "SilverLash": {
+      "name": "銀光長鞭",
+      "description": "抽擊敵人並使其陷入震懾無法行動。"
+    },
+    "GildedBarrage": {
+      "name": "金羽劍雨",
+      "description": "投擲范斯金幣與劍氣，橫掃敵陣（耗 10G）。"
+    },
+    "VerdantMend": {
+      "name": "翠藤治癒",
+      "description": "以森林生機大幅治療全體隊友。"
+    },
+    "ThornSnare": {
+      "name": "荊棘纏繞",
+      "description": "召喚藤蔓束縛敵人並造成傷害。"
+    },
+    "SeraphicWrath": {
+      "name": "聖輝審判",
+      "description": "引動雙月神罰重創強敵。"
+    },
+    "CrimsonTempest": {
+      "name": "赤月風暴",
+      "description": "以熾熱血月雷霆席捲全場。"
+    }
   },
   "cinematics": {
     "opening": {
@@ -297,9 +1318,18 @@
     }
   },
   "openingLog": [
-    { "text": "═══ 《星劍奇譚：妖靈血脈》 ═══", "color": "#7a2a1e" },
-    { "text": "海風拂過望港村的鹽燈旅店。瑪塔姨媽昨夜突染寒疾，旅店北牆旁藏著一壺「龍焰麥酒」，廣場上的醉劍聖奧爾多斯正嗜酒如命……", "color": "#2d1d10" },
-    { "text": "提示：以 WASD / 方向鍵移動，滑鼠左鍵互動或點擊 NPC，右鍵直接觀察。", "color": "#4c3e2a" }
+    {
+      "text": "═══ 《星劍奇譚：妖靈血脈》 ═══",
+      "color": "#7a2a1e"
+    },
+    {
+      "text": "海風拂過望港村的鹽燈旅店。瑪塔姨媽昨夜突染寒疾，旅店北牆旁藏著一壺「龍焰麥酒」，廣場上的醉劍聖奧爾多斯正嗜酒如命……",
+      "color": "#2d1d10"
+    },
+    {
+      "text": "提示：以 WASD / 方向鍵移動，滑鼠左鍵互動或點擊 NPC，右鍵直接觀察。",
+      "color": "#4c3e2a"
+    }
   ],
   "messages": {
     "aldous_learned_floating": "習得:星落斬",
@@ -335,6 +1365,12 @@
     "snow_invitation_floating": "獲得:英雄帖!",
     "snow_silversword_floating": "獲得:洗銀劍!",
     "boss_oldpine_chief_defeated": "老松寨匪首伏誅！快回私塾將捷報告訴方士陳維俠吧。",
-    "enter_snow_town": "穿越古中陽棧道後，你來到東方山谷中的「雪亭鎮」——百年老榕樹、飲風客棧與東邊的破舊大宅盡收眼底。"
+    "enter_snow_town": "穿越古中陽棧道後，你來到東方山谷中的「雪亭鎮」——百年老榕樹、飲風客棧與東邊的破舊大宅盡收眼底。",
+    "q_done_floating": "任務達成！",
+    "boss_smuggler_defeated": "海崖走私頭目倒下了！從他身上掉落了一本「走私帳冊」。",
+    "boss_marauder_defeated": "南疆掠奪首領敗亡，失竊的「南疆軍旗」重見天日！",
+    "boss_broodmother_defeated": "幽林巨蛛母皇發出哀鳴倒下，一枚翠光流轉的「心木之種」滾落出來。",
+    "boss_lieutenant_defeated": "老松寨副首領落敗，遺落下「鐵松令牌」。",
+    "boss_tiger_king_defeated": "老松虎王伏誅！一串溫潤的「古剎玉念珠」自牠項邊滑落。"
   }
 }

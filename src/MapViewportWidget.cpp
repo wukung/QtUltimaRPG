@@ -51,19 +51,36 @@ MapViewportWidget::MapViewportWidget(GameEngine* engine, TileAtlas* atlas, QWidg
     connect(m_engine, &GameEngine::stateChanged, this, QOverload<>::of(&QWidget::update));
 }
 
+QSize MapViewportWidget::visibleTileSpan() const {
+    const GridMetrics m = computeGridMetrics();
+    return QSize(m.viewCols, m.viewRows);
+}
+
 MapViewportWidget::GridMetrics MapViewportWidget::computeGridMetrics() const {
     GridMetrics m;
     const int availW = qMax(100, width() - FRAME_PAD * 2);
     const int availH = qMax(100, height() - FRAME_PAD * 2);
-    // Keep tiles at native 48px. A larger window must not enlarge the pixels.
-    const int fit = qMin(availW / VIEW_COLS, availH / VIEW_ROWS);
-    m.tileSize = qBound(28, fit, TileAtlas::TILE_SIZE);
-    m.gridW = m.tileSize * VIEW_COLS;
-    m.gridH = m.tileSize * VIEW_ROWS;
+    const int minW = MIN_VIEW_COLS * TileAtlas::TILE_SIZE;
+    const int minH = MIN_VIEW_ROWS * TileAtlas::TILE_SIZE;
+    if (availW < minW || availH < minH) {
+        const int fit = qMin(availW / MIN_VIEW_COLS, availH / MIN_VIEW_ROWS);
+        m.tileSize = qBound(28, fit, TileAtlas::TILE_SIZE);
+        m.viewCols = MIN_VIEW_COLS;
+        m.viewRows = MIN_VIEW_ROWS;
+    } else {
+        // Keep tiles at native 48px and expand the visible map range as the window grows.
+        m.tileSize = TileAtlas::TILE_SIZE;
+        m.viewCols = qMax(MIN_VIEW_COLS, availW / m.tileSize);
+        if (m.viewCols > MIN_VIEW_COLS && (m.viewCols % 2) == 0) --m.viewCols;
+        m.viewRows = qMax(MIN_VIEW_ROWS, availH / m.tileSize);
+        if (m.viewRows > MIN_VIEW_ROWS && (m.viewRows % 2) == 0) --m.viewRows;
+    }
+    m.gridW = m.tileSize * m.viewCols;
+    m.gridH = m.tileSize * m.viewRows;
     m.originX = (width() - m.gridW) / 2;
     m.originY = (height() - m.gridH) / 2;
-    m.startX = m_engine ? (m_engine->playerX() - VIEW_COLS / 2) : 0;
-    m.startY = m_engine ? (m_engine->playerY() - VIEW_ROWS / 2) : 0;
+    m.startX = m_engine ? (m_engine->playerX() - m.viewCols / 2) : 0;
+    m.startY = m_engine ? (m_engine->playerY() - m.viewRows / 2) : 0;
     m.mapRect = QRect(m.originX, m.originY, m.gridW, m.gridH);
     return m;
 }
@@ -76,7 +93,7 @@ QPoint MapViewportWidget::screenToTile(const QPoint& pos) const {
     const GridMetrics m = computeGridMetrics();
     int col = (pos.x() - m.originX) / m.tileSize;
     int row = (pos.y() - m.originY) / m.tileSize;
-    if (!m.mapRect.contains(pos) || col < 0 || col >= VIEW_COLS || row < 0 || row >= VIEW_ROWS) {
+    if (!m.mapRect.contains(pos) || col < 0 || col >= m.viewCols || row < 0 || row >= m.viewRows) {
         return QPoint(-1, -1);
     }
     return QPoint(m.startX + col, m.startY + row);
@@ -192,9 +209,9 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
         QVector<TilePlacement> tiles;
     };
     QVector<CellTiles> cells;
-    cells.reserve((VIEW_COLS + 3) * (VIEW_ROWS + 4));
-    for (int ty = startY - 1; ty < startY + VIEW_ROWS + 3; ++ty) {
-        for (int tx = startX - 1; tx < startX + VIEW_COLS + 2; ++tx) {
+    cells.reserve((gm.viewCols + 3) * (gm.viewRows + 4));
+    for (int ty = startY - 1; ty < startY + gm.viewRows + 3; ++ty) {
+        for (int tx = startX - 1; tx < startX + gm.viewCols + 2; ++tx) {
             if (!isKnown(tx, ty)) continue;
             cells.append({tx, ty, m_engine->isTileVisible(tx, ty), TileComposer::compose(zone, tx, ty, isKnown)});
         }
@@ -237,8 +254,8 @@ void MapViewportWidget::paintEvent(QPaintEvent*) {
         }
         // 投影不可落在未探索的格子上
         sp.setCompositionMode(QPainter::CompositionMode_Clear);
-        for (int row = 0; row < VIEW_ROWS; ++row) {
-            for (int col = 0; col < VIEW_COLS; ++col) {
+        for (int row = 0; row < gm.viewRows; ++row) {
+            for (int col = 0; col < gm.viewCols; ++col) {
                 if (!isKnown(startX + col, startY + row)) sp.fillRect(tileRect(startX + col, startY + row, gm), Qt::transparent);
             }
         }

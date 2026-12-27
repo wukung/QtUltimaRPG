@@ -24,6 +24,7 @@ private slots:
     void followerStaysVisibleRoundCorner();
     void tallMechanismsAreClickableAboveTheirTile();
     void bedriddenNpcKeepsQuestMarker();
+    void enlargingWindowExpandsVisibleMap();
 
 private:
     static constexpr int TILE = 48;
@@ -287,6 +288,15 @@ void TestMapViewport::bedriddenNpcKeepsQuestMarker() {
     zone.npcs.last().specialTrigger = QStringLiteral("marta_quest");
     const QRect bed(FRAME + 9 * TILE, FRAME + 6 * TILE, TILE, TILE);
     QVERIFY(render().copy(bed) != plain.copy(bed));
+}
+
+void TestMapViewport::enlargingWindowExpandsVisibleMap() {
+    QCOMPARE(m_view->visibleTileSpan(), QSize(15, 13));
+    m_view->resize(1200, 900);
+    const QSize enlarged = m_view->visibleTileSpan();
+    QVERIFY2(enlarged.width() > 15 && enlarged.height() > 13,
+             qPrintable(QStringLiteral("Expected >15x13, got %1x%2").arg(enlarged.width()).arg(enlarged.height())));
+    QVERIFY(m_view->minimumSize().width() > 0 && m_view->minimumSize().height() > 0);
 }
 
 QTEST_MAIN(TestMapViewport)

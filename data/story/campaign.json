@@ -32,7 +32,10 @@
       "baseAtk": 15,
       "baseDef": 8,
       "baseInt": 11,
-      "spells": ["GaleStep", "TempestOfBlades"],
+      "spells": [
+        "GaleStep",
+        "TempestOfBlades"
+      ],
       "equipped": {
         "Weapon": "wooden_sword"
       }
@@ -63,7 +66,11 @@
         "baseDef": 8,
         "baseInt": 19,
         "isCaster": true,
-        "spells": ["AegisHeal", "FrostNova", "SeraphicWrath"],
+        "spells": [
+          "AegisHeal",
+          "FrostNova",
+          "SeraphicWrath"
+        ],
         "equipped": {
           "Weapon": "moonlight_staff",
           "Armor": "moonborn_vestments",
@@ -93,7 +100,10 @@
         "baseAtk": 20,
         "baseDef": 12,
         "baseInt": 12,
-        "spells": ["SilverLash", "GildedBarrage"],
+        "spells": [
+          "SilverLash",
+          "GildedBarrage"
+        ],
         "equipped": {
           "Weapon": "vance_rapier",
           "Shield": "vance_buckler",
@@ -126,7 +136,11 @@
         "baseDef": 10,
         "baseInt": 22,
         "isCaster": true,
-        "spells": ["VerdantMend", "ThornSnare", "CrimsonTempest"],
+        "spells": [
+          "VerdantMend",
+          "ThornSnare",
+          "CrimsonTempest"
+        ],
         "equipped": {
           "Weapon": "verdant_staff",
           "Armor": "druid_mantle",
@@ -144,7 +158,15 @@
     "q_eclipse",
     "q_snow_arbao",
     "q_snow_ruins",
-    "q_snow_alchemist"
+    "q_snow_alchemist",
+    "q_harbor_smugglers",
+    "q_mistveil_bell",
+    "q_ironcrest_bounty",
+    "q_ironcrest_courier",
+    "q_woods_druid_shrine",
+    "q_spire_grimoire",
+    "q_snow_martial_trial",
+    "q_snow_mill_ghost"
   ],
   "cinematics": [
     {

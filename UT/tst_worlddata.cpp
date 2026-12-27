@@ -1,4 +1,6 @@
 #include <QtTest>
+#include <climits>
+#include <QJsonArray>
 #include "TestSupport.h"
 
 class TestWorldData : public QObject {
@@ -21,6 +23,12 @@ private slots:
     void brokenOverrideFallsBackToEmbeddedData();
     void partialLocaleOverrideKeepsOtherText();
     void validationReportsMissingStartZone();
+    void expandedMapsHaveProperScaleAndGrindingMonsters();
+    void everythingPlacedCanBeReached();
+    void signsStandOnSignposts();
+    void deferredZonesMatchFullZones();
+    void validationReportsDuplicateIds();
+    void portalsLeadBackToWhereTheyCameFrom();
 
 private:
     static QSet<QPoint> reachableFrom(const MapZone& z, const QVector<QPoint>& starts);
@@ -228,7 +236,7 @@ void TestWorldData::everyZoneIsConnectedByPortals() {
     for (const Portal& p : maps.value(QStringLiteral("harborwatch")).portals) {
         if (p.targetZoneId != QStringLiteral("ironcrest")) continue;
         found = true;
-        QCOMPARE(QPoint(p.x, p.y), QPoint(27, 10));
+        QCOMPARE(QPoint(p.x, p.y), QPoint(59, 10));
         QCOMPARE(p.requiredFlag, QStringLiteral("marta_cured"));
         QVERIFY(!p.lockedMessage.isEmpty());
     }
@@ -421,6 +429,143 @@ void TestWorldData::validationReportsMissingStartZone() {
     const DataOverride data;
     QVERIFY(data.write(QStringLiteral("maps/index.json"), R"({ "maps": ["mistveil"] })"));
     QVERIFY(WorldData::validateAllData().join(QLatin1Char('\n')).contains(QStringLiteral("start zone: harborwatch")));
+}
+
+void TestWorldData::expandedMapsHaveProperScaleAndGrindingMonsters() {
+    const auto maps = WorldData::createWorldMaps();
+    int totalMonsters = 0;
+    int totalRespawners = 0;
+    for (auto it = maps.constBegin(); it != maps.constEnd(); ++it) {
+        const MapZone& z = it.value();
+        QVERIFY2(z.width >= 56 && z.height >= 44, qPrintable(QStringLiteral("%1 is %2x%3").arg(z.id).arg(z.width).arg(z.height)));
+        totalMonsters += z.monsters.size();
+        for (const Monster& m : z.monsters) {
+            if (m.respawnTurns > 0 && m.bossTag.isEmpty()) ++totalRespawners;
+        }
+    }
+    QVERIFY2(totalMonsters >= 80, qPrintable(QStringLiteral("Expected >=80 monsters, got %1").arg(totalMonsters)));
+    QVERIFY2(totalRespawners >= 60, qPrintable(QStringLiteral("Expected >=60 respawning monsters, got %1").arg(totalRespawners)));
+    QVERIFY(WorldData::createInitialQuests().size() >= 17);
+}
+
+// Unlike reachableFrom, this respects what stops a walking player: portals carry them away, and
+// people and solid objects never step aside.
+void TestWorldData::everythingPlacedCanBeReached() {
+    const auto maps = WorldData::createWorldMaps();
+    const StoryData story = WorldData::loadStoryData();
+    // Closed off on purpose: fires burn before the great hall's south gate, and the smith works in his doorway.
+    const QSet<QString> sealedDoors = { QStringLiteral("ironcrest 13,14"), QStringLiteral("ironcrest 14,14"),
+                                        QStringLiteral("snow_town 18,21") };
+    QStringList problems;
+    for (MapZone z : maps) {
+        for (TileType& t : z.tiles) {
+            if (t == TileType::PortcullisClosed || t == TileType::MistBarrier) t = TileType::Path;
+        }
+        QSet<QPoint> blocked, portals;
+        for (const NPC& n : z.npcs) if (n.visible) blocked.insert(QPoint(n.x, n.y));
+        for (const MapObject& o : z.objects) if (o.blocksMovement) blocked.insert(QPoint(o.x, o.y));
+        for (const Portal& p : z.portals) portals.insert(QPoint(p.x, p.y));
+
+        QVector<QPoint> queue;
+        if (story.start.zoneId == z.id) queue << QPoint(story.start.x, story.start.y);
+        for (const MapZone& from : maps) {
+            for (const Portal& p : from.portals) {
+                if (p.targetZoneId == z.id) queue << QPoint(p.targetX, p.targetY);
+            }
+        }
+        const QVector<QPoint> arrivals = queue;
+        const QPoint steps[] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
+        QSet<QPoint> seen;
+        while (!queue.isEmpty()) {
+            const QPoint p = queue.takeLast();
+            if (seen.contains(p) || blocked.contains(p) || !z.inBounds(p.x(), p.y())) continue;
+            const TileType t = z.tileAt(p.x(), p.y());
+            if (!isTileWalkable(t) && t != TileType::DoorClosed && t != TileType::ChestClosed) continue;
+            seen.insert(p);
+            if (portals.contains(p) && !arrivals.contains(p)) continue; // walking off an arrival portal is fine
+            for (const QPoint& d : steps) queue << p + d;
+        }
+
+        auto expect = [&](bool ok, const QString& what, int x, int y) {
+            if (!ok) problems << QStringLiteral("%1 %2 (%3,%4)").arg(z.id, what).arg(x).arg(y);
+        };
+        for (const NPC& n : z.npcs) {
+            // Shopkeepers are talked to across their counter.
+            bool near = canTouch(seen, QPoint(n.x, n.y));
+            for (const QPoint& d : steps) {
+                const QPoint c = QPoint(n.x, n.y) + d;
+                if (z.tileAt(c.x(), c.y()) == TileType::Counter && canTouch(seen, c)) near = true;
+            }
+            expect(near, n.id, n.x, n.y);
+            const TileType under = z.tileAt(n.x, n.y);
+            expect(isTileWalkable(under) || under == TileType::Counter, n.id + QStringLiteral(" stands on ") + tileDisplayName(under), n.x, n.y);
+        }
+        for (const Monster& m : z.monsters) {
+            // One old wraith starts inside a wall and walks out of it.
+            expect(seen.contains(QPoint(m.x, m.y)) || canTouch(seen, QPoint(m.x, m.y)), m.id, m.x, m.y);
+        }
+        for (const ChestData& c : z.chests) expect(canTouch(seen, QPoint(c.x, c.y)), c.id, c.x, c.y);
+        for (int y = 0; y < z.height; ++y) {
+            for (int x = 0; x < z.width; ++x) {
+                const TileType t = z.tileAt(x, y);
+                if (t != TileType::DoorOpen && t != TileType::DoorClosed) continue;
+                if (sealedDoors.contains(QStringLiteral("%1 %2,%3").arg(z.id).arg(x).arg(y))) continue;
+                const auto open = [&](int dx, int dy) { return seen.contains(QPoint(x + dx, y + dy)); };
+                expect((open(0, -1) && open(0, 1)) || (open(-1, 0) && open(1, 0)),
+                       QStringLiteral("door leads nowhere"), x, y);
+            }
+        }
+    }
+    QVERIFY2(problems.isEmpty(), qPrintable(problems.join(QStringLiteral("; "))));
+}
+
+void TestWorldData::signsStandOnSignposts() {
+    for (const MapZone& z : WorldData::createWorldMaps()) {
+        for (const SignData& s : z.signs) QVERIFY2(z.tileAt(s.x, s.y) == TileType::Signpost, qPrintable(s.id));
+    }
+}
+
+void TestWorldData::deferredZonesMatchFullZones() {
+    const auto maps = WorldData::createWorldMaps();
+    for (const MapZone& full : maps) {
+        MapZone z = WorldData::loadZone(full.id, QString(), true);
+        QVERIFY(!z.isChunkLoaded(1, 1));
+        // A change made before the chunk is loaded must survive the load.
+        z.setTile(20, 20, TileType::Altar);
+        QVERIFY(z.isChunkLoaded(1, 1));
+        z.setTile(20, 20, full.tileAt(20, 20));
+        z.setGround(20, 20, full.groundAt(20, 20));
+        z.ensureAllChunksLoaded();
+        QVERIFY2(z.tiles == full.tiles, qPrintable(full.id));
+        QVERIFY2(z.groundTiles == full.groundTiles, qPrintable(full.id));
+    }
+}
+
+void TestWorldData::validationReportsDuplicateIds() {
+    QFile file(QStringLiteral(":/data/maps/harborwatch.json"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QJsonObject map = QJsonDocument::fromJson(file.readAll()).object();
+    QJsonArray signs = map[QStringLiteral("signs")].toArray();
+    QVERIFY(signs.size() >= 2);
+    signs[1] = signs[0];
+    map[QStringLiteral("signs")] = signs;
+    DataOverride data;
+    QVERIFY(data.write(QStringLiteral("maps/harborwatch.json"), QJsonDocument(map).toJson()));
+    QVERIFY(WorldData::validateAllData().join(QLatin1Char('\n')).contains(QStringLiteral("reuses an id in signs: hw_sign_east")));
+}
+
+void TestWorldData::portalsLeadBackToWhereTheyCameFrom() {
+    const auto maps = WorldData::createWorldMaps();
+    for (const MapZone& z : maps) {
+        for (const Portal& p : z.portals) {
+            int nearest = INT_MAX;
+            for (const Portal& back : maps.value(p.targetZoneId).portals) {
+                if (back.targetZoneId != z.id) continue;
+                nearest = qMin(nearest, qAbs(back.x - p.targetX) + qAbs(back.y - p.targetY));
+            }
+            QVERIFY2(nearest <= 3, qPrintable(QStringLiteral("%1 lands %2 tiles from the way back").arg(p.id).arg(nearest)));
+        }
+    }
 }
 
 QTEST_MAIN(TestWorldData)

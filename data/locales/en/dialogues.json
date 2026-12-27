@@ -1,9 +1,35 @@
 {
   "commonTopics": {
-    "name": { "label": "Name", "aliases": ["name", "姓名"] },
-    "job": { "label": "Job", "aliases": ["job", "職業"] },
-    "rumor": { "label": "Rumor", "aliases": ["rumor", "rumors", "傳聞"] },
-    "bye": { "label": "Bye", "aliases": ["bye", "farewell", "告辭"] }
+    "name": {
+      "label": "Name",
+      "aliases": [
+        "name",
+        "姓名"
+      ]
+    },
+    "job": {
+      "label": "Job",
+      "aliases": [
+        "job",
+        "職業"
+      ]
+    },
+    "rumor": {
+      "label": "Rumor",
+      "aliases": [
+        "rumor",
+        "rumors",
+        "傳聞"
+      ]
+    },
+    "bye": {
+      "label": "Bye",
+      "aliases": [
+        "bye",
+        "farewell",
+        "告辭"
+      ]
+    }
   },
   "defaultFarewell": "\"Farewell, traveler.\"",
   "unknownTopicTemplate": "\"About '%1'... I know little of that. Try asking me about something else.\"",
@@ -13,14 +39,42 @@
       "role": "Saltlamp Innkeeper",
       "greeting": "\"*Cough*... Don't worry about me, Rowan. Strange cloaked travelers passed through the inn, and this chill feels far darker than an ordinary fever...\"",
       "lookDescription": "Marta lies pale beneath the quilt, shivering despite the thick blankets.",
-      "suggestedTopics": ["name", "elixir", "ale", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "elixir",
+        "ale",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Silly boy, I'm Aunt Marta—the one who raised you.\"" },
-        "job": { "text": "\"I've kept the Saltlamp Inn for twenty years to put a roof over your head.\"" },
-        "elixir": { "label": "Elixir", "aliases": ["elixir", "靈藥"], "text": "\"Legend says the High Priestess on Mistveil Isle keeps the Dawnstar Elixir, which can banish dark chills. Ask Old Ben at the pier to ferry you there.\"" },
-        "rumor": { "text": "\"Eclipse Cultists have been loitering by the harbor, asking about Mistveil's ancient barrier. Be careful out there.\"" },
-        "ale": { "label": "Ale", "aliases": ["ale", "麥酒"], "text": "\"I stowed the last bottle of Dragonfire Ale by the north cellar wall—don't drink it all yourself!\"" },
-        "bye": { "text": "\"Safe travels, Rowan.\"" }
+        "name": {
+          "text": "\"Silly boy, I'm Aunt Marta—the one who raised you.\""
+        },
+        "job": {
+          "text": "\"I've kept the Saltlamp Inn for twenty years to put a roof over your head.\""
+        },
+        "elixir": {
+          "label": "Elixir",
+          "aliases": [
+            "elixir",
+            "靈藥"
+          ],
+          "text": "\"Legend says the High Priestess on Mistveil Isle keeps the Dawnstar Elixir, which can banish dark chills. Ask Old Ben at the pier to ferry you there.\""
+        },
+        "rumor": {
+          "text": "\"Eclipse Cultists have been loitering by the harbor, asking about Mistveil's ancient barrier. Be careful out there.\""
+        },
+        "ale": {
+          "label": "Ale",
+          "aliases": [
+            "ale",
+            "麥酒"
+          ],
+          "text": "\"I stowed the last bottle of Dragonfire Ale by the north cellar wall—don't drink it all yourself!\""
+        },
+        "bye": {
+          "text": "\"Safe travels, Rowan.\""
+        }
       },
       "eventReplies": {
         "already_cured": "\"Thanks to you, I'm completely recovered! The east road to Ironcrest is open now. Stay safe.\"",
@@ -38,12 +92,25 @@
       "role": "Suspicious Guest",
       "greeting": "\"Mind your own business, boy. The age of the Twin Moons is nearly over...\"",
       "lookDescription": "A hooded traveler in dark violet robes, an eclipsed half-moon stitched upon the cuff.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"A name? In the great Eclipse Cult, names mean nothing.\"" },
-        "job": { "text": "\"I merely seek the lost fey bloodline for Grand Inquisitor Malakor.\"" },
-        "rumor": { "text": "\"Mistveil's fog barrier won't hold much longer, heh...\"" },
-        "bye": { "text": "\"Be gone.\"" }
+        "name": {
+          "text": "\"A name? In the great Eclipse Cult, names mean nothing.\""
+        },
+        "job": {
+          "text": "\"I merely seek the lost fey bloodline for Grand Inquisitor Malakor.\""
+        },
+        "rumor": {
+          "text": "\"Mistveil's fog barrier won't hold much longer, heh...\""
+        },
+        "bye": {
+          "text": "\"Be gone.\""
+        }
       }
     },
     "aldous": {
@@ -51,13 +118,39 @@
       "role": "Wandering Ascetic Swordsman",
       "greeting": "\"*Hic*... Lad, the sea wind reeks here. Got any good drink? Bring me a jug of Dragonfire Ale and I'll teach you a trick!\"",
       "lookDescription": "A ragged old swordsman with a gleaming ancient blade at his hip, smelling equally of ale and swordplay.",
-      "suggestedTopics": ["name", "ale", "rumor", "job", "bye"],
+      "suggestedTopics": [
+        "name",
+        "ale",
+        "rumor",
+        "job",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"I am... *cough*, old Aldous. Once a Sword-Saint of the Astral Order, now just a wine-soaked codger.\"" },
-        "job": { "aliases": ["sword", "job", "職業"], "text": "\"Ask the heavens with steel, drown sorrow in drink. A single falling star can cleave any evil!\"" },
-        "ale": { "label": "Ale", "aliases": ["ale", "麥酒"], "text": "\"Dragonfire Ale? There's a bottle right by the inn's north wall! Bring it here and I'll teach you Astral Slash!\"" },
-        "rumor": { "text": "\"Light every moonstone statue on Mistveil Isle and the fog barrier will fall. Don't forget to Use [U] them!\"" },
-        "bye": { "text": "\"Hurry back—my throat's turning to dust.\"" }
+        "name": {
+          "text": "\"I am... *cough*, old Aldous. Once a Sword-Saint of the Astral Order, now just a wine-soaked codger.\""
+        },
+        "job": {
+          "aliases": [
+            "sword",
+            "job",
+            "職業"
+          ],
+          "text": "\"Ask the heavens with steel, drown sorrow in drink. A single falling star can cleave any evil!\""
+        },
+        "ale": {
+          "label": "Ale",
+          "aliases": [
+            "ale",
+            "麥酒"
+          ],
+          "text": "\"Dragonfire Ale? There's a bottle right by the inn's north wall! Bring it here and I'll teach you Astral Slash!\""
+        },
+        "rumor": {
+          "text": "\"Light every moonstone statue on Mistveil Isle and the fog barrier will fall. Don't forget to Use [U] them!\""
+        },
+        "bye": {
+          "text": "\"Hurry back—my throat's turning to dust.\""
+        }
       },
       "eventReplies": {
         "already_taught": "\"Hah! Don't go chopping cabbages with Astral Slash! Guard the peace of the Twin Moons!\"",
@@ -69,12 +162,25 @@
       "role": "Arms & Apothecary",
       "greeting": "\"Welcome to the Harborwatch Forge! Heading out on an adventure? Buy a sturdy blade and a few potions.\"",
       "lookDescription": "A stocky, broad-shouldered blacksmith wearing a soot-flecked leather apron.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Everyone around here calls me Glenn.\"" },
-        "job": { "text": "\"I forge swords and armor, and keep travel potions and torches in stock.\"" },
-        "rumor": { "text": "\"Ironcrest's arena is bustling—Lady Vance is hosting a tournament of arms!\"" },
-        "bye": { "text": "\"Come back anytime!\"" }
+        "name": {
+          "text": "\"Everyone around here calls me Glenn.\""
+        },
+        "job": {
+          "text": "\"I forge swords and armor, and keep travel potions and torches in stock.\""
+        },
+        "rumor": {
+          "text": "\"Ironcrest's arena is bustling—Lady Vance is hosting a tournament of arms!\""
+        },
+        "bye": {
+          "text": "\"Come back anytime!\""
+        }
       }
     },
     "ferryman": {
@@ -82,12 +188,25 @@
       "role": "Mistveil Ferryman",
       "greeting": "\"Bound for Mistveil Isle? Just step aboard my skiff when you're ready. Fair winds!\"",
       "lookDescription": "A sun-weathered fisherman in a worn cap with steady, sharp eyes.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Old Ben. Been rowing this harbor for thirty years.\"" },
-        "job": { "text": "\"Ferrying souls across the bay. Thick as the fog gets, my star-compass never lies.\"" },
-        "rumor": { "text": "\"Four moonstone statues stand on the isle. Only lighting them all opens the way to High Priestess Evelyn.\"" },
-        "bye": { "text": "\"Watch your footing boarding the boat!\"" }
+        "name": {
+          "text": "\"Old Ben. Been rowing this harbor for thirty years.\""
+        },
+        "job": {
+          "text": "\"Ferrying souls across the bay. Thick as the fog gets, my star-compass never lies.\""
+        },
+        "rumor": {
+          "text": "\"Four moonstone statues stand on the isle. Only lighting them all opens the way to High Priestess Evelyn.\""
+        },
+        "bye": {
+          "text": "\"Watch your footing boarding the boat!\""
+        }
       }
     },
     "evelyn": {
@@ -95,13 +214,34 @@
       "role": "Keeper of the Lotus Shrine",
       "greeting": "\"To light all four moonstone statues and reach this shrine... you must be Rowan of Harborwatch. Lyra has waited long for you.\"",
       "lookDescription": "A gentle silver-haired elder holding a staff bathed in pale moonlight.",
-      "suggestedTopics": ["name", "elixir", "rumor", "job", "bye"],
+      "suggestedTopics": [
+        "name",
+        "elixir",
+        "rumor",
+        "job",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"I am Evelyn, keeper of the moonborn lineage across generations.\"" },
-        "job": { "text": "\"I watch over the Lotus Shrine and shield Lyra from the Eclipse Cult.\"" },
-        "elixir": { "label": "Elixir", "aliases": ["elixir", "靈藥"], "text": "\"Take this Dawnstar Elixir to heal Marta. The cult will strike soon—take Lyra and leave together!\"" },
-        "rumor": { "text": "\"Grand Inquisitor Malakor seeks to awaken the Abyssal Leviathan. Only the Astral Blade and moonborn blood can stop him.\"" },
-        "bye": { "text": "\"May the Twin Moons watch over you, children.\"" }
+        "name": {
+          "text": "\"I am Evelyn, keeper of the moonborn lineage across generations.\""
+        },
+        "job": {
+          "text": "\"I watch over the Lotus Shrine and shield Lyra from the Eclipse Cult.\""
+        },
+        "elixir": {
+          "label": "Elixir",
+          "aliases": [
+            "elixir",
+            "靈藥"
+          ],
+          "text": "\"Take this Dawnstar Elixir to heal Marta. The cult will strike soon—take Lyra and leave together!\""
+        },
+        "rumor": {
+          "text": "\"Grand Inquisitor Malakor seeks to awaken the Abyssal Leviathan. Only the Astral Blade and moonborn blood can stop him.\""
+        },
+        "bye": {
+          "text": "\"May the Twin Moons watch over you, children.\""
+        }
       },
       "eventReplies": {
         "give_elixir": "\"Take this Dawnstar Elixir! Lyra has sworn to travel with you—hurry back to save Marta. Beware: cultists lie in ambush along the south road!\"",
@@ -113,13 +253,34 @@
       "role": "Moonborn Saintess",
       "greeting": "\"You're finally here... I can feel my fey blood answering your call. Let me travel with you to save Aunt Marta!\"",
       "lookDescription": "A serene blue-haired maiden wearing a faintly glowing moonstone circlet.",
-      "suggestedTopics": ["name", "join", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "join",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"I am Lyra Sylvanis. I grew up here on Mistveil Isle.\"" },
-        "job": { "text": "\"I cast Aegis Heal and Frost Nova—I'll mend your wounds and chill our foes.\"" },
-        "join": { "label": "Join", "aliases": ["join", "同行"], "text": "\"I'll travel with you across Aetheran! First ask the High Priestess for the Dawnstar Elixir, then let's go!\"" },
-        "rumor": { "text": "\"I keep dreaming of a temple drowned beneath a black sea... and the Twin Moons swallowed in crimson.\"" },
-        "bye": { "text": "\"I'm right beside you, Rowan.\"" }
+        "name": {
+          "text": "\"I am Lyra Sylvanis. I grew up here on Mistveil Isle.\""
+        },
+        "job": {
+          "text": "\"I cast Aegis Heal and Frost Nova—I'll mend your wounds and chill our foes.\""
+        },
+        "join": {
+          "label": "Join",
+          "aliases": [
+            "join",
+            "同行"
+          ],
+          "text": "\"I'll travel with you across Aetheran! First ask the High Priestess for the Dawnstar Elixir, then let's go!\""
+        },
+        "rumor": {
+          "text": "\"I keep dreaming of a temple drowned beneath a black sea... and the Twin Moons swallowed in crimson.\""
+        },
+        "bye": {
+          "text": "\"I'm right beside you, Rowan.\""
+        }
       },
       "eventReplies": {
         "join_party": "\"Come rain or storm, I'm with you from now on, Rowan! Don't forget to ask High Priestess Evelyn for the Dawnstar Elixir.\"",
@@ -131,12 +292,25 @@
       "role": "Ironcrest Market Trader",
       "greeting": "\"The finest steel in Ironcrest awaits right here! Heading into the Whispering Woods?\"",
       "lookDescription": "A shrewd arms dealer standing behind a counter lined with gleaming swords and shields.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Albert, sworn quartermaster to House Vance.\"" },
-        "job": { "text": "\"I supply fine weapons, chainmail hauberks, and reliable potions.\"" },
-        "rumor": { "text": "\"A serpent warden now coils inside Moonwell Cavern. House Vance posted a bounty, yet none dare enter.\"" },
-        "bye": { "text": "\"Honor walk with you.\"" }
+        "name": {
+          "text": "\"Albert, sworn quartermaster to House Vance.\""
+        },
+        "job": {
+          "text": "\"I supply fine weapons, chainmail hauberks, and reliable potions.\""
+        },
+        "rumor": {
+          "text": "\"A serpent warden now coils inside Moonwell Cavern. House Vance posted a bounty, yet none dare enter.\""
+        },
+        "bye": {
+          "text": "\"Honor walk with you.\""
+        }
       }
     },
     "seraphina_npc": {
@@ -144,13 +318,35 @@
       "role": "Duelist Heiress of Ironcrest",
       "greeting": "\"Hmph, another challenger for my arena? If you want me to join your party, prove your worth with steel!\"",
       "lookDescription": "A fiery red-haired noblewoman wearing a gilded longsword and silver dueling whip.",
-      "suggestedTopics": ["name", "duel", "rumor", "job", "bye"],
+      "suggestedTopics": [
+        "name",
+        "duel",
+        "rumor",
+        "job",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Remember it well—I am Seraphina of House Vance!\"" },
-        "job": { "text": "\"Knight-duelist of Ironcrest. No one has lasted three rounds against my whip.\"" },
-        "duel": { "label": "Duel", "aliases": ["duel", "fight", "比武"], "text": "\"Bold spirit! Just a friendly bout—en garde!\"" },
-        "rumor": { "text": "\"The Eclipse Cult seized an old friend of mine. I meant to investigate the Whispering Woods myself.\"" },
-        "bye": { "text": "\"Coward! Come back when you find your nerve!\"" }
+        "name": {
+          "text": "\"Remember it well—I am Seraphina of House Vance!\""
+        },
+        "job": {
+          "text": "\"Knight-duelist of Ironcrest. No one has lasted three rounds against my whip.\""
+        },
+        "duel": {
+          "label": "Duel",
+          "aliases": [
+            "duel",
+            "fight",
+            "比武"
+          ],
+          "text": "\"Bold spirit! Just a friendly bout—en garde!\""
+        },
+        "rumor": {
+          "text": "\"The Eclipse Cult seized an old friend of mine. I meant to investigate the Whispering Woods myself.\""
+        },
+        "bye": {
+          "text": "\"Coward! Come back when you find your nerve!\""
+        }
       },
       "eventReplies": {
         "start_duel": "\"Very well! A friendly match to yield—en garde!\""
@@ -161,12 +357,24 @@
       "role": "East Gate Sentry",
       "greeting": "\"Beyond the east gate lie the Whispering Woods. Wolves and cultists prowl at night—carry plenty of torches.\"",
       "lookDescription": "A watchful sentry clad in Ironcrest-crested chainmail.",
-      "suggestedTopics": ["name", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Watchman Marcus.\"" },
-        "job": { "text": "\"Guarding the east gate against beasts and heretics.\"" },
-        "rumor": { "text": "\"They say two levers inside Moonwell Cavern must both be pulled to raise the iron portcullis. Oh, and the north road through Old Zhongyang Pass has reopened, leading to Snow Town.\"" },
-        "bye": { "text": "\"Watch your step.\"" }
+        "name": {
+          "text": "\"Watchman Marcus.\""
+        },
+        "job": {
+          "text": "\"Guarding the east gate against beasts and heretics.\""
+        },
+        "rumor": {
+          "text": "\"They say two levers inside Moonwell Cavern must both be pulled to raise the iron portcullis. Oh, and the north road through Old Zhongyang Pass has reopened, leading to Snow Town.\""
+        },
+        "bye": {
+          "text": "\"Watch your step.\""
+        }
       }
     },
     "spire_soul": {
@@ -174,13 +382,33 @@
       "role": "Ancient Spire Guardian",
       "greeting": "\"Traveler... Malakor twisted the Seven-Star array of this tower. Resonate all three Seven-Star Pillars to lower the northern seal.\"",
       "lookDescription": "A translucent azure spirit drifting through the gloom, eyes full of sorrow and hope.",
-      "suggestedTopics": ["name", "seal", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "seal",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"I was Astromancer Sylvan, builder of this spire. My soul remains bound to guard it.\"" },
-        "job": { "text": "\"Keeping watch over the Seven-Star Seal until heirs of the Astral Blade and fey blood arrive.\"" },
-        "seal": { "label": "Seal", "aliases": ["seal", "封印"], "text": "\"The three Seven-Star Pillars stand across the middle hall. Use [U] to resonate them all.\"" },
-        "rumor": { "text": "\"Beyond the north seal waits the Eclipse Archon. Defeat him to open the gate to the Sunken Temple.\"" },
-        "bye": { "text": "\"Go swiftly—do not let the Twin Moons fall!\"" }
+        "name": {
+          "text": "\"I was Astromancer Sylvan, builder of this spire. My soul remains bound to guard it.\""
+        },
+        "job": {
+          "text": "\"Keeping watch over the Seven-Star Seal until heirs of the Astral Blade and fey blood arrive.\""
+        },
+        "seal": {
+          "label": "Seal",
+          "aliases": [
+            "seal",
+            "封印"
+          ],
+          "text": "\"The three Seven-Star Pillars stand across the middle hall. Use [U] to resonate them all.\""
+        },
+        "rumor": {
+          "text": "\"Beyond the north seal waits the Eclipse Archon. Defeat him to open the gate to the Sunken Temple.\""
+        },
+        "bye": {
+          "text": "\"Go swiftly—do not let the Twin Moons fall!\""
+        }
       }
     },
     "pippa": {
@@ -188,13 +416,34 @@
       "role": "Wildwood Druid",
       "greeting": "\"Whoa, you actually made it down here! I'm Pippa. The woods told me you came to stop the leviathan—let me join and patch you all up!\"",
       "lookDescription": "A bright-eyed half-elf druid whose wooden staff blooms with emerald light.",
-      "suggestedTopics": ["name", "join", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "join",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Pippa Briar, answering the call of the Whispering Woods!\"" },
-        "job": { "text": "\"Druid of the wilds—I cast Verdant Mend and Thorn Snare.\"" },
-        "join": { "label": "Join", "aliases": ["join", "同行"], "text": "\"Awesome! I'll restore everyone with forest magic and help you take down Malakor!\"" },
-        "rumor": { "text": "\"Across the north bridge wait Grand Inquisitor Malakor and the Abyssal Leviathan. Defeat both to restore the Twin Moons!\"" },
-        "bye": { "text": "\"Come on, let's stick together!\"" }
+        "name": {
+          "text": "\"Pippa Briar, answering the call of the Whispering Woods!\""
+        },
+        "job": {
+          "text": "\"Druid of the wilds—I cast Verdant Mend and Thorn Snare.\""
+        },
+        "join": {
+          "label": "Join",
+          "aliases": [
+            "join",
+            "同行"
+          ],
+          "text": "\"Awesome! I'll restore everyone with forest magic and help you take down Malakor!\""
+        },
+        "rumor": {
+          "text": "\"Across the north bridge wait Grand Inquisitor Malakor and the Abyssal Leviathan. Defeat both to restore the Twin Moons!\""
+        },
+        "bye": {
+          "text": "\"Come on, let's stick together!\""
+        }
       },
       "eventReplies": {
         "join_party": "\"Awesome! My verdant magic has healed everyone right up! Malakor and the Leviathan wait beyond the north bridge—let's go!\""
@@ -205,13 +454,36 @@
       "role": "Hermit of Yasha / Wandering Alchemist",
       "greeting": "\"I meant to gather herbs on Wild Goat Mountain, yet the Old Pine bandits plague the roads—keeping me stuck at Master Wang's school lecturing on longevity.\"",
       "lookDescription": "A dignified alchemist in his fifties wearing a gleaming silver-washed sword at his hip.",
-      "suggestedTopics": ["name", "bandits", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "bandits",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"My given name is Chen Du. My students call me Weisha—the Chivalrous Hermit of Yasha.\"" },
-        "job": { "text": "\"Alchemy, herbalism, and seeking rare ores—and I cannot stand bandits preying on honest folk.\"" },
-        "bandits": { "label": "Bandits", "aliases": ["bandits", "bandit", "盜匪", "老松寨"], "text": "\"The Old Pine bandits camp in the southeast grove! Defeat their chief, and my prized Silver-Washed Sword is yours.\"" },
-        "rumor": { "text": "\"Across the eastern cedar bridge stands a ruined manor haunted by a girl in white and a dangerous old man in black.\"" },
-        "bye": { "text": "\"Farewell, brave traveler. Bring good news if you can.\"" }
+        "name": {
+          "text": "\"My given name is Chen Du. My students call me Weisha—the Chivalrous Hermit of Yasha.\""
+        },
+        "job": {
+          "text": "\"Alchemy, herbalism, and seeking rare ores—and I cannot stand bandits preying on honest folk.\""
+        },
+        "bandits": {
+          "label": "Bandits",
+          "aliases": [
+            "bandits",
+            "bandit",
+            "盜匪",
+            "老松寨"
+          ],
+          "text": "\"The Old Pine bandits camp in the southeast grove! Defeat their chief, and my prized Silver-Washed Sword is yours.\""
+        },
+        "rumor": {
+          "text": "\"Across the eastern cedar bridge stands a ruined manor haunted by a girl in white and a dangerous old man in black.\""
+        },
+        "bye": {
+          "text": "\"Farewell, brave traveler. Bring good news if you can.\""
+        }
       },
       "eventReplies": {
         "already_rewarded": "\"The Silver-Washed Sword is already in your hands—wield it for justice!\"",
@@ -223,12 +495,25 @@
       "role": "Schoolmaster",
       "greeting": "\"People at birth are naturally good... Oh! A traveler from afar? Would you like to listen to the Three Character Classic?\"",
       "lookDescription": "Master Wang's only son, running a small village school during his period of mourning.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Wang Huaizhi, at your service—merely a failed imperial examinee teaching the local children.\"" },
-        "job": { "text": "\"Reciting the classics each day: without teaching, nature deteriorates; the way of teaching prizes devotion.\"" },
-        "rumor": { "text": "\"Master Chen is chivalrous indeed, though I confess I detained him here to ask about longevity arts.\"" },
-        "bye": { "text": "\"Honor teachers and friends; safe travels.\"" }
+        "name": {
+          "text": "\"Wang Huaizhi, at your service—merely a failed imperial examinee teaching the local children.\""
+        },
+        "job": {
+          "text": "\"Reciting the classics each day: without teaching, nature deteriorates; the way of teaching prizes devotion.\""
+        },
+        "rumor": {
+          "text": "\"Master Chen is chivalrous indeed, though I confess I detained him here to ask about longevity arts.\""
+        },
+        "bye": {
+          "text": "\"Honor teachers and friends; safe travels.\""
+        }
       }
     },
     "snow_innkeeper": {
@@ -236,13 +521,36 @@
       "role": "Master of Wind-Drinker Inn",
       "greeting": "\"Welcome, welcome! Have a seat! Even if your purse is empty, you're welcome at Wind-Drinker Inn to chat and drink the breeze!\"",
       "lookDescription": "A genial, portly innkeeper standing before clay jars sealed with bright red paper.",
-      "suggestedTopics": ["name", "wine", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "wine",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Just the humble innkeeper of Wind-Drinker Inn.\"" },
-        "job": { "text": "\"Greeting weary travelers and guarding our prized jars of aged vintage.\"" },
-        "wine": { "label": "Wine", "aliases": ["wine", "ale", "老酒", "陳年老酒"], "text": "\"We hold Yande sorghum, capital Tongue-Puller liquor sealed in wax, and aged casks from the West Drum Tower!\"" },
-        "rumor": { "text": "\"There's a soot-stained chest beside the kitchen hearth holding a wooden sword and snacks. See the waiter for roast chicken!\"" },
-        "bye": { "text": "\"Drop by again for tea and stories!\"" }
+        "name": {
+          "text": "\"Just the humble innkeeper of Wind-Drinker Inn.\""
+        },
+        "job": {
+          "text": "\"Greeting weary travelers and guarding our prized jars of aged vintage.\""
+        },
+        "wine": {
+          "label": "Wine",
+          "aliases": [
+            "wine",
+            "ale",
+            "老酒",
+            "陳年老酒"
+          ],
+          "text": "\"We hold Yande sorghum, capital Tongue-Puller liquor sealed in wax, and aged casks from the West Drum Tower!\""
+        },
+        "rumor": {
+          "text": "\"There's a soot-stained chest beside the kitchen hearth holding a wooden sword and snacks. See the waiter for roast chicken!\""
+        },
+        "bye": {
+          "text": "\"Drop by again for tea and stories!\""
+        }
       }
     },
     "snow_waiter": {
@@ -250,13 +558,35 @@
       "role": "Inn Attendant",
       "greeting": "\"Good day, traveler! Care for steamed buns or our sizzling roast chicken? Just trade with me!\"",
       "lookDescription": "A brisk young server bustling between tables with trays of steaming food.",
-      "suggestedTopics": ["name", "chicken", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "chicken",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Just the waiter of Wind-Drinker Inn.\"" },
-        "job": { "text": "\"Serving meals and supplies—roast chicken, potions, and resin torches ready at hand!\"" },
-        "chicken": { "label": "Chicken", "aliases": ["chicken", "roast", "紅燒雞"], "text": "\"Whenever we cook roast chicken, little Arbao by the big banyan tree gets hungry just from the smell!\"" },
-        "rumor": { "text": "\"I hope Storyteller Li feels better soon. This hall feels quiet without his tales.\"" },
-        "bye": { "text": "\"Safe roads to you!\"" }
+        "name": {
+          "text": "\"Just the waiter of Wind-Drinker Inn.\""
+        },
+        "job": {
+          "text": "\"Serving meals and supplies—roast chicken, potions, and resin torches ready at hand!\""
+        },
+        "chicken": {
+          "label": "Chicken",
+          "aliases": [
+            "chicken",
+            "roast",
+            "紅燒雞"
+          ],
+          "text": "\"Whenever we cook roast chicken, little Arbao by the big banyan tree gets hungry just from the smell!\""
+        },
+        "rumor": {
+          "text": "\"I hope Storyteller Li feels better soon. This hall feels quiet without his tales.\""
+        },
+        "bye": {
+          "text": "\"Safe roads to you!\""
+        }
       }
     },
     "snow_arbao": {
@@ -264,13 +594,42 @@
       "role": "Girl Beneath the Banyan",
       "greeting": "\"Hey... I'm starving! Do you have anything to eat—like a hot roast chicken from Wind-Drinker Inn?\"",
       "lookDescription": "A quick-witted teen girl with bright, darting eyes and surprisingly light footwork.",
-      "suggestedTopics": ["name", "chicken", "gammer", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "chicken",
+        "gammer",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Everyone calls me Arbao! I love climbing the giant banyan tree in the square.\"" },
-        "chicken": { "label": "Chicken", "aliases": ["chicken", "food", "紅燒雞"], "text": "\"Wind-Drinker Inn's roast chicken is the best! Bring me one and I'll trade you my treasured dagger, Syndicator!\"" },
-        "gammer": { "label": "Granny", "aliases": ["gammer", "grandma", "婆婆", "瞎眼老太婆"], "text": "\"The blind granny is always kind to me. Nobody had better dare bully her!\"" },
-        "rumor": { "text": "\"Something metallic glints in the weeds outside the ruined manor east of the bridge, though I'm afraid of the lady inside.\"" },
-        "bye": { "text": "\"Don't forget my roast chicken!\"" }
+        "name": {
+          "text": "\"Everyone calls me Arbao! I love climbing the giant banyan tree in the square.\""
+        },
+        "chicken": {
+          "label": "Chicken",
+          "aliases": [
+            "chicken",
+            "food",
+            "紅燒雞"
+          ],
+          "text": "\"Wind-Drinker Inn's roast chicken is the best! Bring me one and I'll trade you my treasured dagger, Syndicator!\""
+        },
+        "gammer": {
+          "label": "Granny",
+          "aliases": [
+            "gammer",
+            "grandma",
+            "婆婆",
+            "瞎眼老太婆"
+          ],
+          "text": "\"The blind granny is always kind to me. Nobody had better dare bully her!\""
+        },
+        "rumor": {
+          "text": "\"Something metallic glints in the weeds outside the ruined manor east of the bridge, though I'm afraid of the lady inside.\""
+        },
+        "bye": {
+          "text": "\"Don't forget my roast chicken!\""
+        }
       },
       "eventReplies": {
         "already_fed": "\"Heehee, that roast chicken was delicious! Take good care of Syndicator!\"",
@@ -282,12 +641,31 @@
       "role": "Square Elder",
       "greeting": "\"Arbao? Is that you?... Oh, just a passing young traveler.\"",
       "lookDescription": "A gentle, wrinkled blind woman carrying a faint, serene aura beneath her humble clothes.",
-      "suggestedTopics": ["name", "arbao", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "arbao",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Merely a blind old woman waiting for Arbao to return.\"" },
-        "arbao": { "label": "Arbao", "aliases": ["arbao", "child", "阿寶"], "text": "\"That mischievous girl is always craving roast chicken. Watch over her if you see her, dear.\"" },
-        "rumor": { "text": "\"Quiet as Snow Town seems, hidden masters dwell here... even past the eastern bridge.\"" },
-        "bye": { "text": "\"Tread carefully, youngster.\"" }
+        "name": {
+          "text": "\"Merely a blind old woman waiting for Arbao to return.\""
+        },
+        "arbao": {
+          "label": "Arbao",
+          "aliases": [
+            "arbao",
+            "child",
+            "阿寶"
+          ],
+          "text": "\"That mischievous girl is always craving roast chicken. Watch over her if you see her, dear.\""
+        },
+        "rumor": {
+          "text": "\"Quiet as Snow Town seems, hidden masters dwell here... even past the eastern bridge.\""
+        },
+        "bye": {
+          "text": "\"Tread carefully, youngster.\""
+        }
       }
     },
     "snow_herbalist": {
@@ -295,12 +673,25 @@
       "role": "Apothecary Owner",
       "greeting": "\"Welcome to the apothecary! We carry Wild Ginseng Pills and soothing remedies—browse freely.\"",
       "lookDescription": "A rosy-cheeked, energetic middle-aged herbalist wearing a warm fur cap.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Folks just call me the Herbalist.\"" },
-        "job": { "text": "\"Compounding restorative pills and trading mountain herbs.\"" },
-        "rumor": { "text": "\"The little Earth Deity Shrine up north is peaceful—old tales say even lost spirits find revival there.\"" },
-        "bye": { "text": "\"May your vitality stay strong!\"" }
+        "name": {
+          "text": "\"Folks just call me the Herbalist.\""
+        },
+        "job": {
+          "text": "\"Compounding restorative pills and trading mountain herbs.\""
+        },
+        "rumor": {
+          "text": "\"The little Earth Deity Shrine up north is peaceful—old tales say even lost spirits find revival there.\""
+        },
+        "bye": {
+          "text": "\"May your vitality stay strong!\""
+        }
       }
     },
     "snow_smith": {
@@ -308,12 +699,25 @@
       "role": "Village Blacksmith",
       "greeting": "\"Stand back, mind the sparks! Looking for a Snow Town Broadsword or a sturdy iron shield?\"",
       "lookDescription": "A brawny smith quenching glowing steel in a hissing wooden trough.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Only one smithy in Snow Town, and you're standing in it.\"" },
-        "job": { "text": "\"Forging broadswords, iron shields, and helms—good gear to have with Old Pine bandits around.\"" },
-        "rumor": { "text": "\"Brigands block the southeast trail through Old Pine Grove. Clearing them out would save the town.\"" },
-        "bye": { "text": "\"Watch the coals on your way out!\"" }
+        "name": {
+          "text": "\"Only one smithy in Snow Town, and you're standing in it.\""
+        },
+        "job": {
+          "text": "\"Forging broadswords, iron shields, and helms—good gear to have with Old Pine bandits around.\""
+        },
+        "rumor": {
+          "text": "\"Brigands block the southeast trail through Old Pine Grove. Clearing them out would save the town.\""
+        },
+        "bye": {
+          "text": "\"Watch the coals on your way out!\""
+        }
       }
     },
     "snow_yu": {
@@ -321,12 +725,25 @@
       "role": "Owner of Yu's Bazar",
       "greeting": "\"Ha! Pick up a warm fur cap or a silver ring! Yu's Bazar is fair, safe, and honest!\"",
       "lookDescription": "A booming, sharp-eyed merchant leaning over his counter tallying interest on an abacus.",
-      "suggestedTopics": ["name", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Yu Tian—raised by the Yu clan, happier counting silver than swinging swords.\"" },
-        "job": { "text": "\"General goods and savings bank—collected 280 taels in interest last month alone!\"" },
-        "rumor": { "text": "\"Garrison troops guard the north road, yet merchants still detour around Old Pine Grove to the south.\"" },
-        "bye": { "text": "\"Good fortune follow you!\"" }
+        "name": {
+          "text": "\"Yu Tian—raised by the Yu clan, happier counting silver than swinging swords.\""
+        },
+        "job": {
+          "text": "\"General goods and savings bank—collected 280 taels in interest last month alone!\""
+        },
+        "rumor": {
+          "text": "\"Garrison troops guard the north road, yet merchants still detour around Old Pine Grove to the south.\""
+        },
+        "bye": {
+          "text": "\"Good fortune follow you!\""
+        }
       }
     },
     "snow_garrison": {
@@ -334,13 +751,49 @@
       "role": "North Road Sentry",
       "greeting": "\"Halt! The pass north to Wild Goat Mountain is sealed due to bandit scouts. Please remain inside the valley.\"",
       "lookDescription": "A stern garrison soldier stationed along the northern mountain trail.",
-      "suggestedTopics": ["name", "bandits", "job", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "trial",
+        "bandits",
+        "job",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"Northern Army garrison assigned to Snow Town.\"" },
-        "job": { "text": "\"Watching the mountain road against scouts from Wild Goat Mountain and Old Pine Grove.\"" },
-        "bandits": { "label": "Bandits", "aliases": ["bandits", "bandit", "盜匪", "老松寨"], "text": "\"The Old Pine bandits to the southeast are the boldest of the lot—even Master Chen frets over them.\"" },
-        "rumor": { "text": "\"The western highway follows Old Zhongyang Pass all the way back to Ironcrest City.\"" },
-        "bye": { "text": "\"Stay clear of the northern cliffside!\"" }
+        "name": {
+          "text": "\"Northern Army garrison assigned to Snow Town.\""
+        },
+        "job": {
+          "text": "\"Watching the mountain road against scouts from Wild Goat Mountain and Old Pine Grove.\""
+        },
+        "bandits": {
+          "label": "Bandits",
+          "aliases": [
+            "bandits",
+            "bandit",
+            "盜匪",
+            "老松寨"
+          ],
+          "text": "\"The Old Pine bandits to the southeast are the boldest of the lot—even Master Chen frets over them.\""
+        },
+        "rumor": {
+          "text": "\"The western highway follows Old Zhongyang Pass all the way back to Ironcrest City.\""
+        },
+        "bye": {
+          "text": "\"Stay clear of the northern cliffside!\""
+        },
+        "trial": {
+          "label": "Trial",
+          "aliases": [
+            "trial",
+            "token"
+          ],
+          "text": "\"Across East Bridge sits the Old Pine Lieutenant. Bring me his Iron Pine Token and the Slasher Sword & Brass Helmet are yours!\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"East Bridge is finally secure thanks to you!\"",
+        "reward_trial": "\"Fine bladework! Take the Slasher Sword and Brass Helmet!\""
       }
     },
     "snow_girl": {
@@ -348,17 +801,335 @@
       "role": "Recluse of the Ruined Manor",
       "greeting": "\"Who are you? Leave this ruined manor at once—unless you bring what I lost!\"",
       "lookDescription": "A young woman in white robes with a calm, formidable bearing.",
-      "suggestedTopics": ["name", "hairpin", "invitation", "rumor", "bye"],
+      "suggestedTopics": [
+        "name",
+        "hairpin",
+        "invitation",
+        "rumor",
+        "bye"
+      ],
       "topics": {
-        "name": { "text": "\"No need for my name. I am merely sheltering inside this collapsed hall.\"" },
-        "hairpin": { "label": "Hairpin", "aliases": ["hairpin", "pin", "髮簪", "古銅髮簪"], "text": "\"I dropped a tarnished bronze hairpin in the front courtyard weeds. Return it, and I'll grant you one request!\"" },
-        "invitation": { "label": "Invitation", "aliases": ["invitation", "英雄帖"], "text": "\"Hmph—you want Leader Yulan Jianyi's Hero's Invitation? Find my bronze hairpin first!\"" },
-        "rumor": { "text": "\"Fire destroyed this estate long ago. Mind the old man in black prowling the courtyard.\"" },
-        "bye": { "text": "\"Leave me in peace.\"" }
+        "name": {
+          "text": "\"No need for my name. I am merely sheltering inside this collapsed hall.\""
+        },
+        "hairpin": {
+          "label": "Hairpin",
+          "aliases": [
+            "hairpin",
+            "pin",
+            "髮簪",
+            "古銅髮簪"
+          ],
+          "text": "\"I dropped a tarnished bronze hairpin in the front courtyard weeds. Return it, and I'll grant you one request!\""
+        },
+        "invitation": {
+          "label": "Invitation",
+          "aliases": [
+            "invitation",
+            "英雄帖"
+          ],
+          "text": "\"Hmph—you want Leader Yulan Jianyi's Hero's Invitation? Find my bronze hairpin first!\""
+        },
+        "rumor": {
+          "text": "\"Fire destroyed this estate long ago. Mind the old man in black prowling the courtyard.\""
+        },
+        "bye": {
+          "text": "\"Leave me in peace.\""
+        }
       },
       "eventReplies": {
         "already_given": "\"You already have the Hero's Invitation. Leave me be!\"",
         "give_invitation": "\"That... that is truly my bronze hairpin! Hmph—very well, take this Hero's Invitation and be gone!\""
+      }
+    },
+    "hw_warden": {
+      "name": "East Outpost Warden",
+      "role": "Harborwatch Sentinel",
+      "greeting": "\"Smugglers have seized our eastern cove and keep coded ledgers of their raids. Care to teach them a lesson?\"",
+      "lookDescription": "A sharp-eyed guard watching the eastern coastal highway.",
+      "suggestedTopics": [
+        "name",
+        "smugglers",
+        "hunting",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I guard the eastern highway so outlaws stay out of Harborwatch.\""
+        },
+        "smugglers": {
+          "label": "Smugglers",
+          "aliases": [
+            "smugglers",
+            "ledger"
+          ],
+          "text": "\"The Smuggler Captain camps in the southeast cove. Bring me his ledger and this sunburst buckler is yours!\""
+        },
+        "hunting": {
+          "label": "Hunting",
+          "aliases": [
+            "hunting",
+            "hunt"
+          ],
+          "text": "\"Boars and giant crabs respawn along the tall grass and south beach—fine training before the road east.\""
+        },
+        "bye": {
+          "text": "\"Watch your back out there.\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"Thanks to you, the eastern cove is finally quiet.\"",
+        "reward_ledger": "\"That’s the ledger! Take this Eastern Buckler—well earned!\""
+      }
+    },
+    "mv_bellkeeper": {
+      "name": "Moon Bellkeeper",
+      "role": "Shrine Caretaker",
+      "greeting": "\"The sea wind grows restless… Without its silver clapper, Mistveil’s crescent bell can no longer soothe the tide.\"",
+      "lookDescription": "A serene priestess tending the southern moonlit bell shrine.",
+      "suggestedTopics": [
+        "name",
+        "clapper",
+        "rumor",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I keep watch over the southern Crescent Bell Shrine.\""
+        },
+        "clapper": {
+          "label": "Clapper",
+          "aliases": [
+            "clapper",
+            "bell"
+          ],
+          "text": "\"Someone hid the Cracked Moon Clapper in a chest inside the northeast Moonlit Grove, guarded by wisps.\""
+        },
+        "rumor": {
+          "text": "\"Wisps and slimes gather endlessly across the outer groves—good practice for a spellcaster.\""
+        },
+        "bye": {
+          "text": "\"May the twin moons guide you.\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"Listen—the crescent bell rings clear across Mistveil once more.\"",
+        "reward_clapper": "\"You found it! Please accept this Lunar Jade Ring and mana potions!\""
+      }
+    },
+    "ic_captain": {
+      "name": "Garrison Captain",
+      "role": "Ironcrest Commander",
+      "greeting": "\"Those southern marauders stole our frontier standard! Recover our banner and Ironcrest will reward you richly.\"",
+      "lookDescription": "A battle-hardened captain in polished silver mail.",
+      "suggestedTopics": [
+        "name",
+        "banner",
+        "frontier",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I command Ironcrest’s eastern barracks and southern watch.\""
+        },
+        "banner": {
+          "label": "Banner",
+          "aliases": [
+            "banner",
+            "bounty"
+          ],
+          "text": "\"The Marauder Captain lurks southeast past the south gate. Return our Garrison Banner for a Knight’s Longsword!\""
+        },
+        "frontier": {
+          "label": "Frontier",
+          "aliases": [
+            "frontier"
+          ],
+          "text": "\"South of the gate is wild bandit country—great for honing your blades, so long as you avoid getting surrounded.\""
+        },
+        "bye": {
+          "text": "\"Bring our banner home!\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"Our standard flies proudly over Ironcrest again!\"",
+        "reward_banner": "\"You brought it home! Rest up and take this Knight’s Longsword!\""
+      }
+    },
+    "ic_courier": {
+      "name": "Ironcrest Courier",
+      "role": "Express Messenger",
+      "greeting": "\"Whew… Snow Town’s post office is waiting on this urgent sealed dispatch, and no rider dares cross the north pass!\"",
+      "lookDescription": "A dusty messenger clutching a wax-sealed leather satchel.",
+      "suggestedTopics": [
+        "name",
+        "dispatch",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I run express letters between Ironcrest and Snow Town.\""
+        },
+        "dispatch": {
+          "label": "Dispatch",
+          "aliases": [
+            "dispatch",
+            "letter"
+          ],
+          "text": "\"Headed north to Snow Town? Deliver this Sealed Dispatch to the Postmaster and he’ll reward you well!\""
+        },
+        "bye": {
+          "text": "\"Safe travels on the mountain pass!\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"Thanks again! Snow Town confirmed the dispatch arrived safely!\"",
+        "give_dispatch": "\"Here’s the Sealed Dispatch—hand it to Snow Town’s Postmaster!\"",
+        "remind_dispatch": "\"Don’t forget to carry the Sealed Dispatch north to Snow Town!\""
+      }
+    },
+    "ww_hermit": {
+      "name": "Druid Hermit",
+      "role": "Keeper of the Stone Ring",
+      "greeting": "\"The ancient roots weep… The Spider Broodmother in the deep southeast canopy swallowed the forest’s Heartwood Seed.\"",
+      "lookDescription": "An elder druid meditating beside glowing mushrooms.",
+      "suggestedTopics": [
+        "name",
+        "seed",
+        "woods",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"Names fade beneath old pines; I am simply keeper of this ring.\""
+        },
+        "seed": {
+          "label": "Seed",
+          "aliases": [
+            "seed",
+            "heartwood"
+          ],
+          "text": "\"Slay the Broodmother in the southeast woods and bring me the Heartwood Seed for the Verdant Staff and Amber Leaf Ring.\""
+        },
+        "woods": {
+          "label": "Woods",
+          "aliases": [
+            "woods"
+          ],
+          "text": "\"Spiders, slimes, and wisps roam endlessly across the outer forest—keep your steel sharp.\""
+        },
+        "bye": {
+          "text": "\"May the canopy shelter you.\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"The sapling thrives within the stone ring—the woods will heal.\"",
+        "reward_seed": "\"It still pulses with life! Take the Verdant Staff and Amber Leaf Ring!\""
+      }
+    },
+    "sp_archivist": {
+      "name": "Astral Archivist",
+      "role": "Spire Librarian",
+      "greeting": "\"The Spire lay sealed for decades—thank the stars you arrived! I need the Astral Codex lost in the southern Crucible Hall.\"",
+      "lookDescription": "A robed scholar watching the star-inlaid library wing.",
+      "suggestedTopics": [
+        "name",
+        "codex",
+        "tower",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I am the last curator of the Spire’s astral archives.\""
+        },
+        "codex": {
+          "label": "Codex",
+          "aliases": [
+            "codex",
+            "book"
+          ],
+          "text": "\"The Astral Codex rests inside a chest at the far south of the Crucible Hall. Bring it back and the Astral Scepter is yours!\""
+        },
+        "tower": {
+          "text": "\"Remember: only the three Seven-Star Pillars lower the barrier protecting the Archon.\""
+        },
+        "bye": {
+          "text": "\"Walk in starlight.\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"The Codex rests safely in the archive once more.\"",
+        "reward_codex": "\"Not a single page harmed! Take the legendary Astral Scepter!\""
+      }
+    },
+    "snow_postmaster": {
+      "name": "Postmaster",
+      "role": "Snow Town Post Office",
+      "greeting": "\"Welcome to Snow Town’s Post Office! If you carry an urgent dispatch from Ironcrest, hand it right over.\"",
+      "lookDescription": "A tidy clerk sorting wax-sealed scrolls behind a wooden counter.",
+      "suggestedTopics": [
+        "name",
+        "dispatch",
+        "snow",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I manage every parcel and sealed scroll crossing the eastern pass.\""
+        },
+        "dispatch": {
+          "label": "Dispatch",
+          "aliases": [
+            "dispatch",
+            "letter"
+          ],
+          "text": "\"Do you have the Sealed Dispatch from the Ironcrest courier?\""
+        },
+        "snow": {
+          "text": "\"East Bridge leads to Old Pine bandits and Tiger Ridge—never travel alone.\""
+        },
+        "bye": {
+          "text": "\"Farewell!\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"The dispatch is safely logged—thank you for running the pass!\"",
+        "receive_dispatch": "\"Wax seal intact! Take this studded leather armor and ginseng pills!\""
+      }
+    },
+    "snow_miller": {
+      "name": "Miller Chen",
+      "role": "East River Water Mill",
+      "greeting": "\"Alas! The Tiger King prowling Tiger Ridge ran off with the temple’s Jade Prayer Beads!\"",
+      "lookDescription": "A flour-dusted miller pacing anxiously beside the eastern river.",
+      "suggestedTopics": [
+        "name",
+        "beads",
+        "mill",
+        "bye"
+      ],
+      "topics": {
+        "name": {
+          "text": "\"I’ve ground grain by this river my whole life.\""
+        },
+        "beads": {
+          "label": "Beads",
+          "aliases": [
+            "beads",
+            "jade"
+          ],
+          "text": "\"Find the Tiger King on southeast Tiger Ridge. Return the Jade Prayer Beads and this fine White Silk Robe is yours!\""
+        },
+        "mill": {
+          "text": "\"South across the bamboo grove stands the old small temple.\""
+        },
+        "bye": {
+          "text": "\"Please be careful, hero!\""
+        }
+      },
+      "eventReplies": {
+        "already_done": "\"The prayer beads are back at the temple—thank you, hero!\"",
+        "reward_beads": "\"You truly recovered them! Take this White Silk Robe with my thanks!\""
       }
     }
   }

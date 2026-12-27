@@ -1,31 +1,69 @@
 {
   "zones": {
-    "harborwatch": { "name": "Harborwatch", "subtitle": "Haven of Sea Breeze & Salt Lamps" },
-    "mistveil": { "name": "Mistveil Isle", "subtitle": "Sanctuary of Fog & Moonstones" },
-    "ironcrest": { "name": "Ironcrest City", "subtitle": "Capital of Tourneys & Forges" },
-    "whispering_woods": { "name": "Whispering Woods", "subtitle": "Forest Path & Moonwell Cavern" },
-    "spire_of_seals": { "name": "Spire of Seals", "subtitle": "Tower of the Seven-Star Seal" },
-    "sunken_temple": { "name": "Sunken Temple", "subtitle": "Altar of the Eclipse" },
-    "snow_town": { "name": "Snow Town", "subtitle": "Eastern Mountain Town beyond Old Zhongyang Pass (ES2 Extension)" }
+    "harborwatch": {
+      "name": "Harborwatch",
+      "subtitle": "Haven of Sea Breeze & Salt Lamps"
+    },
+    "mistveil": {
+      "name": "Mistveil Isle",
+      "subtitle": "Sanctuary of Fog & Moonstones"
+    },
+    "ironcrest": {
+      "name": "Ironcrest City",
+      "subtitle": "Capital of Tourneys & Forges"
+    },
+    "whispering_woods": {
+      "name": "Whispering Woods",
+      "subtitle": "Forest Path & Moonwell Cavern"
+    },
+    "spire_of_seals": {
+      "name": "Spire of Seals",
+      "subtitle": "Tower of the Seven-Star Seal"
+    },
+    "sunken_temple": {
+      "name": "Sunken Temple",
+      "subtitle": "Altar of the Eclipse"
+    },
+    "snow_town": {
+      "name": "Snow Town",
+      "subtitle": "Eastern Mountain Town beyond Old Zhongyang Pass (ES2 Extension)"
+    }
   },
   "signs": {
     "hw_sign_east": "East to Ironcrest City; south pier for the ferry to Mistveil Isle.",
     "ic_sign_arena": "House Vance Arena ahead; west to Harborwatch, east to Whispering Woods, north to Snow Town.",
     "ic_sign_north": "North through Old Zhongyang Pass lies Snow Town, a classic valley settlement from Eastern Stories 2.",
     "snow_sign_square": "Snow Town Square: west to Ironcrest City, north to the Shrine & Mountain Road, east across the cedar bridge to the Ruined Manor, south to Yu's Bazar & Old Pine Grove.",
-    "snow_sign_south": "South beyond the shed lies Old Pine Grove. Bandits of the Old Pine Stronghold roam here—beware!"
+    "snow_sign_south": "South beyond the shed lies Old Pine Grove. Bandits of the Old Pine Stronghold roam here—beware!",
+    "mv_sign_south": "South to the Crescent Bell Shrine; East to the Moonlit Groves.",
+    "ic_sign_south": "South Gate leads to the Bandit Frontier. Proceed armed!",
+    "ww_sign_south": "South to the Ancient Druid Ring; giant spiders lurk eastward.",
+    "snow_sign_bridge": "Across East Bridge lie Old Pine Trail and Tiger Ridge.",
+    "hw_sign_highway": "East to Smuggler’s Cove & Ironcrest Highway. Beware wild beasts."
   },
   "portals": {
-    "hw_to_mistveil": { "description": "Take the ferry to Mistveil Isle." },
+    "hw_to_mistveil": {
+      "description": "Take the ferry to Mistveil Isle."
+    },
     "hw_to_ironcrest": {
       "description": "Follow the east road to Ironcrest City.",
       "lockedMessage": "Aunt Marta is still gravely ill! Sail south to Mistveil Isle for the Dawnstar Elixir first."
     },
-    "mv_to_hw_1": { "description": "Ferry back to Harborwatch." },
-    "mv_to_hw_2": { "description": "Ferry back to Harborwatch." },
-    "ic_to_hw": { "description": "Return to Harborwatch." },
-    "ic_to_ww": { "description": "Head east into the Whispering Woods & Moonwell Cavern." },
-    "ww_to_ic": { "description": "Return to Ironcrest City." },
+    "mv_to_hw_1": {
+      "description": "Ferry back to Harborwatch."
+    },
+    "mv_to_hw_2": {
+      "description": "Ferry back to Harborwatch."
+    },
+    "ic_to_hw": {
+      "description": "Return to Harborwatch."
+    },
+    "ic_to_ww": {
+      "description": "Head east into the Whispering Woods & Moonwell Cavern."
+    },
+    "ww_to_ic": {
+      "description": "Return to Ironcrest City."
+    },
     "ww_to_spire_1": {
       "description": "Descend the stairs to the Spire of Seals.",
       "lockedMessage": "A fierce seal blocks the way. Defeat the Serpent Warden for the Spire Key first!"
@@ -34,16 +72,28 @@
       "description": "Descend the stairs to the Spire of Seals.",
       "lockedMessage": "A fierce seal blocks the way. Defeat the Serpent Warden for the Spire Key first!"
     },
-    "sp_to_ww": { "description": "Return to Moonwell Cavern." },
+    "sp_to_ww": {
+      "description": "Return to Moonwell Cavern."
+    },
     "sp_to_st": {
       "description": "Step into the portal to the Sunken Temple of the Eclipse.",
       "lockedMessage": "The Eclipse Archon still commands this portal. Defeat him first!"
     },
-    "st_to_sp_1": { "description": "Return to the Spire of Seals." },
-    "st_to_sp_2": { "description": "Return to the Spire of Seals." },
-    "ic_to_snow_1": { "description": "Travel north along Old Zhongyang Pass to Snow Town." },
-    "ic_to_snow_2": { "description": "Travel north along Old Zhongyang Pass to Snow Town." },
-    "snow_to_ic": { "description": "Exit west from Snow Town back to Ironcrest City." }
+    "st_to_sp_1": {
+      "description": "Return to the Spire of Seals."
+    },
+    "st_to_sp_2": {
+      "description": "Return to the Spire of Seals."
+    },
+    "ic_to_snow_1": {
+      "description": "Travel north along Old Zhongyang Pass to Snow Town."
+    },
+    "ic_to_snow_2": {
+      "description": "Travel north along Old Zhongyang Pass to Snow Town."
+    },
+    "snow_to_ic": {
+      "description": "Exit west from Snow Town back to Ironcrest City."
+    }
   },
   "chests": {
     "hw_chest_smith": "An old wooden chest the smith kept for Rowan.",
@@ -56,7 +106,23 @@
     "st_chest_west": "A druid's healing supply cache.",
     "st_chest_east": "A starlit mana supply chest.",
     "snow_chest_fireplace": "A soot-dusted chest tucked beside the Wind-Drinker Inn hearth.",
-    "snow_chest_ruin": "A weathered wooden chest left inside the collapsed manor hall."
+    "snow_chest_ruin": "A weathered wooden chest left inside the collapsed manor hall.",
+    "hw_chest_smuggler": "A locked chest abandoned by the Smuggler Captain.",
+    "hw_chest_beach": "An old wooden chest half-buried in the southern sand.",
+    "mv_chest_ne": "A silver-trimmed chest tucked inside the Moonlit Grove.",
+    "mv_chest_se": "A sea-salted chest resting along the southeast shore.",
+    "ic_chest_se": "An ironbound chest stacked with southern bandit loot.",
+    "ic_chest_sw": "A garrison supply chest hidden among the southwest pines.",
+    "ww_chest_se": "A weathered chest near the Spider Broodmother’s nest.",
+    "ww_chest_ne": "A hidden chest beneath the northeast cliff.",
+    "sp_chest_codex": "An obsidian coffer sealing the Astral Codex.",
+    "sp_chest_se": "An etched chest in the southeast spire chamber.",
+    "st_chest_ne": "An algae-draped reliquary chest of the sunken temple.",
+    "st_chest_se": "A bronze chest hidden in the flooded cloister.",
+    "st_chest_sw": "A supply chest resting on the tidal stone.",
+    "snow_chest_east": "A loot chest hidden along the eastern Old Pine slope.",
+    "snow_chest_ridge": "A heavy wooden chest at the far end of Tiger Ridge.",
+    "sp_chest_library": "An arcane chest beside the eastern library wing."
   },
   "objects": {
     "hw_feast": "Freshly baked bread and mugs of ale set on the table.",
@@ -155,32 +221,749 @@
     "snow_lion_ruin_r": "A weathered stone lion left standing before the ruined manor.",
     "snow_plaque_inn": "A lacquered gold-lettered plaque reading 'Wind-Drinker Inn'.",
     "snow_plaque_school": "A wooden schoolhouse plaque praising virtue and study.",
-    "snow_plaque_herb": "An apothecary signboard reading 'Healing Springs'."
+    "snow_plaque_herb": "An apothecary signboard reading 'Healing Springs'.",
+    "hw_east_lamp1": "A salt-glass lantern lighting the eastern road.",
+    "hw_east_lamp2": "A coastal lantern guiding travelers toward the cove.",
+    "hw_cove_rack": "A timber rack beside the smuggler camp.",
+    "hw_pier_anchor": "A weathered iron mooring post on the south pier.",
+    "mv_lotus_e1": "A luminous moon lotus radiating silver light.",
+    "mv_lotus_e2": "A glowing lotus resting along the eastern shore.",
+    "mv_lotus_s1": "A pale lotus blooming beside the southern shrine path.",
+    "mv_brazier_s": "A shrine brazier burning with cool blue flame.",
+    "ic_joust_e1": "A wooden tilting dummy on the tournament yard.",
+    "ic_joust_e2": "A scarred training dummy for Ironcrest knights.",
+    "ic_statue_e1": "A carved knight statue flanking the barracks.",
+    "ic_statue_e2": "A stern stone sentinel watching the east plaza.",
+    "ic_brazier_e": "A bronze brazier warming the post office plaza.",
+    "ww_mush_d1": "A bioluminescent mushroom beside the stone ring.",
+    "ww_mush_d2": "A cluster of softly glowing forest fungi.",
+    "ww_mush_d3": "Glowing toadstools lighting the deep spider trail.",
+    "sp_orrery_e": "A gilded astral orrery turning within the east library.",
+    "sp_brazier_s1": "An alchemical brazier illuminating the crucible hall.",
+    "sp_brazier_s2": "A warm bronze brazier beside the south corridor.",
+    "st_coral_e1": "A vivid cluster of deep-sea coral.",
+    "st_coral_e2": "An ancient coral reef encrusted with shells.",
+    "st_obelisk_e1": "A glowing abyssal obelisk carved with tidal runes.",
+    "st_obelisk_s1": "A towering rune stone watching the flooded cloister.",
+    "snow_lan_po": "A warm red paper lantern outside Snow Town Post Office.",
+    "snow_lan_br": "A glowing paper lantern marking the East Bridge.",
+    "snow_lion_t1": "A carved stone lion guarding the small temple.",
+    "snow_lion_t2": "A weathered temple lion keeping watch over the steps.",
+    "snow_wagon_mill": "A wooden flour cart parked beside the water mill."
   },
   "monsters": {
-    "mv_sprite1": { "name": "Bramble Sprite", "lookDescription": "A thorny island spirit woven from mist and briars." },
-    "mv_sprite2": { "name": "Bramble Sprite", "lookDescription": "A prickly blossom sprite guarding the moonstone statues." },
-    "ww_wolf1": { "name": "Dire Wolf", "lookDescription": "A hulking forest wolf with crimson eyes." },
-    "ww_cult1": { "name": "Forest Giant Spider", "lookDescription": "A venomous emerald-backed spider prowling the mossy Whispering Woods." },
-    "ww_slime1": { "name": "Moonwell Slime", "lookDescription": "A bioluminescent teal gelatinous monster oozing through the cavern." },
-    "ww_warden": { "name": "Serpent Warden", "lookDescription": "A towering serpent-kin guardian coiled in Moonwell Cavern, holding the Spire Key." },
-    "sp_wraith1": { "name": "Crypt Wraith", "lookDescription": "A frostbound spirit drifting through the sealed tower." },
-    "sp_gargoyle1": { "name": "Obsidian Gargoyle", "lookDescription": "A stone sentinel etched with obsidian runes." },
-    "sp_sentinel1": { "name": "Astral Sentinel", "lookDescription": "An armored tower warden standing watch over the Seven-Star Pillars." },
-    "sp_archon": { "name": "Eclipse Archon", "lookDescription": "Malakor's chief inquisitor clad in blood-stained vestments." },
-    "st_elite1": { "name": "Eclipse Knight", "lookDescription": "A crimson-armored zealot sworn to guard the sunken temple bridge." },
-    "st_crab1": { "name": "Abyssal Crab", "lookDescription": "A colossal scarlet crustacean that crept in from the black sea." },
-    "st_malakor": { "name": "Grand Inquisitor Malakor", "lookDescription": "Master of the Eclipse Cult seeking to overturn the Twin Moons." },
-    "st_leviathan": { "name": "Abyssal Leviathan", "lookDescription": "An ancient oceanic catastrophe awakened amidst roaring tides." },
-    "duel_seraphina": { "name": "Seraphina (Duel)", "lookDescription": "Lady Vance wielding her silver whip and blade in a friendly match!" },
-    "mv_ambush": { "name": "Eclipse Ambusher", "lookDescription": "A cultist lying in wait to seize the Dawnstar Elixir and Lyra!" },
-    "mv_wisp1": { "name": "Mist Wisp", "lookDescription": "A luminous spirit coalesced from the moonlit fog of Mistveil Isle." },
-    "snow_oldman": { "name": "Old Man in Black", "lookDescription": "A rosy-cheeked elder with piercing eyes lurking near the ruined manor courtyard." },
-    "snow_bandit_north": { "name": "Old Pine Lookout", "lookDescription": "A bandit scout watching the garrison along the north mountain road." },
-    "snow_bandit_south": { "name": "Old Pine Bandit", "lookDescription": "A brigand from Old Pine Grove preying on merchants south of Snow Town." },
-    "snow_bandit_chief": { "name": "Old Pine Bandit Chief", "lookDescription": "Ringleader of the Old Pine bandits. Defeating him clears the road for Alchemist Chen." },
-    "snow_wild_boar": { "name": "Wild Boar", "lookDescription": "A tusked mountain boar rooting along the northern ridge." },
-    "snow_tiger": { "name": "Old Pine Tiger", "lookDescription": "A fierce striped tiger stalking the deep pines southeast of Snow Town." }
+    "mv_sprite1": {
+      "name": "Bramble Sprite",
+      "lookDescription": "A thorny island spirit woven from mist and briars."
+    },
+    "mv_sprite2": {
+      "name": "Bramble Sprite",
+      "lookDescription": "A prickly blossom sprite guarding the moonstone statues."
+    },
+    "ww_wolf1": {
+      "name": "Dire Wolf",
+      "lookDescription": "A hulking forest wolf with crimson eyes."
+    },
+    "ww_cult1": {
+      "name": "Forest Giant Spider",
+      "lookDescription": "A venomous emerald-backed spider prowling the mossy Whispering Woods."
+    },
+    "ww_slime1": {
+      "name": "Moonwell Slime",
+      "lookDescription": "A bioluminescent teal gelatinous monster oozing through the cavern."
+    },
+    "ww_warden": {
+      "name": "Serpent Warden",
+      "lookDescription": "A towering serpent-kin guardian coiled in Moonwell Cavern, holding the Spire Key."
+    },
+    "sp_wraith1": {
+      "name": "Crypt Wraith",
+      "lookDescription": "A frostbound spirit drifting through the sealed tower."
+    },
+    "sp_gargoyle1": {
+      "name": "Obsidian Gargoyle",
+      "lookDescription": "A stone sentinel etched with obsidian runes."
+    },
+    "sp_sentinel1": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An armored tower warden standing watch over the Seven-Star Pillars."
+    },
+    "sp_archon": {
+      "name": "Eclipse Archon",
+      "lookDescription": "Malakor's chief inquisitor clad in blood-stained vestments."
+    },
+    "st_elite1": {
+      "name": "Eclipse Knight",
+      "lookDescription": "A crimson-armored zealot sworn to guard the sunken temple bridge."
+    },
+    "st_crab1": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A colossal scarlet crustacean that crept in from the black sea."
+    },
+    "st_malakor": {
+      "name": "Grand Inquisitor Malakor",
+      "lookDescription": "Master of the Eclipse Cult seeking to overturn the Twin Moons."
+    },
+    "st_leviathan": {
+      "name": "Abyssal Leviathan",
+      "lookDescription": "An ancient oceanic catastrophe awakened amidst roaring tides."
+    },
+    "duel_seraphina": {
+      "name": "Seraphina (Duel)",
+      "lookDescription": "Lady Vance wielding her silver whip and blade in a friendly match!"
+    },
+    "mv_ambush": {
+      "name": "Eclipse Ambusher",
+      "lookDescription": "A cultist lying in wait to seize the Dawnstar Elixir and Lyra!"
+    },
+    "mv_wisp1": {
+      "name": "Mist Wisp",
+      "lookDescription": "A luminous spirit coalesced from the moonlit fog of Mistveil Isle."
+    },
+    "snow_oldman": {
+      "name": "Old Man in Black",
+      "lookDescription": "A rosy-cheeked elder with piercing eyes lurking near the ruined manor courtyard."
+    },
+    "snow_bandit_north": {
+      "name": "Old Pine Lookout",
+      "lookDescription": "A bandit scout watching the garrison along the north mountain road."
+    },
+    "snow_bandit_south": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "A brigand from Old Pine Grove preying on merchants south of Snow Town."
+    },
+    "snow_bandit_chief": {
+      "name": "Old Pine Bandit Chief",
+      "lookDescription": "Ringleader of the Old Pine bandits. Defeating him clears the road for Alchemist Chen."
+    },
+    "snow_wild_boar": {
+      "name": "Wild Boar",
+      "lookDescription": "A tusked mountain boar rooting along the northern ridge."
+    },
+    "snow_tiger": {
+      "name": "Old Pine Tiger",
+      "lookDescription": "A fierce striped tiger stalking the deep pines southeast of Snow Town."
+    },
+    "hw_crab1": {
+      "name": "Shore Crab",
+      "lookDescription": "A thick-shelled giant crab prowling the eastern sands."
+    },
+    "hw_crab2": {
+      "name": "Shore Crab",
+      "lookDescription": "A giant coastal crab snapping its claws along the beach."
+    },
+    "hw_crab3": {
+      "name": "Shore Crab",
+      "lookDescription": "A hulking crab patrolling the tide line."
+    },
+    "hw_boar1": {
+      "name": "Coastal Boar",
+      "lookDescription": "A fierce boar rooting through the tall eastern grass."
+    },
+    "hw_boar2": {
+      "name": "Coastal Boar",
+      "lookDescription": "A tusked wild boar charging intruders."
+    },
+    "hw_bandit1": {
+      "name": "Smuggler Cutthroat",
+      "lookDescription": "A knife-wielding smuggler haunting the eastern cove."
+    },
+    "hw_bandit2": {
+      "name": "Smuggler Cutthroat",
+      "lookDescription": "An outlaw guarding the smuggler camp."
+    },
+    "hw_smuggler_boss": {
+      "name": "Smuggler Captain",
+      "lookDescription": "The ruthless captain running contraband east of Harborwatch."
+    },
+    "ic_marauder_boss": {
+      "name": "Marauder Captain",
+      "lookDescription": "The warlord who stole Ironcrest’s frontier standard."
+    },
+    "ww_broodmother": {
+      "name": "Spider Broodmother",
+      "lookDescription": "The colossal matriarch ruling the deep canopy."
+    },
+    "snow_lieutenant": {
+      "name": "Old Pine Lieutenant",
+      "lookDescription": "The bandit lieutenant holding the eastern bridge road."
+    },
+    "snow_tiger_king": {
+      "name": "Tiger King",
+      "lookDescription": "A legendary striped titan stalking Tiger Ridge."
+    },
+    "mv_wisp2": {
+      "name": "Mist Wisp",
+      "lookDescription": "A spectral wisp drifting between silver willows."
+    },
+    "mv_wisp3": {
+      "name": "Mist Wisp",
+      "lookDescription": "A spectral wisp drifting between silver willows."
+    },
+    "mv_wisp4": {
+      "name": "Mist Wisp",
+      "lookDescription": "A spectral wisp drifting between silver willows."
+    },
+    "mv_wisp5": {
+      "name": "Mist Wisp",
+      "lookDescription": "A spectral wisp drifting between silver willows."
+    },
+    "mv_wisp6": {
+      "name": "Mist Wisp",
+      "lookDescription": "A spectral wisp drifting between silver willows."
+    },
+    "mv_wisp7": {
+      "name": "Mist Wisp",
+      "lookDescription": "A spectral wisp drifting between silver willows."
+    },
+    "mv_slime1": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_slime2": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_slime3": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_slime4": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_slime5": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_slime6": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_slime7": {
+      "name": "Moon Slime",
+      "lookDescription": "A translucent ooze shimmering with dew."
+    },
+    "mv_cult1": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "mv_cult2": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "mv_cult3": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "mv_cult4": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "mv_cult5": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "mv_cult6": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "mv_cult7": {
+      "name": "Eclipse Scout",
+      "lookDescription": "A cult acolyte lurking on the southern shore."
+    },
+    "ic_boar1": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_boar2": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_boar3": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_boar4": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_boar5": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_boar6": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_boar7": {
+      "name": "Frontier Boar",
+      "lookDescription": "A shaggy boar roaming the southern road."
+    },
+    "ic_bandit1": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_bandit2": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_bandit3": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_bandit4": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_bandit5": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_bandit6": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_bandit7": {
+      "name": "Frontier Bandit",
+      "lookDescription": "A highwayman preying on southern caravans."
+    },
+    "ic_knight1": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ic_knight2": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ic_knight3": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ic_knight4": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ic_knight5": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ic_knight6": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ic_knight7": {
+      "name": "Eclipse Raider",
+      "lookDescription": "A scarred dark-armored scout."
+    },
+    "ww_spider1": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_spider2": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_spider3": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_spider4": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_spider5": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_spider6": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_spider7": {
+      "name": "Canopy Spider",
+      "lookDescription": "A giant spider spinning webs beneath ancient pines."
+    },
+    "ww_slime2": {
+      "name": "Moss Slime",
+      "lookDescription": "A glowing moss-bound ooze."
+    },
+    "ww_slime3": {
+      "name": "Moss Slime",
+      "lookDescription": "A glowing moss-bound ooze."
+    },
+    "ww_slime4": {
+      "name": "Moss Slime",
+      "lookDescription": "A glowing moss-bound ooze."
+    },
+    "ww_slime5": {
+      "name": "Moss Slime",
+      "lookDescription": "A glowing moss-bound ooze."
+    },
+    "ww_slime6": {
+      "name": "Moss Slime",
+      "lookDescription": "A glowing moss-bound ooze."
+    },
+    "ww_slime7": {
+      "name": "Moss Slime",
+      "lookDescription": "A glowing moss-bound ooze."
+    },
+    "ww_wisp1": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_wisp2": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_wisp3": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_wisp4": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_wisp5": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_wisp6": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_wisp7": {
+      "name": "Forest Wisp",
+      "lookDescription": "A drifting spirit flame luring travelers astray."
+    },
+    "ww_boar1": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_boar2": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_boar3": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_boar4": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_boar5": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_boar6": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_boar7": {
+      "name": "Timber Boar",
+      "lookDescription": "A charging boar haunting the southern trail."
+    },
+    "ww_cult2": {
+      "name": "Cult Stalker",
+      "lookDescription": "A cultist watching the eastern ridge."
+    },
+    "ww_cult3": {
+      "name": "Cult Stalker",
+      "lookDescription": "A cultist watching the eastern ridge."
+    },
+    "ww_cult4": {
+      "name": "Cult Stalker",
+      "lookDescription": "A cultist watching the eastern ridge."
+    },
+    "ww_cult5": {
+      "name": "Cult Stalker",
+      "lookDescription": "A cultist watching the eastern ridge."
+    },
+    "ww_cult6": {
+      "name": "Cult Stalker",
+      "lookDescription": "A cultist watching the eastern ridge."
+    },
+    "ww_cult7": {
+      "name": "Cult Stalker",
+      "lookDescription": "A cultist watching the eastern ridge."
+    },
+    "sp_sent1": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_sent2": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_sent3": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_sent4": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_sent5": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_sent6": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_sent7": {
+      "name": "Astral Sentinel",
+      "lookDescription": "An ancient construct guarding the Spire wings."
+    },
+    "sp_knight1": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_knight2": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_knight3": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_knight4": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_knight5": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_knight6": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_knight7": {
+      "name": "Eclipse Guard",
+      "lookDescription": "An armored sentinel sworn to the Eclipse."
+    },
+    "sp_cult1": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "sp_cult2": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "sp_cult3": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "sp_cult4": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "sp_cult5": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "sp_cult6": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "sp_cult7": {
+      "name": "Alchemical Acolyte",
+      "lookDescription": "A cultist tending the southern crucible hall."
+    },
+    "st_crab2": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A bioluminescent titan patrolling the flooded cloister."
+    },
+    "st_crab3": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A bioluminescent titan patrolling the flooded cloister."
+    },
+    "st_crab4": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A bioluminescent titan patrolling the flooded cloister."
+    },
+    "st_crab5": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A bioluminescent titan patrolling the flooded cloister."
+    },
+    "st_crab6": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A bioluminescent titan patrolling the flooded cloister."
+    },
+    "st_crab7": {
+      "name": "Abyssal Crab",
+      "lookDescription": "A bioluminescent titan patrolling the flooded cloister."
+    },
+    "st_knight1": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_knight2": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_knight3": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_knight4": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_knight5": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_knight6": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_knight7": {
+      "name": "Drowned Knight",
+      "lookDescription": "An armored guardian haunting the sunken halls."
+    },
+    "st_wisp1": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "st_wisp2": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "st_wisp3": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "st_wisp4": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "st_wisp5": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "st_wisp6": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "st_wisp7": {
+      "name": "Abyssal Wisp",
+      "lookDescription": "An eerie sea-flame hovering over flooded marble."
+    },
+    "sn_bandit1": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_bandit2": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_bandit3": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_bandit4": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_bandit5": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_bandit6": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_bandit7": {
+      "name": "Old Pine Bandit",
+      "lookDescription": "An armed brigand stalking the mountain road."
+    },
+    "sn_boar1": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_boar2": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_boar3": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_boar4": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_boar5": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_boar6": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_boar7": {
+      "name": "Mountain Boar",
+      "lookDescription": "A stout wild boar darting through bamboo thickets."
+    },
+    "sn_tiger1": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_tiger2": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_tiger3": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_tiger4": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_tiger5": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_tiger6": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_tiger7": {
+      "name": "Mountain Tiger",
+      "lookDescription": "A fierce striped tiger prowling the ridge."
+    },
+    "sn_oldman1": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    },
+    "sn_oldman2": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    },
+    "sn_oldman3": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    },
+    "sn_oldman4": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    },
+    "sn_oldman5": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    },
+    "sn_oldman6": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    },
+    "sn_oldman7": {
+      "name": "Black-Clad Wanderer",
+      "lookDescription": "A mysterious swordsman roaming east of the river."
+    }
   },
   "quests": {
     "q_ale": {
@@ -218,71 +1001,309 @@
     "q_snow_alchemist": {
       "title": "Bandits of Old Pine Grove",
       "description": "Defeat the Old Pine Bandit Chief southeast of Snow Town, then report back to Chen Weisha at the school for his Silver Sword."
+    },
+    "q_harbor_smugglers": {
+      "title": "Smuggler's Ledger",
+      "description": "Defeat the Smuggler Captain in the eastern cove and return the ledger to the East Outpost Warden."
+    },
+    "q_mistveil_bell": {
+      "title": "Cracked Moon Clapper",
+      "description": "Recover the silver clapper from the northeast Moonlit Grove chest and return it to the Bellkeeper."
+    },
+    "q_ironcrest_bounty": {
+      "title": "Southern Frontier Banner",
+      "description": "Ride south past Ironcrest’s gate, defeat the Marauder Captain, and return the Garrison Banner."
+    },
+    "q_ironcrest_courier": {
+      "title": "Urgent Post Dispatch",
+      "description": "Take the sealed letter from Ironcrest’s courier and deliver it to Snow Town’s Postmaster."
+    },
+    "q_woods_druid_shrine": {
+      "title": "Heartwood Seed",
+      "description": "Slay the Spider Broodmother in the deep southeast woods and bring the Heartwood Seed to the Druid Hermit."
+    },
+    "q_spire_grimoire": {
+      "title": "Lost Astral Codex",
+      "description": "Retrieve the Astral Codex from the Spire’s southern Crucible Hall for the Archivist."
+    },
+    "q_snow_martial_trial": {
+      "title": "Eastern Bridge Trial",
+      "description": "Cross Snow Town’s eastern bridge, defeat the Old Pine Lieutenant, and bring his token to the guard."
+    },
+    "q_snow_mill_ghost": {
+      "title": "Jade Beads of the Mill",
+      "description": "Defeat the Tiger King on Tiger Ridge and return the Jade Prayer Beads to Miller Chen."
     }
   },
   "characters": {
-    "rowan": { "name": "Rowan Vane", "title": "Inn Steward / Astral Squire" },
-    "lyra": { "name": "Lyra Sylvanis", "title": "Moonborn Saintess / Fey Blood" },
-    "seraphina": { "name": "Seraphina Vance", "title": "Duelist Heiress of Ironcrest" },
-    "pippa": { "name": "Pippa Briar", "title": "Wildwood Druid" }
+    "rowan": {
+      "name": "Rowan Vane",
+      "title": "Inn Steward / Astral Squire"
+    },
+    "lyra": {
+      "name": "Lyra Sylvanis",
+      "title": "Moonborn Saintess / Fey Blood"
+    },
+    "seraphina": {
+      "name": "Seraphina Vance",
+      "title": "Duelist Heiress of Ironcrest"
+    },
+    "pippa": {
+      "name": "Pippa Briar",
+      "title": "Wildwood Druid"
+    }
   },
   "items": {
-    "healing_potion": { "name": "Ruby Healing Potion", "description": "Restores 55 HP to the active party member." },
-    "mana_potion": { "name": "Stardew Mana Potion", "description": "Restores 35 MP to the active party member." },
-    "torch": { "name": "Resin Torch", "description": "Grants +40 turns of bright light in caves and at night." },
-    "dragonfire_ale": { "name": "Dragonfire Ale", "description": "A fiery vintage treasured at Saltlamp Inn—Aldous's favorite." },
-    "dawnstar_elixir": { "name": "Dawnstar Elixir", "description": "Sacred remedy from Mistveil Isle that cures Aunt Marta's chill." },
-    "seal_key": { "name": "Spire Key", "description": "Ancient bronze key carried by the Serpent Warden." },
-    "eclipse_crest": { "name": "Eclipse Crest", "description": "The Archon's signet opening the way to the Sunken Temple." },
-    "wooden_sword": { "name": "Practice Blade", "description": "Rowan's iron-tipped training sword. ATK +4" },
-    "iron_blade": { "name": "Harborwatch Blade", "description": "A stout sword forged by Glenn. ATK +9" },
-    "knight_longsword": { "name": "Knight's Longsword", "description": "Balanced regulation steel of Ironcrest. ATK +15, DEF +1" },
-    "astral_greatsword": { "name": "Astral Greatsword", "description": "Legendary relic of the Astral Order. ATK +26, DEF +2, INT +4" },
-    "iron_shield": { "name": "Round Iron Shield", "description": "A dependable iron buckler. DEF +5" },
-    "kite_shield": { "name": "Ironcrest Kite Shield", "description": "Heavy shield bearing the Ironcrest emblem. DEF +9" },
-    "leather_brigandine": { "name": "Leather Brigandine", "description": "Light armor built for long journeys. DEF +6" },
-    "chainmail_hauberk": { "name": "Steel Chainmail", "description": "Tightly riveted mail of Ironcrest soldiers. DEF +12" },
-    "steel_helm": { "name": "Knight's Helm", "description": "Steel helmet guarding the head. DEF +5" },
-    "moon_circlet": { "name": "Moonstone Circlet", "description": "A sacred circlet glowing with calm moonlight. DEF +3, INT +6" },
-    "seraphic_circlet": { "name": "Seraphic Crown", "description": "Ancient treasure of the high priestesses. ATK +2, DEF +6, INT +12" },
-    "silver_ring": { "name": "Moonborn Silver Ring", "description": "An antique ring amplifying arcane flow. ATK +2, DEF +2, INT +5" },
-    "roast_chicken": { "name": "Roast Chicken", "description": "Signature dish of Wind-Drinker Inn. Restores 45 HP—Arbao's favorite." },
-    "snow_ginseng_pill": { "name": "Wild Ginseng Pill", "description": "Potent herbal pill refined in Snow Town. Restores 90 HP and 40 MP." },
-    "bronze_hairpin": { "name": "Bronze Hairpin", "description": "A tarnished bronze hairpin found in the ruined manor weeds." },
-    "hero_invitation": { "name": "Hero's Invitation", "description": "An invitation issued by Martial Alliance Leader Yulan Jianyi, traded for the hairpin." },
-    "snow_fur_hat": { "name": "Fur Cap", "description": "A warm fur hat sold at Yu's Bazar. DEF +6, INT +2" },
-    "snow_broadsword": { "name": "Snow Town Broadsword", "description": "A heavy blade forged by the Snow Town smith. ATK +17, DEF +2" },
-    "syndicator_dagger": { "name": "Syndicator", "description": "A finely carved miniature dagger gifted by Arbao. ATK +20, INT +4" },
-    "silver_sword": { "name": "Silver-Washed Sword", "description": "Alchemist Chen Weisha's prized silver blade. ATK +22, DEF +2, INT +5" },
-    "slasher_sword": { "name": "Flexible Silver Blade", "description": "A supple masterwork sword hidden inside the ruined manor. ATK +24, INT +6" },
-    "snow_buckler": { "name": "Bronze-Rimmed Buckler", "description": "A nimble round shield forged in Snow Town. DEF +7, ATK +1" },
-    "brass_helmet": { "name": "Brass Garrison Helm", "description": "Standard brass helmet of the Northern Army. DEF +8" },
-    "snow_leather_armor": { "name": "Hardened Leather Armor", "description": "Sturdy layered hide favored by valley caravans. DEF +9, ATK +1" },
-    "white_silk_robe": { "name": "White Silk Feather Robe", "description": "Fine white silk vestments weaving grace with arcane ward. DEF +10, INT +6" },
-    "ancient_coin": { "name": "Ancient Snow Coin", "description": "A square-holed bronze talisman humming with quiet fortune. ATK +1, DEF +3, INT +4" },
-    "moonlight_staff": { "name": "Moonlight Crescent Staff", "description": "A two-handed silver staff cradling a glowing crescent moon. ATK +7, INT +10 (2H Caster)" },
-    "verdant_staff": { "name": "Verdant Blossom Staff", "description": "A living-vine druid staff crowned with an emerald lotus. ATK +10, INT +13 (2H Caster)" },
-    "astral_scepter": { "name": "Astral Astrolabe Scepter", "description": "An ornate winged golden staff orbiting a starlit core. ATK +14, DEF +2, INT +18 (2H Caster)" },
-    "vance_rapier": { "name": "Vance Gilded Rapier", "description": "Seraphina's sweeping filigree basket-hilt dueling rapier. ATK +16, DEF +2" },
-    "vance_buckler": { "name": "Vance Heraldic Buckler", "description": "A crimson-and-gold noble buckler bearing the Vance crown. DEF +7, ATK +1" },
-    "moonborn_vestments": { "name": "Moonborn Vestments", "description": "Star-trimmed indigo and silver robes of the Lotus Shrine. DEF +5, INT +5" },
-    "crimson_duelist_coat": { "name": "Crimson Duelist Coat", "description": "House Vance's gold-braided crimson dueling attire. DEF +9, ATK +2" },
-    "druid_mantle": { "name": "Wildwood Leaf Mantle", "description": "Layered emerald druid robes trimmed with golden vines. DEF +8, INT +6" },
-    "lunar_jade_ring": { "name": "Lunar Dew Ring", "description": "A silver ring set with a glowing moonlit sapphire. DEF +1, INT +4" },
-    "amber_leaf_ring": { "name": "Amber Leaf Ring", "description": "A golden ring holding a drop of forest amber. DEF +2, INT +6" }
+    "healing_potion": {
+      "name": "Ruby Healing Potion",
+      "description": "Restores 55 HP to the active party member."
+    },
+    "mana_potion": {
+      "name": "Stardew Mana Potion",
+      "description": "Restores 35 MP to the active party member."
+    },
+    "torch": {
+      "name": "Resin Torch",
+      "description": "Grants +40 turns of bright light in caves and at night."
+    },
+    "dragonfire_ale": {
+      "name": "Dragonfire Ale",
+      "description": "A fiery vintage treasured at Saltlamp Inn—Aldous's favorite."
+    },
+    "dawnstar_elixir": {
+      "name": "Dawnstar Elixir",
+      "description": "Sacred remedy from Mistveil Isle that cures Aunt Marta's chill."
+    },
+    "seal_key": {
+      "name": "Spire Key",
+      "description": "Ancient bronze key carried by the Serpent Warden."
+    },
+    "eclipse_crest": {
+      "name": "Eclipse Crest",
+      "description": "The Archon's signet opening the way to the Sunken Temple."
+    },
+    "wooden_sword": {
+      "name": "Practice Blade",
+      "description": "Rowan's iron-tipped training sword. ATK +4"
+    },
+    "iron_blade": {
+      "name": "Harborwatch Blade",
+      "description": "A stout sword forged by Glenn. ATK +9"
+    },
+    "knight_longsword": {
+      "name": "Knight's Longsword",
+      "description": "Balanced regulation steel of Ironcrest. ATK +15, DEF +1"
+    },
+    "astral_greatsword": {
+      "name": "Astral Greatsword",
+      "description": "Legendary relic of the Astral Order. ATK +26, DEF +2, INT +4"
+    },
+    "iron_shield": {
+      "name": "Round Iron Shield",
+      "description": "A dependable iron buckler. DEF +5"
+    },
+    "kite_shield": {
+      "name": "Ironcrest Kite Shield",
+      "description": "Heavy shield bearing the Ironcrest emblem. DEF +9"
+    },
+    "leather_brigandine": {
+      "name": "Leather Brigandine",
+      "description": "Light armor built for long journeys. DEF +6"
+    },
+    "chainmail_hauberk": {
+      "name": "Steel Chainmail",
+      "description": "Tightly riveted mail of Ironcrest soldiers. DEF +12"
+    },
+    "steel_helm": {
+      "name": "Knight's Helm",
+      "description": "Steel helmet guarding the head. DEF +5"
+    },
+    "moon_circlet": {
+      "name": "Moonstone Circlet",
+      "description": "A sacred circlet glowing with calm moonlight. DEF +3, INT +6"
+    },
+    "seraphic_circlet": {
+      "name": "Seraphic Crown",
+      "description": "Ancient treasure of the high priestesses. ATK +2, DEF +6, INT +12"
+    },
+    "silver_ring": {
+      "name": "Moonborn Silver Ring",
+      "description": "An antique ring amplifying arcane flow. ATK +2, DEF +2, INT +5"
+    },
+    "roast_chicken": {
+      "name": "Roast Chicken",
+      "description": "Signature dish of Wind-Drinker Inn. Restores 45 HP—Arbao's favorite."
+    },
+    "snow_ginseng_pill": {
+      "name": "Wild Ginseng Pill",
+      "description": "Potent herbal pill refined in Snow Town. Restores 90 HP and 40 MP."
+    },
+    "bronze_hairpin": {
+      "name": "Bronze Hairpin",
+      "description": "A tarnished bronze hairpin found in the ruined manor weeds."
+    },
+    "hero_invitation": {
+      "name": "Hero's Invitation",
+      "description": "An invitation issued by Martial Alliance Leader Yulan Jianyi, traded for the hairpin."
+    },
+    "snow_fur_hat": {
+      "name": "Fur Cap",
+      "description": "A warm fur hat sold at Yu's Bazar. DEF +6, INT +2"
+    },
+    "snow_broadsword": {
+      "name": "Snow Town Broadsword",
+      "description": "A heavy blade forged by the Snow Town smith. ATK +17, DEF +2"
+    },
+    "syndicator_dagger": {
+      "name": "Syndicator",
+      "description": "A finely carved miniature dagger gifted by Arbao. ATK +20, INT +4"
+    },
+    "silver_sword": {
+      "name": "Silver-Washed Sword",
+      "description": "Alchemist Chen Weisha's prized silver blade. ATK +22, DEF +2, INT +5"
+    },
+    "slasher_sword": {
+      "name": "Flexible Silver Blade",
+      "description": "A supple masterwork sword hidden inside the ruined manor. ATK +24, INT +6"
+    },
+    "snow_buckler": {
+      "name": "Bronze-Rimmed Buckler",
+      "description": "A nimble round shield forged in Snow Town. DEF +7, ATK +1"
+    },
+    "brass_helmet": {
+      "name": "Brass Garrison Helm",
+      "description": "Standard brass helmet of the Northern Army. DEF +8"
+    },
+    "snow_leather_armor": {
+      "name": "Hardened Leather Armor",
+      "description": "Sturdy layered hide favored by valley caravans. DEF +9, ATK +1"
+    },
+    "white_silk_robe": {
+      "name": "White Silk Feather Robe",
+      "description": "Fine white silk vestments weaving grace with arcane ward. DEF +10, INT +6"
+    },
+    "ancient_coin": {
+      "name": "Ancient Snow Coin",
+      "description": "A square-holed bronze talisman humming with quiet fortune. ATK +1, DEF +3, INT +4"
+    },
+    "moonlight_staff": {
+      "name": "Moonlight Crescent Staff",
+      "description": "A two-handed silver staff cradling a glowing crescent moon. ATK +7, INT +10 (2H Caster)"
+    },
+    "verdant_staff": {
+      "name": "Verdant Blossom Staff",
+      "description": "A living-vine druid staff crowned with an emerald lotus. ATK +10, INT +13 (2H Caster)"
+    },
+    "astral_scepter": {
+      "name": "Astral Astrolabe Scepter",
+      "description": "An ornate winged golden staff orbiting a starlit core. ATK +14, DEF +2, INT +18 (2H Caster)"
+    },
+    "vance_rapier": {
+      "name": "Vance Gilded Rapier",
+      "description": "Seraphina's sweeping filigree basket-hilt dueling rapier. ATK +16, DEF +2"
+    },
+    "vance_buckler": {
+      "name": "Vance Heraldic Buckler",
+      "description": "A crimson-and-gold noble buckler bearing the Vance crown. DEF +7, ATK +1"
+    },
+    "moonborn_vestments": {
+      "name": "Moonborn Vestments",
+      "description": "Star-trimmed indigo and silver robes of the Lotus Shrine. DEF +5, INT +5"
+    },
+    "crimson_duelist_coat": {
+      "name": "Crimson Duelist Coat",
+      "description": "House Vance's gold-braided crimson dueling attire. DEF +9, ATK +2"
+    },
+    "druid_mantle": {
+      "name": "Wildwood Leaf Mantle",
+      "description": "Layered emerald druid robes trimmed with golden vines. DEF +8, INT +6"
+    },
+    "lunar_jade_ring": {
+      "name": "Lunar Dew Ring",
+      "description": "A silver ring set with a glowing moonlit sapphire. DEF +1, INT +4"
+    },
+    "amber_leaf_ring": {
+      "name": "Amber Leaf Ring",
+      "description": "A golden ring holding a drop of forest amber. DEF +2, INT +6"
+    },
+    "smuggler_ledger": {
+      "name": "Smuggler's Ledger",
+      "description": "A coded manifest seized from the Smuggler Captain east of Harborwatch."
+    },
+    "cracked_moon_clapper": {
+      "name": "Cracked Moon Clapper",
+      "description": "The missing silver clapper of Mistveil’s crescent bell."
+    },
+    "garrison_banner": {
+      "name": "Garrison Banner",
+      "description": "A frontier standard stolen from Ironcrest by southern marauders."
+    },
+    "sealed_dispatch": {
+      "name": "Sealed Dispatch",
+      "description": "An urgent wax-sealed letter bound for Snow Town’s Postmaster."
+    },
+    "heartwood_seed": {
+      "name": "Heartwood Seed",
+      "description": "A living ancient seed recovered from the Spider Broodmother."
+    },
+    "astral_codex": {
+      "name": "Astral Codex",
+      "description": "A star-bound grimoire hidden inside the Spire’s southern crucible hall."
+    },
+    "iron_sect_token": {
+      "name": "Iron Pine Token",
+      "description": "A forged iron medallion carried by the Old Pine Lieutenant."
+    },
+    "jade_prayer_bead": {
+      "name": "Jade Prayer Beads",
+      "description": "Blessed temple beads stolen near the Water Mill and carried off by the Tiger King."
+    }
   },
   "spells": {
-    "AstralSlash": { "name": "Astral Slash", "description": "Aldous's secret art, cleaving a single foe with starlight." },
-    "GaleStep": { "name": "Gale Blade", "description": "A swift wind slash requiring minimal mana." },
-    "TempestOfBlades": { "name": "Tempest of Blades", "description": "Summons astral swords to strike all visible enemies." },
-    "AegisHeal": { "name": "Aegis Heal", "description": "Bathes the entire party in restorative moonlight." },
-    "FrostNova": { "name": "Frost Nova", "description": "A wave of frost damaging and stunning all foes." },
-    "SilverLash": { "name": "Silver Lash", "description": "Cracks a silver whip that stuns the target." },
-    "GildedBarrage": { "name": "Gilded Barrage", "description": "Hurls Vance gold and blade-waves at all foes (10G)." },
-    "VerdantMend": { "name": "Verdant Mend", "description": "Restores heavy vitality to all allies with wild magic." },
-    "ThornSnare": { "name": "Thorn Snare", "description": "Binds a foe in briars, dealing damage and stunning." },
-    "SeraphicWrath": { "name": "Seraphic Wrath", "description": "Calls twin-moon judgment down upon a strong enemy." },
-    "CrimsonTempest": { "name": "Crimson Tempest", "description": "Sweeps the field in blood-moon thunder." }
+    "AstralSlash": {
+      "name": "Astral Slash",
+      "description": "Aldous's secret art, cleaving a single foe with starlight."
+    },
+    "GaleStep": {
+      "name": "Gale Blade",
+      "description": "A swift wind slash requiring minimal mana."
+    },
+    "TempestOfBlades": {
+      "name": "Tempest of Blades",
+      "description": "Summons astral swords to strike all visible enemies."
+    },
+    "AegisHeal": {
+      "name": "Aegis Heal",
+      "description": "Bathes the entire party in restorative moonlight."
+    },
+    "FrostNova": {
+      "name": "Frost Nova",
+      "description": "A wave of frost damaging and stunning all foes."
+    },
+    "SilverLash": {
+      "name": "Silver Lash",
+      "description": "Cracks a silver whip that stuns the target."
+    },
+    "GildedBarrage": {
+      "name": "Gilded Barrage",
+      "description": "Hurls Vance gold and blade-waves at all foes (10G)."
+    },
+    "VerdantMend": {
+      "name": "Verdant Mend",
+      "description": "Restores heavy vitality to all allies with wild magic."
+    },
+    "ThornSnare": {
+      "name": "Thorn Snare",
+      "description": "Binds a foe in briars, dealing damage and stunning."
+    },
+    "SeraphicWrath": {
+      "name": "Seraphic Wrath",
+      "description": "Calls twin-moon judgment down upon a strong enemy."
+    },
+    "CrimsonTempest": {
+      "name": "Crimson Tempest",
+      "description": "Sweeps the field in blood-moon thunder."
+    }
   },
   "cinematics": {
     "opening": {
@@ -297,9 +1318,18 @@
     }
   },
   "openingLog": [
-    { "text": "═══ Chronicles of the Astral Blade ═══", "color": "#7a2a1e" },
-    { "text": "Sea breeze drifts through Saltlamp Inn. Aunt Marta caught a sudden chill last night; a jug of Dragonfire Ale rests by the north wall, and Aldous in the square is parched...", "color": "#2d1d10" },
-    { "text": "Tip: Move with WASD / Arrow keys. Left-click to interact or talk; right-click to look.", "color": "#4c3e2a" }
+    {
+      "text": "═══ Chronicles of the Astral Blade ═══",
+      "color": "#7a2a1e"
+    },
+    {
+      "text": "Sea breeze drifts through Saltlamp Inn. Aunt Marta caught a sudden chill last night; a jug of Dragonfire Ale rests by the north wall, and Aldous in the square is parched...",
+      "color": "#2d1d10"
+    },
+    {
+      "text": "Tip: Move with WASD / Arrow keys. Left-click to interact or talk; right-click to look.",
+      "color": "#4c3e2a"
+    }
   ],
   "messages": {
     "aldous_learned_floating": "Astral Slash!",
@@ -335,6 +1365,12 @@
     "snow_invitation_floating": "Got: Hero's Invitation!",
     "snow_silversword_floating": "Got: Silver Sword!",
     "boss_oldpine_chief_defeated": "The Old Pine Bandit Chief is defeated! Report back to Chen Weisha at the school.",
-    "enter_snow_town": "Passing Old Zhongyang Pass, you arrive in Snow Town—home to the ancient banyan, Wind-Drinker Inn, and the ruined manor across the bridge."
+    "enter_snow_town": "Passing Old Zhongyang Pass, you arrive in Snow Town—home to the ancient banyan, Wind-Drinker Inn, and the ruined manor across the bridge.",
+    "q_done_floating": "Quest Complete!",
+    "boss_smuggler_defeated": "The Smuggler Captain falls, dropping his coded ledger!",
+    "boss_marauder_defeated": "The Marauder Captain is slain! You recover the stolen Garrison Banner.",
+    "boss_broodmother_defeated": "The Spider Broodmother collapses, revealing a glowing Heartwood Seed!",
+    "boss_lieutenant_defeated": "The Old Pine Lieutenant is defeated, dropping an Iron Pine Token.",
+    "boss_tiger_king_defeated": "The Tiger King falls! Blessed Jade Prayer Beads slip loose."
   }
 }
