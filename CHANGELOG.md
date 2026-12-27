@@ -4,6 +4,13 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-Hant/1.1.0/)，版本號遵循 [語意化版本（Semantic Versioning）](https://semver.org/lang/zh-TW/)。
 
+## [Unreleased]
+
+### 新增（Added）
+- 外部化資料架構：地圖（`data/maps/`）、法術與物品目錄／戰役設定／劇情與進場事件（`data/story/`）以及對話、介面標籤、地塊名稱與系統訊息（`data/locales/<lang>/{dialogues,story,ui}.json`）全數獨立為 JSON 檔案。
+- 完整多語言支援：新增英文語系（`en`），頂部工具列提供即時語言切換選單（`繁體中文` / `English`），切換時同步更新視窗標題、按鈕、分頁、指令列、裝備欄、法術清單、對話框、系統提示、劇情事件與過場 CG。
+- 新增啟動參數 `--data-dir <path>` 與 `--lang <locale>`，方便直接修改外部資料檔測試與擴充。語系檔可只覆寫部分文字；資料檔有誤時會記錄警告，格式錯誤的檔案改用內嵌版本。
+
 ## [v1.0.3] - 2026-12-27 ([`1a75668`](https://github.com/wukung/QtUltimaRPG/commit/1a75668))
 
 本版包含 [PR #8](https://github.com/wukung/QtUltimaRPG/pull/8)（隊伍裝備立繪與瑪塔臥床狀態）。

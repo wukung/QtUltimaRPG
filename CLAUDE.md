@@ -21,6 +21,9 @@ open build/QtUltimaRPG.app
 # 截圖後自動結束；另有 --screenshot-dialogue 與 --screenshot-equip
 QT_QPA_PLATFORM=offscreen ./build/QtUltimaRPG.app/Contents/MacOS/QtUltimaRPG --screenshot out.png
 
+# 覆寫外部資料目錄或指定初始語言（zh-Hant / en）。open 的工作目錄是 /，因此要用絕對路徑
+open build/QtUltimaRPG.app --args --data-dir "$PWD/data" --lang en
+
 # 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv（兩者都納入版本控制）
 cmake --build build --target tileset
 ```
@@ -31,9 +34,17 @@ cmake --build build --target tileset
 
 除了 `main.cpp`，所有程式都在靜態庫 `QtUltimaRPGCore`，主程式與 `UT/` 的測試都連結它。
 
-- **`GameEngine`** 持有全部遊戲狀態與規則（移動、戰鬥、對話、謎題、LOS、存讀檔），不依賴任何 widget。Widget 呼叫它的方法，再靠 `stateChanged` 等 signal 重繪。
-- **`WorldData`** 以程式碼建立初始資料：六張 ASCII 地圖、NPC、物品、法術與任務。謎題與劇情的觸發邏輯則在 `GameEngine`。
-- **`GameTypes.h`** 定義共用型別，以及地塊屬性函式（可否通行、是否遮光、`isOverlayTile` 等）。
+- **`GameEngine`** 持有全部遊戲狀態與規則（移動、戰鬥、對話、謎題、LOS、存讀檔），不依賴任何 widget。劇情分支、招募、謎題與 Boss 擊敗事件由 `data/story/events.json` 宣告驅動。
+- **`WorldData`** 從 `data/` 載入外部 JSON 資料（預設嵌入 Qt 資源 `:/data/`，可用 `--data-dir` 覆寫；語系檔與內嵌版本逐鍵合併，其他檔案整份取代，格式錯誤時記錄警告並改用內嵌版本），並支援多語言切換（`applyLocaleToWorld`）。
+- **`GameTypes.h` / `StoryData.h`** 定義共用型別、地塊屬性函式與劇情事件結構。
+
+### 外部資料目錄（`data/`）
+
+- `data/maps/`：`index.json` 與六張地圖 JSON（ASCII `rows`、`tileOverrides`、寶箱、物品、傳送門、NPC、怪物、裝飾物件）。
+- `data/story/`：`catalog.json`（法術與物品數值）、`campaign.json`（開局設定、初始隊伍、招募模板、過場圖片、動態怪物）、`events.json`（對話事件分支、Boss 擊敗事件、謎題規則、勝利條件、NPC 狀態 hook 與進場事件）。
+- `data/locales/`：`index.json` 與各語系資料夾（目前含 `zh-Hant`、`en`），每個語系各有 `dialogues.json`（NPC 對話、話題標籤、別名、事件回覆與狀態文字）、`story.json`（地圖／道具／法術／任務／怪物／過場／劇情訊息文字）與 `ui.json`（視窗 UI 標籤、按鈕、指令列、系統提示訊息與全部 `TileType` 顯示名稱）。新增語系時只需新增資料夾並登記到 `locales/index.json`。
+
+劇情動作可能新增怪物或隊員。走訪 `monsters` 或持有 `m_party` 參照時不可直接呼叫 `executeStoryActions`；Boss 擊敗事件由 `resolveDefeatEvents` 在攻擊或法術結算後執行。
 
 `partyDefeated` 必須維持 `Qt::QueuedConnection`：它在怪物回合途中發出，而對話框可能讀檔，換掉引擎正在走訪的地圖。
 
@@ -55,3 +66,7 @@ cmake --build build --target tileset
 
 - 版號同時記在 `CMakeLists.txt` 與 `CHANGELOG.md`。
 - 設計文件是 `doc/design.html`，內含視窗尺寸、按鍵、繪製流程與測試涵蓋表。改動這些部分時一併更新。
+
+## Git 分支規則
+
+- 從乾淨的 `master` 分支開始修改程式碼之前，必須先建立並切換到新的工作分支（例如 `feature/<name>` 或 `fix/<name>`），不要直接在 `master` 上修改。

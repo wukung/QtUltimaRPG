@@ -1,0 +1,133 @@
+{
+  "id": "sunken_temple",
+  "isDungeon": true,
+  "baseLightRadius": 7,
+  "rows": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWLDDDDDDDDDDDDDDDDDDDDLWWW",
+    "WWWDddddddddAAAAddddddddDWWW",
+    "WWWDddddddddAAAAddddddddDWWW",
+    "WWWDddidddddrrrrdddddiDDDWwW",
+    "WWWDddddddddrrrrddddddddDWWW",
+    "WWWDddddddddrrrrddddddddDWWW",
+    "WWLWWWWW~~~~bbbb~~~~WWWWWLWW",
+    "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
+    "WWWWWWWW~~~~bbbb~~~~WWWWWWWW",
+    "WWWDddddddddrrrrddddddddDWWW",
+    "WWWDddidddddrrrrdddddiDDDWwW",
+    "WWWDddddddddrrrrddddddddDWWW",
+    "WWWDddddddddddddddddddddDWWW",
+    "WWWDddCddddd*ss*dddddCddDWWW",
+    "WWWDddddddddssssddddddddDWWW",
+    "WWWDddddddddssssddddddddDWWW",
+    "WWWDddddddddssssddddddddDWWW",
+    "WWWDddddddddsOOsddddddddDWWW",
+    "WWWDDDDDDDDDDDDDDDDDDDDDDWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "tileOverrides": [
+    { "x": 25, "y": 4, "tile": "DeepWater" },
+    { "x": 25, "y": 11, "tile": "DeepWater" },
+    { "x": 13, "y": 18, "tile": "Portal" },
+    { "x": 14, "y": 18, "tile": "Portal" },
+    { "x": 13, "y": 2, "tile": "Altar" },
+    { "x": 14, "y": 2, "tile": "Altar" }
+  ],
+  "items": [],
+  "chests": [
+    {
+      "id": "st_chest_west",
+      "x": 6,
+      "y": 14,
+      "itemIds": ["healing_potion", "healing_potion"],
+      "gold": 100
+    },
+    {
+      "id": "st_chest_east",
+      "x": 21,
+      "y": 14,
+      "itemIds": ["mana_potion", "mana_potion"],
+      "gold": 100
+    }
+  ],
+  "signs": [],
+  "portals": [
+    {
+      "id": "st_to_sp_1",
+      "x": 13,
+      "y": 18,
+      "targetZoneId": "spire_of_seals",
+      "targetX": 13,
+      "targetY": 3
+    },
+    {
+      "id": "st_to_sp_2",
+      "x": 14,
+      "y": 18,
+      "targetZoneId": "spire_of_seals",
+      "targetX": 13,
+      "targetY": 3
+    }
+  ],
+  "npcs": [
+    {
+      "id": "pippa",
+      "spriteId": "pippa",
+      "portraitId": "pippa",
+      "x": 12,
+      "y": 16,
+      "facing": "South",
+      "specialTrigger": "pippa"
+    }
+  ],
+  "monsters": [
+    {
+      "id": "st_elite1",
+      "spriteId": "cult_acolyte",
+      "x": 12,
+      "y": 11,
+      "hp": 78,
+      "atk": 19,
+      "def": 7,
+      "xpReward": 72,
+      "goldReward": 55,
+      "aggroRange": 5,
+      "dropItemId": "healing_potion"
+    },
+    {
+      "id": "st_malakor",
+      "spriteId": "malakor",
+      "x": 11,
+      "y": 3,
+      "hp": 180,
+      "atk": 26,
+      "def": 10,
+      "xpReward": 250,
+      "goldReward": 250,
+      "aggroRange": 6,
+      "bossTag": "malakor"
+    },
+    {
+      "id": "st_leviathan",
+      "spriteId": "leviathan",
+      "x": 16,
+      "y": 3,
+      "hp": 210,
+      "atk": 28,
+      "def": 11,
+      "xpReward": 300,
+      "goldReward": 300,
+      "aggroRange": 6,
+      "bossTag": "leviathan"
+    }
+  ],
+  "objects": [
+    { "id": "st_brazier1", "objectId": "brazier", "x": 10, "y": 3, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
+    { "id": "st_brazier2", "objectId": "brazier", "x": 17, "y": 3, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
+    { "id": "st_brazier3", "objectId": "brazier", "x": 11, "y": 10, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
+    { "id": "st_brazier4", "objectId": "brazier", "x": 16, "y": 10, "zOrder": 1, "offsetY": 0, "emitsLight": true, "lightColor": "#ffa848" },
+    { "id": "st_rune1", "objectId": "cracked_rune", "x": 13, "y": 5, "zOrder": 0, "offsetY": 0 },
+    { "id": "st_rune2", "objectId": "cracked_rune", "x": 14, "y": 5, "zOrder": 0, "offsetY": 0 }
+  ]
+}

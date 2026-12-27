@@ -1,0 +1,234 @@
+{
+  "dialogueEvents": [
+    {
+      "trigger": "aldous",
+      "topic": "ale",
+      "branches": [
+        {
+          "requireFlag": "aldous_taught",
+          "replyKey": "already_taught"
+        },
+        {
+          "requireItem": "dragonfire_ale",
+          "actions": [
+            { "type": "removeItem", "targetId": "dragonfire_ale", "qty": 1 },
+            { "type": "setFlag", "targetId": "aldous_taught" },
+            { "type": "completeQuest", "targetId": "q_ale" },
+            { "type": "learnSpell", "targetId": "AstralSlash", "partyIndex": 0, "selectSpell": true },
+            { "type": "floating", "textKey": "aldous_learned_floating", "color": "#7ee0ff" }
+          ],
+          "replyKey": "teach_astral_slash"
+        }
+      ]
+    },
+    {
+      "trigger": "evelyn",
+      "topic": "elixir",
+      "branches": [
+        {
+          "forbidFlag": "got_elixir",
+          "actions": [
+            { "type": "setFlag", "targetId": "got_elixir" },
+            { "type": "addItem", "targetId": "dawnstar_elixir", "qty": 1 },
+            { "type": "recruit", "targetId": "lyra" },
+            { "type": "spawnMonster", "targetId": "mv_ambush", "zoneId": "mistveil", "onceFlag": "mistveil_ambush" }
+          ],
+          "replyKey": "give_elixir"
+        },
+        {
+          "requireFlag": "got_elixir",
+          "replyKey": "already_given"
+        }
+      ]
+    },
+    {
+      "trigger": "lyra",
+      "topic": "join",
+      "branches": [
+        {
+          "forbidFlag": "lyra_joined",
+          "actions": [
+            { "type": "recruit", "targetId": "lyra" }
+          ],
+          "replyKey": "join_party"
+        },
+        {
+          "requireFlag": "lyra_joined",
+          "replyKey": "already_joined"
+        }
+      ]
+    },
+    {
+      "trigger": "marta",
+      "topic": "elixir",
+      "branches": [
+        {
+          "requireFlag": "marta_cured",
+          "replyKey": "already_cured"
+        },
+        {
+          "requireItem": "dawnstar_elixir",
+          "actions": [
+            { "type": "removeItem", "targetId": "dawnstar_elixir", "qty": 1 },
+            { "type": "setFlag", "targetId": "marta_cured" },
+            {
+              "type": "moveNpcBesideTile",
+              "spriteId": "innkeeper",
+              "npcState": "cured",
+              "offsets": [[1, 0], [0, -1], [0, 1]]
+            },
+            { "type": "completeQuest", "targetId": "q_marta" },
+            { "type": "fullHealParty" },
+            { "type": "floating", "textKey": "marta_cured_floating", "color": "#78f6b2" }
+          ],
+          "replyKey": "cured"
+        }
+      ]
+    },
+    {
+      "trigger": "seraphina_duel",
+      "topic": "duel",
+      "branches": [
+        {
+          "forbidFlag": "seraphina_duel_won",
+          "actions": [
+            { "type": "spawnMonsterAtNpc", "targetId": "duel_seraphina", "hideNpc": true },
+            { "type": "setCombatMode", "enabled": true }
+          ],
+          "replyKey": "start_duel",
+          "logColor": "#8f2626",
+          "endDialogue": true
+        }
+      ]
+    },
+    {
+      "trigger": "pippa",
+      "topic": "join",
+      "branches": [
+        {
+          "forbidFlag": "pippa_joined",
+          "actions": [
+            { "type": "recruit", "targetId": "pippa" }
+          ],
+          "replyKey": "join_party"
+        }
+      ]
+    }
+  ],
+  "bossDefeatEvents": [
+    {
+      "bossTag": "seraphina_duel",
+      "actions": [
+        { "type": "setFlag", "targetId": "seraphina_duel_won" },
+        { "type": "recruit", "targetId": "seraphina" }
+      ]
+    },
+    {
+      "bossTag": "serpent_warden",
+      "actions": [
+        { "type": "setFlag", "targetId": "serpent_defeated" },
+        { "type": "completeQuest", "targetId": "q_woods" },
+        { "type": "log", "textKey": "boss_serpent_defeated", "color": "#2f6b48" }
+      ]
+    },
+    {
+      "bossTag": "inquisitor_archon",
+      "actions": [
+        { "type": "setFlag", "targetId": "archon_defeated" },
+        { "type": "completeQuest", "targetId": "q_spire" },
+        { "type": "log", "textKey": "boss_archon_defeated", "color": "#2f6b48" }
+      ]
+    },
+    {
+      "bossTag": "malakor",
+      "actions": [
+        { "type": "setFlag", "targetId": "malakor_defeated" },
+        { "type": "log", "textKey": "boss_malakor_defeated", "color": "#7a2a1e" }
+      ]
+    },
+    {
+      "bossTag": "leviathan",
+      "actions": [
+        { "type": "setFlag", "targetId": "leviathan_defeated" },
+        { "type": "log", "textKey": "boss_leviathan_defeated", "color": "#25537a" }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "lever",
+      "offTile": "LeverOff",
+      "onTile": "LeverOn",
+      "replaceTile": "PortcullisClosed",
+      "withTile": "PortcullisOpen",
+      "setFlag": "cavern_portcullis_open",
+      "logDoneKey": "puzzle_lever_done",
+      "logDoneColor": "#2f6b48",
+      "logStepKey": "puzzle_lever_step",
+      "logStepColor": "#25537a",
+      "logAlreadyKey": "puzzle_lever_already",
+      "logAlreadyColor": "#5b4631",
+      "floatingKey": "puzzle_lever_floating",
+      "floatingColor": "#78ec9e"
+    },
+    {
+      "id": "moon_statue",
+      "offTile": "MoonStatueOff",
+      "onTile": "MoonStatueOn",
+      "replaceTile": "MistBarrier",
+      "withTile": "Path",
+      "setFlag": "mistveil_barrier_down",
+      "logDoneKey": "puzzle_moon_done",
+      "logDoneColor": "#2f6b48",
+      "logStepKey": "puzzle_moon_step",
+      "logStepColor": "#275b80",
+      "logAlreadyKey": "puzzle_moon_already",
+      "logAlreadyColor": "#3a5f82",
+      "floatingKey": "puzzle_moon_floating",
+      "floatingColor": "#96f0ff",
+      "fxColor": "#78e4ff"
+    },
+    {
+      "id": "seven_star_pillar",
+      "offTile": "SevenStarPillarOff",
+      "onTile": "SevenStarPillarOn",
+      "replaceTile": "MistBarrier",
+      "withTile": "DarkFloor",
+      "setFlag": "spire_barrier_down",
+      "logDoneKey": "puzzle_pillar_done",
+      "logDoneColor": "#2f6b48",
+      "logStepKey": "puzzle_pillar_step",
+      "logStepColor": "#875d12",
+      "logAlreadyKey": "puzzle_pillar_already",
+      "logAlreadyColor": "#875d12",
+      "floatingKey": "puzzle_pillar_floating",
+      "floatingColor": "#ffe880",
+      "fxColor": "#ffd65c"
+    }
+  ],
+  "victory": {
+    "requiredFlags": ["malakor_defeated", "leviathan_defeated"],
+    "completeQuest": "q_eclipse",
+    "logKey": "victory_banner",
+    "logColor": "#875d12"
+  },
+  "stateHooks": [
+    {
+      "requiredFlag": "marta_cured",
+      "zoneId": "harborwatch",
+      "npcId": "marta",
+      "spriteId": "innkeeper",
+      "npcState": "cured",
+      "besideOffsets": [[1, 0], [0, -1], [0, 1]]
+    }
+  ],
+  "zoneEnterEvents": [
+    {
+      "zoneId": "sunken_temple",
+      "forbidFlag": "pippa_joined",
+      "actions": [
+        { "type": "log", "textKey": "enter_sunken_temple_pippa", "color": "#2f6b48" }
+      ]
+    }
+  ]
+}

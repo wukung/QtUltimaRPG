@@ -47,6 +47,7 @@ public:
     enum Tab { Equipment, Spells, Quests };
     void showTab(Tab tab);
     void refresh();
+    void retranslateUi();
 
 private:
     QWidget* buildEquipmentTab();
@@ -69,12 +70,17 @@ private:
     QLabel* m_equipStatsLabel = nullptr;
     PaperdollWidget* m_paperdoll = nullptr;
     QMap<EquipSlot, QComboBox*> m_slotChoices;
+    QMap<EquipSlot, QLabel*> m_slotLabels;
+    QLabel* m_bagLabel = nullptr;
     QComboBox* m_bagChoices = nullptr;
     QPushButton* m_useItem = nullptr;
+    QLabel* m_spellHintLabel = nullptr;
     QListWidget* m_spellList = nullptr;
     QVector<SpellId> m_shownSpells;
     QLabel* m_spellDescLabel = nullptr;
+    QPushButton* m_castBtn = nullptr;
     QListWidget* m_questList = nullptr;
+    QLabel* m_minimapLabel = nullptr;
     MinimapWidget* m_minimap = nullptr;
 };
 

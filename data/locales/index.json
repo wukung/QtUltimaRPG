@@ -1,0 +1,7 @@
+{
+  "default": "zh-Hant",
+  "locales": [
+    { "code": "zh-Hant", "name": "繁體中文" },
+    { "code": "en", "name": "English" }
+  ]
+}

@@ -44,6 +44,12 @@ qt_add_resources(QtUltimaRPGCore "party_art"
           assets/portraits/battle-seraphina.png assets/portraits/battle-pippa.png
 )
 
+file(GLOB_RECURSE GAME_DATA_FILES CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "data/*.json")
+qt_add_resources(QtUltimaRPGCore "game_data"
+    PREFIX "/"
+    FILES ${GAME_DATA_FILES}
+)
+
 add_executable(tilegen EXCLUDE_FROM_ALL tools/tilegen.cpp)
 target_include_directories(tilegen PRIVATE include)
 target_link_libraries(tilegen PRIVATE Qt6::Gui)

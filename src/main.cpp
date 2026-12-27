@@ -4,6 +4,7 @@
 #include <QTimer>
 #include "MainWindow.h"
 #include "StatusPanelWidget.h"
+#include "WorldData.h"
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
@@ -12,13 +13,22 @@ int main(int argc, char* argv[]) {
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Chronicles of the Astral Blade — Qt 6 Ultima VI RPG"));
     parser.addHelpOption();
+    QCommandLineOption dataDirOpt(QStringLiteral("data-dir"), QStringLiteral("Override external data directory containing maps/, story/, locales/."), QStringLiteral("path"));
+    QCommandLineOption langOpt(QStringLiteral("lang"), QStringLiteral("Initial UI/dialogue locale code (e.g. zh-Hant, en)."), QStringLiteral("locale"));
     QCommandLineOption shotOpt(QStringLiteral("screenshot"), QStringLiteral("Render gameplay window to PNG and exit."), QStringLiteral("path"));
     QCommandLineOption shotDlgOpt(QStringLiteral("screenshot-dialogue"), QStringLiteral("Open NPC dialogue, render window to PNG and exit."), QStringLiteral("path"));
     QCommandLineOption shotEqOpt(QStringLiteral("screenshot-equip"), QStringLiteral("Open equipment paperdoll tab, render window to PNG and exit."), QStringLiteral("path"));
+    parser.addOption(dataDirOpt);
+    parser.addOption(langOpt);
     parser.addOption(shotOpt);
     parser.addOption(shotDlgOpt);
     parser.addOption(shotEqOpt);
     parser.process(app);
+
+    if (parser.isSet(dataDirOpt)) WorldData::setDataRoot(parser.value(dataDirOpt));
+    if (parser.isSet(langOpt)) WorldData::setDefaultLocale(parser.value(langOpt));
+
+    if (parser.isSet(dataDirOpt)) WorldData::reportDataProblems();
 
     MainWindow win;
     win.show();
@@ -32,7 +42,7 @@ int main(int argc, char* argv[]) {
         if (hasShotDlg) {
             win.engine()->addItem(QStringLiteral("dragonfire_ale"), 1);
             win.engine()->talkToNpc(QStringLiteral("aldous"));
-            win.engine()->submitDialogueKeyword(QStringLiteral("麥酒"));
+            win.engine()->submitDialogueKeyword(QStringLiteral("ale"));
         } else if (hasShotEq) {
             win.engine()->addItem(QStringLiteral("iron_shield"), 1);
             win.engine()->addItem(QStringLiteral("steel_helm"), 1);

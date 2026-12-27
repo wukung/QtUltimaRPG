@@ -1,6 +1,22 @@
 #include <QtTest>
 #include "WorldData.h"
 
+// Points WorldData at a directory of override files for the length of a test.
+class DataOverride {
+public:
+    DataOverride() { WorldData::setDataRoot(m_dir.path()); }
+    ~DataOverride() { WorldData::setDataRoot(QString()); }
+    bool write(const QString& relativePath, const QByteArray& content) const {
+        const QString path = m_dir.filePath(relativePath);
+        QFile file(path);
+        return QDir().mkpath(QFileInfo(path).path()) && file.open(QIODevice::WriteOnly)
+            && file.write(content) == content.size();
+    }
+
+private:
+    QTemporaryDir m_dir;
+};
+
 class TestWorldData : public QObject {
     Q_OBJECT
 private slots:
@@ -13,6 +29,11 @@ private slots:
     void spireBarrierGuardsArchon();
     void everyZoneIsConnectedByPortals();
     void carpetsLieOnIndoorFloors();
+    void externalDataFilesLoadAndValidate();
+    void externalDataRootOverrideWorks();
+    void brokenOverrideFallsBackToEmbeddedData();
+    void partialLocaleOverrideKeepsOtherText();
+    void validationReportsMissingStartZone();
 
 private:
     static QSet<QPoint> reachableFrom(const MapZone& z, const QVector<QPoint>& starts);
@@ -238,6 +259,86 @@ void TestWorldData::tileTypeValuesMatchSavedGames() {
     QCOMPARE(static_cast<int>(TileType::DoorClosed), 28);
     QCOMPARE(static_cast<int>(TileType::Portal), 46);
     QCOMPARE(static_cast<int>(TileType::StairsUp), 48);
+}
+
+void TestWorldData::externalDataFilesLoadAndValidate() {
+    const QStringList errors = WorldData::validateAllData();
+    QVERIFY2(errors.isEmpty(), qPrintable(errors.join(QLatin1Char('\n'))));
+    const auto locales = WorldData::availableLocales();
+    QVERIFY(locales.size() >= 2);
+}
+
+void TestWorldData::externalDataRootOverrideWorks() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("locales/en")));
+    QFile storyFile(dir.filePath(QStringLiteral("locales/en/story.json")));
+    QVERIFY(storyFile.open(QIODevice::WriteOnly));
+    storyFile.write(R"({
+        "zones": {
+            "harborwatch": { "name": "Modded Port", "subtitle": "Loaded from disk" }
+        }
+    })");
+    storyFile.close();
+
+    WorldData::setDataRoot(dir.path());
+    const auto enMaps = WorldData::createWorldMaps(QStringLiteral("en"));
+    WorldData::setDataRoot(QString());
+
+    QCOMPARE(enMaps.value(QStringLiteral("harborwatch")).name, QStringLiteral("Modded Port"));
+    QCOMPARE(enMaps.value(QStringLiteral("harborwatch")).subtitle, QStringLiteral("Loaded from disk"));
+    // Unspecified keys fall back to embedded resources.
+    QVERIFY(!enMaps.value(QStringLiteral("mistveil")).name.isEmpty());
+}
+
+void TestWorldData::brokenOverrideFallsBackToEmbeddedData() {
+    const auto stock = WorldData::createWorldMaps();
+    const DataOverride data;
+    QVERIFY(data.write(QStringLiteral("maps/harborwatch.json"), "{ \"id\": \"harborwatch\",, }"));
+    QVERIFY(data.write(QStringLiteral("story/catalog.json"), "{"));
+
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("harborwatch\\.json")));
+    const auto maps = WorldData::createWorldMaps();
+    QCOMPARE(maps.keys(), stock.keys());
+    QCOMPARE(maps[QStringLiteral("harborwatch")].tiles, stock[QStringLiteral("harborwatch")].tiles);
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("catalog\\.json")));
+    QVERIFY(!WorldData::createItems().isEmpty());
+
+    // The fallback must not hide the mistake from validation.
+    const QString errors = WorldData::validateAllData().join(QLatin1Char('\n'));
+    QVERIFY(errors.contains(QStringLiteral("harborwatch.json")));
+    QVERIFY(errors.contains(QStringLiteral("catalog.json")));
+}
+
+void TestWorldData::partialLocaleOverrideKeepsOtherText() {
+    const QByteArray story = R"({ "zones": { "harborwatch": { "name": "Modded Port" } } })";
+    for (const QString& locale : { QStringLiteral("zh-Hant"), QStringLiteral("en") }) {
+        const auto stockMaps = WorldData::createWorldMaps(locale);
+        const auto stockItems = WorldData::createItems(locale);
+        const QString stockHero = WorldData::createInitialParty(locale).first().name;
+        const QString stockLog = WorldData::loadStoryData(locale).openingLogLines.first().text;
+        QVERIFY(!stockHero.isEmpty() && !stockLog.isEmpty());
+
+        const DataOverride data;
+        QVERIFY(data.write(QStringLiteral("locales/%1/story.json").arg(locale), story));
+        const auto maps = WorldData::createWorldMaps(locale);
+        const QString harbor = QStringLiteral("harborwatch");
+        QCOMPARE(maps[harbor].name, QStringLiteral("Modded Port"));
+        QCOMPARE(maps[harbor].subtitle, stockMaps[harbor].subtitle);
+        QCOMPARE(maps[QStringLiteral("mistveil")].name, stockMaps[QStringLiteral("mistveil")].name);
+        QCOMPARE(WorldData::createInitialParty(locale).first().name, stockHero);
+        QCOMPARE(WorldData::loadStoryData(locale).openingLogLines.first().text, stockLog);
+        const auto items = WorldData::createItems(locale);
+        for (const Item& item : items) QCOMPARE(item.name, stockItems[item.id].name);
+        // Text that is left out comes from the embedded files, so it is not an error.
+        QCOMPARE(WorldData::validateAllData(), QStringList());
+    }
+}
+
+void TestWorldData::validationReportsMissingStartZone() {
+    const DataOverride data;
+    QVERIFY(data.write(QStringLiteral("maps/index.json"), R"({ "maps": ["mistveil"] })"));
+    QVERIFY(WorldData::validateAllData().join(QLatin1Char('\n')).contains(QStringLiteral("start zone: harborwatch")));
 }
 
 QTEST_MAIN(TestWorldData)

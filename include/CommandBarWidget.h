@@ -13,6 +13,7 @@ public:
     explicit CommandBarWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent = nullptr);
 
     void refresh();
+    void retranslateUi();
 
 signals:
     void openInventoryRequested();
@@ -26,6 +27,7 @@ private:
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
     QMap<CommandMode, QPushButton*> m_modeButtons;
+    QMap<QString, QPushButton*> m_buttons;
     QPushButton* m_combatToggle = nullptr;
     QLabel* m_modeStatusLabel = nullptr;
 };

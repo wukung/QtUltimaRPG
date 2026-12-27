@@ -38,11 +38,12 @@ ScrollLogWidget::ScrollLogWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
     m_npcName->setStyleSheet(QStringLiteral("font-weight:bold; color:#3b1f0d; font-size:12.5px; border:none;"));
     topRow->addWidget(m_npcName, 1);
 
-    auto* closeBtn = new QPushButton(QStringLiteral("結束對話"));
-    closeBtn->setFocusPolicy(Qt::NoFocus);
-    closeBtn->setStyleSheet(QStringLiteral("QPushButton { background:#5b3d22; color:#f7e2b6; font-size:10.5px; padding:2px 6px; border:1px solid #8f6832; }"));
-    connect(closeBtn, &QPushButton::clicked, this, [this]() { m_engine->endDialogue(); });
-    topRow->addWidget(closeBtn);
+    m_closeBtn = new QPushButton();
+    m_closeBtn->setObjectName(QStringLiteral("endDialogueBtn"));
+    m_closeBtn->setFocusPolicy(Qt::NoFocus);
+    m_closeBtn->setStyleSheet(QStringLiteral("QPushButton { background:#5b3d22; color:#f7e2b6; font-size:10.5px; padding:2px 6px; border:1px solid #8f6832; }"));
+    connect(m_closeBtn, &QPushButton::clicked, this, [this]() { m_engine->endDialogue(); });
+    topRow->addWidget(m_closeBtn);
     dlgLayout->addLayout(topRow);
 
     m_chipContainer = new QWidget();
@@ -63,13 +64,13 @@ ScrollLogWidget::ScrollLogWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
     auto* inputRow = new QHBoxLayout();
     inputRow->setSpacing(4);
     m_keywordEdit = new QLineEdit();
-    m_keywordEdit->setPlaceholderText(QStringLiteral("輸入關鍵字（中/英皆可，Esc 離開）…"));
     m_keywordEdit->setStyleSheet(QStringLiteral("QLineEdit { background:#fffaf0; color:#2b1b0e; border:1px solid #85602d; padding:3px 6px; font-size:12px; }"));
     m_keywordEdit->installEventFilter(this);
     connect(m_keywordEdit, &QLineEdit::returnPressed, this, &ScrollLogWidget::onSubmitKeyword);
     inputRow->addWidget(m_keywordEdit, 1);
 
-    m_askBtn = new QPushButton(QStringLiteral("詢問"));
+    m_askBtn = new QPushButton();
+    m_askBtn->setObjectName(QStringLiteral("askKeywordBtn"));
     m_askBtn->setFocusPolicy(Qt::NoFocus);
     m_askBtn->setStyleSheet(QStringLiteral("QPushButton { background:#4b331d; color:#f7e2b6; border:1px solid #b5893e; padding:3px 10px; font-size:11.5px; }"));
     connect(m_askBtn, &QPushButton::clicked, this, &ScrollLogWidget::onSubmitKeyword);
@@ -83,6 +84,14 @@ ScrollLogWidget::ScrollLogWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
     connect(m_engine, &GameEngine::dialogueStarted, this, &ScrollLogWidget::onDialogueStarted);
     connect(m_engine, &GameEngine::dialogueUpdated, this, &ScrollLogWidget::onDialogueUpdated);
     connect(m_engine, &GameEngine::dialogueEnded, this, &ScrollLogWidget::onDialogueEnded);
+    connect(m_engine, &GameEngine::localeChanged, this, &ScrollLogWidget::retranslateUi);
+    retranslateUi();
+}
+
+void ScrollLogWidget::retranslateUi() {
+    if (m_closeBtn) m_closeBtn->setText(m_engine->uiText(QStringLiteral("btn_end_dialogue")));
+    if (m_keywordEdit) m_keywordEdit->setPlaceholderText(m_engine->uiText(QStringLiteral("keyword_placeholder")));
+    if (m_askBtn) m_askBtn->setText(m_engine->uiText(QStringLiteral("btn_ask")));
 }
 
 void ScrollLogWidget::appendLog(const QString& html) {
@@ -143,7 +152,7 @@ void ScrollLogWidget::rebuildNpcControls(const NPC& npc) {
         delete item;
     }
     if (!npc.shopItemIds.isEmpty()) {
-        auto* lbl = new QLabel(QStringLiteral("交易:"));
+        auto* lbl = new QLabel(m_engine->uiText(QStringLiteral("shop_label")));
         lbl->setStyleSheet(QStringLiteral("color:#54361b; font-size:10.5px; font-weight:bold;"));
         m_shopLayout->addWidget(lbl, 0, 0);
         const int columns = 3;
@@ -153,7 +162,7 @@ void ScrollLogWidget::rebuildNpcControls(const NPC& npc) {
             const Item& it = m_engine->itemDb().value(id);
             auto* b = new QPushButton(QStringLiteral("%1 %2G").arg(it.name).arg(it.price));
             b->setFocusPolicy(Qt::NoFocus);
-            b->setToolTip(QStringLiteral("購買 %1（%2 G）— %3").arg(it.name).arg(it.price).arg(it.description));
+            b->setToolTip(m_engine->uiText(QStringLiteral("shop_buy_tooltip")).arg(it.name).arg(it.price).arg(it.description));
             b->setStyleSheet(QStringLiteral("QPushButton { background:#35593c; color:#eaf7ec; border:1px solid #73a87b; font-size:10px; padding:2px 5px; border-radius:2px; }"));
             connect(b, &QPushButton::clicked, this, [this, id]() { m_engine->buyShopItem(id); });
             m_shopLayout->addWidget(b, shown / columns, 1 + shown % columns);

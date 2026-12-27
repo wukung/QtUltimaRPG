@@ -1,0 +1,115 @@
+{
+  "id": "ironcrest",
+  "isDungeon": false,
+  "baseLightRadius": 9,
+  "rows": [
+    "############################",
+    "#..RRRRRR..cccccc..RRRRRR..#",
+    "#..HwwwwH..cccccc..HwwwCH..#",
+    "#..Hw==wH..cccccc..HwBBwH..#",
+    "#..H+HHHH..cccccc..HHH+HH..#",
+    "#..::::::..cccccc..::::::..#",
+    "#..cccccc##cccccc##cccccc..#",
+    "#..cccccc#srrrrrrs#cccccc..#",
+    "#..cccccc#srrrrrrs#cccccc..#",
+    ":::::::::+srrrrrrs+:::::::::",
+    "O::::::::csrrrrrrsc::::::::O",
+    ":::::::::+srrrrrrs+:::::::::",
+    "#..cccccc#srrrrrrs#cccccc..#",
+    "#..cccccc#ssssssss#cccccc..#",
+    "#..cccccc####++####cccccc..#",
+    "#..::::::..:c**c:..::::::..#",
+    "#..T.::::..cccccc..::::.T..#",
+    "#....::::..::::::..::::....#",
+    "#..f.::::..:!::::..::::.f..#",
+    "#..........................#",
+    "#..TT..................TT..#",
+    "############################"
+  ],
+  "tileOverrides": [
+    { "x": 0, "y": 10, "tile": "Portal" },
+    { "x": 27, "y": 10, "tile": "Portal" },
+    { "x": 1, "y": 10, "tile": "Path" },
+    { "x": 26, "y": 10, "tile": "Path" },
+    { "x": 9, "y": 9, "tile": "DoorOpen" },
+    { "x": 18, "y": 9, "tile": "DoorOpen" },
+    { "x": 9, "y": 11, "tile": "DoorOpen" },
+    { "x": 18, "y": 11, "tile": "DoorOpen" }
+  ],
+  "items": [],
+  "chests": [
+    {
+      "id": "ic_chest_inn",
+      "x": 23,
+      "y": 2,
+      "itemIds": ["mana_potion", "healing_potion"],
+      "gold": 80
+    }
+  ],
+  "signs": [
+    { "id": "ic_sign_arena", "x": 12, "y": 18 }
+  ],
+  "portals": [
+    {
+      "id": "ic_to_hw",
+      "x": 0,
+      "y": 10,
+      "targetZoneId": "harborwatch",
+      "targetX": 25,
+      "targetY": 10
+    },
+    {
+      "id": "ic_to_ww",
+      "x": 27,
+      "y": 10,
+      "targetZoneId": "whispering_woods",
+      "targetX": 2,
+      "targetY": 10
+    }
+  ],
+  "npcs": [
+    {
+      "id": "ic_merchant",
+      "spriteId": "merchant",
+      "portraitId": "merchant",
+      "x": 5,
+      "y": 3,
+      "facing": "South",
+      "shopItemIds": [
+        "healing_potion",
+        "mana_potion",
+        "torch",
+        "knight_longsword",
+        "chainmail_hauberk",
+        "kite_shield",
+        "steel_helm"
+      ]
+    },
+    {
+      "id": "seraphina_npc",
+      "spriteId": "seraphina",
+      "portraitId": "seraphina",
+      "x": 13,
+      "y": 9,
+      "facing": "South",
+      "specialTrigger": "seraphina_duel"
+    },
+    {
+      "id": "ic_guard",
+      "spriteId": "guard",
+      "portraitId": "guard",
+      "x": 24,
+      "y": 9,
+      "facing": "South"
+    }
+  ],
+  "monsters": [],
+  "objects": [
+    { "id": "ic_banner_l", "objectId": "banner_red", "x": 10, "y": 7, "zOrder": 1, "offsetY": 0 },
+    { "id": "ic_banner_r", "objectId": "banner_red", "x": 17, "y": 7, "zOrder": 1, "offsetY": 0 },
+    { "id": "ic_rack", "objectId": "weapon_rack", "x": 4, "y": 2, "zOrder": 1, "offsetY": 0 },
+    { "id": "ic_anvil", "objectId": "anvil", "x": 6, "y": 2, "zOrder": 1, "offsetY": 0 },
+    { "id": "ic_scrolls", "objectId": "table_scrolls", "x": 6, "y": 3, "zOrder": 2, "offsetY": -6 },
+    { "id": "ic_candle", "objectId": "candelabra", "x": 21, "y": 2, "zOrder": 2, "offsetY": 0, "emitsLight": true, "lightColor": "#ffc660" }
+  ]
+}

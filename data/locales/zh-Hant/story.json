@@ -1,0 +1,225 @@
+{
+  "zones": {
+    "harborwatch": { "name": "望港村", "subtitle": "Harborwatch — 海風與鹽燈之港" },
+    "mistveil": { "name": "霧紗聖島", "subtitle": "Mistveil Isle — 迷霧與月石之聖域" },
+    "ironcrest": { "name": "鐵冠城", "subtitle": "Ironcrest City — 騎士比武與鍛造之都" },
+    "whispering_woods": { "name": "低語之森與月井洞窟", "subtitle": "Whispering Woods & Moonwell Cavern" },
+    "spire_of_seals": { "name": "鎮魔高塔", "subtitle": "Spire of Seals — 七星封印之塔" },
+    "sunken_temple": { "name": "蝕月古神殿", "subtitle": "Sunken Temple of the Eclipse — 終局祭壇" }
+  },
+  "signs": {
+    "hw_sign_east": "東行往「鐵冠城」；南下碼頭可乘渡輪前往「霧紗聖島」。",
+    "ic_sign_arena": "中央為范斯家族比武擂台；西往望港村，東入「低語之森」。"
+  },
+  "portals": {
+    "hw_to_mistveil": { "description": "乘渡輪前往「霧紗聖島」。" },
+    "hw_to_ironcrest": {
+      "description": "沿東路前往「鐵冠城」。",
+      "lockedMessage": "瑪塔姨媽仍病重在床，先乘渡輪去「霧紗聖島」取回晨星靈藥再東行吧！"
+    },
+    "mv_to_hw_1": { "description": "搭渡輪返回「望港村」。" },
+    "mv_to_hw_2": { "description": "搭渡輪返回「望港村」。" },
+    "ic_to_hw": { "description": "返回「望港村」。" },
+    "ic_to_ww": { "description": "東行進入「低語之森與月井洞窟」。" },
+    "ww_to_ic": { "description": "返回「鐵冠城」。" },
+    "ww_to_spire_1": {
+      "description": "步下石階前往「鎮魔高塔」。",
+      "lockedMessage": "前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"
+    },
+    "ww_to_spire_2": {
+      "description": "步下石階前往「鎮魔高塔」。",
+      "lockedMessage": "前方散發強大封印之力，必須先擊敗「蛇妖守衛」取得鎮魔塔鑰！"
+    },
+    "sp_to_ww": { "description": "返回「月井洞窟」。" },
+    "sp_to_st": {
+      "description": "踏入傳送光陣前往終章「蝕月古神殿」。",
+      "lockedMessage": "傳送陣仍在蝕月大執事的控制中，先擊敗他吧！"
+    },
+    "st_to_sp_1": { "description": "返回「鎮魔高塔」。" },
+    "st_to_sp_2": { "description": "返回「鎮魔高塔」。" }
+  },
+  "chests": {
+    "hw_chest_smith": "鐵匠留給羅溫防身的舊木箱。",
+    "mv_chest_shrine": "蓮華聖殿的供奉銀箱。",
+    "ic_chest_inn": "旅店客房遺落的旅人錢箱。",
+    "ww_chest_hunter": "獵人遺留於林間的補給箱。",
+    "ww_chest_alcove": "林中隱密石龕裡的古銀戒。",
+    "sp_chest_west": "古代星劍修會封存的聖劍匣。",
+    "sp_chest_east": "月裔大祭司留下的聖輝匣。",
+    "st_chest_west": "德魯伊留存的聖療補給箱。",
+    "st_chest_east": "泛著星光的魔力補給箱。"
+  },
+  "objects": {
+    "hw_feast": "木桌上擺著剛出爐的麵包與麥酒杯。",
+    "hw_candle": "吧台上的三叉黃銅燭台，映出溫暖燭光。",
+    "hw_barrel1": "裝滿望港海鹽與麥芽的橡木桶。",
+    "hw_sack1": "鼓鼓的亞麻麵粉袋。",
+    "hw_anvil": "格倫鐵匠日夜錘煉的鑄鐵鐵砧。",
+    "hw_wrack": "整齊陳列著長劍與槍戟的武器架。",
+    "hw_scrolls": "鐵舖櫃台上的帳冊與羽毛筆。",
+    "hw_crate1": "準備運往霧紗聖島的補給木箱。",
+    "hw_barrel2": "綁著鐵箍的碼頭淡水桶。",
+    "hw_banner_l": "望港村的海藍紋章旗幟。",
+    "hw_banner_r": "望港村的海藍紋章旗幟。",
+    "hw_flower1": "盛開的野花叢。",
+    "hw_flower2": "盛開的野花叢。",
+    "hw_plant1": "村莊庭園的蕨類陶盆。",
+    "mv_shelf": "擺滿古月裔典籍的橡木書架。",
+    "mv_plant1": "聖殿內的月光蕨盆栽。",
+    "mv_plant2": "聖殿內的月光蕨盆栽。",
+    "mv_banner_l": "蓮華聖殿的雙月旌旗。",
+    "mv_banner_r": "蓮華聖殿的雙月旌旗。",
+    "mv_flower1": "聖島霧氣滋養的繁花。",
+    "mv_flower2": "聖島霧氣滋養的繁花。",
+    "ic_banner_l": "鐵冠范斯家族的赤金戰旗。",
+    "ic_banner_r": "鐵冠范斯家族的赤金戰旗。",
+    "ic_rack": "軍需官陳列的鐵冠制式武器架。",
+    "ic_anvil": "用於修補盔甲的重型鐵砧。",
+    "ic_scrolls": "記載軍備與比武名冊的卷軸。",
+    "ic_candle": "旅店客房內的黃銅燭台。",
+    "ww_bones1": "散落於洞窟石地上的陳舊白骨。",
+    "ww_bones2": "前任冒險者遺留的遺骸。",
+    "ww_brazier": "洞窟深處仍燃燒著的鐵製火盆。",
+    "sp_rune1": "刻於七星封印柱前的古老星陣。",
+    "sp_rune2": "刻於七星封印柱前的古老星陣。",
+    "sp_rune3": "刻於七星封印柱前的古老星陣。",
+    "sp_brazier_l": "鎮魔大殿內的青銅火盆。",
+    "sp_brazier_r": "鎮魔大殿內的青銅火盆。",
+    "sp_bones": "高塔守衛留下的枯骨。",
+    "st_brazier1": "古神殿祭壇旁的儀式火盆。",
+    "st_brazier2": "古神殿祭壇旁的儀式火盆。",
+    "st_brazier3": "指引長橋方向的守殿火盆。",
+    "st_brazier4": "指引長橋方向的守殿火盆。",
+    "st_rune1": "散發微光的蝕月符陣。",
+    "st_rune2": "散發微光的蝕月符陣。"
+  },
+  "monsters": {
+    "mv_sprite1": { "name": "荊棘妖精", "lookDescription": "由霧氣與尖刺凝成的島嶼小精怪。" },
+    "mv_sprite2": { "name": "荊棘妖精", "lookDescription": "守衛月石雕像的狂躁花精。" },
+    "ww_wolf1": { "name": "荒原惡狼", "lookDescription": "雙眼赤紅的巨型森林灰狼。" },
+    "ww_cult1": { "name": "蝕月斥候", "lookDescription": "在林間佈設伏兵的蝕月教徒。" },
+    "ww_warden": { "name": "蛇妖守衛", "lookDescription": "盤踞月井洞窟的半人巨蛇守衛，身上攜帶著「鎮魔塔鑰」。" },
+    "sp_wraith1": { "name": "地宮怨靈", "lookDescription": "飄蕩在封印高塔中的寒霜怨靈。" },
+    "sp_gargoyle1": { "name": "石像魔", "lookDescription": "覆滿黑曜石紋路的魔塔守衛。" },
+    "sp_archon": { "name": "蝕月大執事", "lookDescription": "馬拉科爾麾下的首席審判官，身披染血聖袍。" },
+    "st_elite1": { "name": "蝕月護教騎士", "lookDescription": "誓死守衛古神殿長橋的狂熱騎士。" },
+    "st_malakor": { "name": "大審判官·馬拉科爾", "lookDescription": "企圖顛覆雙月秩序、擁抱虛無真理的蝕月教主。" },
+    "st_leviathan": { "name": "深淵海獸", "lookDescription": "沉睡千年的上古水系災厄巨獸，伴隨巨浪怒吼。" },
+    "duel_seraphina": { "name": "瑟拉菲娜（比武）", "lookDescription": "手執銀鞭與長劍的鐵冠女爵，這是一場點到為止的切磋！" },
+    "mv_ambush": { "name": "蝕月埋伏者", "lookDescription": "企圖攔截晨星靈藥與萊拉的蝕月教徒！" }
+  },
+  "quests": {
+    "q_ale": {
+      "title": "醉劍聖的條件",
+      "description": "在鹽燈旅店北牆旁拾取「龍焰麥酒」，並交給望港廣場的醉劍聖奧爾多斯。"
+    },
+    "q_marta": {
+      "title": "瑪塔姨媽的寒疾",
+      "description": "從望港南碼頭搭渡輪前往「霧紗聖島」，點亮四座月石雕像，向大祭司取得「晨星靈藥」並返回治癒瑪塔。"
+    },
+    "q_ironcrest": {
+      "title": "鐵冠城比武",
+      "description": "瑪塔康復後東行至「鐵冠城」，在擂台向瑟拉菲娜·范斯女爵挑戰並邀請她同行。"
+    },
+    "q_woods": {
+      "title": "月井洞窟的蛇妖",
+      "description": "進入「低語之森」與月井洞窟，拉下兩支機關拉桿開啟鐵閘，擊敗蛇妖守衛取得鎮魔塔鑰。"
+    },
+    "q_spire": {
+      "title": "七星封印之塔",
+      "description": "點亮「鎮魔高塔」內的三座七星封印柱，擊敗蝕月大執事開啟古神殿傳送陣。"
+    },
+    "q_eclipse": {
+      "title": "終戰：雙月重輝",
+      "description": "在「蝕月古神殿」與皮帕會合，擊敗大審判官馬拉科爾與深淵海獸！"
+    }
+  },
+  "characters": {
+    "rowan": { "name": "羅溫·維恩", "title": "旅店侍者 / 星劍學徒" },
+    "lyra": { "name": "萊拉·希爾瓦尼斯", "title": "月裔聖女 / 妖靈血脈" },
+    "seraphina": { "name": "瑟拉菲娜·范斯", "title": "鐵冠城劍爵千金" },
+    "pippa": { "name": "皮帕·布萊爾", "title": "林野德魯伊" }
+  },
+  "items": {
+    "healing_potion": { "name": "紅寶石治療藥水", "description": "回復當前隊員 55 點 HP。" },
+    "mana_potion": { "name": "星露魔力藥水", "description": "回復當前隊員 35 點 MP。" },
+    "torch": { "name": "松脂火把", "description": "點燃後提供 +40 回合明亮火光，照亮洞窟與長夜。" },
+    "dragonfire_ale": { "name": "龍焰麥酒", "description": "望港鹽燈旅店珍藏的烈酒，醉劍聖的最愛。" },
+    "dawnstar_elixir": { "name": "晨星靈藥", "description": "霧紗聖島秘製神藥，能驅散瑪塔姨媽的寒疾。" },
+    "seal_key": { "name": "鎮魔塔鑰", "description": "蛇妖守衛身上的古老銅鑰，通往鎮魔高塔。" },
+    "eclipse_crest": { "name": "蝕月徽章", "description": "蝕月大執事的信物，可開啟蝕月古神殿傳送陣。" },
+    "wooden_sword": { "name": "練習短劍", "description": "羅溫平日練手用的鐵頭短劍。ATK +4" },
+    "iron_blade": { "name": "望港鐵劍", "description": "格倫鍛造的厚實長劍。ATK +9" },
+    "knight_longsword": { "name": "鐵冠騎士長劍", "description": "騎士團制式鋼劍，平衡極佳。ATK +15, DEF +1" },
+    "astral_greatsword": { "name": "星穹大劍", "description": "古代星劍修會遺留的傳說神兵。ATK +26, DEF +2, INT +4" },
+    "iron_shield": { "name": "圓形鐵盾", "description": "可靠的圓形防禦鐵盾。DEF +5" },
+    "kite_shield": { "name": "鐵冠鳶盾", "description": "刻有鐵冠紋章的重盾。DEF +9" },
+    "leather_brigandine": { "name": "硬皮鎖甲", "description": "適合長途冒險的輕便護甲。DEF +6" },
+    "chainmail_hauberk": { "name": "精鋼鎖子甲", "description": "緊密編織的鐵冠軍用鎖甲。DEF +12" },
+    "steel_helm": { "name": "騎士鋼盔", "description": "護住頭部要害的鋼盔。DEF +5" },
+    "moon_circlet": { "name": "月石頭環", "description": "散發寧靜月輝的聖環。DEF +3, INT +6" },
+    "seraphic_circlet": { "name": "聖輝冠冕", "description": "上古大祭司佩戴的至寶。ATK +2, DEF +6, INT +12" },
+    "silver_ring": { "name": "月裔古銀戒", "description": "增強魔力流動的古銀戒指。ATK +2, DEF +2, INT +5" }
+  },
+  "spells": {
+    "AstralSlash": { "name": "星落斬", "description": "醉劍聖親授絕技，凝星芒斬擊單體敵人。" },
+    "GaleStep": { "name": "疾風刃", "description": "揮出銳利風刃，消耗極低魔力。" },
+    "TempestOfBlades": { "name": "劍氣風暴", "description": "召喚漫天星劍，重創視野內所有敵人。" },
+    "AegisHeal": { "name": "晨曦聖療", "description": "以月裔聖光為全隊恢復生命值。" },
+    "FrostNova": { "name": "霜華新星", "description": "釋放寒霜波濤，傷害並短暫凍結所有敵人。" },
+    "SilverLash": { "name": "銀光長鞭", "description": "抽擊敵人並使其陷入震懾無法行動。" },
+    "GildedBarrage": { "name": "金羽劍雨", "description": "投擲范斯金幣與劍氣，橫掃敵陣（耗 10G）。" },
+    "VerdantMend": { "name": "翠藤治癒", "description": "以森林生機大幅治療全體隊友。" },
+    "ThornSnare": { "name": "荊棘纏繞", "description": "召喚藤蔓束縛敵人並造成傷害。" },
+    "SeraphicWrath": { "name": "聖輝審判", "description": "引動雙月神罰重創強敵。" },
+    "CrimsonTempest": { "name": "赤月風暴", "description": "以熾熱血月雷霆席捲全場。" }
+  },
+  "cinematics": {
+    "opening": {
+      "title": "序章 · 望港村的晨霧",
+      "caption": "瑪塔姨媽一夜之間染上寒疾。羅溫守在鹽燈旅店的床邊，望見遠處的霧紗聖島。據說島上的晨星靈藥能救她，而往南走到碼頭，就能搭上前往聖島的渡輪。",
+      "continueText": "踏上旅程"
+    },
+    "ending": {
+      "title": "尾聲 · 雙月重輝",
+      "caption": "大審判官馬拉科爾的蝕月陰謀破滅，深淵海獸沉回黑海。羅溫、萊拉、瑟拉菲娜與皮帕並肩望向重現的雙月，艾瑟蘭迎來了久候的黎明。",
+      "continueText": "返回遊戲"
+    }
+  },
+  "openingLog": [
+    { "text": "═══ 《星劍奇譚：妖靈血脈》 ═══", "color": "#7a2a1e" },
+    { "text": "海風拂過望港村的鹽燈旅店。瑪塔姨媽昨夜突染寒疾，旅店北牆旁藏著一壺「龍焰麥酒」，廣場上的醉劍聖奧爾多斯正嗜酒如命……", "color": "#2d1d10" },
+    { "text": "提示：以 WASD / 方向鍵移動，滑鼠左鍵互動或點擊 NPC，右鍵直接觀察。", "color": "#4c3e2a" }
+  ],
+  "messages": {
+    "aldous_learned_floating": "習得:星落斬",
+    "marta_cured_floating": "瑪塔康復!",
+    "recruit_lyra_log": "★ <b>萊拉·希爾瓦尼斯</b> 加入了隊伍！（擅長【晨曦聖療】【霜華新星】）",
+    "recruit_lyra_floating": "萊拉入隊!",
+    "recruit_seraphina_log": "★ 「哼，算你贏了！本小姐就陪你們走一趟！」<b>瑟拉菲娜·范斯</b> 加入了隊伍！",
+    "recruit_seraphina_floating": "瑟拉菲娜入隊!",
+    "recruit_pippa_log": "★ <b>皮帕·布萊爾</b> 加入了隊伍，並為全隊完全恢復了生命與魔力！",
+    "recruit_pippa_floating": "皮帕入隊!",
+    "boss_serpent_defeated": "蛇妖守衛倒下了，南側的鎮魔高塔石階封印已然解除！",
+    "boss_archon_defeated": "蝕月大執事敗亡！北方傳送陣已開啟，終點「蝕月古神殿」就在眼前！",
+    "boss_malakor_defeated": "★ 大審判官馬拉科爾跪倒於祭壇前！",
+    "boss_leviathan_defeated": "★ 深淵海獸發出悲鳴，沉回無盡黑海！",
+    "victory_banner": "═══ 雙月重輝！艾瑟蘭大陸得救了！ ═══",
+    "puzzle_lever_step": "你拉下了生鏽的機關拉桿，洞窟深處傳來鐵鍊絞動的巨響！",
+    "puzzle_lever_done": "★ 兩支機關拉桿全數啟動！月井洞窟的鐵閘轟然升起！",
+    "puzzle_lever_already": "這支拉桿已經處於啟動狀態。",
+    "puzzle_lever_floating": "咔啦!",
+    "puzzle_moon_step": "月石雕像亮起了微光，聖島尚有 %1 座雕像等待喚醒。",
+    "puzzle_moon_done": "★ 四座月石雕像全數點亮！通往蓮華聖殿的迷霧結界消散了！",
+    "puzzle_moon_already": "這座月石雕像已散發柔和的月輝。",
+    "puzzle_moon_floating": "月輝共鳴",
+    "puzzle_pillar_step": "七星封印柱發出金鳴，尚餘 %1 座等待啟動。",
+    "puzzle_pillar_done": "★ 三座七星封印柱共振完畢！北方通往蝕月大執事的封鎖解除了！",
+    "puzzle_pillar_already": "這座七星封印柱已在共鳴中。",
+    "puzzle_pillar_floating": "星柱啟動",
+    "dialogue_start_log": "與 <b>%1</b>（%2）交談：",
+    "dialogue_ask_log": "你詢問【%1】 → <b>%2</b>：%3",
+    "dialogue_bye_log": "<b>%1</b>：%2",
+    "enter_sunken_temple_pippa": "一名翠袍德魯伊少女正在入口處向你揮手！"
+  }
+}

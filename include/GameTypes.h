@@ -331,6 +331,198 @@ inline QString tileDisplayName(TileType t) {
     return QStringLiteral("未知");
 }
 
+inline QString tileTypeToName(TileType t) {
+    switch (t) {
+    case TileType::Grass: return QStringLiteral("Grass");
+    case TileType::TallGrass: return QStringLiteral("TallGrass");
+    case TileType::Path: return QStringLiteral("Path");
+    case TileType::Cobble: return QStringLiteral("Cobble");
+    case TileType::WoodFloor: return QStringLiteral("WoodFloor");
+    case TileType::StoneFloor: return QStringLiteral("StoneFloor");
+    case TileType::DarkFloor: return QStringLiteral("DarkFloor");
+    case TileType::Sand: return QStringLiteral("Sand");
+    case TileType::ShallowWater: return QStringLiteral("ShallowWater");
+    case TileType::DeepWater: return QStringLiteral("DeepWater");
+    case TileType::Bridge: return QStringLiteral("Bridge");
+    case TileType::Pier: return QStringLiteral("Pier");
+    case TileType::Lava: return QStringLiteral("Lava");
+    case TileType::CarpetRed: return QStringLiteral("CarpetRed");
+    case TileType::CarpetBlue: return QStringLiteral("CarpetBlue");
+    case TileType::Altar: return QStringLiteral("Altar");
+    case TileType::StoneWall: return QStringLiteral("StoneWall");
+    case TileType::WoodWall: return QStringLiteral("WoodWall");
+    case TileType::DungeonWall: return QStringLiteral("DungeonWall");
+    case TileType::RoofRed: return QStringLiteral("RoofRed");
+    case TileType::RoofBlue: return QStringLiteral("RoofBlue");
+    case TileType::Tree: return QStringLiteral("Tree");
+    case TileType::PineTree: return QStringLiteral("PineTree");
+    case TileType::Bush: return QStringLiteral("Bush");
+    case TileType::Mountain: return QStringLiteral("Mountain");
+    case TileType::Fence: return QStringLiteral("Fence");
+    case TileType::Table: return QStringLiteral("Table");
+    case TileType::Counter: return QStringLiteral("Counter");
+    case TileType::DoorClosed: return QStringLiteral("DoorClosed");
+    case TileType::DoorOpen: return QStringLiteral("DoorOpen");
+    case TileType::PortcullisClosed: return QStringLiteral("PortcullisClosed");
+    case TileType::PortcullisOpen: return QStringLiteral("PortcullisOpen");
+    case TileType::ChestClosed: return QStringLiteral("ChestClosed");
+    case TileType::ChestOpen: return QStringLiteral("ChestOpen");
+    case TileType::TorchWall: return QStringLiteral("TorchWall");
+    case TileType::Campfire: return QStringLiteral("Campfire");
+    case TileType::Bed: return QStringLiteral("Bed");
+    case TileType::Signpost: return QStringLiteral("Signpost");
+    case TileType::Boat: return QStringLiteral("Boat");
+    case TileType::LeverOff: return QStringLiteral("LeverOff");
+    case TileType::LeverOn: return QStringLiteral("LeverOn");
+    case TileType::MoonStatueOff: return QStringLiteral("MoonStatueOff");
+    case TileType::MoonStatueOn: return QStringLiteral("MoonStatueOn");
+    case TileType::SevenStarPillarOff: return QStringLiteral("SevenStarPillarOff");
+    case TileType::SevenStarPillarOn: return QStringLiteral("SevenStarPillarOn");
+    case TileType::MistBarrier: return QStringLiteral("MistBarrier");
+    case TileType::Portal: return QStringLiteral("Portal");
+    case TileType::StairsDown: return QStringLiteral("StairsDown");
+    case TileType::StairsUp: return QStringLiteral("StairsUp");
+    case TileType::LowStoneWall: return QStringLiteral("LowStoneWall");
+    case TileType::Count: return QStringLiteral("Count");
+    }
+    return QStringLiteral("Count");
+}
+
+inline bool tileTypeFromName(const QString& name, TileType* out) {
+    static const QMap<QString, TileType> map = {
+        {QStringLiteral("Grass"), TileType::Grass},
+        {QStringLiteral("TallGrass"), TileType::TallGrass},
+        {QStringLiteral("Path"), TileType::Path},
+        {QStringLiteral("Cobble"), TileType::Cobble},
+        {QStringLiteral("WoodFloor"), TileType::WoodFloor},
+        {QStringLiteral("StoneFloor"), TileType::StoneFloor},
+        {QStringLiteral("DarkFloor"), TileType::DarkFloor},
+        {QStringLiteral("Sand"), TileType::Sand},
+        {QStringLiteral("ShallowWater"), TileType::ShallowWater},
+        {QStringLiteral("DeepWater"), TileType::DeepWater},
+        {QStringLiteral("Bridge"), TileType::Bridge},
+        {QStringLiteral("Pier"), TileType::Pier},
+        {QStringLiteral("Lava"), TileType::Lava},
+        {QStringLiteral("CarpetRed"), TileType::CarpetRed},
+        {QStringLiteral("CarpetBlue"), TileType::CarpetBlue},
+        {QStringLiteral("Altar"), TileType::Altar},
+        {QStringLiteral("StoneWall"), TileType::StoneWall},
+        {QStringLiteral("WoodWall"), TileType::WoodWall},
+        {QStringLiteral("DungeonWall"), TileType::DungeonWall},
+        {QStringLiteral("RoofRed"), TileType::RoofRed},
+        {QStringLiteral("RoofBlue"), TileType::RoofBlue},
+        {QStringLiteral("Tree"), TileType::Tree},
+        {QStringLiteral("PineTree"), TileType::PineTree},
+        {QStringLiteral("Bush"), TileType::Bush},
+        {QStringLiteral("Mountain"), TileType::Mountain},
+        {QStringLiteral("Fence"), TileType::Fence},
+        {QStringLiteral("Table"), TileType::Table},
+        {QStringLiteral("Counter"), TileType::Counter},
+        {QStringLiteral("DoorClosed"), TileType::DoorClosed},
+        {QStringLiteral("DoorOpen"), TileType::DoorOpen},
+        {QStringLiteral("PortcullisClosed"), TileType::PortcullisClosed},
+        {QStringLiteral("PortcullisOpen"), TileType::PortcullisOpen},
+        {QStringLiteral("ChestClosed"), TileType::ChestClosed},
+        {QStringLiteral("ChestOpen"), TileType::ChestOpen},
+        {QStringLiteral("TorchWall"), TileType::TorchWall},
+        {QStringLiteral("Campfire"), TileType::Campfire},
+        {QStringLiteral("Bed"), TileType::Bed},
+        {QStringLiteral("Signpost"), TileType::Signpost},
+        {QStringLiteral("Boat"), TileType::Boat},
+        {QStringLiteral("LeverOff"), TileType::LeverOff},
+        {QStringLiteral("LeverOn"), TileType::LeverOn},
+        {QStringLiteral("MoonStatueOff"), TileType::MoonStatueOff},
+        {QStringLiteral("MoonStatueOn"), TileType::MoonStatueOn},
+        {QStringLiteral("SevenStarPillarOff"), TileType::SevenStarPillarOff},
+        {QStringLiteral("SevenStarPillarOn"), TileType::SevenStarPillarOn},
+        {QStringLiteral("MistBarrier"), TileType::MistBarrier},
+        {QStringLiteral("Portal"), TileType::Portal},
+        {QStringLiteral("StairsDown"), TileType::StairsDown},
+        {QStringLiteral("StairsUp"), TileType::StairsUp},
+        {QStringLiteral("LowStoneWall"), TileType::LowStoneWall},
+    };
+    auto it = map.constFind(name);
+    if (it == map.constEnd()) return false;
+    if (out) *out = it.value();
+    return true;
+}
+
+inline bool directionFromName(const QString& name, Direction* out) {
+    static const QMap<QString, Direction> map = {
+        {QStringLiteral("North"), Direction::North},
+        {QStringLiteral("South"), Direction::South},
+        {QStringLiteral("East"), Direction::East},
+        {QStringLiteral("West"), Direction::West},
+    };
+    auto it = map.constFind(name);
+    if (it == map.constEnd()) return false;
+    if (out) *out = it.value();
+    return true;
+}
+
+inline bool spellIdFromName(const QString& name, SpellId* out) {
+    static const QMap<QString, SpellId> map = {
+        {QStringLiteral("AstralSlash"), SpellId::AstralSlash},
+        {QStringLiteral("GaleStep"), SpellId::GaleStep},
+        {QStringLiteral("TempestOfBlades"), SpellId::TempestOfBlades},
+        {QStringLiteral("AegisHeal"), SpellId::AegisHeal},
+        {QStringLiteral("FrostNova"), SpellId::FrostNova},
+        {QStringLiteral("SilverLash"), SpellId::SilverLash},
+        {QStringLiteral("GildedBarrage"), SpellId::GildedBarrage},
+        {QStringLiteral("VerdantMend"), SpellId::VerdantMend},
+        {QStringLiteral("ThornSnare"), SpellId::ThornSnare},
+        {QStringLiteral("SeraphicWrath"), SpellId::SeraphicWrath},
+        {QStringLiteral("CrimsonTempest"), SpellId::CrimsonTempest},
+    };
+    auto it = map.constFind(name);
+    if (it == map.constEnd()) return false;
+    if (out) *out = it.value();
+    return true;
+}
+
+inline bool itemTypeFromName(const QString& name, ItemType* out) {
+    static const QMap<QString, ItemType> map = {
+        {QStringLiteral("Consumable"), ItemType::Consumable},
+        {QStringLiteral("Weapon"), ItemType::Weapon},
+        {QStringLiteral("Shield"), ItemType::Shield},
+        {QStringLiteral("Helm"), ItemType::Helm},
+        {QStringLiteral("Armor"), ItemType::Armor},
+        {QStringLiteral("Accessory"), ItemType::Accessory},
+        {QStringLiteral("KeyItem"), ItemType::KeyItem},
+        {QStringLiteral("Torch"), ItemType::Torch},
+    };
+    auto it = map.constFind(name);
+    if (it == map.constEnd()) return false;
+    if (out) *out = it.value();
+    return true;
+}
+
+inline bool equipSlotFromName(const QString& name, EquipSlot* out) {
+    static const QMap<QString, EquipSlot> map = {
+        {QStringLiteral("Weapon"), EquipSlot::Weapon},
+        {QStringLiteral("Shield"), EquipSlot::Shield},
+        {QStringLiteral("Helm"), EquipSlot::Helm},
+        {QStringLiteral("Armor"), EquipSlot::Armor},
+        {QStringLiteral("Accessory"), EquipSlot::Accessory},
+    };
+    auto it = map.constFind(name);
+    if (it == map.constEnd()) return false;
+    if (out) *out = it.value();
+    return true;
+}
+
+inline bool spellTargetFromName(const QString& name, SpellTargetType* out) {
+    static const QMap<QString, SpellTargetType> map = {
+        {QStringLiteral("SingleEnemy"), SpellTargetType::SingleEnemy},
+        {QStringLiteral("AllEnemies"), SpellTargetType::AllEnemies},
+        {QStringLiteral("AllyOrParty"), SpellTargetType::AllyOrParty},
+    };
+    auto it = map.constFind(name);
+    if (it == map.constEnd()) return false;
+    if (out) *out = it.value();
+    return true;
+}
+
 struct Item {
     QString id;
     QString name;
@@ -423,6 +615,11 @@ struct Character {
     }
 };
 
+struct NpcStateText {
+    QString greeting;
+    QString lookDescription;
+};
+
 struct NPC {
     QString id;
     QString name;
@@ -440,6 +637,9 @@ struct NPC {
     QStringList shopItemIds;
     QString specialTrigger; // e.g., "aldous", "marta", "evelyn", "lyra", "seraphina_duel", "pippa"
     QString lookDescription;
+    QMap<QString, QString> topicLabels;   // canonical topicId -> localized display label
+    QMap<QString, QString> eventReplies;  // event reply key -> localized reply text
+    QMap<QString, NpcStateText> states;   // state name (e.g. "cured") -> localized text
 };
 
 struct Monster {
@@ -495,6 +695,7 @@ struct Portal {
     QString requiredFlag;
     QString lockedMessage;
     QString description;
+    QString id;
 };
 
 struct ChestData {
@@ -504,12 +705,14 @@ struct ChestData {
     int gold = 0;
     bool opened = false;
     QString description;
+    QString id;
 };
 
 struct SignData {
     int x = 0;
     int y = 0;
     QString text;
+    QString id;
 };
 
 struct MapZone {

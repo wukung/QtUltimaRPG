@@ -4,6 +4,23 @@
 #include <QJsonObject>
 #include <QTemporaryDir>
 #include "GameEngine.h"
+#include "WorldData.h"
+
+// Points WorldData at a directory of override files for the length of a test.
+class DataOverride {
+public:
+    DataOverride() { WorldData::setDataRoot(m_dir.path()); }
+    ~DataOverride() { WorldData::setDataRoot(QString()); }
+    bool write(const QString& relativePath, const QByteArray& content) const {
+        const QString path = m_dir.filePath(relativePath);
+        QFile file(path);
+        return QDir().mkpath(QFileInfo(path).path()) && file.open(QIODevice::WriteOnly)
+            && file.write(content) == content.size();
+    }
+
+private:
+    QTemporaryDir m_dir;
+};
 
 #ifdef Q_OS_UNIX
 #include <csignal>
@@ -35,6 +52,11 @@ private slots:
     void obstaclesBlockAttacksAndSpells();
     void cannotCampNearEnemies();
     void lightsDoNotRevealThroughWalls();
+    void switchingLocaleUpdatesDialogueAndPreservesState();
+    void storyEventsWorkInEnglishLocale();
+    void loadingShowsPartyInCurrentLanguage();
+    void bossEventsMaySpawnAndRecruit();
+    void loadWithoutSavedZoneUsesCampaignStart();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -584,6 +606,208 @@ void TestGameEngine::lightsDoNotRevealThroughWalls() {
                        QColor(255, 178, 72), QString() });
     engine.computeVisibility();
     QVERIFY(engine.isTileVisible(11, 5));
+}
+
+void TestGameEngine::switchingLocaleUpdatesDialogueAndPreservesState() {
+    GameEngine engine;
+    QCOMPARE(engine.locale(), QStringLiteral("zh-Hant"));
+    QCOMPARE(engine.currentZone().name, QStringLiteral("望港村"));
+
+    engine.setLocale(QStringLiteral("en"));
+    QCOMPARE(engine.locale(), QStringLiteral("en"));
+    QCOMPARE(engine.currentZone().name, QStringLiteral("Harborwatch"));
+    QCOMPARE(engine.quests().first().title, QStringLiteral("The Drunken Saint's Bargain"));
+    QCOMPARE(engine.tileName(TileType::Grass), QStringLiteral("Grass"));
+    QCOMPARE(engine.timeOfDayString(), QStringLiteral("Morning 08:30"));
+    QCOMPARE(engine.describeTileBrief(0, 0), QStringLiteral("Unknown shadow"));
+    QCOMPARE(engine.describeTileBrief(engine.playerX(), engine.playerY()), QStringLiteral("Dirt Path"));
+
+    teleport(engine, QStringLiteral("harborwatch"), 7, 3);
+    engine.talkAtTile(6, 3);
+    QCOMPARE(engine.activeNpcId(), QStringLiteral("marta"));
+    const NPC* sick = engine.npcAt(6, 3);
+    QVERIFY(sick);
+    QVERIFY(sick->suggestedKeywords.contains(QStringLiteral("Elixir")));
+    QVERIFY(sick->greeting.contains(QStringLiteral("Rowan")));
+
+    engine.addItem(QStringLiteral("dawnstar_elixir"), 1);
+    engine.submitDialogueKeyword(QStringLiteral("elixir"));
+    QVERIFY(engine.hasFlag(QStringLiteral("marta_cured")));
+    const NPC* healedEn = engine.npcAt(6, 2);
+    QVERIFY(healedEn);
+    const QString curedEnGreeting = healedEn->greeting;
+    QVERIFY(curedEnGreeting.contains(QStringLiteral("right as rain")));
+
+    engine.setLocale(QStringLiteral("zh-Hant"));
+    const NPC* healedZh = engine.npcAt(6, 2);
+    QVERIFY(healedZh);
+    QCOMPARE(healedZh->spriteId, QStringLiteral("innkeeper"));
+    QVERIFY(healedZh->greeting.contains(QStringLiteral("好多了")));
+    QVERIFY(engine.hasFlag(QStringLiteral("marta_cured")));
+
+    engine.setLocale(QStringLiteral("en"));
+    QCOMPARE(engine.npcAt(6, 2)->greeting, curedEnGreeting);
+}
+
+void TestGameEngine::storyEventsWorkInEnglishLocale() {
+    GameEngine engine;
+    engine.setLocale(QStringLiteral("en"));
+
+    // Aldous teaches Astral Slash
+    engine.addItem(QStringLiteral("dragonfire_ale"), 1);
+    engine.talkToNpc(QStringLiteral("aldous"));
+    engine.submitDialogueKeyword(QStringLiteral("Ale"));
+    QVERIFY(engine.hasFlag(QStringLiteral("aldous_taught")));
+    QVERIFY(engine.party()[0].spells.contains(SpellId::AstralSlash));
+
+    // Evelyn gives Dawnstar Elixir, Lyra joins, ambusher spawns
+    teleport(engine, QStringLiteral("mistveil"), 12, 4);
+    engine.talkToNpc(QStringLiteral("evelyn"));
+    engine.submitDialogueKeyword(QStringLiteral("Elixir"));
+    QVERIFY(engine.hasFlag(QStringLiteral("got_elixir")));
+    QVERIFY(engine.hasFlag(QStringLiteral("lyra_joined")));
+    QVERIFY(findMonster(engine, QStringLiteral("mv_ambush")));
+    QCOMPARE(findMonster(engine, QStringLiteral("mv_ambush"))->name, QStringLiteral("Eclipse Ambusher"));
+
+    // Seraphina duel starts on her tile
+    teleport(engine, QStringLiteral("ironcrest"), 13, 10);
+    engine.talkToNpc(QStringLiteral("seraphina_npc"));
+    engine.submitDialogueKeyword(QStringLiteral("Duel"));
+    const Monster* duel = findMonster(engine, QStringLiteral("duel_seraphina"));
+    QVERIFY(duel);
+    QCOMPARE(QPoint(duel->x, duel->y), QPoint(13, 9));
+    QCOMPARE(duel->name, QStringLiteral("Seraphina (Duel)"));
+
+    // Pippa joins in Sunken Temple
+    teleport(engine, QStringLiteral("sunken_temple"), 12, 17);
+    engine.talkToNpc(QStringLiteral("pippa"));
+    engine.submitDialogueKeyword(QStringLiteral("Join"));
+    QVERIFY(engine.hasFlag(QStringLiteral("pippa_joined")));
+}
+
+static QJsonObject readJson(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    return QJsonDocument::fromJson(file.readAll()).object();
+}
+
+void TestGameEngine::loadingShowsPartyInCurrentLanguage() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("save.json"));
+    GameEngine zh;
+    QVERIFY(zh.saveToFile(path));
+    const QString zhName = zh.party()[0].name;
+
+    // Add somebody the current data does not know: their saved name is all there is.
+    QJsonObject root = readJson(path);
+    QJsonArray party = root[QStringLiteral("party")].toArray();
+    QJsonObject stranger = party[0].toObject();
+    stranger[QStringLiteral("id")] = QStringLiteral("stranger");
+    stranger[QStringLiteral("name")] = QStringLiteral("Stranger");
+    party.append(stranger);
+    root[QStringLiteral("party")] = party;
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QJsonDocument(root).toJson());
+    file.close();
+
+    GameEngine en;
+    en.setLocale(QStringLiteral("en"));
+    QVERIFY(en.loadFromFile(path));
+    QCOMPARE(en.party()[0].name, QStringLiteral("Rowan Vane"));
+    QCOMPARE(en.party()[0].title, QStringLiteral("Inn Steward / Astral Squire"));
+    QCOMPARE(en.party()[1].name, QStringLiteral("Stranger"));
+
+    QVERIFY(en.saveToFile(path));
+    QVERIFY(zh.loadFromFile(path));
+    QCOMPARE(zh.party()[0].name, zhName);
+}
+
+void TestGameEngine::bossEventsMaySpawnAndRecruit() {
+    // The warden's defeat adds a monster and a party member while an attack or spell is resolving.
+    QJsonObject events = readJson(QStringLiteral(":/data/story/events.json"));
+    QJsonArray bosses = events[QStringLiteral("bossDefeatEvents")].toArray();
+    bosses.prepend(QJsonObject{
+        { QStringLiteral("bossTag"), QStringLiteral("serpent_warden") },
+        { QStringLiteral("actions"), QJsonArray{
+            QJsonObject{ { QStringLiteral("type"), QStringLiteral("spawnMonster") },
+                         { QStringLiteral("targetId"), QStringLiteral("mv_ambush") } },
+            QJsonObject{ { QStringLiteral("type"), QStringLiteral("recruit") },
+                         { QStringLiteral("targetId"), QStringLiteral("lyra") } } } }
+    });
+    events[QStringLiteral("bossDefeatEvents")] = bosses;
+    const DataOverride data;
+    QVERIFY(data.write(QStringLiteral("story/events.json"), QJsonDocument(events).toJson()));
+
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("save.json"));
+    for (const bool spell : { false, true }) {
+        GameEngine engine;
+        QVERIFY(engine.saveToFile(path));
+        QJsonObject root = readJson(path);
+        root[QStringLiteral("currentZoneId")] = QStringLiteral("whispering_woods");
+        root[QStringLiteral("playerX")] = 22;
+        root[QStringLiteral("playerY")] = 13;
+        QJsonArray party = root[QStringLiteral("party")].toArray();
+        QJsonObject hero = party[0].toObject();
+        hero[QStringLiteral("spells")] = QJsonArray{ static_cast<int>(SpellId::TempestOfBlades) };
+        hero[QStringLiteral("mp")] = 200;
+        party[0] = hero;
+        root[QStringLiteral("party")] = party;
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+        QVERIFY(engine.loadFromFile(path));
+
+        // Put the boss first, with another target after it for the area spell to hit.
+        auto& monsters = engine.currentZoneMutable().monsters;
+        std::reverse(monsters.begin(), monsters.end());
+        QCOMPARE(monsters[0].bossTag, QStringLiteral("serpent_warden"));
+        monsters[0].hp = 1;
+        monsters[1].x = 21;
+        monsters[1].y = 12;
+        const int otherHp = monsters[1].hp;
+
+        if (spell) engine.castSpellAt(22, 12);
+        else engine.attackAtTile(22, 12);
+
+        QVERIFY(!findMonster(engine, QStringLiteral("ww_warden"))->alive);
+        QVERIFY(engine.hasFlag(QStringLiteral("serpent_defeated")));
+        QCOMPARE(engine.party().size(), 2);
+        const Monster* spawned = findMonster(engine, QStringLiteral("mv_ambush"));
+        QVERIFY(spawned);
+        QCOMPARE(spawned->hp, spawned->maxHp);
+        QCOMPARE(engine.currentZone().monsters[1].hp < otherHp, spell);
+    }
+}
+
+void TestGameEngine::loadWithoutSavedZoneUsesCampaignStart() {
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("save.json"));
+    QVERIFY(GameEngine().saveToFile(path));
+
+    QJsonObject campaign = readJson(QStringLiteral(":/data/story/campaign.json"));
+    QJsonObject start = campaign[QStringLiteral("start")].toObject();
+    start[QStringLiteral("zoneId")] = QStringLiteral("mistveil");
+    start[QStringLiteral("x")] = 12;
+    start[QStringLiteral("y")] = 5;
+    campaign[QStringLiteral("start")] = start;
+    const DataOverride data;
+    QVERIFY(data.write(QStringLiteral("story/campaign.json"), QJsonDocument(campaign).toJson()));
+    QVERIFY(data.write(QStringLiteral("maps/index.json"), R"({ "maps": ["mistveil", "ironcrest"] })"));
+
+    GameEngine engine;
+    QVERIFY(engine.loadFromFile(path));
+    QCOMPARE(engine.currentZone().id, QStringLiteral("mistveil"));
+    QCOMPARE(QPoint(engine.playerX(), engine.playerY()), QPoint(12, 5));
+
+    // Neither the saved zone nor the start zone exists: keep the running game as it is.
+    QVERIFY(data.write(QStringLiteral("maps/index.json"), R"({ "maps": ["ironcrest"] })"));
+    engine.addItem(QStringLiteral("dragonfire_ale"), 1);
+    QVERIFY(!engine.loadFromFile(path));
+    QCOMPARE(engine.currentZone().id, QStringLiteral("mistveil"));
+    QVERIFY(engine.hasItem(QStringLiteral("dragonfire_ale")));
 }
 
 QTEST_MAIN(TestGameEngine)
