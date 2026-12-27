@@ -887,6 +887,10 @@
           編譯時透過 Qt 資源（<code>:/data/</code>）編入 <code>QtUltimaRPGCore</code>，執行時亦可用
           <code>--data-dir &lt;path&gt;</code> 覆寫外部目錄，或以 <code>--lang &lt;code&gt;</code> 與頂部下拉選單即時切換語系。
         </p>
+        <ul>
+          <li><strong>覆寫與容錯</strong>：語系檔與內嵌版本逐鍵合併，可只覆寫部分文字；其他資料檔整份取代。外部 JSON 格式錯誤或目錄不存在時，啟動即記錄警告並自動改用內嵌版本。</li>
+          <li><strong>跨語言讀檔與事件安全</strong>：讀取不同語系的存檔時，隊員名稱與稱號自動轉為目前語系（未知自訂角色保留原名）；自訂資料缺少存檔所在區域時改用戰役起點（起點亦不存在則讀檔失敗並保留目前進度）。Boss 擊敗事件由 <code>resolveDefeatEvents()</code> 在攻擊或法術結算後執行，避免走訪途中新增怪物或隊員。</li>
+        </ul>
         <table>
           <thead>
             <tr>
