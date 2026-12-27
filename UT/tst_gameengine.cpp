@@ -25,6 +25,7 @@ private slots:
     void bossEventsMaySpawnAndRecruit();
     void lazyZoneAndChunkStreamingAroundPlayer();
     void wildMonstersRespawnAfterTurns();
+    void mapMonsterRespawnsOnlyWhilePlayerIsAway();
     void storyAmbusherStaysDead();
     void portalToMissingMapKeepsPlayer();
     void puzzlePartsMayBeFarApart();
@@ -551,9 +552,44 @@ void TestGameEngine::wildMonstersRespawnAfterTurns() {
     QVERIFY(mBoss && !mBoss->alive);
 }
 
+void TestGameEngine::mapMonsterRespawnsOnlyWhilePlayerIsAway() {
+    GameEngine engine;
+    const QString id = QStringLiteral("hw_bandit1");
+    teleport(engine, QStringLiteral("harborwatch"), 46, 18);
+    auto& monsters = engine.currentZoneMutable().monsters;
+    monsters.removeIf([&](const Monster& m) { return m.id != id; }); // nobody else to interrupt
+    monsters[0].x = 47; // killed away from its spawn point
+    monsters[0].y = 18;
+    monsters[0].hp = 1;
+    for (int i = 0; i < 50 && findMonster(engine, id)->alive; ++i) engine.attackAtTile(47, 18);
+    QVERIFY(!findMonster(engine, id)->alive);
+    const int turns = findMonster(engine, id)->respawnTurns;
+    QVERIFY(turns > 0);
+
+    auto pace = [&engine](int steps) {
+        for (int i = 0; i < steps; ++i) engine.movePlayer(i % 2 ? Direction::West : Direction::East);
+    };
+    pace(turns + 5);
+    QVERIFY2(!findMonster(engine, id)->alive, "must not appear beside the player");
+    teleport(engine, QStringLiteral("harborwatch"), 13, 8);
+    pace(2);
+    const Monster* m = findMonster(engine, id);
+    QVERIFY(m->alive);
+    QCOMPARE(m->hp, m->maxHp);
+    QCOMPARE(QPoint(m->x, m->y), QPoint(46, 17));
+}
+
 void TestGameEngine::storyAmbusherStaysDead() {
     const StoryData story = WorldData::loadStoryData();
     for (const Monster& m : story.spawnedMonsters) QVERIFY2(m.respawnTurns == 0, qPrintable(m.id));
+
+    GameEngine engine;
+    teleport(engine, QStringLiteral("mistveil"), 13, 30);
+    auto& monsters = engine.currentZoneMutable().monsters;
+    monsters = { story.spawnedMonsters.value(QStringLiteral("mv_ambush")) };
+    monsters[0].alive = false;
+    for (int i = 0; i < 60; ++i) engine.movePlayer(i % 2 ? Direction::West : Direction::East);
+    QVERIFY(!findMonster(engine, QStringLiteral("mv_ambush"))->alive);
 }
 
 void TestGameEngine::portalToMissingMapKeepsPlayer() {

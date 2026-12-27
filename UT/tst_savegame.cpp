@@ -24,6 +24,7 @@ private slots:
     void loadWithoutSavedZoneUsesCampaignStart();
     void savesFromSmallerMapsKeepProgress();
     void curedMartaIsMovedOnce();
+    void realSaveFromV106Loads();
 };
 
 void TestSaveGame::saveAndLoadRoundTrip() {
@@ -469,6 +470,31 @@ void TestSaveGame::curedMartaIsMovedOnce() {
     for (const NPC& n : loaded.currentZone().npcs) {
         if (n.id == QStringLiteral("marta")) QCOMPARE(QPoint(n.x, n.y), QPoint(7, 3));
     }
+}
+
+// Written by the v1.0.6 program: Marta cured, one chest opened, the mist barrier solved, saved in the sanctuary.
+void TestSaveGame::realSaveFromV106Loads() {
+    const QString path = QFINDTESTDATA("data/save-v1.0.6.json");
+    QVERIFY(!path.isEmpty());
+    GameEngine engine;
+    QVERIFY(engine.loadFromFile(path));
+    QCOMPARE(engine.currentZoneId(), QStringLiteral("mistveil"));
+    QVERIFY(!engine.currentZone().tiles.contains(TileType::MistBarrier));
+    QCOMPARE(engine.currentZone().tiles.count(TileType::MoonStatueOn), 4);
+    QVERIFY(engine.currentZone().explored.contains(true));
+
+    // Walk out of the sanctuary, which the barrier used to close off.
+    QCOMPARE(QPoint(engine.playerX(), engine.playerY()), QPoint(12, 4));
+    engine.movePlayer(Direction::East);
+    for (int i = 0; i < 6; ++i) engine.movePlayer(Direction::South);
+    QVERIFY2(engine.playerY() >= 8, qPrintable(QString::number(engine.playerY())));
+
+    teleport(engine, QStringLiteral("harborwatch"), 13, 8);
+    MapZone& z = engine.currentZoneMutable();
+    z.ensureAllChunksLoaded();
+    QCOMPARE(z.tileAt(23, 3), TileType::ChestOpen);
+    QVERIFY(!z.chests[1].opened); // did not exist in v1.0.6
+    QVERIFY(engine.npcAt(7, 3) && engine.npcAt(7, 3)->id == QStringLiteral("marta"));
 }
 
 QTEST_MAIN(TestSaveGame)

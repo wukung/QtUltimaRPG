@@ -788,12 +788,12 @@
             "trial",
             "token"
           ],
-          "text": "\"Across East Bridge sits the Old Pine Lieutenant. Bring me his Iron Pine Token and the Slasher Sword & Brass Helmet are yours!\""
+          "text": "\"Across East Bridge sits the Old Pine Lieutenant. Bring me his Iron Pine Token and the Flexible Silver Blade & Brass Garrison Helm are yours!\""
         }
       },
       "eventReplies": {
         "already_done": "\"East Bridge is finally secure thanks to you!\"",
-        "reward_trial": "\"Fine bladework! Take the Slasher Sword and Brass Helmet!\""
+        "reward_trial": "\"Fine bladework! Take the Flexible Silver Blade and Brass Garrison Helm!\""
       }
     },
     "snow_girl": {
@@ -863,7 +863,7 @@
             "smugglers",
             "ledger"
           ],
-          "text": "\"The Smuggler Captain camps in the southeast cove. Bring me his ledger and this sunburst buckler is yours!\""
+          "text": "\"The Smuggler Captain camps in the southeast cove. Bring me his ledger and this Bronze-Rimmed Buckler is yours!\""
         },
         "hunting": {
           "label": "Hunting",
@@ -879,7 +879,7 @@
       },
       "eventReplies": {
         "already_done": "\"Thanks to you, the eastern cove is finally quiet.\"",
-        "reward_ledger": "\"That’s the ledger! Take this Eastern Buckler—well earned!\""
+        "reward_ledger": "\"That’s the ledger! Take this Bronze-Rimmed Buckler—well earned!\""
       }
     },
     "mv_bellkeeper": {
@@ -914,7 +914,7 @@
       },
       "eventReplies": {
         "already_done": "\"Listen—the crescent bell rings clear across Mistveil once more.\"",
-        "reward_clapper": "\"You found it! Please accept this Lunar Jade Ring and mana potions!\""
+        "reward_clapper": "\"You found it! Please accept this Lunar Dew Ring and mana potions!\""
       }
     },
     "ic_captain": {
@@ -1009,7 +1009,7 @@
             "seed",
             "heartwood"
           ],
-          "text": "\"Slay the Broodmother in the southeast woods and bring me the Heartwood Seed for the Verdant Staff and Amber Leaf Ring.\""
+          "text": "\"Slay the Broodmother in the southeast woods and bring me the Heartwood Seed for the Verdant Blossom Staff and Amber Leaf Ring.\""
         },
         "woods": {
           "label": "Woods",
@@ -1024,7 +1024,7 @@
       },
       "eventReplies": {
         "already_done": "\"The sapling thrives within the stone ring—the woods will heal.\"",
-        "reward_seed": "\"It still pulses with life! Take the Verdant Staff and Amber Leaf Ring!\""
+        "reward_seed": "\"It still pulses with life! Take the Verdant Blossom Staff and Amber Leaf Ring!\""
       }
     },
     "sp_archivist": {
@@ -1048,7 +1048,7 @@
             "codex",
             "book"
           ],
-          "text": "\"The Astral Codex rests inside a chest at the far south of the Crucible Hall. Bring it back and the Astral Scepter is yours!\""
+          "text": "\"The Astral Codex rests inside a chest at the far south of the Crucible Hall. Bring it back and the Astral Astrolabe Scepter is yours!\""
         },
         "tower": {
           "text": "\"Remember: only the three Seven-Star Pillars lower the barrier protecting the Archon.\""
@@ -1059,7 +1059,7 @@
       },
       "eventReplies": {
         "already_done": "\"The Codex rests safely in the archive once more.\"",
-        "reward_codex": "\"Not a single page harmed! Take the legendary Astral Scepter!\""
+        "reward_codex": "\"Not a single page harmed! Take the legendary Astral Astrolabe Scepter!\""
       }
     },
     "snow_postmaster": {
@@ -1118,7 +1118,7 @@
             "beads",
             "jade"
           ],
-          "text": "\"Find the Tiger King on southeast Tiger Ridge. Return the Jade Prayer Beads and this fine White Silk Robe is yours!\""
+          "text": "\"Find the Tiger King on southeast Tiger Ridge. Return the Jade Prayer Beads and this fine White Silk Feather Robe is yours!\""
         },
         "mill": {
           "text": "\"South across the bamboo grove stands the old small temple.\""
@@ -1129,7 +1129,7 @@
       },
       "eventReplies": {
         "already_done": "\"The prayer beads are back at the temple—thank you, hero!\"",
-        "reward_beads": "\"You truly recovered them! Take this White Silk Robe with my thanks!\""
+        "reward_beads": "\"You truly recovered them! Take this White Silk Feather Robe with my thanks!\""
       }
     }
   }

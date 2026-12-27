@@ -491,9 +491,9 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>—（起始安全港）</td></tr>
+            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>山野豬、深淵巨螯蟹、老松寨土匪、走私首領（東側新區；村內安全）</td></tr>
             <tr><td>霧紗聖島</td><td>月露草地 (<code>MoonGrass</code>)</td><td>月輝銀柳 (<code>MoonWillow</code>)</td><td>白玉聖殿壁 (<code>MarbleWall</code>)、發光月蓮</td><td>荊棘妖精、月霧幽螢 (<code>mist_wisp</code>)</td></tr>
-            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）</td></tr>
+            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）、山野豬、老松寨土匪、蝕月護教騎士（南疆荒原）</td></tr>
             <tr><td>低語之森與月井洞窟</td><td>幽林苔地 (<code>MossFloor</code>)、暗石地</td><td>松樹、橡樹</td><td>螢光菇叢、鐘乳石筍、火盆</td><td>荒原惡狼、幽林巨蛛、月井黏怪、蛇妖守衛</td></tr>
             <tr><td>鎮魔高塔</td><td>黑曜星紋地 (<code>ObsidianFloor</code>)</td><td>—</td><td>黃金星象儀 (<code>astral_orrery</code>)、七星柱</td><td>地宮怨靈、石像魔、星紋傀儡守衛、蝕月大執事</td></tr>
             <tr><td>蝕月古神殿</td><td>海蝕古殿石 (<code>SunkenFloor</code>)</td><td>深海紅珊瑚</td><td>蝕月方尖碑 (<code>abyssal_obelisk</code>)、古祭壇</td><td>蝕月護教騎士、深淵巨螯蟹、馬拉科爾、深淵海獸</td></tr>
@@ -611,6 +611,14 @@
           <div class="diagram-caption">圖 3：QtUltimaRPG 核心靜態庫與 Widgets 介面 Signal / Slot 架構</div>
         </div>
 
+        <h3>按需載入、重生與地圖尺寸</h3>
+        <ul>
+          <li><strong>區域</strong>：<code>GameEngine::ensureZoneLoaded</code> 在首次進入、讀檔或劇情事件需要時才載入地圖。載入失敗時傳送不會發生，玩家留在原地。</li>
+          <li><strong>區塊</strong>：<code>MapZone</code> 先建好整張地圖，再以 16×16 區塊逐步填入主角周圍 3×3 區塊；載入後不會卸下。尚未載入的格子只有暫代地塊，因此掃描整張地圖前要先呼叫 <code>ensureAllChunksLoaded()</code>。只有作用中區塊內的怪物會行動。</li>
+          <li><strong>重生</strong>：非首領的地圖怪物倒下後，經過 <code>respawnTurns</code> 回合（預設 45）且主角距離出生點至少 8 格時，在出生點滿血重生，並會再次給予經驗、金幣與掉落物。只有移動、攻擊與施法會推進計時，紮營不會。首領與劇情事件生成的怪物不重生。</li>
+          <li><strong>存檔</strong>：每張地圖記錄寬度。尺寸與目前地圖不同時，只接回探索範圍、寶箱、門與機關狀態，不套用舊地形。</li>
+        </ul>
+
         <h3>外部資料與多語言架構（data/）</h3>
         <p>
           所有地圖、劇情規則、目錄數值、NPC 對話、介面標籤、地塊名稱與系統訊息均獨立於 <code>data/</code> JSON 檔案中，
@@ -681,7 +689,7 @@
             </tr>
             <tr>
               <td><code>tst_savegame.cpp</code></td>
-              <td>驗證 JSON 存讀檔、比武與伏擊途中的存檔、存檔失敗時保留舊檔、開新遊戲與讀檔時結束對話、跨語言讀檔、缺少存檔地圖時的起點，以及舊存檔相容（地圖修正、望港村水池、鐵冠城北門、施法者裝備，以及 v1.0.6 以前較小的地圖）。</td>
+              <td>驗證 JSON 存讀檔、比武與伏擊途中的存檔、存檔失敗時保留舊檔、開新遊戲與讀檔時結束對話、跨語言讀檔、缺少存檔地圖時的起點，以及舊存檔相容（地圖修正、望港村水池、鐵冠城北門、施法者裝備，以及 v1.0.6 以前較小的地圖，含一份 v1.0.6 實際產生的存檔）。</td>
             </tr>
             <tr>
               <td><code>tst_snowtown.cpp</code></td>
@@ -689,7 +697,7 @@
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
-              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見、高物上半部可點選，以及臥床的瑪塔保留任務標記。</td>
+              <td>驗證未探索區完全遮蔽、光源不疊加過曝、物件透出底層地形並可堆疊、地毯上的牆影、角色朝向與前後遮擋、隊員轉過牆角仍可見、高物上半部可點選、臥床的瑪塔保留任務標記、視窗放大時顯示更多格且點選正確，以及觀察看不見的格子不透露內容。</td>
             </tr>
             <tr>
               <td><code>tst_mainwindow.cpp</code></td>

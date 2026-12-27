@@ -25,6 +25,7 @@ private slots:
     void tallMechanismsAreClickableAboveTheirTile();
     void bedriddenNpcKeepsQuestMarker();
     void enlargingWindowExpandsVisibleMap();
+    void lookingIntoTheDarkRevealsNothing();
 
 private:
     static constexpr int TILE = 48;
@@ -297,6 +298,38 @@ void TestMapViewport::enlargingWindowExpandsVisibleMap() {
     QVERIFY2(enlarged.width() > 15 && enlarged.height() > 13,
              qPrintable(QStringLiteral("Expected >15x13, got %1x%2").arg(enlarged.width()).arg(enlarged.height())));
     QVERIFY(m_view->minimumSize().width() > 0 && m_view->minimumSize().height() > 0);
+}
+
+void TestMapViewport::lookingIntoTheDarkRevealsNothing() {
+    m_view->resize(25 * TILE + 2 * FRAME, 21 * TILE + 2 * FRAME);
+    QCOMPARE(m_view->visibleTileSpan(), QSize(25, 21));
+    auto addMonster = [this](const QString& name, int dx) {
+        Monster m;
+        m.id = m.name = name;
+        m.spriteId = QStringLiteral("wild_boar");
+        m.x = m_engine->playerX() + dx;
+        m.y = m_engine->playerY();
+        m.hp = m.maxHp = 10;
+        m_engine->currentZoneMutable().monsters.append(m);
+    };
+    addMonster(QStringLiteral("t_near"), 1);
+    addMonster(QStringLiteral("t_far"), 12);
+    m_engine->computeVisibility();
+    QVERIFY(!m_engine->isTileVisible(m_engine->playerX() + 12, m_engine->playerY()));
+
+    QString log;
+    connect(m_engine, &GameEngine::logMessage, m_view, [&log](const QString& text) { log = text; });
+    auto look = [&](int dx) {
+        const QPointF pos(FRAME + (12 + dx) * TILE + 24, FRAME + 10 * TILE + 24);
+        QMouseEvent event(QEvent::MouseButtonPress, pos, m_view->mapToGlobal(pos), Qt::RightButton, Qt::RightButton, Qt::NoModifier);
+        log.clear();
+        QCoreApplication::sendEvent(m_view, &event);
+        return log;
+    };
+    // The near one also shows that clicks land on the right tile in a larger window.
+    QVERIFY2(look(1).contains(QStringLiteral("t_near")), qPrintable(log));
+    QVERIFY2(!look(12).contains(QStringLiteral("t_far")), qPrintable(log));
+    QVERIFY2(!log.isEmpty() && !log.contains(tileDisplayName(TileType::Cobble)), qPrintable(log));
 }
 
 QTEST_MAIN(TestMapViewport)

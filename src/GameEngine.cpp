@@ -548,6 +548,11 @@ void GameEngine::executeCommandAtTile(int tx, int ty) {
 void GameEngine::lookAtTile(int tx, int ty) {
     const MapZone& z = currentZone();
     if (!z.inBounds(tx, ty)) return;
+    // Out of sight there may be a hidden monster, or a chunk that still holds placeholder tiles.
+    if (!isTileVisible(tx, ty)) {
+        logStyled(sysText(QStringLiteral("look_tile")).arg(sysText(QStringLiteral("unknown_shadow"))), QStringLiteral("#5b4631"));
+        return;
+    }
     if (const Monster* m = monsterAt(tx, ty)) {
         logStyled(sysText(QStringLiteral("look_monster"))
                       .arg(m->name).arg(m->hp).arg(m->maxHp).arg(m->lookDescription), QStringLiteral("#8f2626"));
