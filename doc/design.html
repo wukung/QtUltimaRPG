@@ -4,302 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《星劍奇譚：妖靈血脈》遊戲設計文件 — Qt 6 Ultima VI × 仙劍西幻 RPG</title>
-  <style>
-    :root {
-      --bg-obsidian: #18130f;
-      --bg-bronze: #2a2018;
-      --bg-parchment: #f0e2c2;
-      --bg-parchment-deep: #e2cfa4;
-      --bg-parchment-light: #f8eed6;
-      --ink-dark: #23180f;
-      --ink-muted: #5b4631;
-      --accent-gold: #c99738;
-      --accent-gold-bright: #e9be5e;
-      --accent-crimson: #8f2626;
-      --accent-azure: #275b80;
-      --accent-emerald: #2f6b48;
-      --border-bronze: #7a582b;
-      --shadow-heavy: 0 12px 32px rgba(0, 0, 0, 0.55);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 28px 18px 60px;
-      background:
-        radial-gradient(circle at top center, #332519 0%, #18130f 55%, #0f0b08 100%);
-      color: var(--ink-dark);
-      font-family: "PingFang TC", "Noto Serif TC", "Songti TC", Georgia, serif;
-      line-height: 1.72;
-    }
-
-    .codex {
-      max-width: 1120px;
-      margin: 0 auto;
-      background:
-        linear-gradient(180deg, var(--bg-parchment-light) 0%, var(--bg-parchment) 48%, var(--bg-parchment-deep) 100%);
-      border: 4px solid var(--border-bronze);
-      outline: 2px solid #3c2917;
-      box-shadow: var(--shadow-heavy), inset 0 0 60px rgba(102, 70, 28, 0.22);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    header.hero {
-      background:
-        linear-gradient(135deg, #20160f 0%, #3a2718 55%, #1d140e 100%);
-      color: #f4e4c1;
-      padding: 40px 44px 32px;
-      border-bottom: 4px solid var(--accent-gold);
-      position: relative;
-    }
-
-    .hero-eyebrow {
-      font-size: 12px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--accent-gold-bright);
-      margin-bottom: 8px;
-      font-family: "SF Mono", Menlo, monospace;
-    }
-
-    header.hero h1 {
-      margin: 0 0 10px;
-      font-size: 34px;
-      letter-spacing: 2px;
-      color: #fae9c2;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-    }
-
-    header.hero p.subtitle {
-      margin: 0 0 20px;
-      font-size: 16px;
-      color: #d8c29a;
-      max-width: 820px;
-    }
-
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      background: rgba(201, 151, 56, 0.16);
-      border: 1px solid var(--accent-gold);
-      border-radius: 3px;
-      font-size: 13px;
-      color: #f6dfaa;
-      font-family: "PingFang TC", "SF Mono", sans-serif;
-    }
-
-    nav.toc {
-      background: #2f2319;
-      padding: 12px 44px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      border-bottom: 2px solid #593e20;
-    }
-
-    nav.toc a {
-      color: #e8cfa0;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      border-bottom: 1px solid transparent;
-      transition: color 0.15s, border-color 0.15s;
-    }
-
-    nav.toc a:hover {
-      color: var(--accent-gold-bright);
-      border-bottom-color: var(--accent-gold-bright);
-    }
-
-    main {
-      padding: 34px 44px 48px;
-    }
-
-    section {
-      margin-bottom: 42px;
-    }
-
-    h2 {
-      margin: 0 0 16px;
-      padding-bottom: 8px;
-      font-size: 24px;
-      color: #3d210f;
-      border-bottom: 2px solid var(--border-bronze);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    h2 .sec-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      background: var(--bg-bronze);
-      color: var(--accent-gold-bright);
-      border: 1px solid var(--accent-gold);
-      border-radius: 4px;
-      font-size: 14px;
-      font-family: "SF Mono", Menlo, monospace;
-    }
-
-    h3 {
-      margin: 22px 0 10px;
-      font-size: 18px;
-      color: #4f2a12;
-    }
-
-    p { margin: 0 0 12px; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 18px;
-      margin-top: 14px;
-    }
-
-    .card {
-      background: rgba(255, 249, 234, 0.72);
-      border: 1px solid #b59461;
-      border-left: 4px solid var(--border-bronze);
-      border-radius: 4px;
-      padding: 16px 18px;
-      box-shadow: 0 2px 6px rgba(60, 38, 12, 0.08);
-    }
-
-    .card h4 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      color: #3d210f;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0 18px;
-      font-size: 14px;
-      background: rgba(255, 250, 238, 0.78);
-      border: 1px solid #9d7a47;
-    }
-
-    th, td {
-      padding: 9px 12px;
-      border: 1px solid #c7aa7a;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      background: #362618;
-      color: #f3dfb5;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-    }
-
-    tr:nth-child(even) td {
-      background: rgba(226, 207, 164, 0.28);
-    }
-
-    .diagram-frame {
-      background: #1f1712;
-      border: 3px solid var(--border-bronze);
-      border-radius: 5px;
-      padding: 16px;
-      margin: 16px 0;
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
-      overflow-x: auto;
-    }
-
-    .diagram-caption {
-      font-size: 13px;
-      color: #d6be92;
-      text-align: center;
-      margin-top: 8px;
-    }
-
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    .swatch {
-      border: 1px solid #6b4e27;
-      border-radius: 4px;
-      overflow: hidden;
-      background: #fff9ec;
-      font-size: 12px;
-    }
-
-    .swatch-color {
-      height: 36px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.2);
-    }
-
-    .swatch-info {
-      padding: 6px 8px;
-      line-height: 1.35;
-    }
-
-    code, pre {
-      font-family: "SF Mono", Menlo, Consolas, monospace;
-    }
-
-    code {
-      background: rgba(58, 39, 24, 0.12);
-      color: #5b2810;
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-size: 13px;
-    }
-
-    pre {
-      background: #1d1611;
-      color: #f0dfbc;
-      padding: 14px 16px;
-      border: 2px solid #6a4c26;
-      border-radius: 4px;
-      overflow-x: auto;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      font-size: 12px;
-      font-family: "SF Mono", Menlo, monospace;
-      background: #2f2319;
-      color: #f7e4b6;
-      border: 1px solid #a87f3a;
-      border-radius: 3px;
-      box-shadow: 0 1px 0 #0f0b08;
-    }
-
-    footer {
-      background: #221811;
-      color: #c9b288;
-      text-align: center;
-      padding: 16px 24px;
-      font-size: 13px;
-      border-top: 3px solid var(--accent-gold);
-    }
-
-    @media (max-width: 720px) {
-      header.hero, nav.toc, main { padding-left: 20px; padding-right: 20px; }
-      header.hero h1 { font-size: 26px; }
-    }
-  </style>
+  <link rel="stylesheet" href="design.css">
 </head>
 <body>
   <div class="codex">
@@ -326,6 +31,7 @@
       <a href="#sec-visual">3. Ultima VI 視覺與介面</a>
       <a href="#sec-systems">4. 核心遊戲系統</a>
       <a href="#sec-arch">5. Qt 6 軟體架構與測試</a>
+      <a href="es2-snow-town.html">延伸：ES2《雪亭鎮》</a>
     </nav>
 
     <main>
@@ -342,7 +48,7 @@
           <div class="card">
             <h4>設計三大支柱</h4>
             <ul>
-              <li><strong>精細 VGA 圖形重構</strong>：地圖格為 48×48 邏輯像素，圖塊與角色由 <code>tools/tilegen.cpp</code> 離線產生，立體圖塊以每邏輯像素 2×2 個像素繪製；另有 64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框，以及隨裝備變化的隊員全身立繪。</li>
+              <li><strong>精細 VGA 圖形重構</strong>：地圖格為 48×48 邏輯像素，圖塊與角色由 <code>tools/tilegen</code> 離線產生，立體圖塊以每邏輯像素 2×2 個像素繪製；另有 64×64 繪畫感 VGA 頭像、32×32 鍛銅指令圖示與 24×24 道具圖示，並支援海岸／道路邊緣過渡、雕石外框，以及隨裝備變化的隊員全身立繪。</li>
               <li><strong>史詩西幻改編敘事</strong>：保留仙劍核心情感脈絡（客棧少年、宿命聖女、傲氣女爵、精靈德魯伊、醉劍修士與蝕月陰謀），轉化為劍與魔法的騎士聖殿世界觀。</li>
               <li><strong>工程紀律與可驗證性</strong>：延續 <code>QtBricks</code> 的 CMake 靜態核心庫架構（<code>QtUltimaRPGCore</code>），搭配 Qt Test 單元測試與離線截圖驗證。</li>
             </ul>
@@ -751,7 +457,7 @@
         <h3>隊員立繪與裝備合成</h3>
         <p>
           <code>PaperdollWidget</code> 先畫隊員全身圖，再依身上的裝備疊上武器、頭部裝備、盾牌與戒指。
-          未持武器與盾牌且未穿護甲時使用待機姿勢，其餘情況使用戰鬥姿勢。
+          未持武器與盾牌且未穿護甲時使用待機姿勢，其餘情況使用戰鬥姿勢。姿勢、圖檔、武器位置與取景由 <code>resolveFigure()</code> 一次決定，繪製與測試都使用同一份結果。
         </p>
         <table>
           <thead>
@@ -767,11 +473,33 @@
         </table>
         <ul>
           <li><strong>握劍</strong>：護手貼著虎口，劍柄由拳頭與手腕的輪廓遮住，劍首從小指下方露出。</li>
-          <li><strong>頭部裝備</strong>：寬度依頭部寬度計算，換姿勢時比例不變。</li>
+          <li><strong>頭部裝備</strong>：寬度依頭部寬度計算，換姿勢時比例不變。由下方視角繪製的帽子（皮帽）以 <code>opening</code> 標出帽口，該處不畫，露出額頭與頭髮；左右不對稱的頭盔（北軍銅盔）以臉部中線對齊，取景會容納整頂頭盔。</li>
           <li><strong>戒指</strong>：只畫戒圈正面，寬度配合手指。持盾時左手被遮住，改戴在右手。</li>
           <li><strong>縮圖</strong>：原圖先平滑縮小至顯示尺寸並快取，再畫到畫面上，避免鎖子甲與劍刃出現雜點。</li>
-          <li><strong>更換圖檔</strong>：定位點以原圖像素記錄在 <code>src/PaperdollWidget.cpp</code>。更換立繪後必須重新量測頭部與雙手的位置。</li>
+          <li><strong>更換圖檔</strong>：定位點以原圖像素記錄在 <code>src/PaperdollWidget.cpp</code>。更換立繪後必須重新量測頭部與雙手的位置。護甲對應的圖檔與格位記錄在同一檔案的 <code>armorPose()</code>。</li>
         </ul>
+
+        <h3>七大區域獨立地貌、植物、建築與怪物對照表</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>區域</th>
+              <th>地貌 / 地板</th>
+              <th>特色植物</th>
+              <th>建築 / 裝飾物件</th>
+              <th>代表怪物</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>—（起始安全港）</td></tr>
+            <tr><td>霧紗聖島</td><td>月露草地 (<code>MoonGrass</code>)</td><td>月輝銀柳 (<code>MoonWillow</code>)</td><td>白玉聖殿壁 (<code>MarbleWall</code>)、發光月蓮</td><td>荊棘妖精、月霧幽螢 (<code>mist_wisp</code>)</td></tr>
+            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）</td></tr>
+            <tr><td>低語之森與月井洞窟</td><td>幽林苔地 (<code>MossFloor</code>)、暗石地</td><td>松樹、橡樹</td><td>螢光菇叢、鐘乳石筍、火盆</td><td>荒原惡狼、幽林巨蛛、月井黏怪、蛇妖守衛</td></tr>
+            <tr><td>鎮魔高塔</td><td>黑曜星紋地 (<code>ObsidianFloor</code>)</td><td>—</td><td>黃金星象儀 (<code>astral_orrery</code>)、七星柱</td><td>地宮怨靈、石像魔、星紋傀儡守衛、蝕月大執事</td></tr>
+            <tr><td>蝕月古神殿</td><td>海蝕古殿石 (<code>SunkenFloor</code>)</td><td>深海紅珊瑚</td><td>蝕月方尖碑 (<code>abyssal_obelisk</code>)、古祭壇</td><td>蝕月護教騎士、深淵巨螯蟹、馬拉科爾、深淵海獸</td></tr>
+            <tr><td>雪亭鎮 (ES2)</td><td>青石古街 (<code>FlagstonePath</code>)</td><td>百年老榕樹 (<code>BanyanTree</code>)、翠竹叢</td><td>白牆朱柱 (<code>EasternWall</code>)、青瓦飛簷、竹籬笆、酒旗招幌、店匾、石獅子、紙燈籠、水缸、酒缸、藥櫃、香爐、運貨木車</td><td>黑衣老人、老松寨土匪／匪首、山野豬、老松斑斕虎</td></tr>
+          </tbody>
+        </table>
       </section>
 
       <!-- SECTION 4 -->
@@ -842,7 +570,7 @@
             <rect x="0" y="0" width="980" height="280" rx="6" fill="#18120d" />
             <!-- Data Layer -->
             <rect x="28" y="34" width="210" height="84" rx="5" fill="#2e241b" stroke="#c79a44" stroke-width="2" />
-            <text x="133" y="60" text-anchor="middle" fill="#f7dfaa" font-size="13" font-weight="bold">GameTypes.h</text>
+            <text x="133" y="60" text-anchor="middle" fill="#f7dfaa" font-size="13" font-weight="bold">GameTypes.h / TileType.h</text>
             <text x="133" y="80" text-anchor="middle" fill="#d9c39b" font-size="11">地塊 / 物品 / 法術 / 角色</text>
             <text x="133" y="98" text-anchor="middle" fill="#d9c39b" font-size="11">NPC / 怪物 / 地圖結構</text>
 
@@ -945,11 +673,19 @@
             </tr>
             <tr>
               <td><code>tst_worlddata.cpp</code></td>
-              <td>驗證地塊存檔數值不變、七張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通（含鐵冠城北門與雪亭鎮雙向通路）、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板、樹木底下與周圍地面一致、裝飾物不嵌在牆或樹上，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
+              <td>驗證地塊存檔數值不變、七張地圖尺寸與引用資料正確、傳送點落於可行走地塊且各區域相通（含鐵冠城北門與雪亭鎮雙向通路）、寶箱看得到也拿得到、洞窟鐵閘與高塔結界無法繞過、地毯底下為室內地板、樹木底下與周圍地面一致、火把底下與相鄰牆面同材質、裝飾物不嵌在牆或樹上，以及外部 JSON（含 <code>dialogues / story / ui</code> 與全部 <code>TileType</code>）完整性驗證、<code>--data-dir</code> 覆寫、只覆寫部分語系文字，以及格式錯誤時改用內嵌資料。</td>
             </tr>
             <tr>
               <td><code>tst_gameengine.cpp</code></td>
-              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件、雪亭鎮通路與三段 ES2 支線任務（含中英雙語與存讀檔）、Boss 擊敗事件新增怪物與隊員、跨語言讀檔、缺少存檔地圖時的起點，以及 JSON 存讀檔與舊存檔相容（含鐵冠城北門與施法者裝備），以及雙手武器與盾牌不能並用。</td>
+              <td>驗證移動與牆體碰撞、LOS 與光源遮蔽、醉劍聖換酒授藝、石像與拉桿解謎、瑟拉菲娜比武、後期隊友的等級數值、障礙物阻擋攻擊與施法、紮營限制、裝備數值、瑪塔治癒前後的位置、多語系切換（含地塊名與時段）與英文劇情事件，以及 Boss 擊敗事件新增怪物與隊員。</td>
+            </tr>
+            <tr>
+              <td><code>tst_savegame.cpp</code></td>
+              <td>驗證 JSON 存讀檔、比武與伏擊途中的存檔、存檔失敗時保留舊檔、開新遊戲與讀檔時結束對話、跨語言讀檔、缺少存檔地圖時的起點，以及舊存檔相容（地圖修正、望港村水池、鐵冠城北門與施法者裝備）。</td>
+            </tr>
+            <tr>
+              <td><code>tst_snowtown.cpp</code></td>
+              <td>驗證雪亭鎮通路與三段 ES2 支線任務（含中英雙語與存讀檔）、施法者的法杖與盾牌限制、招募隊員的起始裝備，以及雙手武器與盾牌不能並用。</td>
             </tr>
             <tr>
               <td><code>tst_mapviewport.cpp</code></td>
@@ -957,7 +693,7 @@
             </tr>
             <tr>
               <td><code>tst_mainwindow.cpp</code></td>
-              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、頂部語言切換即時翻譯全介面（視窗標題、按鈕、分頁、裝備欄、法術清單、指令列、對話框）、更換裝備時立繪隨之改變、握劍的前後遮擋、待機時頭部裝備與戒指的大小和位置、無法使用的裝備仍列出但不可選，以及隊員按鈕的 HP/MP 條。</td>
+              <td>驗證戰敗時讀檔與復活流程、商店列出全部商品、法術選取與雙擊施放、日晷版面、開場與結局 CG 的顯示時機、頂部語言切換即時翻譯全介面（視窗標題、按鈕、分頁、裝備欄、法術清單、指令列、對話框）、更換裝備時立繪隨之改變、握劍的前後遮擋、法杖穿過雙拳且兩端露出、頭部裝備對準臉部且完整顯示、待機時頭部裝備與戒指的大小和位置、無法使用的裝備仍列出但不可選，以及隊員按鈕的 HP/MP 條。</td>
             </tr>
           </tbody>
         </table>
@@ -971,61 +707,8 @@ open build/QtUltimaRPG.app
 # 覆寫外部資料目錄或指定初始語系
 open build/QtUltimaRPG.app --args --data-dir "$PWD/data" --lang en
 
-# 修改 tools/tilegen.cpp 後，重新產生 assets/tileset.png 與 tileset.tsv
+# 修改 tools/tilegen.cpp 或 tools/tilegen/ 後，重新產生 assets/tileset.png 與 tileset.tsv
 cmake --build build --target tileset</pre>
-      </section>
-
-      <!-- SECTION 6 -->
-      <section id="sec-es2-extension">
-        <h2><span class="sec-num">06</span>故事延伸：ES2《雪亭鎮》（Snow Town）單機移植</h2>
-        <p>
-          透過 <code>revivalworld.org/mud/downloads</code> 頁面列出的經典繁中開源 Mudlib <strong>ES2 Mudlib v1.3b（《東方故事 2》，MIT 授權）</strong>
-          （該站直接下載連結回傳 HTTP 403，故取用原作者 <code>taedlar/es2_mudlib</code> 官方 MIT 映像），
-          將經典新手鎮<strong>「雪亭鎮（<code>d/snow</code>）」</strong>移植為本遊戲的單機延伸區域。地圖、對話與任務皆為外部資料；新地塊、施法者裝備規則、立繪與舊存檔相容則需修改 C++ 程式。
-        </p>
-        <ul>
-          <li><strong>地圖連線</strong>：於「鐵冠城（<code>ironcrest</code>）」北方大道開啟古中陽棧道傳送口（<code>x=13..14, y=0</code>）與告示牌，通往 32×24 新地圖 <code>snow_town</code>（西門 <code>x=0, y=11</code> 可返抵鐵冠城）。</li>
-          <li><strong>專屬地圖組件與 3D 圖塊（<code>tilegen.cpp</code>）</strong>：
-            <ul>
-              <li>新增 3 種 <code>TileType</code>：<code>BanyanTree</code>（百年老榕樹與垂落鬚根）、<code>RoofDark</code>（青瓦飛簷屋頂）、<code>BambooFence</code>（竹籬笆）。</li>
-              <li>新增 8 種立體疊加物件：<code>paper_lantern</code>（4 幀動態紙燈籠）、<code>water_jar</code>（大水缸與木勺）、<code>wine_jar</code>（紅紙封印酒缸）、<code>incense_burner</code>（4 幀青煙銅香爐）、<code>herb_cabinet</code>（百子藥櫃）、<code>roast_feast</code>（白瓷盤紅燒雞）、<code>stone_bench</code>（青石長凳）、<code>wagon</code>（運貨木車）。</li>
-            </ul>
-          </li>
-          <li><strong>專屬角色、怪物與頭像</strong>：新增 11 組四向 3D 角色（<code>chen_weisha</code>、<code>scholar</code>、<code>arbao</code>、<code>blind_gammer</code>、<code>white_maiden</code>、<code>snow_guard</code>、<code>oldman_black</code>、<code>oldpine_bandit</code>、<code>oldpine_chief</code>、<code>wild_boar</code> 山野豬、<code>mountain_tiger</code> 老松斑斕虎）與 6 張專屬 64×64 頭像。</li>
-          <li><strong>完整五欄位裝備、圖示與厚塗立繪紙娃娃</strong>：新增 23 張專屬道具圖示與 24 項物品／裝備，並以寫實厚塗 PNG 圖集（<code>assets/portraits/battle-ext-*.png</code> 與 <code>assets/portraits/equipment-ext.png</code>）取代舊有向量貼圖，涵蓋白綢羽衫、月裔聖袍、赤金劍爵裝、林野翠羽袍、繞指柔劍、洗銀劍、尺娘、雪亭闊劍、范斯赤金刺劍、月輝星杖、翠藤花杖、星穹神杖、雪亭鐵圓盾、范斯紋章圓盾、毛皮帽、北軍銅盔與三枚戒指。</li>
-          <li><strong>施法者雙手法杖與招募起始裝備</strong>：萊拉與皮帕標記為 <code>isCaster: true</code>，武器欄僅可裝備雙手法杖（<code>moonlight_staff</code> 月輝星杖、<code>verdant_staff</code> 翠藤花杖、<code>astral_scepter</code> 星穹神杖，於立繪中雙手斜持），可配戴戒指與護甲但不可裝備盾牌（下拉選單停用）。三名後期入隊夥伴皆具備專屬起始武器、護甲與飾品／盾牌。</li>
-          <li><strong>新增 11 名 NPC 與雙語對話</strong>：陳維俠（牙山居士）、王懷芝（誦《三字經》）、飲風客棧掌櫃、店小二、阿寶、瞎眼老太婆、藥鋪掌櫃、雪亭鐵匠、魚天、雪亭官兵、白衣女子，全部支援繁體中文與英文即時切換。</li>
-          <li><strong>新增 3 項延伸任務與 8 種道具</strong>：
-            <ul>
-              <li><code>q_snow_arbao</code>：向店小二購買「紅燒雞」交給阿寶 → 獲贈奇門短匕<strong>「尺娘」</strong>（ATK +20, INT +4）。</li>
-              <li><code>q_snow_ruins</code>：於破舊大宅前院拾取「古銅髮簪」還給白衣女子 → 獲贈<strong>「英雄帖」</strong>。</li>
-              <li><code>q_snow_alchemist</code>：擊敗東南老松林口的「老松寨匪首」後向陳維俠回報 → 獲贈<strong>「洗銀劍」</strong>（ATK +22, DEF +2, INT +5）並全隊恢復。</li>
-            </ul>
-          </li>
-          <li><strong>授權註記</strong>：雪亭鎮原始設定、人物與對白取自 ES2 Mudlib v1.3b（MIT License, Annihilator / <code>taedlar/es2_mudlib</code>）。</li>
-        </ul>
-
-        <h3>七大區域獨立地貌、植物、建築與怪物對照表</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>區域</th>
-              <th>地貌 / 地板</th>
-              <th>特色植物</th>
-              <th>建築 / 裝飾物件</th>
-              <th>代表怪物</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>望港村</td><td>草地、沙岸、泥徑、木棧道</td><td>海濱棕櫚樹 (<code>CoastalPalm</code>)</td><td>鹽晶港燈、船錨泊柱、曬魚架</td><td>—（起始安全港）</td></tr>
-            <tr><td>霧紗聖島</td><td>月露草地 (<code>MoonGrass</code>)</td><td>月輝銀柳 (<code>MoonWillow</code>)</td><td>白玉聖殿壁 (<code>MarbleWall</code>)、發光月蓮</td><td>荊棘妖精、月霧幽螢 (<code>mist_wisp</code>)</td></tr>
-            <tr><td>鐵冠城</td><td>石板大道、比武擂台</td><td>儀仗柏樹 (<code>CypressTree</code>)</td><td>騎士石雕、比武木人樁、鍛爐火灶</td><td>瑟拉菲娜（比武）</td></tr>
-            <tr><td>低語之森與月井洞窟</td><td>幽林苔地 (<code>MossFloor</code>)、暗石地</td><td>松樹、橡樹</td><td>螢光菇叢、鐘乳石筍、火盆</td><td>荒原惡狼、幽林巨蛛、月井黏怪、蛇妖守衛</td></tr>
-            <tr><td>鎮魔高塔</td><td>黑曜星紋地 (<code>ObsidianFloor</code>)</td><td>—</td><td>黃金星象儀 (<code>astral_orrery</code>)、七星柱</td><td>地宮怨靈、石像魔、星紋傀儡守衛、蝕月大執事</td></tr>
-            <tr><td>蝕月古神殿</td><td>海蝕古殿石 (<code>SunkenFloor</code>)</td><td>深海紅珊瑚</td><td>蝕月方尖碑 (<code>abyssal_obelisk</code>)、古祭壇</td><td>蝕月護教騎士、深淵巨螯蟹、馬拉科爾、深淵海獸</td></tr>
-            <tr><td>雪亭鎮 (ES2)</td><td>青石古街 (<code>FlagstonePath</code>)</td><td>百年老榕樹 (<code>BanyanTree</code>)、翠竹叢</td><td>白牆朱柱 (<code>EasternWall</code>)、青瓦飛簷、竹籬笆、酒旗招幌、店匾、石獅子、紙燈籠、水缸、酒缸、藥櫃、香爐、運貨木車</td><td>黑衣老人、老松寨土匪／匪首、山野豬、老松斑斕虎</td></tr>
-          </tbody>
-        </table>
       </section>
     </main>
 

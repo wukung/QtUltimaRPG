@@ -25,7 +25,7 @@ target_link_libraries(QtUltimaRPGCore PUBLIC
     Qt6::Widgets
 )
 
-# 圖塊檔由 tilegen 離線產生並納入版本控制。改過 tools/tilegen.cpp 後執行：
+# 圖塊檔由 tilegen 離線產生並納入版本控制。改過 tools/tilegen.cpp 或 tools/tilegen/ 後執行：
 #   cmake --build build --target tileset
 qt_add_resources(QtUltimaRPGCore "tileset"
     PREFIX "/"
@@ -53,7 +53,8 @@ qt_add_resources(QtUltimaRPGCore "game_data"
     FILES ${GAME_DATA_FILES}
 )
 
-add_executable(tilegen EXCLUDE_FROM_ALL tools/tilegen.cpp)
+file(GLOB TILEGEN_SOURCES CONFIGURE_DEPENDS "tools/tilegen/*.cpp")
+add_executable(tilegen EXCLUDE_FROM_ALL tools/tilegen.cpp ${TILEGEN_SOURCES})
 target_include_directories(tilegen PRIVATE include)
 target_link_libraries(tilegen PRIVATE Qt6::Gui)
 target_compile_options(tilegen PRIVATE -O2)

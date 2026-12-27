@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineF>
 #include <QListWidget>
 #include <QPushButton>
 #include <QTabWidget>
@@ -29,9 +30,27 @@ class PaperdollWidget : public QWidget {
 public:
     explicit PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* parent = nullptr);
     QSize sizeHint() const override { return QSize(210, 274); }
+
+    // How the active member holds the weapon, in widget coordinates. The handle is a null line if unarmed.
+    struct Grip {
+        QLineF handle;  // from the bottom end to the top end
+        QPointF rightHand, leftHand;
+    };
+    Grip weaponGrip() const;
+
+    // Where the active member's headgear is painted, in widget coordinates. The picture is null if bareheaded.
+    struct Headgear {
+        QRectF picture;
+        QPointF forehead;
+    };
+    Headgear headgear() const;
+
 protected:
     void paintEvent(QPaintEvent* event) override;
 private:
+    struct Figure;
+    Figure resolveFigure(const Character& member) const;
+
     GameEngine* m_engine = nullptr;
     TileAtlas* m_atlas = nullptr;
     QPixmap m_partyArt;

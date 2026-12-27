@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《星劍奇譚：妖靈血脈》延伸區域：ES2《雪亭鎮》</title>
+  <link rel="stylesheet" href="design.css">
+</head>
+<body>
+  <div class="codex">
+    <header class="hero">
+      <div class="hero-eyebrow">Game Design Document · Expansion</div>
+      <h1>故事延伸：ES2《雪亭鎮》（Snow Town）單機移植</h1>
+      <p class="subtitle">主線、介面與系統設計請見 <a href="design.html">遊戲設計文件</a>。</p>
+    </header>
+
+    <main>
+      <section id="sec-es2-extension">
+        <p>
+          透過 <code>revivalworld.org/mud/downloads</code> 頁面列出的經典繁中開源 Mudlib <strong>ES2 Mudlib v1.3b（《東方故事 2》，MIT 授權）</strong>
+          （該站直接下載連結回傳 HTTP 403，故取用原作者 <code>taedlar/es2_mudlib</code> 官方 MIT 映像），
+          將經典新手鎮<strong>「雪亭鎮（<code>d/snow</code>）」</strong>移植為本遊戲的單機延伸區域。地圖、對話與任務皆為外部資料；新地塊、施法者裝備規則、立繪與舊存檔相容則需修改 C++ 程式。
+        </p>
+        <ul>
+          <li><strong>地圖連線</strong>：於「鐵冠城（<code>ironcrest</code>）」北方大道開啟古中陽棧道傳送口（<code>x=13..14, y=0</code>）與告示牌，通往 32×24 新地圖 <code>snow_town</code>（西門 <code>x=0, y=11</code> 可返抵鐵冠城）。</li>
+          <li><strong>專屬地圖組件與 3D 圖塊（<code>tools/tilegen/</code>）</strong>：
+            <ul>
+              <li>新增 3 種 <code>TileType</code>：<code>BanyanTree</code>（百年老榕樹與垂落鬚根）、<code>RoofDark</code>（青瓦飛簷屋頂）、<code>BambooFence</code>（竹籬笆）。</li>
+              <li>新增 8 種立體疊加物件：<code>paper_lantern</code>（4 幀動態紙燈籠）、<code>water_jar</code>（大水缸與木勺）、<code>wine_jar</code>（紅紙封印酒缸）、<code>incense_burner</code>（4 幀青煙銅香爐）、<code>herb_cabinet</code>（百子藥櫃）、<code>roast_feast</code>（白瓷盤紅燒雞）、<code>stone_bench</code>（青石長凳）、<code>wagon</code>（運貨木車）。</li>
+            </ul>
+          </li>
+          <li><strong>專屬角色、怪物與頭像</strong>：新增 11 組四向 3D 角色（<code>chen_weisha</code>、<code>scholar</code>、<code>arbao</code>、<code>blind_gammer</code>、<code>white_maiden</code>、<code>snow_guard</code>、<code>oldman_black</code>、<code>oldpine_bandit</code>、<code>oldpine_chief</code>、<code>wild_boar</code> 山野豬、<code>mountain_tiger</code> 老松斑斕虎）與 6 張專屬 64×64 頭像。</li>
+          <li><strong>完整五欄位裝備、圖示與厚塗立繪紙娃娃</strong>：新增 23 張專屬道具圖示與 24 項物品／裝備，並以寫實厚塗 PNG 圖集（<code>assets/portraits/battle-ext-*.png</code> 與 <code>assets/portraits/equipment-ext.png</code>）取代舊有向量貼圖，涵蓋白綢羽衫、月裔聖袍、赤金劍爵裝、林野翠羽袍、繞指柔劍、洗銀劍、尺娘、雪亭闊劍、范斯赤金刺劍、月輝星杖、翠藤花杖、星穹神杖、雪亭鐵圓盾、范斯紋章圓盾、毛皮帽、北軍銅盔與三枚戒指。</li>
+          <li><strong>施法者雙手法杖與招募起始裝備</strong>：萊拉與皮帕標記為 <code>isCaster: true</code>，武器欄僅可裝備雙手法杖（<code>moonlight_staff</code> 月輝星杖、<code>verdant_staff</code> 翠藤花杖、<code>astral_scepter</code> 星穹神杖，於立繪中雙手斜持），可配戴戒指與護甲但不可裝備盾牌（下拉選單停用）。三名後期入隊夥伴皆具備專屬起始武器、護甲與飾品／盾牌。</li>
+          <li><strong>新增 11 名 NPC 與雙語對話</strong>：陳維俠（牙山居士）、王懷芝（誦《三字經》）、飲風客棧掌櫃、店小二、阿寶、瞎眼老太婆、藥鋪掌櫃、雪亭鐵匠、魚天、雪亭官兵、白衣女子，全部支援繁體中文與英文即時切換。</li>
+          <li><strong>新增 3 項延伸任務與 8 種道具</strong>：
+            <ul>
+              <li><code>q_snow_arbao</code>：向店小二購買「紅燒雞」交給阿寶 → 獲贈奇門短匕<strong>「尺娘」</strong>（ATK +20, INT +4）。</li>
+              <li><code>q_snow_ruins</code>：於破舊大宅前院拾取「古銅髮簪」還給白衣女子 → 獲贈<strong>「英雄帖」</strong>。</li>
+              <li><code>q_snow_alchemist</code>：擊敗東南老松林口的「老松寨匪首」後向陳維俠回報 → 獲贈<strong>「洗銀劍」</strong>（ATK +22, DEF +2, INT +5）並全隊恢復。</li>
+            </ul>
+          </li>
+          <li><strong>授權註記</strong>：雪亭鎮原始設定、人物與對白取自 ES2 Mudlib v1.3b（MIT License, Annihilator / <code>taedlar/es2_mudlib</code>）。</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

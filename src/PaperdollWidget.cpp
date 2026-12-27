@@ -112,18 +112,24 @@ const QHash<QString, CharacterArt>& characterArt() {
     return art;
 }
 
-int armorPose(const QString& id) {
-    if (id == QStringLiteral("leather_brigandine") || id == QStringLiteral("snow_leather_armor")) return 1;
-    if (id == QStringLiteral("chainmail_hauberk")) return 2;
-    return 0;
-}
+// The painted figure for an armor: a cell of battle-<member>.png, or of battle-ext-<member>.png.
+struct ArmorPose {
+    int cell = 0;
+    bool extSheet = false;
+};
 
-int extArmorIndex(const QString& id) {
-    if (id == QStringLiteral("white_silk_robe")) return 0;
-    if (id == QStringLiteral("moonborn_vestments")) return 1;
-    if (id == QStringLiteral("crimson_duelist_coat")) return 2;
-    if (id == QStringLiteral("druid_mantle")) return 3;
-    return -1;
+// Armor without an entry looks like everyday clothes.
+ArmorPose armorPose(const QString& id) {
+    static const QHash<QString, ArmorPose> poses{
+        {QStringLiteral("leather_brigandine"), {1}},
+        {QStringLiteral("snow_leather_armor"), {1}},
+        {QStringLiteral("chainmail_hauberk"), {2}},
+        {QStringLiteral("white_silk_robe"), {0, true}},
+        {QStringLiteral("moonborn_vestments"), {1, true}},
+        {QStringLiteral("crimson_duelist_coat"), {2, true}},
+        {QStringLiteral("druid_mantle"), {3, true}}
+    };
+    return poses.value(id);
 }
 
 struct EquipmentLayer {
@@ -132,8 +138,11 @@ struct EquipmentLayer {
     // Height for weapons/staves/shields, position of the headband for headgear. Unused for rings.
     double fit;
     // Weapons: middle of the handle right below the crossguard. Staves: hilt.x is the shaft centerline.
+    // Headgear: hilt.x is the middle of the face if a plume makes the picture lopsided.
     QPointF hilt = {};
     bool extSheet = false;
+    // Headgear painted from below: the lining and far rim, which the head hides when it is worn.
+    QPolygonF opening = {};
 };
 
 const QHash<QString, EquipmentLayer>& equipmentLayers() {
@@ -162,8 +171,10 @@ const QHash<QString, EquipmentLayer>& equipmentLayers() {
         {QStringLiteral("astral_scepter"), {EquipSlot::Weapon, {456, 757, 245, 717}, 510, {578.0, 0}, true}},
         {QStringLiteral("snow_buckler"), {EquipSlot::Shield, {741, 757, 241, 298}, 162, {}, true}},
         {QStringLiteral("vance_buckler"), {EquipSlot::Shield, {1022, 757, 224, 280}, 152, {}, true}},
-        {QStringLiteral("snow_fur_hat"), {EquipSlot::Helm, {28, 1521, 247, 212}, 0.89, {}, true}},
-        {QStringLiteral("brass_helmet"), {EquipSlot::Helm, {315, 1521, 228, 339}, 0.67, {}, true}},
+        {QStringLiteral("snow_fur_hat"), {EquipSlot::Helm, {28, 1521, 247, 212}, 0.72, {}, true,
+            {{28, 1712}, {46, 1709}, {63, 1701}, {82, 1690}, {107, 1683}, {127, 1680}, {152, 1677}, {177, 1681}, {202, 1687},
+             {219, 1692}, {242, 1700}, {258, 1708}, {275, 1711}, {275, 1734}, {28, 1734}}}},
+        {QStringLiteral("brass_helmet"), {EquipSlot::Helm, {315, 1521, 228, 339}, 0.67, {418, 0}, true}},
         // Upper bezel/front-band crops for finger fitting
         {QStringLiteral("lunar_jade_ring"), {EquipSlot::Accessory, {600, 1524, 198, 86}, 0, {}, true}},
         {QStringLiteral("amber_leaf_ring"), {EquipSlot::Accessory, {874, 1524, 202, 84}, 0, {}, true}},
@@ -192,113 +203,101 @@ void drawArt(QPainter& p, const QRectF& target, const QPixmap& sheet, const QRec
     p.drawPixmap(target, scaled, QRectF(scaled.rect()));
 }
 
-// The weapon in its own coordinates, with the origin right below the crossguard.
-QRectF weaponRect(const EquipmentLayer& layer, double units) {
+// Where a weapon lies in the figure's cell. Framing, painting and the tests all use it.
+struct WeaponPlacement {
+    QTransform transform;   // from the weapon's own coordinates, where its handle is vertical
+    QRectF rect;
+    QPainterPath hands;     // painted fingers in front of the handle
+};
+
+QPainterPath closedPath(const QPolygonF& outline) {
+    QPainterPath path;
+    path.addPolygon(outline);
+    path.closeSubpath();
+    return path;
+}
+
+// The origin is right below the crossguard, which rests on the right fist.
+WeaponPlacement placeSword(const EquipmentLayer& layer, const Pose& pose, const CharacterArt& art, double units) {
+    WeaponPlacement placement;
     const double scale = layer.fit * units / layer.source.height();
-    return QRectF((layer.source.topLeft() - layer.hilt) * scale, layer.source.size() * scale);
+    placement.rect = QRectF((layer.source.topLeft() - layer.hilt) * scale, layer.source.size() * scale);
+    placement.transform.translate(pose.swordGrip.x() + art.swordHand.top.x(), pose.swordGrip.y() + art.swordHand.top.y());
+    placement.transform.rotate(-5);
+    placement.hands = closedPath(art.swordHand.outline.translated(pose.swordGrip));
+    return placement;
 }
 
-QTransform weaponTransform(const Pose& pose, const SwordHand& hand) {
-    QTransform transform;
-    transform.translate(pose.swordGrip.x() + hand.top.x(), pose.swordGrip.y() + hand.top.y());
-    transform.rotate(-5);
-    return transform;
-}
+// The shaft runs through both fists. The origin is in the left one, the lower of the two.
+WeaponPlacement placeStaff(const EquipmentLayer& layer, const Pose& pose, const CharacterArt& art, double units) {
+    WeaponPlacement placement;
+    const QPointF upper = pose.swordGrip + art.swordHand.top * 0.45;
+    const QPointF lower = pose.shieldGrip;
+    const QPointF span = upper - lower;
+    placement.transform.translate(lower.x(), lower.y());
+    placement.transform.rotate(std::atan2(span.x(), -span.y()) * 180.0 / 3.14159265358979);
 
-void drawWeapon(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, const Pose& pose,
-                const SwordHand& hand, bool closedFist, double units) {
-    p.save();
-    const auto transform = weaponTransform(pose, hand);
-    const QRectF blade = weaponRect(layer, units);
-    // The hilt is in front of the arm, but behind the painted fingers closing around it.
-    if (closedFist) {
-        QPainterPath fist;
-        fist.addPolygon(hand.outline.translated(pose.swordGrip));
-        fist.closeSubpath();
-        QPainterPath visible;
-        visible.addRect(transform.mapRect(blade).united(fist.boundingRect()).adjusted(-2, -2, 2, 2));
-        p.setClipPath(visible.subtracted(fist), Qt::IntersectClip);
-    }
-    p.setTransform(transform, true);
-    drawArt(p, blade, sheet, layer.source);
-    p.restore();
-}
-
-// Aligns a tall vertical staff diagonally through both fists (lower left hand -> upper right hand).
-QTransform staffTransform(const Pose& pose, const SwordHand& hand) {
-    const QPointF rHand = pose.swordGrip + hand.top * 0.45;
-    const QPointF lHand = pose.shieldGrip;
-    QPointF dir = rHand - lHand;
-    const double len = std::hypot(dir.x(), dir.y());
-    if (len < 1e-3) dir = QPointF(-0.9, -0.25);
-    else dir /= len;
-    const double angleDeg = std::atan2(dir.x(), -dir.y()) * 180.0 / 3.14159265358979;
-    QTransform transform;
-    transform.translate(lHand.x(), lHand.y());
-    transform.rotate(angleDeg);
-    return transform;
-}
-
-QRectF staffLocalRect(const EquipmentLayer& layer, const Pose& pose, const SwordHand& hand, double units) {
     const double height = layer.fit * units;
     const double scale = height / layer.source.height();
-    const double width = layer.source.width() * scale;
-    const double shaftOffset = (layer.hilt.x() - layer.source.left()) * scale;
-    const double handSpan = std::hypot((pose.swordGrip + hand.top * 0.45 - pose.shieldGrip).x(),
-                                       (pose.swordGrip + hand.top * 0.45 - pose.shieldGrip).y());
+    const double shaft = (layer.hilt.x() - layer.source.left()) * scale;
     // Position the lower ferrule comfortably past the left hand so the ornate finial rises prominently above the right hand.
-    const double bottomPastLeftHand = height * 0.27;
-    const double yBottom = qMax(bottomPastLeftHand, (height - handSpan) * 0.36);
-    return QRectF(-shaftOffset, yBottom - height, width, height);
+    const double bottom = qMax(height * 0.27, (height - std::hypot(span.x(), span.y())) * 0.36);
+    placement.rect = QRectF(-shaft, bottom - height, layer.source.width() * scale, height);
+    placement.hands = closedPath(art.swordHand.outline.translated(pose.swordGrip))
+                          .united(closedPath(art.leftFist.translated(pose.shieldGrip)));
+    return placement;
 }
 
-void drawPaintedStaff(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, const Pose& pose,
-                      const SwordHand& hand, const QPolygonF& leftFist, bool closedFist, double units) {
+void drawWeapon(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, const WeaponPlacement& weapon,
+                bool closedFists) {
     p.save();
-    const auto transform = staffTransform(pose, hand);
-    const QRectF localRect = staffLocalRect(layer, pose, hand, units);
-    const QRectF bounds = transform.mapRect(localRect).adjusted(-8, -8, 8, 8);
-    if (closedFist) {
-        QPainterPath hands;
-        hands.addPolygon(hand.outline.translated(pose.swordGrip));
-        hands.closeSubpath();
-        if (!leftFist.isEmpty()) {
-            QPainterPath lf;
-            lf.addPolygon(leftFist.translated(pose.shieldGrip));
-            lf.closeSubpath();
-            hands = hands.united(lf);
-        }
+    // The handle is in front of the arm, but behind the painted fingers closing around it.
+    if (closedFists) {
         QPainterPath visible;
-        visible.addRect(bounds.united(hands.boundingRect()));
-        p.setClipPath(visible.subtracted(hands), Qt::IntersectClip);
+        visible.addRect(weapon.transform.mapRect(weapon.rect).united(weapon.hands.boundingRect()).adjusted(-2, -2, 2, 2));
+        p.setClipPath(visible.subtracted(weapon.hands), Qt::IntersectClip);
     }
-    p.setTransform(transform, true);
-    drawArt(p, localRect, sheet, layer.source);
+    p.setTransform(weapon.transform, true);
+    drawArt(p, weapon.rect, sheet, layer.source);
     p.restore();
 }
 
-void drawWornLayer(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, const Pose& pose,
-                   double units) {
+// Where headgear or a shield lies in the figure's cell.
+QRectF wornRect(const EquipmentLayer& layer, const Pose& pose, double units) {
     const double aspect = layer.source.width() / layer.source.height();
-    QRectF target;
     switch (layer.slot) {
     case EquipSlot::Helm: {
         const bool tallHelm = layer.source.height() > layer.source.width();
-        const double width = pose.headWidth + (tallHelm ? (layer.extSheet ? 28 : 13) : (layer.extSheet ? 24 : 3)) * units;
+        const double width = pose.headWidth + (tallHelm ? (layer.extSheet ? 28 : 13) : (layer.extSheet ? 18 : 3)) * units;
         const double height = tallHelm ? width * (layer.extSheet ? 1.0 / aspect : 1.18) : width / aspect;
-        target = QRectF(pose.forehead.x() - width / 2, pose.forehead.y() - height * layer.fit, width, height);
-        break;
+        const double middle = layer.hilt.isNull() ? 0.5 : (layer.hilt.x() - layer.source.x()) / layer.source.width();
+        return QRectF(pose.forehead.x() - width * middle, pose.forehead.y() - height * layer.fit, width, height);
     }
     case EquipSlot::Shield: {
         const double height = layer.fit * units;
         const double width = height * aspect;
-        target = QRectF(pose.shieldGrip + QPointF(8 * units - width * .48, -height * .53), QSizeF(width, height));
-        break;
+        return QRectF(pose.shieldGrip + QPointF(8 * units - width * .48, -height * .53), QSizeF(width, height));
     }
     default:
-        return;
+        return {};
+    }
+}
+
+void drawWornLayer(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, const Pose& pose,
+                   double units) {
+    const QRectF target = wornRect(layer, pose, units);
+    p.save();
+    if (!layer.opening.isEmpty()) {
+        const double scale = target.width() / layer.source.width();
+        const QTransform toTarget(scale, 0, 0, target.height() / layer.source.height(),
+                                  target.x() - layer.source.x() * scale,
+                                  target.y() - layer.source.y() * target.height() / layer.source.height());
+        QPainterPath visible;
+        visible.addRect(target.adjusted(-2, -2, 2, 2));
+        p.setClipPath(visible.subtracted(closedPath(toTarget.map(layer.opening))), Qt::IntersectClip);
     }
     drawArt(p, target, sheet, layer.source);
+    p.restore();
 }
 
 void drawRing(QPainter& p, const QPixmap& sheet, const EquipmentLayer& layer, const QPointF& grip,
@@ -330,6 +329,82 @@ PaperdollWidget::PaperdollWidget(GameEngine* engine, TileAtlas* atlas, QWidget* 
     }
 }
 
+// Everything about the active member that depends on the equipment, decided in one place.
+struct PaperdollWidget::Figure {
+    const CharacterArt& art;
+    const Pose& pose;
+    const QPixmap& sheet;
+    QRect cell;
+    bool battle;      // fists closed around weapon and shield, instead of hanging down
+    double units;     // figure height relative to the one the equipment was measured on
+    const EquipmentLayer* weaponLayer = nullptr;
+    WeaponPlacement weapon;
+    QTransform toWidget;
+};
+
+PaperdollWidget::Figure PaperdollWidget::resolveFigure(const Character& member) const {
+    const auto& arts = characterArt();
+    auto art = arts.constFind(member.id);
+    if (art == arts.cend()) art = arts.constFind(QStringLiteral("rowan"));
+
+    const auto& layers = equipmentLayers();
+    const QString weaponId = member.equipped.value(EquipSlot::Weapon);
+    const auto weapon = layers.constFind(weaponId);
+    const bool armed = weapon != layers.cend() || layers.contains(member.equipped.value(EquipSlot::Shield));
+
+    ArmorPose armor = armorPose(member.equipped.value(EquipSlot::Armor));
+    const auto battle = m_battleArt.constFind(art.key());
+    const auto battleExt = m_battleExtArt.constFind(art.key());
+    if (armor.extSheet && (battleExt == m_battleExtArt.cend() || battleExt->isNull())) armor = {};
+    const bool hasBattle = battle != m_battleArt.cend() && !battle->isNull();
+
+    auto figure = [&](const Pose& pose, const QPixmap& sheet, int columns, int rows, int index, bool fists) {
+        const QSize size(sheet.width() / columns, sheet.height() / rows);
+        const QPoint corner(index % columns * size.width(), index / columns * size.height());
+        return Figure{*art, pose, sheet, QRect(corner, size), fists, pose.figureHeight / 565.0};
+    };
+    Figure f = armor.extSheet ? figure(art->battleExt[armor.cell], *battleExt, int(art->battleExt.size()), 1, armor.cell, true)
+             : hasBattle && (armed || armor.cell != 0)
+                 ? figure(art->battle[armor.cell], *battle, int(art->battle.size()), 1, armor.cell, true)
+                 : figure(art->idle, m_partyArt, 2, 2, art->idleCell, false);
+
+    QRectF framing(f.pose.forehead.x() - 220.5 * f.units, f.pose.soles - 597 * f.units, 441 * f.units, 630 * f.units);
+    if (weapon != layers.cend()) {
+        const bool staff = m_engine->itemDb().value(weaponId).isStaff;
+        f.weaponLayer = &*weapon;
+        f.weapon = (staff ? placeStaff : placeSword)(*weapon, f.pose, f.art, f.units);
+        const double margin = 10 * f.units;
+        framing |= f.weapon.transform.mapRect(f.weapon.rect).adjusted(-margin, -margin, margin, margin);
+    }
+    const auto helm = layers.constFind(member.equipped.value(EquipSlot::Helm));
+    if (helm != layers.cend()) framing |= wornRect(*helm, f.pose, f.units);
+    const double scale = qMin((width() - 10) / framing.width(), (height() - 4) / framing.height());
+    f.toWidget.translate(width() * .5, height() * .5);
+    f.toWidget.scale(scale, scale);
+    f.toWidget.translate(-framing.center().x(), -framing.center().y());
+    return f;
+}
+
+PaperdollWidget::Grip PaperdollWidget::weaponGrip() const {
+    if (!m_engine || m_engine->party().isEmpty() || m_partyArt.isNull()) return {};
+    const Figure f = resolveFigure(m_engine->party()[m_engine->activePartyIndex()]);
+    if (!f.weaponLayer) return {};
+    // The handle is the vertical line through the origin of the weapon's own coordinates.
+    const QTransform weapon = f.weapon.transform * f.toWidget;
+    return {{weapon.map(QPointF(0, f.weapon.rect.bottom())), weapon.map(QPointF(0, f.weapon.rect.top()))},
+            f.toWidget.map(f.pose.swordGrip), f.toWidget.map(f.pose.shieldGrip)};
+}
+
+PaperdollWidget::Headgear PaperdollWidget::headgear() const {
+    if (!m_engine || m_engine->party().isEmpty() || m_partyArt.isNull()) return {};
+    const Character& member = m_engine->party()[m_engine->activePartyIndex()];
+    const auto& layers = equipmentLayers();
+    const auto helm = layers.constFind(member.equipped.value(EquipSlot::Helm));
+    if (helm == layers.cend()) return {};
+    const Figure f = resolveFigure(member);
+    return {f.toWidget.mapRect(wornRect(*helm, f.pose, f.units)), f.toWidget.map(f.pose.forehead)};
+}
+
 void PaperdollWidget::paintEvent(QPaintEvent*) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
@@ -352,87 +427,36 @@ void PaperdollWidget::paintEvent(QPaintEvent*) {
         return;
     }
 
-    const auto& art = characterArt();
-    auto character = art.constFind(member.id);
-    if (character == art.cend()) character = art.constFind(QStringLiteral("rowan"));
-
-    const auto& layers = equipmentLayers();
-    const auto& equipped = member.equipped;
-    const auto weapon = layers.constFind(equipped.value(EquipSlot::Weapon));
-    const bool holdsStaff = m_engine->itemDb().value(equipped.value(EquipSlot::Weapon)).isStaff;
-    const auto shield = layers.constFind(equipped.value(EquipSlot::Shield));
-    const auto helm = layers.constFind(equipped.value(EquipSlot::Helm));
-    const auto ring = layers.constFind(equipped.value(EquipSlot::Accessory));
-
-    const QString armorId = equipped.value(EquipSlot::Armor);
-    const int extIdx = extArmorIndex(armorId);
-    const auto battleExt = m_battleExtArt.constFind(character.key());
-    const bool useExtArmor = (extIdx >= 0) && battleExt != m_battleExtArt.cend() && !battleExt->isNull();
-
-    const int armor = armorPose(armorId);
-    const auto battle = m_battleArt.constFind(character.key());
-    const bool hasBattle = battle != m_battleArt.cend() && !battle->isNull();
-    const bool battlePose = useExtArmor ||
-                            ((weapon != layers.cend() || shield != layers.cend() || armor != 0) && hasBattle);
-
-    const Pose& pose = useExtArmor ? character->battleExt[extIdx]
-                     : battlePose  ? character->battle[armor]
-                                   : character->idle;
-    const QPixmap& sheet = useExtArmor ? *battleExt
-                         : battlePose  ? *battle
-                                       : m_partyArt;
-    const int cols = useExtArmor ? 4 : (battlePose ? 3 : 2);
-    const int rows = battlePose ? 1 : 2;
-    const int col = useExtArmor ? extIdx : (battlePose ? armor : character->idleCell % 2);
-    const int row = battlePose ? 0 : character->idleCell / 2;
-    const int cellWidth = sheet.width() / cols;
-    const int cellHeight = sheet.height() / rows;
-    const QRect cell(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
-
-    const double units = pose.figureHeight / 565.0;
-    QRectF framing(pose.forehead.x() - 220.5 * units, pose.soles - 597 * units, 441 * units, 630 * units);
-    if (weapon != layers.cend()) {
-        if (holdsStaff) {
-            const QRectF sRect = staffTransform(pose, character->swordHand)
-                                     .mapRect(staffLocalRect(*weapon, pose, character->swordHand, units));
-            const double margin = 10 * units;
-            framing |= sRect.adjusted(-margin, -margin, margin, margin);
-        } else {
-            const QRectF blade = weaponTransform(pose, character->swordHand).mapRect(weaponRect(*weapon, units));
-            const double margin = 10 * units;
-            framing |= blade.adjusted(-margin, -margin, margin, margin);
-        }
-    }
-    const double scale = qMin((width() - 10) / framing.width(), (height() - 4) / framing.height());
+    const Figure figure = resolveFigure(member);
+    const Pose& pose = figure.pose;
+    const double units = figure.units;
     p.setClipRect(rect().adjusted(3, 3, -3, -3));
-    p.translate(width() * .5, height() * .5);
-    p.scale(scale, scale);
-    p.translate(-framing.center());
+    p.setTransform(figure.toWidget, true);
 
     p.setPen(Qt::NoPen);
     p.setBrush(QColor(30, 20, 16, 125));
     p.drawEllipse(QPointF(pose.forehead.x(), pose.soles - 4 * units), 98 * units, 14 * units);
 
-    drawArt(p, QRectF(0, 0, cellWidth, cellHeight), sheet, cell);
+    drawArt(p, QRectF(QPointF(), figure.cell.size()), figure.sheet, figure.cell);
 
     auto sheetFor = [&](const EquipmentLayer& layer) -> const QPixmap& {
         return layer.extSheet && !m_equipmentExtArt.isNull() ? m_equipmentExtArt : m_equipmentArt;
     };
+    const auto& layers = equipmentLayers();
+    const auto helm = layers.constFind(member.equipped.value(EquipSlot::Helm));
+    const auto shield = layers.constFind(member.equipped.value(EquipSlot::Shield));
+    const auto ring = layers.constFind(member.equipped.value(EquipSlot::Accessory));
 
-    if (weapon != layers.cend()) {
-        if (holdsStaff) {
-            drawPaintedStaff(p, sheetFor(*weapon), *weapon, pose, character->swordHand, character->leftFist, battlePose, units);
-        } else {
-            drawWeapon(p, sheetFor(*weapon), *weapon, pose, character->swordHand, battlePose, units);
-        }
+    if (figure.weaponLayer) {
+        drawWeapon(p, sheetFor(*figure.weaponLayer), *figure.weaponLayer, figure.weapon, figure.battle);
     }
     if (helm != layers.cend()) drawWornLayer(p, sheetFor(*helm), *helm, pose, units);
     if (shield != layers.cend()) drawWornLayer(p, sheetFor(*shield), *shield, pose, units);
     if (ring != layers.cend()) {
-        const bool swordHand = battlePose && shield != layers.cend();
-        const FingerFit& finger = !battlePose ? character->idleRing
-                                : swordHand   ? character->swordHandRing
-                                              : character->battleRing;
+        const bool swordHand = figure.battle && shield != layers.cend();
+        const FingerFit& finger = !figure.battle ? figure.art.idleRing
+                                : swordHand      ? figure.art.swordHandRing
+                                                 : figure.art.battleRing;
         drawRing(p, sheetFor(*ring), *ring, swordHand ? pose.swordGrip : pose.shieldGrip, finger);
     }
 }
