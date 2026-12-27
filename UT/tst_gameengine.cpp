@@ -63,6 +63,7 @@ private slots:
     void loadWithoutSavedZoneUsesCampaignStart();
     void snowTownPassageAndQuestsWorkInBothLocales();
     void castersUseStavesCannotUseShieldsAndRecruitsHaveStartingGear();
+    void twoHandedWeaponsRuleOutShields();
 
 private:
     static void teleport(GameEngine& engine, const QString& zoneId, int x, int y);
@@ -1007,12 +1008,6 @@ void TestGameEngine::castersUseStavesCannotUseShieldsAndRecruitsHaveStartingGear
     engine.addItem(QStringLiteral("moonlight_staff"), 1);
     QVERIFY(!engine.equipItem(QStringLiteral("moonlight_staff")));
 
-    // A two-handed weapon rules out a shield for anybody, and the engine says so before it is tried.
-    Character twoHanded = engine.party()[0];
-    QVERIFY(engine.canEquipItem(twoHanded, QStringLiteral("iron_shield")));
-    twoHanded.equipped[EquipSlot::Weapon] = QStringLiteral("moonlight_staff");
-    QVERIFY(!engine.canEquipItem(twoHanded, QStringLiteral("iron_shield")));
-
     // Recruit Pippa (caster)
     teleport(engine, QStringLiteral("sunken_temple"), 12, 17);
     engine.talkToNpc(QStringLiteral("pippa"));
@@ -1034,6 +1029,45 @@ void TestGameEngine::castersUseStavesCannotUseShieldsAndRecruitsHaveStartingGear
     QVERIFY(loaded.party()[2].isCaster);
     QCOMPARE(loaded.party()[1].equipped.value(EquipSlot::Weapon), QStringLiteral("astral_scepter"));
     QCOMPARE(loaded.party()[2].equipped.value(EquipSlot::Weapon), QStringLiteral("verdant_staff"));
+}
+
+void TestGameEngine::twoHandedWeaponsRuleOutShields() {
+    // Only staves are two-handed in the game's own data, and Rowan cannot hold those.
+    const QString blade = QStringLiteral("iron_blade");
+    const QString shield = QStringLiteral("iron_shield");
+    QJsonObject catalog = readJson(QStringLiteral(":/data/story/catalog.json"));
+    QJsonArray items = catalog[QStringLiteral("items")].toArray();
+    for (int i = 0; i < items.size(); ++i) {
+        QJsonObject item = items[i].toObject();
+        if (item[QStringLiteral("id")].toString() != blade) continue;
+        item[QStringLiteral("twoHanded")] = true;
+        items[i] = item;
+    }
+    catalog[QStringLiteral("items")] = items;
+    const DataOverride data;
+    QVERIFY(data.write(QStringLiteral("story/catalog.json"), QJsonDocument(catalog).toJson()));
+
+    GameEngine engine;
+    engine.addItem(blade, 1);
+    engine.addItem(shield, 1);
+    QVERIFY(engine.canEquipItem(engine.party()[0], shield));
+    QVERIFY(engine.equipItem(shield));
+
+    // Taking up the weapon puts the shield back in the bag, and it cannot be worn again.
+    QVERIFY(engine.equipItem(blade));
+    const auto& equipped = engine.party()[0].equipped;
+    QCOMPARE(equipped.value(EquipSlot::Weapon), blade);
+    QVERIFY(!equipped.contains(EquipSlot::Shield));
+    QCOMPARE(engine.inventory().value(shield), 1);
+    QVERIFY(!engine.canEquipItem(engine.party()[0], shield));
+    QVERIFY(!engine.equipItem(shield));
+    QVERIFY(!equipped.contains(EquipSlot::Shield));
+    QCOMPARE(engine.inventory().value(shield), 1);
+
+    // With the weapon put away the shield fits again.
+    QVERIFY(engine.unequipSlot(EquipSlot::Weapon));
+    QVERIFY(engine.equipItem(shield));
+    QCOMPARE(equipped.value(EquipSlot::Shield), shield);
 }
 
 QTEST_MAIN(TestGameEngine)
