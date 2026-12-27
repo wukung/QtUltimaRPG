@@ -5,6 +5,7 @@
 #include <QPointF>
 #include <QStringList>
 #include <QVector>
+#include <iterator>
 
 // 圖塊編號表。assets/tileset.png 內每張圖都有固定編號，地圖繪製時只引用編號。
 // 新增圖塊請加在各區段尾端。更動既有編號時，必須一併重新產生圖塊檔。
@@ -43,18 +44,62 @@ constexpr int ShadowFlag = 0x8000; // 同一編號的地面投影
 static_assert(static_cast<int>(TileType::Count) <= ObjectBase);
 static_assert(EasternWall + 256 <= SideVariant && SideVariant + ObjectBase <= ActorBase);
 
+struct ObjectTraits {
+    const char* name;
+    bool twoHigh;  // picture is a stack of two segments
+    bool animated; // four frames instead of one
+};
+
+// The position is part of the picture's number: add new objects at the end.
+inline constexpr ObjectTraits objects[] = {
+    {"barrel", false, false},
+    {"crate", false, false},
+    {"sack", false, false},
+    {"anvil", false, false},
+    {"table_feast", false, false},
+    {"table_scrolls", false, false},
+    {"bookshelf", true, false},
+    {"banner_red", true, false},
+    {"banner_blue", true, false},
+    {"weapon_rack", false, false},
+    {"bones", false, false},
+    {"cracked_rune", false, false},
+    {"flower_bed", false, false},
+    {"potted_plant", false, false},
+    {"candelabra", false, true},
+    {"brazier", false, true},
+    {"paper_lantern", true, true},
+    {"water_jar", false, false},
+    {"wine_jar", false, false},
+    {"incense_burner", false, true},
+    {"herb_cabinet", true, false},
+    {"roast_feast", false, false},
+    {"stone_bench", false, false},
+    {"wagon", false, false},
+    {"salt_lamp", true, true},
+    {"anchor_post", false, false},
+    {"fish_rack", false, false},
+    {"moon_lotus", false, true},
+    {"knight_statue", true, false},
+    {"joust_dummy", false, false},
+    {"forge_hearth", false, true},
+    {"glow_mushroom", false, false},
+    {"stalagmite", false, false},
+    {"astral_orrery", false, true},
+    {"coral_cluster", false, false},
+    {"abyssal_obelisk", true, true},
+    {"inn_banner", true, true},
+    {"shop_plaque", false, false},
+    {"stone_lion", false, false},
+};
+static_assert(ObjectBase + std::size(objects) <= GrassEdge);
+
 inline const QStringList& objectNames() {
-    static const QStringList names = {
-        "barrel", "crate", "sack", "anvil", "table_feast", "table_scrolls", "bookshelf",
-        "banner_red", "banner_blue", "weapon_rack", "bones", "cracked_rune", "flower_bed",
-        "potted_plant", "candelabra", "brazier",
-        "paper_lantern", "water_jar", "wine_jar", "incense_burner",
-        "herb_cabinet", "roast_feast", "stone_bench", "wagon",
-        "salt_lamp", "anchor_post", "fish_rack", "moon_lotus",
-        "knight_statue", "joust_dummy", "forge_hearth", "glow_mushroom",
-        "stalagmite", "astral_orrery", "coral_cluster", "abyssal_obelisk",
-        "inn_banner", "shop_plaque", "stone_lion"
-    };
+    static const QStringList names = [] {
+        QStringList all;
+        for (const ObjectTraits& object : objects) all.append(QString::fromLatin1(object.name));
+        return all;
+    }();
     return names;
 }
 
@@ -100,17 +145,11 @@ inline QVector<int> stackOf(int id) {
     if ((id >= StoneWall && id < LowWall) || (id >= MarbleWall && id < MarbleWall + 256) ||
         (id >= EasternWall && id < EasternWall + 256)) return {0, 24};
     if (id >= GateFront && id < GateFront + 4) return {0, 24};
-    if ((id >= ObjectBase + 6 && id <= ObjectBase + 8) || id == ObjectBase + 16 || id == ObjectBase + 20 ||
-        id == ObjectBase + 24 || id == ObjectBase + 28 || id == ObjectBase + 35 || id == ObjectBase + 36) return {0, 24};
-    switch (type) {
-    case TileType::DoorClosed: case TileType::DoorOpen:
-    case TileType::PortcullisClosed: case TileType::PortcullisOpen:
-    case TileType::Tree: case TileType::PineTree: case TileType::BanyanTree:
-    case TileType::CoastalPalm: case TileType::MoonWillow:
-    case TileType::CypressTree: case TileType::BambooClump: return {0, 24};
-    case TileType::Boat: return {0, 16};
-    default: return {0};
+    if (id >= ObjectBase && id < ObjectBase + int(std::size(objects))) {
+        return objects[id - ObjectBase].twoHigh ? QVector<int>{0, 24} : QVector<int>{0};
     }
+    if (type == TileType::Boat) return {0, 16};
+    return tileHas(type, TileTraits::TwoHigh) ? QVector<int>{0, 24} : QVector<int>{0};
 }
 
 inline int normalizeMask(int m) {

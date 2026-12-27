@@ -5,11 +5,6 @@ namespace {
 
 constexpr int HALF = 24;
 
-bool isWall(TileType t) {
-    return t == TileType::StoneWall || t == TileType::WoodWall || t == TileType::DungeonWall ||
-           t == TileType::MarbleWall || t == TileType::EasternWall;
-}
-bool isRoof(TileType t) { return t == TileType::RoofRed || t == TileType::RoofBlue || t == TileType::RoofDark; }
 bool isGate(TileType t) {
     return t == TileType::DoorClosed || t == TileType::DoorOpen || t == TileType::PortcullisClosed ||
            t == TileType::PortcullisOpen;
@@ -67,7 +62,7 @@ TilePlacement ground(TileType t, int x, int y, const QRect& clip = QRect()) {
 } // namespace
 
 bool TileComposer::isWallLike(TileType t) {
-    return isWall(t) || isRoof(t) || isGate(t) || t == TileType::TorchWall;
+    return isWallTile(t) || isRoofTile(t) || isGate(t) || t == TileType::TorchWall;
 }
 
 int TileComposer::liftAt(const MapZone& z, int x, int y) {
@@ -125,7 +120,7 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
 
     // 地塊本身
     const int id = static_cast<int>(t);
-    if (isWall(t)) {
+    if (isWallTile(t)) {
         add(wallBase(t) + maskOf(z, x, y, known, isWallLike), TileLayer::Standing, 0);
     } else if (t == TileType::TorchWall) {
         const TileType m = z.groundAt(x, y);
@@ -139,7 +134,7 @@ QVector<TilePlacement> TileComposer::compose(const MapZone& z, int x, int y, con
         add(id + (side ? TileIds::SideVariant : 0), TileLayer::Standing);
     } else if (t == TileType::LowStoneWall) {
         add(TileIds::LowWall + maskOf(z, x, y, known, [](TileType n) { return n == TileType::LowStoneWall; }), TileLayer::Standing, 0);
-    } else if (isRoof(t)) {
+    } else if (isRoofTile(t)) {
         const int mask = maskOf(z, x, y, known, isWallLike) & (TileIds::E | TileIds::S | TileIds::W);
         const int base = (t == TileType::RoofBlue) ? TileIds::RoofBlue
                        : (t == TileType::RoofDark) ? TileIds::RoofDark

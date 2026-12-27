@@ -251,70 +251,6 @@ Monster parseMonsterTemplate(const QJsonObject& mo) {
     return m;
 }
 
-TileType charToTile(QChar ch) {
-    switch (ch.toLatin1()) {
-    case '.': return TileType::Grass;
-    case ',': return TileType::TallGrass;
-    case ':': return TileType::Path;
-    case 'c': return TileType::Cobble;
-    case 'w': return TileType::WoodFloor;
-    case 's': return TileType::StoneFloor;
-    case 'd': return TileType::DarkFloor;
-    case 'a': return TileType::Sand;
-    case '~': return TileType::ShallowWater;
-    case 'W': return TileType::DeepWater;
-    case 'b': return TileType::Bridge;
-    case 'p': return TileType::Pier;
-    case 'L': return TileType::Lava;
-    case 'r': return TileType::CarpetRed;
-    case 'u': return TileType::CarpetBlue;
-    case 'A': return TileType::Altar;
-    case '#': return TileType::StoneWall;
-    case 'H': return TileType::WoodWall;
-    case 'D': return TileType::DungeonWall;
-    case 'R': return TileType::RoofRed;
-    case 'U': return TileType::RoofBlue;
-    case 'K': return TileType::RoofDark;
-    case 'T': return TileType::Tree;
-    case 'P': return TileType::PineTree;
-    case 'Y': return TileType::BanyanTree;
-    case 'f': return TileType::Bush;
-    case '^': return TileType::Mountain;
-    case 'F': return TileType::Fence;
-    case 'z': return TileType::BambooFence;
-    case 'm': return TileType::MoonGrass;
-    case 'v': return TileType::MossFloor;
-    case 'o': return TileType::ObsidianFloor;
-    case 'k': return TileType::SunkenFloor;
-    case 'g': return TileType::FlagstonePath;
-    case 'J': return TileType::CoastalPalm;
-    case 'I': return TileType::MoonWillow;
-    case 'y': return TileType::CypressTree;
-    case 'Z': return TileType::BambooClump;
-    case 'Q': return TileType::MarbleWall;
-    case 'E': return TileType::EasternWall;
-    case 't': return TileType::Table;
-    case '=': return TileType::Counter;
-    case '+': return TileType::DoorClosed;
-    case '/': return TileType::DoorOpen;
-    case 'G': return TileType::PortcullisClosed;
-    case 'C': return TileType::ChestClosed;
-    case 'i': return TileType::TorchWall;
-    case '*': return TileType::Campfire;
-    case 'B': return TileType::Bed;
-    case '!': return TileType::Signpost;
-    case 'V': return TileType::Boat;
-    case 'l': return TileType::LeverOff;
-    case 'M': return TileType::MoonStatueOff;
-    case '7': return TileType::SevenStarPillarOff;
-    case 'X': return TileType::MistBarrier;
-    case 'O': return TileType::Portal;
-    case '>': return TileType::StairsDown;
-    case '<': return TileType::StairsUp;
-    default: return TileType::Grass;
-    }
-}
-
 void inferGroundTiles(MapZone& z) {
     const TileType fallback = z.isDungeon ? TileType::DarkFloor : TileType::Grass;
     const QPoint ortho[4] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
@@ -387,6 +323,18 @@ void inferGroundTiles(MapZone& z) {
         return paved ? pickNeighborFloor(x, y, woodland) : woodland;
     };
 
+    // A torch hangs on the same kind of wall as the one it continues.
+    auto pickNeighborWall = [&](int x, int y) {
+        TileType best = z.isDungeon ? TileType::DungeonWall : TileType::StoneWall;
+        QMap<TileType, int> counts;
+        for (const QPoint& d : ortho) {
+            if (!z.inBounds(x + d.x(), y + d.y())) continue;
+            const TileType t = z.tileAt(x + d.x(), y + d.y());
+            if (isWallTile(t) && ++counts[t] > counts.value(best)) best = t;
+        }
+        return best;
+    };
+
     if (z.groundTiles.size() != z.width * z.height) z.groundTiles = z.tiles;
 
     QVector<bool> carpetDone(z.width * z.height, false);
@@ -431,7 +379,7 @@ void inferGroundTiles(MapZone& z) {
             if (t == TileType::Bridge || t == TileType::Pier || t == TileType::Boat) {
                 z.setGround(x, y, TileType::ShallowWater);
             } else if (t == TileType::TorchWall) {
-                z.setGround(x, y, z.isDungeon ? TileType::DungeonWall : TileType::StoneWall);
+                z.setGround(x, y, pickNeighborWall(x, y));
             } else if (isFoliage(t)) {
                 z.setGround(x, y, pickPlantGround(x, y));
             } else {
@@ -633,7 +581,7 @@ MapZone buildZoneFromJson(const QJsonObject& jo, const LocaleBundle& bundle) {
     for (int y = 0; y < z.height; ++y) {
         for (int x = 0; x < z.width; ++x) {
             const QChar ch = (x < rows[y].size()) ? rows[y][x] : QChar('.');
-            const TileType t = charToTile(ch);
+            const TileType t = tileTypeFromGlyph(ch);
             z.tiles[y * z.width + x] = t;
             z.groundTiles[y * z.width + x] = t;
         }

@@ -1,21 +1,5 @@
 #include <QtTest>
-#include "WorldData.h"
-
-// Points WorldData at a directory of override files for the length of a test.
-class DataOverride {
-public:
-    DataOverride() { WorldData::setDataRoot(m_dir.path()); }
-    ~DataOverride() { WorldData::setDataRoot(QString()); }
-    bool write(const QString& relativePath, const QByteArray& content) const {
-        const QString path = m_dir.filePath(relativePath);
-        QFile file(path);
-        return QDir().mkpath(QFileInfo(path).path()) && file.open(QIODevice::WriteOnly)
-            && file.write(content) == content.size();
-    }
-
-private:
-    QTemporaryDir m_dir;
-};
+#include "TestSupport.h"
 
 class TestWorldData : public QObject {
     Q_OBJECT
@@ -30,6 +14,7 @@ private slots:
     void everyZoneIsConnectedByPortals();
     void carpetsLieOnIndoorFloors();
     void treesShareTheGroundAroundThem();
+    void torchesHangOnTheWallAroundThem();
     void decorationsStandOnFreeTiles();
     void externalDataFilesLoadAndValidate();
     void externalDataRootOverrideWorks();
@@ -318,6 +303,20 @@ void TestWorldData::treesShareTheGroundAroundThem() {
     // A palm between beach and path, and the banyan in the paved square.
     QCOMPARE(maps[QStringLiteral("harborwatch")].groundAt(6, 15), TileType::Sand);
     QCOMPARE(maps[QStringLiteral("snow_town")].groundAt(12, 10), TileType::FlagstonePath);
+}
+
+void TestWorldData::torchesHangOnTheWallAroundThem() {
+    DataOverride data;
+    QVERIFY(data.write(QStringLiteral("maps/index.json"), R"({"maps":["torches"]})"));
+    QVERIFY(data.write(QStringLiteral("maps/torches.json"),
+                       R"({"id":"torches","rows":["HiH.DiD",".......","#i#..i.","......."]})"));
+    const MapZone z = WorldData::createWorldMaps().value(QStringLiteral("torches"));
+    QCOMPARE(z.tileAt(1, 0), TileType::TorchWall);
+    QCOMPARE(z.groundAt(1, 0), TileType::WoodWall);
+    QCOMPARE(z.groundAt(5, 0), TileType::DungeonWall);
+    QCOMPARE(z.groundAt(1, 2), TileType::StoneWall);
+    // Free-standing: the usual wall of the zone.
+    QCOMPARE(z.groundAt(5, 2), TileType::StoneWall);
 }
 
 void TestWorldData::decorationsStandOnFreeTiles() {

@@ -30,31 +30,8 @@ void MinimapWidget::paintEvent(QPaintEvent*) {
     for (int y = 0; y < z.height; ++y) {
         for (int x = 0; x < z.width; ++x) {
             if (!z.isExplored(x, y)) continue;
-            TileType t = z.tileAt(x, y);
-            QColor c(88, 132, 66);
-            if (t == TileType::DeepWater || t == TileType::ShallowWater) c = QColor(42, 98, 158);
-            else if (t == TileType::StoneWall || t == TileType::DungeonWall || t == TileType::WoodWall) c = QColor(132, 118, 98);
-            else if (t == TileType::MarbleWall) c = QColor(222, 224, 218);
-            else if (t == TileType::EasternWall) c = QColor(218, 206, 194);
-            else if (t == TileType::RoofRed) c = QColor(156, 58, 44);
-            else if (t == TileType::RoofBlue) c = QColor(58, 92, 152);
-            else if (t == TileType::RoofDark) c = QColor(72, 82, 92);
-            else if (t == TileType::BambooFence) c = QColor(138, 152, 86);
-            else if (t == TileType::MoonGrass) c = QColor(86, 134, 146);
-            else if (t == TileType::MossFloor) c = QColor(54, 92, 54);
-            else if (t == TileType::ObsidianFloor) c = QColor(56, 48, 82);
-            else if (t == TileType::SunkenFloor) c = QColor(58, 96, 102);
-            else if (t == TileType::FlagstonePath) c = QColor(148, 156, 162);
-            else if (t == TileType::Path || t == TileType::Cobble || t == TileType::Pier || t == TileType::Bridge) c = QColor(178, 148, 102);
-            else if (t == TileType::DarkFloor || t == TileType::StoneFloor || t == TileType::WoodFloor) c = QColor(88, 80, 72);
-            else if (t == TileType::Portal || t == TileType::StairsDown || t == TileType::StairsUp) c = QColor(118, 222, 255);
-            else if (t == TileType::Lava) c = QColor(238, 96, 32);
-            else if (t == TileType::Tree || t == TileType::PineTree) c = QColor(36, 82, 38);
-            else if (t == TileType::BanyanTree) c = QColor(28, 92, 42);
-            else if (t == TileType::CoastalPalm) c = QColor(62, 132, 62);
-            else if (t == TileType::MoonWillow) c = QColor(126, 186, 198);
-            else if (t == TileType::CypressTree) c = QColor(34, 72, 46);
-            else if (t == TileType::BambooClump) c = QColor(78, 148, 72);
+            const TileTraits* traits = tileTraits(z.tileAt(x, y));
+            const QColor c(traits ? traits->minimapColor : tileTraits(TileType::Grass)->minimapColor);
             p.fillRect(ox + x * cell, oy + y * cell, cell, cell, c);
         }
     }

@@ -39,6 +39,8 @@ private slots:
     void snowTownEquipmentUpdatesPaperdoll();
     void casterPaperdollShowsTwoHandedStaffAndDisablesShield();
     void unusableGearIsListedButDisabled();
+    void stavesPassThroughBothHands();
+    void headgearIsCenteredAndFullyVisible();
 
 private:
     static bool loadWholeParty(GameEngine* engine);
@@ -421,6 +423,7 @@ void TestMainWindow::idleHeadgearAndRingFitTheBody() {
         {"moon_circlet", 64, 20, {-8, -270, 16, 40}},
         {"seraphic_circlet", 64, 28, {-8, -275, 16, 45}},
         {"steel_helm", 74, 90, {-8, -275, 16, 50}},
+        {"snow_fur_hat", 80, 67, {-8, -285, 16, 40}},
         {"silver_ring", 9, 6, {76, 8, 24, 22}}
     };
     for (int member = 0; member < 4; ++member) {
@@ -444,11 +447,18 @@ void TestMainWindow::idleHeadgearAndRingFitTheBody() {
             QVERIFY2(changed.width() <= piece.widest * unit + 2,
                      qPrintable(QStringLiteral("member %1, %2: %3 px wide, unit %4")
                                     .arg(member).arg(id).arg(changed.width()).arg(unit)));
-            QVERIFY(changed.height() <= piece.tallest * unit + 2);
+            QVERIFY2(changed.height() <= piece.tallest * unit + 2,
+                     qPrintable(QStringLiteral("member %1, %2: %3 px tall, unit %4")
+                                    .arg(member).arg(id).arg(changed.height()).arg(unit)));
             const QPointF center = (QRectF(changed).center() - QRectF(bare.rect()).center()) / unit;
             QVERIFY2(piece.centerWithin.contains(center),
                      qPrintable(QStringLiteral("member %1, %2 is at %3, %4")
                                     .arg(member).arg(id).arg(center.x()).arg(center.y())));
+            if (id == QLatin1String("snow_fur_hat")) {
+                // The brim curves around the forehead, which shows below its middle but not at the temples.
+                const int x = changed.center().x(), y = changed.bottom() - qRound(3 * unit);
+                QCOMPARE(worn.pixel(x, y), bare.pixel(x, y));
+            }
             QVERIFY(engine->unequipSlot(engine->itemDb().value(id).slot));
         }
     }
@@ -639,6 +649,97 @@ void TestMainWindow::casterPaperdollShowsTwoHandedStaffAndDisablesShield() {
     const QImage astral = portrait->grab().toImage();
     QVERIFY(astral != verdant);
     QVERIFY(astral != moon);
+}
+
+void TestMainWindow::stavesPassThroughBothHands() {
+    MainWindow w;
+    auto* engine = w.engine();
+    QVERIFY(loadWholeParty(engine));
+    w.show();
+    auto* portrait = w.findChild<PaperdollWidget*>();
+    QVERIFY(portrait);
+    QVERIFY(portrait->weaponGrip().handle.isNull());
+
+    // How far a point is from the handle, and where along it, from 0 at the bottom to 1 at the top.
+    auto distance = [](const QLineF& handle, const QPointF& at) {
+        const QLineF normal = handle.normalVector().unitVector();
+        return qAbs(QPointF::dotProduct(at - handle.p1(), normal.p2() - normal.p1()));
+    };
+    auto along = [](const QLineF& handle, const QPointF& at) {
+        return QPointF::dotProduct(at - handle.p1(), handle.p2() - handle.p1()) / (handle.length() * handle.length());
+    };
+    const QStringList armors = { QString(), QStringLiteral("leather_brigandine"), QStringLiteral("chainmail_hauberk"),
+                                 QStringLiteral("white_silk_robe"), QStringLiteral("moonborn_vestments"),
+                                 QStringLiteral("crimson_duelist_coat"), QStringLiteral("druid_mantle") };
+    int staves = 0, swords = 0;
+    for (int member = 0; member < engine->party().size(); ++member) {
+        engine->setActivePartyIndex(member);
+        for (const QString& armor : armors) {
+            if (!armor.isEmpty()) {
+                engine->addItem(armor, 1);
+                QVERIFY2(engine->equipItem(armor), qPrintable(armor));
+            }
+            for (const Item& item : engine->itemDb()) {
+                if (item.type != ItemType::Weapon || item.isStaff != engine->party()[member].isCaster) continue;
+                engine->addItem(item.id, 1);
+                QVERIFY2(engine->equipItem(item.id), qPrintable(item.id));
+                const auto grip = portrait->weaponGrip();
+                const QString what = QStringLiteral("%1 %2 %3").arg(engine->party()[member].id, armor, item.id);
+                QVERIFY2(!grip.handle.isNull(), qPrintable(what));
+                const double fist = portrait->height() * 0.03;
+                QVERIFY2(distance(grip.handle, grip.rightHand) < fist, qPrintable(what));
+                if (item.isStaff) {
+                    ++staves;
+                    const double lower = along(grip.handle, grip.leftHand), upper = along(grip.handle, grip.rightHand);
+                    QVERIFY2(distance(grip.handle, grip.leftHand) < fist, qPrintable(what));
+                    QVERIFY2(lower > 0.15 && upper > lower && upper < 0.85, qPrintable(what));
+                } else {
+                    ++swords;
+                    QVERIFY2(distance(grip.handle, grip.leftHand) > 2 * fist, qPrintable(what));
+                }
+            }
+            QVERIFY(engine->unequipSlot(EquipSlot::Weapon));
+        }
+        QVERIFY(engine->unequipSlot(EquipSlot::Armor));
+    }
+    QVERIFY(staves > 0 && swords > 0);
+}
+
+void TestMainWindow::headgearIsCenteredAndFullyVisible() {
+    MainWindow w;
+    auto* engine = w.engine();
+    QVERIFY(loadWholeParty(engine));
+    w.show();
+    auto* portrait = w.findChild<PaperdollWidget*>();
+    QVERIFY(portrait);
+    QVERIFY(portrait->headgear().picture.isNull());
+    int worn = 0;
+    for (int member = 0; member < engine->party().size(); ++member) {
+        engine->setActivePartyIndex(member);
+        for (const QString& armor : { QString(), QStringLiteral("chainmail_hauberk"), QStringLiteral("druid_mantle") }) {
+            if (!armor.isEmpty()) {
+                engine->addItem(armor, 1);
+                QVERIFY(engine->equipItem(armor));
+            }
+            for (const Item& item : engine->itemDb()) {
+                if (item.type != ItemType::Helm) continue;
+                engine->addItem(item.id, 1);
+                QVERIFY2(engine->equipItem(item.id), qPrintable(item.id));
+                const auto gear = portrait->headgear();
+                const QString what = QStringLiteral("member %1 %2 %3").arg(member).arg(armor, item.id);
+                QVERIFY2(!gear.picture.isNull(), qPrintable(what));
+                QVERIFY2(QRectF(portrait->rect()).contains(gear.picture), qPrintable(what));
+                // The plume of the brass helmet sticks out on the right, so its opening is left of the middle.
+                const double middle = item.id == QLatin1String("brass_helmet") ? 0.45 : 0.5;
+                const double face = (gear.forehead.x() - gear.picture.left()) / gear.picture.width();
+                QVERIFY2(qAbs(face - middle) < 0.02, qPrintable(what));
+                ++worn;
+            }
+            QVERIFY(engine->unequipSlot(EquipSlot::Helm));
+        }
+        QVERIFY(engine->unequipSlot(EquipSlot::Armor));
+    }
+    QVERIFY(worn > 0);
 }
 
 void TestMainWindow::unusableGearIsListedButDisabled() {
